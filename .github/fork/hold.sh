@@ -41,7 +41,7 @@ ${reason:-See the workflow log.}
 \`\`\`
 
 Fork main is on \`$base\`, $behind upstream nightlies and about ${lag_hours}h behind. The last good release stays live.
-A repair agent adds \`rebase/agent\`, replays the carries onto this branch, then removes \`rebase/manual\`. Run: $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID
+A repair agent runs once the repair is approved in T3 Code: it adds \`rebase/agent\`, replays the carries onto this branch, then removes \`rebase/manual\`. Run: $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID
 EOF
 )"
 printf '%s\n%s\n%s\n' "$title" "$body" "$comment" | "$here/xref-guard.sh" text
