@@ -16,7 +16,7 @@ XREF='(^|[^[:alnum:]&_/])#[0-9]+|[[:alnum:]_.-]+/[[:alnum:]_.-]+#[0-9]+|github\.
 
 die() { printf 'xref-guard: %s\n' "$*" >&2; exit 1; }
 
-matches() { grep -nE -- "$XREF" || true; }
+matches() { grep -niE -- "$XREF" || true; }
 
 check_text() {
   local hits
@@ -31,7 +31,7 @@ check_text() {
 offending_commits() {
   local sha
   for sha in $(git rev-list --no-merges "$@"); do
-    if git log -1 --format=%B "$sha" | grep -qE -- "$XREF"; then
+    if git log -1 --format=%B "$sha" | grep -qiE -- "$XREF"; then
       git log -1 --format='%h %s' "$sha"
     fi
   done

@@ -68,6 +68,17 @@ jobs:
           echo "base_tag=$base_tag" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "Building $version from $base_tag" >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$RUNNER_TEMP/build-tree"
+          git rev-parse 'HEAD^{tree}' > "$RUNNER_TEMP/build-tree/tree"
+
+      # A pull_request run builds the test merge, not the PR head. The release
+      # publishes only when the merged tree equals the tree recorded here.
+      - name: Record the built tree
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-tree
+          path: ${{ runner.temp }}/build-tree/tree
+          if-no-files-found: error
 
   public_config:
     name: T3 Connect public config

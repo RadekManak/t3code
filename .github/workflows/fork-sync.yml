@@ -55,6 +55,7 @@ jobs:
           token: ${{ steps.app.outputs.token }}
 
       - name: Disable non-fork workflows
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           GH_REPO: ${{ github.repository }}
@@ -83,16 +84,39 @@ jobs:
           held="$(jq -r .title <<<"$pr" | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]{8}\.[0-9]+' || true)"
           echo "number=$number" >> "$GITHUB_OUTPUT"
           echo "PR #$number holds ${held:-?}, labels: ${labels:-none}"
+          if [[ " $labels " == *" rebase/agent "* ]]; then
+            echo "A repair agent is working on PR #$number; not replaying over it."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if [[ " $labels " == *" rebase/manual "* && " $labels " != *" rebase/agent "* && "$held" != "$TAG" ]]; then
             echo "Releasing the hold on $held for $TAG."
             gh pr edit "$number" --remove-label rebase/manual
           fi
 
+      # Replay mode resets to the tag before deciding a replay is unneeded, then
+      # pushes that bare upstream tree over the sync branch. An open same-tag
+      # resync PR would lose its carries.
+      - id: done
+        name: Skip a nightly main already has
+        if: steps.pr.outputs.skip != 'true'
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          git fetch -q --no-tags --filter=blob:none "https://github.com/$UPSTREAM.git" "+refs/tags/$TAG:refs/tags/$TAG"
+          if [[ "$FORCE" != true ]] && git merge-base --is-ancestor "refs/tags/$TAG" origin/main; then
+            echo "main already has $TAG; nothing to replay."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Install rebasebot
+        if: steps.pr.outputs.skip != 'true' && steps.done.outputs.skip != 'true'
         run: pipx install "git+https://github.com/openshift-eng/rebasebot@$REBASEBOT_REF"
 
       - id: bot
         name: Replay carries
+        if: steps.pr.outputs.skip != 'true' && steps.done.outputs.skip != 'true'
         env:
           APP_ID: ${{ vars.SYNC_APP_ID }}
           APP_KEY: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
