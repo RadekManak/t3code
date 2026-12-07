@@ -22,5 +22,5 @@ for status in queued in_progress waiting pending requested; do
 done | sort -u | while IFS=$'\t' read -r run path; do
   allowed "${path%@*}" && continue
   echo "Cancelling run $run of $path"
-  gh api -X POST "repos/$GH_REPO/actions/runs/$run/cancel" --silent || true
+  gh api -X POST "repos/$GH_REPO/actions/runs/$run/force-cancel" --silent || true
 done

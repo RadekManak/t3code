@@ -15,7 +15,7 @@ upstream="https://github.com/pingdotgg/t3code"
 fork="https://x-access-token:${GH_TOKEN}@github.com/${GH_REPO}.git"
 
 git fetch -q --filter=blob:none "$fork" "+refs/heads/main:refs/fork-hold/main"
-git fetch -q --filter=blob:none --no-tags "$upstream.git" '+refs/tags/v*-nightly.*:refs/tags/v*-nightly.*'
+git fetch -q --filter=blob:none --no-tags "$upstream.git" '+refs/tags/v*:refs/tags/v*'
 
 held="$(git commit-tree "$tag^{tree}" -p refs/fork-hold/main -p "$tag^{commit}" -m "merge upstream/$tag into main")"
 git push -q --force "$fork" "$held:refs/heads/$SYNC_BRANCH"

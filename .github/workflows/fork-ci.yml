@@ -35,7 +35,7 @@ jobs:
           sparse-checkout: .github/fork
 
       - name: Fetch upstream nightly tags
-        run: git fetch --quiet --no-tags --filter=blob:none https://github.com/pingdotgg/t3code.git '+refs/tags/v*-nightly.*:refs/tags/v*-nightly.*'
+        run: git fetch --quiet --no-tags --filter=blob:none https://github.com/pingdotgg/t3code.git '+refs/tags/v*:refs/tags/v*'
 
       - name: Reject cross-references in fork commits
         run: .github/fork/xref-guard.sh commits HEAD --not --tags='v*-nightly.*'
@@ -248,7 +248,7 @@ jobs:
           apk="$(ls apps/mobile/android/app/build/outputs/apk/release/*.apk)"
           apksigner="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)/apksigner"
           "$apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/signer.txt"
-          grep -q 'CN=RadekManak t3code fork' "$RUNNER_TEMP/signer.txt"
+          grep -q 'certificate SHA-256 digest: c0afedeb8258261c4484f45bf45388244d6adf31674b6dffd81238dd1dd475fd' "$RUNNER_TEMP/signer.txt"
           mkdir -p release-android
           mv "$apk" "release-android/t3code-android-$VERSION.apk"
 

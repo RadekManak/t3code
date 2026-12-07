@@ -115,7 +115,7 @@ jobs:
             --git-email "${user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
             --working-dir "$RUNNER_TEMP/rebasebot"
             --conflict-policy strict
-            --pre-push-rebase-branch-hook "$PWD/$fork/xref-guard.sh rebasebot"
+            --pre-push-rebase-branch-hook "$PWD/$fork/rebasebot-pre-push.sh"
           )
           [[ "$FORCE" == true ]] && args+=(--force-rebase)
           set +e

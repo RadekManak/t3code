@@ -3,7 +3,9 @@
 # FORK_SYNC_TAG when set (replaying an exact tag).
 set -euo pipefail
 
-repo="${REBASEBOT_SOURCE_REPO:-https://github.com/pingdotgg/t3code}"
+# Rebasebot passes the source as owner/repo.
+repo="${REBASEBOT_SOURCE_REPO:-pingdotgg/t3code}"
+[[ "$repo" == *://* ]] || repo="https://github.com/$repo"
 if [[ -n "${FORK_SYNC_TAG:-}" ]]; then
   [[ "$FORK_SYNC_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]{8}\.[0-9]+$ ]] || {
     echo "FORK_SYNC_TAG is not a nightly tag: $FORK_SYNC_TAG" >&2
