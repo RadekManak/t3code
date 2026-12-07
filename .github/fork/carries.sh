@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Fork carry inspection. A replay is: synthetic merge S (tree equal to its
+# upstream-tag parent) followed by the replayed carries.
+#
+#   carries.sh list <rev>              carries of <rev>, oldest first ("<sha> <subject>")
+#   carries.sh base-tag <rev>          upstream nightly tag that <rev> replays onto
+#   carries.sh check <base> <head>     fail when a carry of <base> is missing from <head>
+#
+# Upstream refs must be present locally (refs/tags/v*-nightly.*).
+set -euo pipefail
+
+upstream_tag_of() { git describe --tags --exact-match --match 'v*-nightly.*' "$1" 2>/dev/null; }
+
+# Newest synthetic merge reachable from <rev>, or nothing for a pre-sync base.
+synthetic_merge() {
+  local c p2
+  for c in $(git rev-list --merges -n 200 "$1"); do
+    p2="$(git rev-parse "$c^2")"
+    [[ "$(git rev-parse "$c^{tree}")" == "$(git rev-parse "$p2^{tree}")" ]] || continue
+    upstream_tag_of "$p2" >/dev/null || continue
+    echo "$c"
+    return
+  done
+}
+
+list() {
+  local s
+  s="$(synthetic_merge "$1")"
+  if [[ -n "$s" ]]; then
+    git log --reverse --no-merges --format='%H %s' "$1" --not "$s"
+  else
+    git log --reverse --no-merges --format='%H %s' "$1" --not --tags='v*-nightly.*'
+  fi
+}
+
+base_tag() {
+  local s
+  s="$(synthetic_merge "$1")"
+  [[ -n "$s" ]] || { git describe --tags --abbrev=0 --match 'v*-nightly.*' "$1"; return; }
+  upstream_tag_of "$s^2"
+}
+
+# A carry whose change already exists in <head> was absorbed upstream; replay
+# drops those automatically and that is fine.
+absorbed() { git diff "$1^" "$1" | GIT_INDEX_FILE="$index" git apply --check -R --cached 2>/dev/null; }
+
+check() {
+  local base="$1" head="$2" missing=() sha subject
+  local head_subjects
+  head_subjects="$(list "$head" | cut -d' ' -f2-)"
+  index="$(mktemp)"
+  GIT_INDEX_FILE="$index" git read-tree "$head"
+  while read -r sha subject; do
+    [[ -n "$sha" ]] || continue
+    grep -qxF -- "$subject" <<<"$head_subjects" && continue
+    absorbed "$sha" && { echo "absorbed upstream: $subject"; continue; }
+    missing+=("${sha:0:12} $subject")
+  done < <(list "$base")
+  rm -f "$index"
+  if ((${#missing[@]})); then
+    printf 'Carries missing from %s:\n' "$head" >&2
+    printf '  %s\n' "${missing[@]}" >&2
+    printf 'Retiring a carry needs explicit approval: add the fork/retire-carry-approved label.\n' >&2
+    return 1
+  fi
+  echo "All $(list "$base" | wc -l) carries of $base are present in $head."
+}
+
+case "${1:-}" in
+  list) list "$2" ;;
+  base-tag) base_tag "$2" ;;
+  check) check "$2" "$3" ;;
+  *) echo "usage: carries.sh list|base-tag|check" >&2; exit 2 ;;
+esac
