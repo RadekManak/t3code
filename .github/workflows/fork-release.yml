@@ -74,14 +74,21 @@ jobs:
           cd ..
           git fetch -q --no-tags --filter=blob:none https://github.com/pingdotgg/t3code.git '+refs/tags/v*:refs/tags/v*'
           base="$(.github/fork/carries.sh base-tag HEAD)"
+          # The desktop update panel parses this shape: a "vX · stats" line, then
+          # bullets, then everything else under the "Full changelog" fold.
+          carries="$(.github/fork/carries.sh list HEAD | cut -d' ' -f2-)"
           {
-            echo '> [!WARNING]'
-            echo "> **Unofficial build from an unadvertised personal fork.** It is unsupported and may break at any time. To use T3 Code, install the official releases from [pingdotgg/t3code](https://github.com/pingdotgg/t3code/releases)."
+            echo "**v$version** · Upstream nightly $base with $(grep -c . <<<"$carries") fork changes"
+            echo
+            echo "- **Unofficial build.** From an unadvertised personal fork; unsupported and may break at any time. Official releases: [pingdotgg/t3code](https://github.com/pingdotgg/t3code/releases)."
+            sed 's/^/- /' <<<"$carries"
+            echo
+            echo '<details>'
+            echo '<summary>Full changelog</summary>'
             echo
             echo "Upstream nightly: [\`$base\`](https://github.com/pingdotgg/t3code/releases/tag/$base)"
             echo
-            echo "Fork changes on top:"
-            .github/fork/carries.sh list HEAD | cut -d' ' -f2- | sed 's/^/- /'
+            echo '</details>'
           } > "$RUNNER_TEMP/notes.md"
           .github/fork/xref-guard.sh text "$RUNNER_TEMP/notes.md"
           echo "version=$version" >> "$GITHUB_OUTPUT"

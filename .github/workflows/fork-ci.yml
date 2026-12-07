@@ -179,7 +179,8 @@ jobs:
       T3CODE_MOBILE_UPDATES_ENABLED: "0"
       EXPO_NO_GIT_STATUS: "1"
       NODE_OPTIONS: --max-old-space-size=6144
-      ORG_GRADLE_PROJECT_reactNativeArchitectures: arm64-v8a,x86_64
+      # Phones only: x86_64 serves emulators and adds 60 MB to the APK.
+      ORG_GRADLE_PROJECT_reactNativeArchitectures: arm64-v8a
       VERSION: ${{ needs.guard.outputs.version }}
     steps:
       - name: Checkout
@@ -236,7 +237,9 @@ jobs:
         run: |
           keystore="$RUNNER_TEMP/fork.keystore"
           base64 -d <<<"$KEYSTORE_BASE64" > "$keystore"
+          # R8 is the longest task (6-8 min on hosted runners) and saves only 18 MB here.
           ./gradlew :app:assembleRelease -x lintVitalAnalyzeRelease -x lintVitalRelease \
+            -Pandroid.enableMinifyInReleaseBuilds=false -Pandroid.enableShrinkResourcesInReleaseBuilds=false \
             -Pandroid.injected.signing.store.file="$keystore" \
             -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
