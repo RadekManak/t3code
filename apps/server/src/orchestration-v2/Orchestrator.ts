@@ -1,4 +1,15 @@
+<<<<<<< upstream v0.1.18-nightly.20261222.6640 (dae274ea78fb) with the carries before 6ad20834a906
 import { graphemeSegmenter } from "@t3tools/shared/graphemes";
+||||||| parent of 6ad20834a906
+import { graphemeSegmenter } from "../utils/graphemePrefix.ts";
+=======
+import { graphemeSegmenter } from "../utils/graphemePrefix.ts";
+import {
+  isForkCompactionDispatch,
+  isCompactionSource,
+} from "../fork/compaction/compactionDecision.ts";
+import { compactionCandidate } from "./IdleCompaction.ts";
+>>>>>>> 6ad20834a906 fork: compact every provider at its threshold and before its cache expires
 
 import type {
   OrchestrationV2ThreadLinkMetadata,
@@ -602,6 +613,9 @@ export interface OrchestratorV2Shape {
   readonly hasUnreadSteer: (
     threadId: ThreadId,
     messageId: MessageId,
+  ) => Effect.Effect<boolean, OrchestratorProjectionError>;
+  readonly awaitRunCheckpointCapture: (
+    run: OrchestrationV2Run,
   ) => Effect.Effect<boolean, OrchestratorProjectionError>;
   /** Wait for all in-flight steers, or one message and the checkpoint blocking its requeue. */
   readonly awaitActiveSteerDelivery: (
@@ -4229,12 +4243,25 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       : null;
   });
 
+  const awaitRunCheckpointCapture = Effect.fn("Orchestrator.awaitRunCheckpointCapture")(function* (
+    run: OrchestrationV2Run,
+  ) {
+    if (!(yield* awaitsCheckpointCapture(run))) return false;
+    yield* effectOutbox
+      .awaitSettled(`effect:checkpoint.capture:${run.id}`)
+      .pipe(
+        Effect.mapError(
+          (cause) => new OrchestratorProjectionError({ threadId: run.threadId, cause }),
+        ),
+      );
+    return true;
+  });
+
   const awaitLatestRunCapture = Effect.fn("Orchestrator.awaitLatestRunCapture")(
     function* (threadId: ThreadId) {
       const { runs } = yield* projectionStore.getThreadRecords(threadId, ["runs"]);
       const latest = latestStartedRun(runs);
-      if (latest === undefined || !(yield* awaitsCheckpointCapture(latest))) return;
-      yield* effectOutbox.awaitSettled(`effect:checkpoint.capture:${latest.id}`);
+      if (latest !== undefined) yield* awaitRunCheckpointCapture(latest);
     },
     (effect) => Effect.ignore(effect),
   );
@@ -8861,9 +8888,10 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     // The service checked eligibility on an earlier snapshot. Recheck it here so a Snooze, Settle,
     // selection change or cache expiry that committed since drops the /compact instead of being
     // undone; a run or a delegated result that landed since makes the thread busy.
-    if (
-      command.idleCompaction === "beforeCacheExpires" &&
-      (idleCompactionWindow(projection, DateTime.toEpochMillis(yield* DateTime.now)) === null ||
+    if (command.idleCompaction === "beforeCacheExpires") {
+      const busy =
+        projection.thread.archivedAt !== null ||
+        projection.thread.deletedAt !== null ||
         projection.runs.some(
           (run) =>
             run.status === "queued" ||
@@ -8873,18 +8901,35 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               !projection.messages.some(
                 (message) => message.id === run.delegatedCompletion?.delivery?.messageId,
               )),
-        ))
-    ) {
-      yield* emit(
-        events,
-        command,
-      )({
-        type: "thread.metadata-updated",
-        threadId: command.threadId,
-        occurredAt: yield* DateTime.now,
-        payload: projection.thread,
-      });
-      return;
+        );
+      if (isForkCompactionDispatch(command)) {
+        if (busy) return;
+        const { turnItems } = yield* projectionStore
+          .getThreadRecords(command.threadId, ["turnItems"], {
+            turnItemTypes: ["command_execution", "dynamic_tool", "subagent"],
+            turnItemStatuses: ["pending", "running", "waiting"],
+          })
+          .pipe(mapDispatchError(command));
+        const now = DateTime.toEpochMillis(yield* DateTime.now);
+        if (
+          !isCompactionSource(command, compactionCandidate({ ...projection, turnItems }, now), now)
+        )
+          return;
+      } else if (
+        busy ||
+        idleCompactionWindow(projection, DateTime.toEpochMillis(yield* DateTime.now)) === null
+      ) {
+        yield* emit(
+          events,
+          command,
+        )({
+          type: "thread.metadata-updated",
+          threadId: command.threadId,
+          occurredAt: yield* DateTime.now,
+          payload: projection.thread,
+        });
+        return;
+      }
     }
 
     if (projection.thread.deletedAt !== null || projection.thread.archivedAt !== null) {
@@ -19609,11 +19654,13 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       );
     }
 
+    const forkCompaction = isForkCompactionDispatch(command);
     const plan = yield* dispatchOnce(command, cascadeIds, pendingRestartStop).pipe(
       Effect.tap((planned) => refuseAboveRuntimeModeCeiling(command, planned.events)),
       Effect.filterOrFail(
         (planned) =>
           planned.events.length > 0 ||
+          forkCompaction ||
           // A pending restart may already have a stop marker from another command.
           pendingRestartStop !== undefined ||
           isUnobservedAcknowledgement(command) ||
@@ -19670,6 +19717,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           if (command.type === "message.dispatch" && command.steerFollowUpOfRunId !== undefined) {
             return yield* cause;
           }
+          if (forkCompaction) return yield* cause;
           const rejectedAt = yield* DateTime.now;
           const receipt = yield* eventSink
             .commitRejectedCommand({
@@ -19717,6 +19765,13 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     );
 
     if (plan.events.length === 0 && plan.effects.length === 0 && cancelledTask === undefined) {
+      if (forkCompaction) {
+        // A checkpoint or other transient blocker can clear while this is still the latest run.
+        const sequence = yield* mapDispatchError(command)(
+          eventSink.latestSequence({ threadId: commandThreadId(command) }),
+        );
+        return { sequence, storedEvents: [] };
+      }
       // A settle that ended nothing still records its receipt: a replayed Stop
       // effect then finds it instead of settling work that appeared since.
       const { resultSequence, inserted } = yield* Effect.gen(function* () {
@@ -20984,6 +21039,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })),
         ),
     ),
+    awaitRunCheckpointCapture,
     awaitActiveSteerDelivery,
     listAppOwnedChildThreadIds: Effect.fn("OrchestratorV2.listAppOwnedChildThreadIds")(
       function (threadId) {
