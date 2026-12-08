@@ -415,6 +415,7 @@ import { resolveThreadSyncPhase } from "../threadSync";
 import { hasAvailableCompactionProvider } from "./chat/compaction.logic";
 import {
   deriveLatestContextWindowSnapshot,
+  threadPromptCacheDeadline,
   hasDismissedResumeCompaction,
   keptProviderTurns,
   latestProviderTurnTokenUsage,
@@ -1853,6 +1854,12 @@ export default function ChatView(props: ChatViewProps) {
     isCompacting,
     runlessWorkStartedAt,
   });
+  const supportsPromptCacheDeadline =
+    serverConfig?.environment.capabilities.providerCompaction === true;
+  const promptCacheDeadline =
+    supportsPromptCacheDeadline && serverProjection !== null
+      ? threadPromptCacheDeadline(serverProjection.providerTurns, activeProviderThread)
+      : undefined;
   const activeContextWindow = deriveLatestContextWindowSnapshot(
     serverVisibleTurnItems ?? [],
     activeThreadLiveTokenUsage,
@@ -3066,6 +3073,7 @@ export default function ChatView(props: ChatViewProps) {
     !nativeResumeCompactionDismissed &&
     !compactDisabled &&
     !hasHeldQueuedRuns &&
+<<<<<<< a4950e2c789315b1b2f6b003c3aaadc06a17efdd
     multipleModelSelections === null
       ? resumeCompactionAvailableAtMs({
           provider: selectedProvider,
@@ -3073,6 +3081,30 @@ export default function ChatView(props: ChatViewProps) {
           updatedAt: activeContextWindow.updatedAt,
           promptCacheTtlMs: activeThreadLiveTokenUsage?.promptCacheTtlMs,
         })
+||||||| ef4db54358eab5639308b2ecd255780334e79a4a
+    multipleModelSelections === null &&
+    shouldOfferResumeCompaction({
+      provider: selectedProvider,
+      usedTokens: activeContextWindow.usedTokens,
+      updatedAt: activeContextWindow.updatedAt,
+      promptCacheTtlMs: activeThreadLiveTokenUsage?.promptCacheTtlMs,
+      now: `${nowMinute}:00.000Z`,
+    })
+      ? activeContextWindow.usedTokens
+=======
+    multipleModelSelections === null &&
+    shouldOfferResumeCompaction({
+      provider: selectedProvider,
+      usedTokens: activeContextWindow.usedTokens,
+      updatedAt: activeContextWindow.updatedAt,
+      promptCacheTtlMs: activeThreadLiveTokenUsage?.promptCacheTtlMs,
+      cacheExpiresAt: supportsPromptCacheDeadline
+        ? (promptCacheDeadline?.expiresAt ?? null)
+        : undefined,
+      now: `${nowMinute}:00.000Z`,
+    })
+      ? activeContextWindow.usedTokens
+>>>>>>> c3863194d96f7a1b6f214163cae45b8a660884ec
       : null;
   const resumeCompactionAvailable = useDeadlinePassed(resumeCompactionDeadlineMs);
   const resumeCompactionTokens =
@@ -4484,6 +4516,11 @@ export default function ChatView(props: ChatViewProps) {
                                     : composerBannerItems
                                 }
                                 resumeCompactionTokens={resumeCompactionTokens}
+                                promptCacheDeadline={
+                                  pendingHandoff === null && !freshSessionPending
+                                    ? promptCacheDeadline
+                                    : undefined
+                                }
                                 keepFullHistory={keepFullHistory}
                                 onToggleKeepFullHistory={toggleKeepFullHistoryStable}
                                 sideChatAvailable={sideChat.available}
@@ -4768,6 +4805,7 @@ export default function ChatView(props: ChatViewProps) {
                     providers: providerStatuses,
                     sources: serverConfig?.usageLimitSources ?? EMPTY_USAGE_LIMIT_SOURCES,
                     contextWindow: activeContextWindow,
+                    promptCacheDeadline,
                   }}
                   taskList={detailsTaskList}
                 />

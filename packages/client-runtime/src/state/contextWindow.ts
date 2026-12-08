@@ -1,3 +1,5 @@
+import { threadPromptCacheDeadline } from "../fork/promptCache.ts";
+export { threadPromptCacheDeadline };
 import {
   resolveIdleCompaction,
   type ModelSelection,
@@ -300,11 +302,42 @@ export function shouldOfferResumeCompaction(input: {
   readonly usedTokens: number | null | undefined;
   readonly updatedAt: string | null | undefined;
   readonly promptCacheTtlMs?: number | undefined;
+  readonly cacheExpiresAt?: string | null | undefined;
   readonly now: string;
 }): boolean {
+<<<<<<< a4950e2c789315b1b2f6b003c3aaadc06a17efdd
   const availableAt = resumeCompactionAvailableAtMs(input);
+||||||| ef4db54358eab5639308b2ecd255780334e79a4a
+  if (
+    input.provider !== "claudeAgent" ||
+    (input.usedTokens ?? 0) < COMPACTION_SUGGESTION_MIN_TOKENS
+  ) {
+    return false;
+  }
+
+  const updatedAt = Date.parse(input.updatedAt ?? "");
+=======
+  if ((input.usedTokens ?? 0) < COMPACTION_SUGGESTION_MIN_TOKENS) return false;
+>>>>>>> c3863194d96f7a1b6f214163cae45b8a660884ec
   const now = Date.parse(input.now);
+<<<<<<< a4950e2c789315b1b2f6b003c3aaadc06a17efdd
   return availableAt !== null && Number.isFinite(now) && now >= availableAt;
+||||||| ef4db54358eab5639308b2ecd255780334e79a4a
+  return (
+    Number.isFinite(updatedAt) &&
+    Number.isFinite(now) &&
+    now - updatedAt >= (input.promptCacheTtlMs ?? CLAUDE_RESUME_COMPACTION_FALLBACK_MS)
+  );
+=======
+  if (input.cacheExpiresAt !== undefined) return now >= Date.parse(input.cacheExpiresAt ?? "");
+  if (input.provider !== "claudeAgent") return false;
+  const updatedAt = Date.parse(input.updatedAt ?? "");
+  return (
+    Number.isFinite(updatedAt) &&
+    Number.isFinite(now) &&
+    now - updatedAt >= (input.promptCacheTtlMs ?? CLAUDE_RESUME_COMPACTION_FALLBACK_MS)
+  );
+>>>>>>> c3863194d96f7a1b6f214163cae45b8a660884ec
 }
 
 /**
@@ -334,6 +367,7 @@ export function compactBeforeSendTokens(input: {
   >;
   readonly text: string;
   readonly threadIdle: boolean;
+  readonly providerCompaction?: boolean | undefined;
   readonly now: string;
 }): number | null {
   const { projection } = input;
@@ -390,6 +424,9 @@ export function compactBeforeSendTokens(input: {
       usedTokens: contextWindow.usedTokens,
       updatedAt: contextWindow.updatedAt,
       promptCacheTtlMs: liveUsage?.promptCacheTtlMs,
+      cacheExpiresAt: input.providerCompaction
+        ? (threadPromptCacheDeadline(projection.providerTurns, providerThread)?.expiresAt ?? null)
+        : undefined,
       now: input.now,
     })
     ? contextWindow.usedTokens
