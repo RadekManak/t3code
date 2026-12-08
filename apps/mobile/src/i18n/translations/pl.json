@@ -8982,5 +8982,7 @@
   "768b9a26068535b1": "Edytowane pliki śledzone",
   "57b6da999c6ba69d": "Usuwa pliki nieśledzone i ignorowane, w tym .env.",
   "5558452323257b22": "Od razu",
-  "69753ecd20aba656": [["count", "plural", { "one": ["Po ", ["count"], " dniu"], "few": ["Po ", ["count"], " dniach"], "many": ["Po ", ["count"], " dniach"], "other": ["Po ", ["count"], " dnia"] }]]
+  "69753ecd20aba656": [["count", "plural", { "one": ["Po ", ["count"], " dniu"], "few": ["Po ", ["count"], " dniach"], "many": ["Po ", ["count"], " dniach"], "other": ["Po ", ["count"], " dnia"] }]],
+  "73ba7f879c71f3f1": "Używa czasu życia pamięci podręcznej zgłaszanego przez dostawcę lub wyuczonego przez T3 Code z Twoich wątków. Wątki bez żadnego z nich pozostają bez zmian.",
+  "3e44ce0eecbffab4": "Kompaktuj po osiągnięciu od 100 000 do 1 000 000 tokenów. Pozostaw puste, aby użyć wartości ze środowiska serwera lub domyślnej wartości Antigravity."
 }

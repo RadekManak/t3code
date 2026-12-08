@@ -8362,5 +8362,7 @@
   "768b9a26068535b1": "Fichiers suivis modifiés",
   "57b6da999c6ba69d": "Supprime les fichiers non suivis et ignorés, y compris .env.",
   "5558452323257b22": "Immédiatement",
-  "69753ecd20aba656": [["count", "plural", { "one": ["Après ", ["count"], " jour"], "other": ["Après ", ["count"], " jours"] }]]
+  "69753ecd20aba656": [["count", "plural", { "one": ["Après ", ["count"], " jour"], "other": ["Après ", ["count"], " jours"] }]],
+  "73ba7f879c71f3f1": "Utilise la durée de cache indiquée par le fournisseur, ou une durée que T3 Code apprend de vos fils. Les fils sans l'une ni l'autre restent inchangés.",
+  "3e44ce0eecbffab4": "Compacter entre 100 000 et 1 000 000 de jetons. Laissez vide pour utiliser le réglage de l’environnement du serveur ou la valeur par défaut d’Antigravity."
 }
