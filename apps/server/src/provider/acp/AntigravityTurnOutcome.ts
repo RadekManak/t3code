@@ -484,6 +484,10 @@ interface PromptBaseline {
 // A usage read adds the token for where it ended.
 const promptBaselines = new WeakMap<object, PromptBaseline>();
 
+export function antigravityPromptBaseline(check: object) {
+  return promptBaselines.get(check);
+}
+
 /** The same file as before the prompt, or one this prompt created, still unlinked. */
 const sameSessionLog = Effect.fnUntraced(function* ({
   root,
