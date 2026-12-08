@@ -21,6 +21,8 @@ Add a second Claude instance with **Add provider** in **Settings → Providers**
 
 Send `/compact` or set **Auto-compact after** on the instance. For threads over 200k tokens use **Settings → Providers → Advanced → Compact idle threads**. Choose **Keep** at send time for full history, or **Never** to disable idle and scheduled compaction. **Settings → Labs → Background compaction** can use tokens even for unused summaries. Set `"precomputeCompactionEnabled": false` in Claude settings to skip them.
 
+Every provider instance can override the idle compaction default. T3 Code uses the cache lifetime the provider reports, or learns one from your recent threads. Until it knows a lifetime, idle compaction leaves the thread alone.
+
 ## Skills and MCP sign-in
 
 Use `$` for skills from `<CLAUDE_CONFIG_DIR>/skills`, project `.claude/skills` or plugins. The config directory wins name conflicts. Send `disable-model-invocation` skills one per message. Claude expands only the last skill you mention.
