@@ -8502,5 +8502,7 @@
   "768b9a26068535b1": "Bearbeitete versionierte Dateien",
   "57b6da999c6ba69d": "Löscht nicht versionierte und ignorierte Dateien, einschließlich .env.",
   "5558452323257b22": "Sofort",
-  "69753ecd20aba656": [["count", "plural", { "one": ["Nach ", ["count"], " Tag"], "other": ["Nach ", ["count"], " Tagen"] }]]
+  "69753ecd20aba656": [["count", "plural", { "one": ["Nach ", ["count"], " Tag"], "other": ["Nach ", ["count"], " Tagen"] }]],
+  "73ba7f879c71f3f1": "Verwendet die Cache-Lebensdauer, die der Anbieter meldet, oder eine, die T3 Code aus deinen Threads lernt. Threads ohne beides bleiben unverändert.",
+  "3e44ce0eecbffab4": "Bei 100.000 bis 1.000.000 Tokens komprimieren. Leer lassen, um die Einstellung aus der Serverumgebung oder den Antigravity-Standard zu verwenden."
 }

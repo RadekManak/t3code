@@ -8102,5 +8102,7 @@
   "768b9a26068535b1": "Redigerade spårade filer",
   "57b6da999c6ba69d": "Tar bort ospårade och ignorerade filer, inklusive .env.",
   "5558452323257b22": "Direkt",
-  "69753ecd20aba656": [["count", "plural", { "one": ["Efter ", ["count"], " dag"], "other": ["Efter ", ["count"], " dagar"] }]]
+  "69753ecd20aba656": [["count", "plural", { "one": ["Efter ", ["count"], " dag"], "other": ["Efter ", ["count"], " dagar"] }]],
+  "73ba7f879c71f3f1": "Använder cachelivslängden som leverantören rapporterar, eller en som T3 Code lär sig från dina trådar. Trådar utan någon av dem lämnas orörda.",
+  "3e44ce0eecbffab4": "Komprimera vid 100 000 till 1 000 000 token. Lämna tomt för att använda servermiljöns inställning eller Antigravitys standardvärde."
 }

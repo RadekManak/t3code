@@ -7850,5 +7850,7 @@
   "768b9a26068535b1": "Edited tracked files",
   "57b6da999c6ba69d": "Deletes untracked and ignored files, including .env.",
   "5558452323257b22": "Right away",
-  "69753ecd20aba656": [["count", "plural", { "one": ["After ", ["count"], " day"], "other": ["After ", ["count"], " days"] }]]
+  "69753ecd20aba656": [["count", "plural", { "one": ["After ", ["count"], " day"], "other": ["After ", ["count"], " days"] }]],
+  "73ba7f879c71f3f1": "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.",
+  "3e44ce0eecbffab4": "Compact after 100,000 to 1,000,000 tokens. Leave empty to use the server environment override or Antigravity's default."
 }
