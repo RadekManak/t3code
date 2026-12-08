@@ -7,6 +7,8 @@ import type {
 import type { ThreadTokenUsageSnapshot } from "@t3tools/contracts/providerRuntime";
 import type { ServerProvider } from "@t3tools/contracts/server";
 import { resolveIdleCompaction, type ServerSettings } from "@t3tools/contracts/settings";
+import { threadPromptCacheDeadline } from "../fork/promptCache.ts";
+export { threadPromptCacheDeadline };
 import {
   CLAUDE_RESUME_COMPACTION_NEVER_ANSWER,
   COMPACTION_SUGGESTION_MIN_TOKENS,
@@ -281,13 +283,14 @@ export function resumeCompactionAvailableAtMs(input: {
   readonly usedTokens: number | null | undefined;
   readonly updatedAt: string | null | undefined;
   readonly promptCacheTtlMs?: number | undefined;
+  readonly cacheExpiresAt?: string | null | undefined;
 }): number | null {
-  if (
-    input.provider !== "claudeAgent" ||
-    (input.usedTokens ?? 0) < COMPACTION_SUGGESTION_MIN_TOKENS
-  ) {
-    return null;
+  if ((input.usedTokens ?? 0) < COMPACTION_SUGGESTION_MIN_TOKENS) return null;
+  if (input.cacheExpiresAt !== undefined) {
+    const expiresAt = Date.parse(input.cacheExpiresAt ?? "");
+    return Number.isFinite(expiresAt) ? expiresAt : null;
   }
+  if (input.provider !== "claudeAgent") return null;
 
   const updatedAt = Date.parse(input.updatedAt ?? "");
   if (!Number.isFinite(updatedAt)) return null;
@@ -299,6 +302,7 @@ export function shouldOfferResumeCompaction(input: {
   readonly usedTokens: number | null | undefined;
   readonly updatedAt: string | null | undefined;
   readonly promptCacheTtlMs?: number | undefined;
+  readonly cacheExpiresAt?: string | null | undefined;
   readonly now: string;
 }): boolean {
   const availableAt = resumeCompactionAvailableAtMs(input);
@@ -333,6 +337,7 @@ export function compactBeforeSendTokens(input: {
   >;
   readonly text: string;
   readonly threadIdle: boolean;
+  readonly providerCompaction?: boolean | undefined;
   readonly now: string;
 }): number | null {
   const { projection } = input;
@@ -389,6 +394,9 @@ export function compactBeforeSendTokens(input: {
       usedTokens: contextWindow.usedTokens,
       updatedAt: contextWindow.updatedAt,
       promptCacheTtlMs: liveUsage?.promptCacheTtlMs,
+      cacheExpiresAt: input.providerCompaction
+        ? (threadPromptCacheDeadline(projection.providerTurns, providerThread)?.expiresAt ?? null)
+        : undefined,
       now: input.now,
     })
     ? contextWindow.usedTokens
