@@ -1967,6 +1967,8 @@ const openSessionWithRunningCommand = Effect.fn("openSessionWithRunningCommand")
   steering?: { readonly agentVersion: string; readonly holdsFirstPrompt: boolean },
   options?: {
     readonly profileDirectory?: string;
+    readonly autoCompactWindow?: string;
+    readonly availableCommands?: string;
     readonly initialToolCalls?: ReadonlyArray<EffectAcpSchema.SessionUpdate>;
     readonly skipInitialReply?: boolean;
     readonly skipInitialUsage?: boolean;
@@ -2035,6 +2037,7 @@ const openSessionWithRunningCommand = Effect.fn("openSessionWithRunningCommand")
   const adapterOptions: AntigravityAdapterV2Options = {
     instanceId,
     selfInvocation,
+    autoCompactWindow: options?.autoCompactWindow,
     continuationRequests: { offer: (request) => Effect.sync(() => void offers.push(request)) },
     makeRuntime: (input) => {
       terminate = input.onTermination;
@@ -2047,6 +2050,9 @@ const openSessionWithRunningCommand = Effect.fn("openSessionWithRunningCommand")
           cwd: input.cwd,
           env: {
             T3_ACP_ANTIGRAVITY: "1",
+            ...(options?.availableCommands === undefined
+              ? {}
+              : { T3_ACP_AVAILABLE_COMMANDS: options.availableCommands }),
             ...(steering === undefined ? {} : { T3_ACP_AGENT_VERSION: steering.agentVersion }),
           },
         },
@@ -2316,6 +2322,94 @@ const openSessionWithRunningCommand = Effect.fn("openSessionWithRunningCommand")
         ) ?? Effect.die("the adapter must watch its runtime"),
     ),
   };
+});
+
+describe("AntigravityAdapterV2 compaction usage", () => {
+  it.effect(
+    "publishes the threshold and root session command support before the terminal event",
+    () =>
+      Effect.gen(function* () {
+        const { startTurn, throughTerminal } = yield* openSessionWithRunningCommand(
+          {},
+          undefined,
+          undefined,
+          { initialToolCalls: [], autoCompactWindow: "267000", availableCommands: "compact" },
+        );
+        yield* startTurn(1, false);
+        const events = yield* throughTerminal;
+        const snapshot = events.findLast((event) => event.type === "provider_thread.updated");
+        assert.equal(snapshot?.providerThread.contextUsage?.autoCompactThreshold, 267_000);
+        assert.deepEqual(snapshot?.providerThread.nativeMetadata?.antigravityCompaction, {
+          runId: RunId.make("run-antigravity-wake-1"),
+          advertised: true,
+          reportedUsage: true,
+        });
+      }).pipe(Effect.provide(layerSession)),
+  );
+
+  it.effect("rearms on any usage dip after the last successful compaction", () =>
+    Effect.gen(function* () {
+      const completed = {
+        sessionUpdate: "compaction_update",
+        compactionId: "native-compact",
+        status: "completed",
+      } as const;
+      const failed = {
+        ...completed,
+        compactionId: "failed-compact",
+        status: "failed",
+      } as const;
+      const usage = (used: number, size = 1_048_576) => ({
+        sessionUpdate: "usage_update" as const,
+        used,
+        size,
+      });
+      const { send, startTurn, throughTerminal } = yield* openSessionWithRunningCommand(
+        {},
+        undefined,
+        undefined,
+        {
+          initialToolCalls: [usage(100_000), completed],
+          skipInitialUsage: true,
+          autoCompactWindow: "267000",
+          availableCommands: "compact",
+          onSteerPrompt: ({ attempt, send }) =>
+            Effect.gen(function* () {
+              if (attempt === 1) yield* send(failed);
+              if (attempt === 2) yield* send(usage(240_000));
+              if (attempt === 3) {
+                yield* send({ ...completed, compactionId: "next-compact" });
+                yield* send(usage(290_000, 250_000));
+              } else {
+                yield* send(usage(300_000));
+              }
+              return { stopReason: "end_turn" as const };
+            }),
+        },
+      );
+      const snapshotAfter = (ordinal: number) =>
+        Effect.gen(function* () {
+          yield* startTurn(ordinal, false);
+          const events = yield* throughTerminal;
+          return events.findLast((event) => event.type === "provider_thread.updated")
+            ?.providerThread;
+        });
+      const first = yield* snapshotAfter(1);
+      const state = first?.nativeMetadata?.antigravityCompaction;
+      assert.equal(state?.minimumSinceCompaction, null, "pre-compaction usage cannot rearm");
+      assert.equal(state?.reportedUsage, false);
+
+      yield* send(usage(285_000));
+      const second = yield* snapshotAfter(2);
+      assert.equal(second?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 285_000);
+      const third = yield* snapshotAfter(3);
+      assert.equal(third?.contextUsage?.usedTokens, 300_000);
+      assert.equal(third?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 240_000);
+      const fourth = yield* snapshotAfter(4);
+      assert.equal(fourth?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 290_000);
+      assert.isUndefined(fourth?.contextUsage?.autoCompactThreshold);
+    }).pipe(Effect.provide(layerSession)),
+  );
 });
 
 describe("AntigravityAdapterV2 work after the prompt ends", () => {

@@ -22925,5 +22925,19 @@
   "cae9a2562d292fb2": "Tas bort när du loggar ut från T3 Connect eller byter konto.",
   "d26940b4c84bc412": "Det gick inte att parkoppla direkt",
   "cf60d69dc03bf548": "Den här rutten ändrades eller togs bort under parkopplingen.",
-  "7fb949a3145125c8": "Parkopplar…"
+  "7fb949a3145125c8": "Parkopplar…",
+  "73ba7f879c71f3f1": "Använder cachelivslängden som leverantören rapporterar, eller en som T3 Code lär sig från dina trådar. Trådar utan någon av dem lämnas orörda.",
+  "3e44ce0eecbffab4": "Komprimera vid 100 000 till 1 000 000 token. Lämna tomt för att använda servermiljöns inställning eller Antigravitys standardvärde.",
+  "af0d1dc134c4dc04": "Visa status för promptcache",
+  "f5c70b1eff7dc1e4": ["Cachen gick ut ", ["time"]],
+  "2ce4c04f99cb001e": ["Cachen är aktiv till ", ["time"]],
+  "06f6732c50af1de4": ["inlärt från ", ["count"], " återkomster"],
+  "5a6b5f5deeb38884": ["Cachen går ut ", ["time"]],
+  "793c4122c835b2ae": "Av",
+  "8b33b813df2db7b6": "Vid hovring",
+  "2166043a58759f7e": "Innan den går ut",
+  "a33b7ce130c2a55d": "Komprimerades automatiskt vid kontextgränsen",
+  "03cd94573611a4bd": ["Komprimerades automatiskt vid ", ["tokens"], " token"],
+  "b91f3fde78b7b738": "Komprimerar vid kontextgränsen …",
+  "96d6f66f3359c5f3": "Visar när en tråds promptcache går ut: i kontextfönstrets verktygstips, eller i meddelanderutan under de sista 10 minuterna."
 }

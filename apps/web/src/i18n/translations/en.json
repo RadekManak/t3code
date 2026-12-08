@@ -22790,5 +22790,19 @@
   "cae9a2562d292fb2": "Removed when you sign out of T3 Connect or switch accounts.",
   "d26940b4c84bc412": "Could not pair directly",
   "cf60d69dc03bf548": "This route changed or was removed while pairing.",
-  "7fb949a3145125c8": "Pairing…"
+  "7fb949a3145125c8": "Pairing…",
+  "73ba7f879c71f3f1": "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.",
+  "3e44ce0eecbffab4": "Compact after 100,000 to 1,000,000 tokens. Leave empty to use the server environment override or Antigravity's default.",
+  "af0d1dc134c4dc04": "Show prompt cache status",
+  "f5c70b1eff7dc1e4": ["Cache expired at ", ["time"]],
+  "2ce4c04f99cb001e": ["Cache warm until ", ["time"]],
+  "06f6732c50af1de4": ["learned from ", ["count"], " returns"],
+  "5a6b5f5deeb38884": ["Cache expires at ", ["time"]],
+  "793c4122c835b2ae": "Off",
+  "8b33b813df2db7b6": "On hover",
+  "2166043a58759f7e": "Before it expires",
+  "a33b7ce130c2a55d": "Auto-compacted at the context limit",
+  "03cd94573611a4bd": ["Auto-compacted at ", ["tokens"], " tokens"],
+  "b91f3fde78b7b738": "Compacting at the context limit…",
+  "96d6f66f3359c5f3": "Show when a thread's prompt cache expires: in the context window tooltip, or in the message box during its last 10 minutes."
 }
