@@ -1189,6 +1189,7 @@ export const AntigravityDriver: ProviderDriver<
     );
     const orchestrationAdapter = yield* makeLazyProviderAdapter({
       instanceId,
+<<<<<<< efe260fd341ddfacfd45233b73b43d53d98644df
       driver: DRIVER,
       checksVersionAtHandshake: true,
       getCapabilities: () =>
@@ -1256,6 +1257,24 @@ export const AntigravityDriver: ProviderDriver<
                 mcpServers: [],
               }),
           }),
+||||||| 90e1f27d7ffc96e152562d6eeea9dd2fafa2719c
+      selfInvocation,
+      makeRuntime,
+      withProcess: authFlow.withProcess,
+      defaultModel,
+      supportsNativeGoals: provider.snapshot.getSnapshot.pipe(
+        Effect.map(
+          (snapshot) => snapshot.slashCommands?.some((command) => command.name === "goal") === true,
+=======
+      autoCompactWindow: settings.autoCompactWindow,
+      selfInvocation,
+      makeRuntime,
+      withProcess: authFlow.withProcess,
+      defaultModel,
+      supportsNativeGoals: provider.snapshot.getSnapshot.pipe(
+        Effect.map(
+          (snapshot) => snapshot.slashCommands?.some((command) => command.name === "goal") === true,
+>>>>>>> d1c53d83cc0c341d66cd0fe788e5b1e07b0c2ac2
         ),
       ),
     });
