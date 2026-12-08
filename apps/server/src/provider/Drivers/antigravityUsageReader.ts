@@ -230,6 +230,8 @@ interface Metadata {
   model: string;
   modelId: number;
   timestampMs: number | null;
+  startedAtMs?: number | null;
+  endedAtMs?: number | null;
   usages: Fields[];
 }
 
@@ -259,6 +261,12 @@ function metadata(bytes: Uint8Array, step: boolean): Metadata {
       ? (timestamp(nested(data, 8, TIMESTAMP_FIELDS)) ??
         timestamp(nested(data, 1, TIMESTAMP_FIELDS)))
       : timestamp(nested(nested(data, 9, TIME_WRAPPER_FIELDS), 4, TIMESTAMP_FIELDS)),
+    ...(step
+      ? {
+          startedAtMs: timestamp(nested(data, 1, TIMESTAMP_FIELDS)),
+          endedAtMs: timestamp(nested(data, 8, TIMESTAMP_FIELDS)),
+        }
+      : {}),
     usages,
   };
 }
@@ -274,6 +282,7 @@ export interface UsageCandidate {
   modelQuality: number;
   keys: readonly string[];
   timestampQuality: number;
+  requestWindow?: { readonly startedAtMs: number; readonly endedAtMs: number };
 }
 
 class AntigravityDatabaseDecodeError extends Schema.TaggedError<AntigravityDatabaseDecodeError>()(
@@ -302,10 +311,11 @@ const metadataScan = (table: "gen_metadata" | "steps", column: "data" | "metadat
     END AS data
   FROM ${table} ORDER BY rowid`;
 
-const readDatabase = Effect.fn("readDatabase")(function* (
+export const readDatabase = Effect.fn("readDatabase")(function* (
   path: string,
   sessionId: string,
   fallbackTimestamp: number,
+  stepsAfter?: number,
 ) {
   const decode = <A>(evaluate: () => A) =>
     Effect.try({
@@ -347,6 +357,7 @@ const readDatabase = Effect.fn("readDatabase")(function* (
           batchRows: number,
           step: boolean,
         ) {
+<<<<<<< upstream v0.1.18-nightly.20261220.6546 (4c66f86f102f) with the carries before b02d0284178c
           return yield* Effect.acquireUseRelease(
             decode(() => db.prepare(metadataScan(table, column)).iterate()),
             (rows) =>
@@ -392,6 +403,44 @@ const readDatabase = Effect.fn("readDatabase")(function* (
                     );
                   });
                   yield* Effect.yieldNow;
+||||||| parent of b02d0284178c
+          const statement = yield* decode(() => db.prepare(query));
+          const entries: Array<{ idx: number; entry: Metadata }> = [];
+          let after = -Infinity;
+          while (true) {
+            const page = yield* decode(() => {
+              const rows = statement.all(after, pageRows);
+              let lastRowId = after;
+              for (const row of rows) {
+                const rowId = row["row_id"];
+                if (typeof rowId === "number") lastRowId = rowId;
+                // Filter outside SQL to bound scans to one page, including rows without metadata.
+                const data = row["data"];
+                if (step && data === null) continue;
+                const idx = row["idx"];
+                if (typeof idx !== "number") {
+                  throw new Error("Invalid Antigravity metadata idx");
+=======
+          const statement = yield* decode(() => db.prepare(query));
+          const entries: Array<{ idx: number; entry: Metadata }> = [];
+          let after = -Infinity;
+          while (true) {
+            const page = yield* decode(() => {
+              const rows =
+                stepsAfter === undefined
+                  ? statement.all(after, pageRows)
+                  : statement.all(after, stepsAfter, pageRows);
+              let lastRowId = after;
+              for (const row of rows) {
+                const rowId = row["row_id"];
+                if (typeof rowId === "number") lastRowId = rowId;
+                // Filter outside SQL to bound scans to one page, including rows without metadata.
+                const data = row["data"];
+                if (step && data === null) continue;
+                const idx = row["idx"];
+                if (typeof idx !== "number") {
+                  throw new Error("Invalid Antigravity metadata idx");
+>>>>>>> b02d0284178c fork: compact every provider at its threshold and before its cache expires
                 }
                 return entries.sort((a, b) => a.idx - b.idx);
               }),
@@ -403,11 +452,40 @@ const readDatabase = Effect.fn("readDatabase")(function* (
               }),
           );
         });
+<<<<<<< upstream v0.1.18-nightly.20261220.6546 (4c66f86f102f) with the carries before b02d0284178c
         const generations = tables.has("gen_metadata")
           ? yield* readMetadata("gen_metadata", "data", GENERATION_BATCH_ROWS, false)
           : [];
+||||||| parent of b02d0284178c
+        const generations = tables.has("gen_metadata")
+          ? yield* readMetadata(
+              "SELECT rowid AS row_id, idx, data FROM gen_metadata WHERE rowid > ? ORDER BY rowid LIMIT ?",
+              GENERATION_PAGE_ROWS,
+              false,
+            )
+          : [];
+=======
+        const generations =
+          stepsAfter === undefined && tables.has("gen_metadata")
+            ? yield* readMetadata(
+                "SELECT rowid AS row_id, idx, data FROM gen_metadata WHERE rowid > ? ORDER BY rowid LIMIT ?",
+                GENERATION_PAGE_ROWS,
+                false,
+              )
+            : [];
+        // Steps name their model only by id; the newest generation maps it to a name.
+        const latestGeneration =
+          stepsAfter !== undefined && tables.has("gen_metadata")
+            ? yield* decode(() =>
+                db
+                  .prepare("SELECT data FROM gen_metadata ORDER BY rowid DESC LIMIT 1")
+                  .all()
+                  .map((row) => ({ entry: metadata(blob(row["data"]), false) })),
+              )
+            : [];
+>>>>>>> b02d0284178c fork: compact every provider at its threshold and before its cache expires
         let trajectoryTimestamp: number | null = null;
-        if (tables.has("trajectory_metadata_blob")) {
+        if (stepsAfter === undefined && tables.has("trajectory_metadata_blob")) {
           const rows = yield* decode(() =>
             db.prepare("SELECT data FROM trajectory_metadata_blob").all(),
           );
@@ -423,11 +501,27 @@ const readDatabase = Effect.fn("readDatabase")(function* (
           }
         }
         const steps = tables.has("steps")
+<<<<<<< upstream v0.1.18-nightly.20261220.6546 (4c66f86f102f) with the carries before b02d0284178c
           ? yield* readMetadata("steps", "metadata", STEP_BATCH_ROWS, true)
+||||||| parent of b02d0284178c
+          ? yield* readMetadata(
+              "SELECT rowid AS row_id, idx, metadata AS data FROM steps WHERE rowid > ? ORDER BY rowid LIMIT ?",
+              STEP_PAGE_ROWS,
+              true,
+            )
+=======
+          ? yield* readMetadata(
+              stepsAfter === undefined
+                ? "SELECT rowid AS row_id, idx, metadata AS data FROM steps WHERE rowid > ? ORDER BY rowid LIMIT ?"
+                : "SELECT rowid AS row_id, idx, metadata AS data FROM steps WHERE rowid > ? AND idx > ? ORDER BY rowid LIMIT ?",
+              STEP_PAGE_ROWS,
+              true,
+            )
+>>>>>>> b02d0284178c fork: compact every provider at its threshold and before its cache expires
           : [];
         return yield* decode(() => {
           const models = new Map<number, string | null>();
-          for (const { entry } of [...generations, ...steps]) {
+          for (const { entry } of [...generations, ...latestGeneration, ...steps]) {
             if (entry.modelId > 0 && isConcreteModel(entry.model))
               rememberModel(models, entry.modelId, entry.model);
           }
@@ -516,6 +610,11 @@ function usageCandidates(
           modelQuality: isConcreteModel(model) ? 4 : model ? 1 : 0,
           keys,
           timestampQuality: entry.timestampMs !== null ? 2 : trajectoryTimestamp !== null ? 1 : 0,
+          ...(entry.startedAtMs != null &&
+          entry.endedAtMs != null &&
+          entry.endedAtMs >= entry.startedAtMs
+            ? { requestWindow: { startedAtMs: entry.startedAtMs, endedAtMs: entry.endedAtMs } }
+            : {}),
         });
       }
     }
