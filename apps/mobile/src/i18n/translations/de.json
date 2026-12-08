@@ -8804,5 +8804,7 @@
   "57dc123a383c3d0f": [["count"], " in Arbeit"],
   "2489aef3d8315cca": "Zeigt die Anfrage im Chat des Captains",
   "883a983b7d95bde8": "Führt diesen Thread",
-  "62231e7cc643ba4d": "Normalen Thread starten"
+  "62231e7cc643ba4d": "Normalen Thread starten",
+  "73ba7f879c71f3f1": "Verwendet die Cache-Lebensdauer, die der Anbieter meldet, oder eine, die T3 Code aus deinen Threads lernt. Threads ohne beides bleiben unverändert.",
+  "3e44ce0eecbffab4": "Bei 100.000 bis 1.000.000 Tokens komprimieren. Leer lassen, um die Einstellung aus der Serverumgebung oder den Antigravity-Standard zu verwenden."
 }
