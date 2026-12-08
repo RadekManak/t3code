@@ -8409,5 +8409,7 @@
   "8df2dbefb38f01e9": "Inställningen sparades inte",
   "80d6f348b2263cd0": "Inställningen sparades i vissa miljöer",
   "1c87438d92076772": ["Kunde inte spara på ", ["label"], ": ", ["message"]],
-  "e75521c17d51ef09": ["Sparat på ", ["environments"], "."]
+  "e75521c17d51ef09": ["Sparat på ", ["environments"], "."],
+  "73ba7f879c71f3f1": "Använder cachelivslängden som leverantören rapporterar, eller en som T3 Code lär sig från dina trådar. Trådar utan någon av dem lämnas orörda.",
+  "3e44ce0eecbffab4": "Komprimera vid 100 000 till 1 000 000 token. Lämna tomt för att använda servermiljöns inställning eller Antigravitys standardvärde."
 }

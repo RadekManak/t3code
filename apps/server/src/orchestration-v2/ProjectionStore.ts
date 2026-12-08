@@ -1,4 +1,5 @@
 import * as ProgressBuffer from "./ProgressBuffer.ts";
+import { withCacheDeadline } from "../fork/compaction/storedCacheLifetime.ts";
 import type { ProjectThreadAwarenessV2Input } from "@t3tools/shared/agentAwareness";
 import {
   type PlanId,
@@ -952,6 +953,10 @@ export interface OlderSettledThreadsListing {
 }
 
 export interface ProjectionStoreV2Shape {
+  readonly withCacheDeadline: (
+    instanceId: ProviderInstanceId,
+    turn: OrchestrationV2ProviderTurn,
+  ) => Effect.Effect<OrchestrationV2ProviderTurn, ProjectionStoreV2Error>;
   readonly searchThreadStream: (
     input: OrchestrationV2SearchThreadInput,
   ) => Stream.Stream<OrchestrationV2SearchThreadResult, ProjectionStoreV2Error>;
@@ -16475,6 +16480,9 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         return writes;
       }),
       applyStoredEvents,
+      withCacheDeadline: readOnReader((instanceId, turn) =>
+        withCacheDeadline(sql, instanceId, turn),
+      ),
       getAgentAwarenessSnapshot: shellRead(getAgentAwarenessSnapshot),
       getShellSnapshot: shellRead(getShellSnapshot),
       getLiveSessionCwds: independent(getLiveSessionCwds),
