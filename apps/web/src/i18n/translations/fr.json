@@ -23459,5 +23459,19 @@
         "other": [["shown"], " fils avec une pull request"]
       }
     ]
-  ]
+  ],
+  "73ba7f879c71f3f1": "Utilise la durée de cache indiquée par le fournisseur, ou une durée que T3 Code apprend de vos fils. Les fils sans l'une ni l'autre restent inchangés.",
+  "3e44ce0eecbffab4": "Compacter entre 100 000 et 1 000 000 de jetons. Laissez vide pour utiliser le réglage de l’environnement du serveur ou la valeur par défaut d’Antigravity.",
+  "af0d1dc134c4dc04": "Afficher l'état du cache de prompt",
+  "f5c70b1eff7dc1e4": ["Cache expiré à ", ["time"]],
+  "2ce4c04f99cb001e": ["Cache actif jusqu'à ", ["time"]],
+  "06f6732c50af1de4": ["appris de ", ["count"], " retours"],
+  "5a6b5f5deeb38884": ["Le cache expire à ", ["time"]],
+  "793c4122c835b2ae": "Désactivé",
+  "8b33b813df2db7b6": "Au survol",
+  "2166043a58759f7e": "Avant expiration",
+  "a33b7ce130c2a55d": "Compacté automatiquement à la limite du contexte",
+  "03cd94573611a4bd": ["Compacté automatiquement à ", ["tokens"], " jetons"],
+  "b91f3fde78b7b738": "Compactage à la limite du contexte…",
+  "96d6f66f3359c5f3": "Indique quand le cache de prompt d'un fil expire : dans l'infobulle de la fenêtre de contexte, ou dans la zone de message pendant ses 10 dernières minutes."
 }
