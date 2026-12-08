@@ -1,3 +1,7 @@
+import {
+  PromptCacheStatus,
+  type PromptCacheDeadline,
+} from "../../fork/compaction/PromptCacheStatus";
 import { copySnapshot } from "./copySnapshot";
 import { composerRequiresModifier } from "@t3tools/client-runtime/composer-shortcut-context";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
@@ -549,6 +553,7 @@ export interface ChatComposerProps {
   /** The Scroll to end button is showing just above the composer, where the level pill floats. */
   scrollToEndShown?: boolean;
   resumeCompactionTokens: number | null;
+  promptCacheDeadline?: PromptCacheDeadline;
   keepFullHistory: boolean;
   onToggleKeepFullHistory: () => void;
   onUsageLimitsCommand?: (() => void) | undefined;
@@ -5505,6 +5510,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       : gt`Secure all (${{ count: keys.length }})`}
                   </Button>
                 ) : null}
+                <PromptCacheStatus deadline={props.promptCacheDeadline} mode="beforeExpiry" />
                 <div
                   data-chat-composer-actions="right"
                   data-chat-composer-transition-actions="true"
