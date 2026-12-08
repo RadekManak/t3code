@@ -1,8 +1,32 @@
+<<<<<<< upstream v0.1.18-nightly.20261224.6746 (75f4e27f75b6) with the carries before e6d07b9f55ea
 import { ANTIGRAVITY_DEFAULT_MODEL } from "@t3tools/contracts/model";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ProviderSetupError } from "@t3tools/contracts/providerSetup";
 import type { ServerProviderModel } from "@t3tools/contracts/server";
+||||||| parent of e6d07b9f55ea
+import {
+  ANTIGRAVITY_DEFAULT_MODEL,
+  ProviderDriverKind,
+  ProviderInstanceId,
+  type ModelSelection,
+  type ProviderSetupError,
+  type ServerProviderModel,
+} from "@t3tools/contracts";
+=======
+import { readAntigravityTurnCacheUsage } from "../../fork/compaction/antigravityCacheUsage.ts";
+import { antigravityCompactionMetadata } from "../../fork/compaction/antigravityCompactionState.ts";
+import { antigravityCompactThreshold } from "../../fork/compaction/providerCompactionPolicy.ts";
+import {
+  ANTIGRAVITY_DEFAULT_MODEL,
+  type AntigravitySettings,
+  ProviderDriverKind,
+  ProviderInstanceId,
+  type ModelSelection,
+  type ProviderSetupError,
+  type ServerProviderModel,
+} from "@t3tools/contracts";
+>>>>>>> e6d07b9f55ea fork: compact every provider at its threshold and before its cache expires
 import type { SelfInvocation } from "@t3tools/shared/nodeRuntime";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Deferred from "effect/Deferred";
@@ -125,7 +149,12 @@ function subagentModelSelection(
 export interface AntigravityAdapterOptions {
   readonly instanceId: ProviderInstanceId;
   readonly selfInvocation: SelfInvocation;
+<<<<<<< upstream v0.1.18-nightly.20261224.6746 (75f4e27f75b6) with the carries before e6d07b9f55ea
   readonly environment?: NodeJS.ProcessEnv;
+||||||| parent of e6d07b9f55ea
+=======
+  readonly autoCompactWindow?: AntigravitySettings["autoCompactWindow"];
+>>>>>>> e6d07b9f55ea fork: compact every provider at its threshold and before its cache expires
   readonly makeRuntime: (
     input: AntigravityAdapterRuntimeInput,
   ) => Effect.Effect<
@@ -489,6 +518,18 @@ export function makeAntigravityAcpAdapterFlavor(
     extractSubagentUpdate: extractAntigravitySubagentUpdate,
     supportsImagePrompts: true,
     compactViaAdvertisedCommand: true,
+    updateNativeMetadata: antigravityCompactionMetadata,
+    readTurnCacheUsage: (input) => readAntigravityTurnCacheUsage(options.instanceId, input),
+    decorateContextUsage: (usage) => {
+      const autoCompactThreshold = antigravityCompactThreshold(
+        options.autoCompactWindow,
+        usage.maxTokens,
+      );
+      return autoCompactThreshold !== undefined &&
+        (usage.maxTokens == null || autoCompactThreshold < usage.maxTokens)
+        ? { ...usage, autoCompactThreshold }
+        : usage;
+    },
     requiresSignIn: isAntigravitySignInRequiredError,
     promptFailure: antigravityPromptFailure,
     checksVersionAtHandshake: true,

@@ -1,4 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
+<<<<<<< upstream v0.1.18-nightly.20261224.6746 (75f4e27f75b6) with the carries before e6d07b9f55ea
 import { AuthProvidersManageScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
@@ -7,6 +8,29 @@ import type {
   UsageLimitSourceSnapshots,
 } from "@t3tools/contracts/providerUsageLimits";
 import type { ServerProvider } from "@t3tools/contracts/server";
+||||||| parent of e6d07b9f55ea
+import {
+  AuthProvidersManageScope,
+  type EnvironmentId,
+  type ProviderInstanceId,
+  type ServerProvider,
+  type ServerProviderUsageWindow,
+  type UsageLimitSourceSnapshots,
+} from "@t3tools/contracts";
+=======
+import {
+  PromptCacheStatus,
+  type PromptCacheDeadline,
+} from "../../fork/compaction/PromptCacheStatus";
+import {
+  AuthProvidersManageScope,
+  type EnvironmentId,
+  type ProviderInstanceId,
+  type ServerProvider,
+  type ServerProviderUsageWindow,
+  type UsageLimitSourceSnapshots,
+} from "@t3tools/contracts";
+>>>>>>> e6d07b9f55ea fork: compact every provider at its threshold and before its cache expires
 import {
   type LimitPace,
   type LimitPoolMember,
@@ -72,6 +96,7 @@ export interface ThreadDetailsUsageInput {
   readonly model: string | null;
   readonly sources: UsageLimitSourceSnapshots;
   readonly contextWindow: ContextWindowSnapshot | null;
+  readonly promptCacheDeadline?: PromptCacheDeadline;
 }
 
 export type UsageTone = "error" | "warning" | null;
@@ -346,7 +371,13 @@ function UsageAccessRow({
 }
 
 /** The thread's context window. The bar fills as context is used; the tick marks auto-compaction. */
-export function ThreadDetailsContext({ usage }: { readonly usage: ContextWindowSnapshot }) {
+export function ThreadDetailsContext({
+  usage,
+  promptCacheDeadline,
+}: {
+  readonly usage: ContextWindowSnapshot;
+  readonly promptCacheDeadline?: PromptCacheDeadline;
+}) {
   const maxTokens = usage.maxTokens != null && usage.maxTokens > 0 ? usage.maxTokens : null;
   const used =
     maxTokens !== null && usage.usedPercentage !== null
@@ -411,6 +442,7 @@ export function ThreadDetailsContext({ usage }: { readonly usage: ContextWindowS
                   {formatContextWindowCompactionMessage(threshold, m, locale)}
                 </span>
               ) : null}
+              <PromptCacheStatus deadline={promptCacheDeadline} mode="onHover" />
             </>
           }
         />
