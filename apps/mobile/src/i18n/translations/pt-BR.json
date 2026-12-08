@@ -8606,5 +8606,7 @@
   "57dc123a383c3d0f": [["count"], " em andamento"],
   "2489aef3d8315cca": "Mostra a solicitação no chat do capitão",
   "883a983b7d95bde8": "Conduz esta thread",
-  "62231e7cc643ba4d": "Iniciar uma thread comum"
+  "62231e7cc643ba4d": "Iniciar uma thread comum",
+  "73ba7f879c71f3f1": "Usa a duração de cache informada pelo provedor ou uma que o T3 Code aprende com suas conversas. Conversas sem nenhuma das duas ficam como estão.",
+  "3e44ce0eecbffab4": "Compacta ao atingir entre 100.000 e 1.000.000 de tokens. Deixe em branco para usar o valor do ambiente do servidor ou o padrão do Antigravity."
 }
