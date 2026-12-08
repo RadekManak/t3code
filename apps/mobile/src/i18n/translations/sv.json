@@ -8180,5 +8180,7 @@
   "57cdf8a072906efa": ["Blandat · kunde inte kontrollera ", ["environment"]],
   "b6a3887f9f88accc": ["Blandat · ansluten på ", ["count"], " av ", ["total"]],
   "48f84d1e9a268072": ["Blandat · inloggad på ", ["count"], " av ", ["total"]],
-  "e093287cf174e3bb": "Ingen behörighet att ändra"
+  "e093287cf174e3bb": "Ingen behörighet att ändra",
+  "73ba7f879c71f3f1": "Använder cachelivslängden som leverantören rapporterar, eller en som T3 Code lär sig från dina trådar. Trådar utan någon av dem lämnas orörda.",
+  "3e44ce0eecbffab4": "Komprimera vid 100 000 till 1 000 000 token. Lämna tomt för att använda servermiljöns inställning eller Antigravitys standardvärde."
 }

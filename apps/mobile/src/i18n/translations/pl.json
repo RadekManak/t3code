@@ -9060,5 +9060,7 @@
   "57cdf8a072906efa": ["Różnie · nie sprawdzono ", ["environment"]],
   "b6a3887f9f88accc": ["Różnie · połączono na ", ["count"], " z ", ["total"]],
   "48f84d1e9a268072": ["Różnie · zalogowano na ", ["count"], " z ", ["total"]],
-  "e093287cf174e3bb": "Brak uprawnień do zmiany"
+  "e093287cf174e3bb": "Brak uprawnień do zmiany",
+  "73ba7f879c71f3f1": "Używa czasu życia pamięci podręcznej zgłaszanego przez dostawcę lub wyuczonego przez T3 Code z Twoich wątków. Wątki bez żadnego z nich pozostają bez zmian.",
+  "3e44ce0eecbffab4": "Kompaktuj po osiągnięciu od 100 000 do 1 000 000 tokenów. Pozostaw puste, aby użyć wartości ze środowiska serwera lub domyślnej wartości Antigravity."
 }
