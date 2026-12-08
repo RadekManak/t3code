@@ -23,7 +23,7 @@ type Thread = NonNullable<
 
 interface CompactionInputs {
   readonly selection: ModelSelection | null;
-  readonly config: Pick<ServerConfig, "providers" | "settings"> | null;
+  readonly config: Pick<ServerConfig, "providers" | "settings" | "environment"> | null;
   /** No run, queued message or compaction is under way. */
   readonly idle: boolean;
 }
@@ -41,6 +41,7 @@ function tokensFor(
     selection: inputs.selection,
     providers: inputs.config.providers,
     settings: inputs.config.settings,
+    providerCompaction: inputs.config.environment.capabilities.providerCompaction,
     text,
     threadIdle: inputs.idle,
     now,

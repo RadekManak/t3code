@@ -489,6 +489,7 @@ export function useThreadComposerState(input: {
           selection,
           providers: serverConfig.providers,
           settings: serverConfig.settings,
+          providerCompaction: serverConfig.environment.capabilities.providerCompaction,
           text,
           threadIdle:
             !activeThreadBusy &&
