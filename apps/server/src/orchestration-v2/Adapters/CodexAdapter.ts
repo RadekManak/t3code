@@ -1566,6 +1566,10 @@ function failureResetAt(
 }
 
 interface ActiveCodexTurnContext extends CodexSteerState {
+  firstCacheRequest?: NonNullable<
+    import("@t3tools/contracts/orchestrationV2").OrchestrationV2ProviderTurnTokenUsage["firstCacheRequest"]
+  >;
+  latestCacheUsage?: ReturnType<typeof codexProviderTurnTokenUsage>;
   promptPending?: boolean;
   modelOutputSinceLateInterrupt?: true;
   hookStopReason?: string;
@@ -6516,6 +6520,19 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               DateTime.formatIso(yield* DateTime.now),
             );
             context.latestContextUsage = tokenUsage;
+            if (tokenUsage.inputTokens > 0) {
+              context.firstCacheRequest ??= {
+                startedAt: DateTime.formatIso(context.startedAt),
+                inputTokens: tokenUsage.inputTokens,
+                cacheReadTokens: tokenUsage.cachedInputTokens,
+                model:
+                  reroutedTurnModels.get(payload.turnId) ??
+                  subagentSelections.get(payload.threadId)?.model ??
+                  context.input.modelSelection.model,
+                route: context.providerThread.providerInstanceId,
+              };
+              context.latestCacheUsage = tokenUsage;
+            }
             yield* emitProviderEvent({
               type: "provider_turn.updated",
               driver: CODEX_PROVIDER,
@@ -8711,6 +8728,17 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 startedAt: input.context.startedAt,
                 completedAt: input.completedAt,
                 ...(input.promptDropped === true ? { promptDropped: true } : {}),
+                ...(input.context.latestCacheUsage === undefined
+                  ? {}
+                  : {
+                      tokenUsage: {
+                        ...input.context.latestCacheUsage,
+                        ...(input.context.firstCacheRequest === undefined
+                          ? {}
+                          : { firstCacheRequest: input.context.firstCacheRequest }),
+                        lastCacheRequestEndedAt: input.context.latestCacheUsage.updatedAt,
+                      },
+                    }),
                 turnTokenUsage: completeCodexTurnTokenUsage(
                   usageStateForThread(
                     input.context.providerThread.nativeThreadRef?.nativeId ??
