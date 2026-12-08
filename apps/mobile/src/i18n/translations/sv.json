@@ -8267,5 +8267,7 @@
   "9ccddfede1724878": "blanksteg",
   "e3b04ad131fd5924": "fäll ihop filer",
   "427c3fd406560dff": "färgblind",
-  "3e97b85dbe7cd3ff": "granskning"
+  "3e97b85dbe7cd3ff": "granskning",
+  "73ba7f879c71f3f1": "Använder cachelivslängden som leverantören rapporterar, eller en som T3 Code lär sig från dina trådar. Trådar utan någon av dem lämnas orörda.",
+  "3e44ce0eecbffab4": "Komprimera vid 100 000 till 1 000 000 token. Lämna tomt för att använda servermiljöns inställning eller Antigravitys standardvärde."
 }

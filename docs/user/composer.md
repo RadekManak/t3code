@@ -178,8 +178,16 @@ Type `:skill-name` to use the same skill picker as a text expander on web, deskt
 - `/fork` opens a new thread with the conversation through the last completed agent reply.
 - `/compact` reduces context usage when supported by the provider.
 - `/clear` starts a fresh provider session in the same thread (earlier messages and diffs stay visible above a **New session** divider).
+<<<<<<< upstream v0.1.19-nightly.20261230.7005 (1017fcf747f9) with the carries before 1b2e0c91208e
 - Codex picks up [MCP server changes](./tools.md#mcp-servers) from **Settings → Tools** on your next message once background work finishes. If a change to skills, plugins, or MCP servers hasn’t taken effect, run **Restart agent session** from the command palette.
 - Turn on **Settings → Appearance → Thread details → Context window** to view reported context usage. For automatic idle compaction on Claude, see [compact long conversations](./providers-claude.md#compact-long-conversations).
+||||||| parent of 1b2e0c91208e
+- After adding or changing skills, plugins, or MCP servers, run **Restart agent session** from the command palette so your next message picks up the new config.
+- Turn on **Settings → Appearance → Thread details → Context window** to view reported context usage. For automatic idle compaction on Claude, see [compact long conversations](./providers-claude.md#compact-long-conversations).
+=======
+- After adding or changing skills, plugins, or MCP servers, run **Restart agent session** from the command palette so your next message picks up the new config.
+- Turn on **Settings → Appearance → Thread details → Context window** to view reported context usage. **Settings → Chat → Show prompt cache status** can show the expiry time in the meter tooltip or in the composer during the last ten minutes. See [compact long conversations](./providers-claude.md#compact-long-conversations) for idle compaction settings.
+>>>>>>> 1b2e0c91208e fork: compact every provider at its threshold and before its cache expires
 
 ## Goals
 
