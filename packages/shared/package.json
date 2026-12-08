@@ -3,7 +3,12 @@
   "private": true,
   "type": "module",
   "exports": {
+<<<<<<< 312b3310463311a628101be82ca9634e514836e8
     "./directoryEntries": "./src/directoryEntries.ts",
+||||||| cc191a5484853603fa02364df5eb4389b67d6326
+=======
+    "./fork/compactionMessage": "./src/fork/compactionMessage.ts",
+>>>>>>> 7203cdad12a6fe1162ac99b8e02cde49bc98812b
     "./read-aloud": "./src/readAloud.ts",
     "./formatBytes": {
       "types": "./src/formatBytes.ts",
