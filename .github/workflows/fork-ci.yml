@@ -2,7 +2,7 @@ name: Fork CI
 
 # Builds every artifact a fork release ships, on GitHub-hosted runners, for each
 # PR into main. fork-release.yml publishes these exact artifacts once the PR
-# merges, so merging is the release gate.
+# merges, so merging is the release gate. A manual run on main releases main.
 on:
   pull_request:
     branches: [main]
