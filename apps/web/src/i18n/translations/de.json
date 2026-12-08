@@ -23377,5 +23377,19 @@
   "906ff163a619191c": "Stattdessen einen Kopplungscode verwenden",
   "fd57ce952a2aa416": "optional",
   "22061727f95c9104": "Gate-Skript",
-  "b751a2090c6d9411": "Läuft vor jedem geplanten Lauf. Der Agent startet nur, wenn es mit 0 endet."
+  "b751a2090c6d9411": "Läuft vor jedem geplanten Lauf. Der Agent startet nur, wenn es mit 0 endet.",
+  "73ba7f879c71f3f1": "Verwendet die Cache-Lebensdauer, die der Anbieter meldet, oder eine, die T3 Code aus deinen Threads lernt. Threads ohne beides bleiben unverändert.",
+  "3e44ce0eecbffab4": "Bei 100.000 bis 1.000.000 Tokens komprimieren. Leer lassen, um die Einstellung aus der Serverumgebung oder den Antigravity-Standard zu verwenden.",
+  "af0d1dc134c4dc04": "Prompt-Cache-Status anzeigen",
+  "f5c70b1eff7dc1e4": ["Cache abgelaufen um ", ["time"]],
+  "2ce4c04f99cb001e": ["Cache aktiv bis ", ["time"]],
+  "06f6732c50af1de4": ["gelernt aus ", ["count"], " Rückkehren"],
+  "5a6b5f5deeb38884": ["Cache läuft ab um ", ["time"]],
+  "793c4122c835b2ae": "Aus",
+  "8b33b813df2db7b6": "Beim Darüberfahren",
+  "2166043a58759f7e": "Vor dem Ablauf",
+  "a33b7ce130c2a55d": "Am Kontextlimit automatisch komprimiert",
+  "03cd94573611a4bd": ["Bei ", ["tokens"], " Tokens automatisch komprimiert"],
+  "b91f3fde78b7b738": "Kontext wird am Limit komprimiert …",
+  "96d6f66f3359c5f3": "Zeigt, wann der Prompt-Cache eines Threads abläuft: im Tooltip des Kontextfensters oder im Nachrichtenfeld während der letzten 10 Minuten."
 }

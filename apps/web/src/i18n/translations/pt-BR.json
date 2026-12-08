@@ -23315,5 +23315,19 @@
   "906ff163a619191c": "Usar um código de pareamento em vez disso",
   "fd57ce952a2aa416": "opcional",
   "22061727f95c9104": "Script de verificação",
-  "b751a2090c6d9411": "Executa antes de cada execução agendada. O agente só começa se o script terminar com 0."
+  "b751a2090c6d9411": "Executa antes de cada execução agendada. O agente só começa se o script terminar com 0.",
+  "73ba7f879c71f3f1": "Usa a duração de cache informada pelo provedor ou uma que o T3 Code aprende com suas conversas. Conversas sem nenhuma das duas ficam como estão.",
+  "3e44ce0eecbffab4": "Compacta ao atingir entre 100.000 e 1.000.000 de tokens. Deixe em branco para usar o valor do ambiente do servidor ou o padrão do Antigravity.",
+  "af0d1dc134c4dc04": "Mostrar status do cache de prompt",
+  "f5c70b1eff7dc1e4": ["Cache expirou às ", ["time"]],
+  "2ce4c04f99cb001e": ["Cache ativo até ", ["time"]],
+  "06f6732c50af1de4": ["aprendido de ", ["count"], " retornos"],
+  "5a6b5f5deeb38884": ["Cache expira às ", ["time"]],
+  "793c4122c835b2ae": "Desativado",
+  "8b33b813df2db7b6": "Ao passar o mouse",
+  "2166043a58759f7e": "Antes de expirar",
+  "a33b7ce130c2a55d": "Compactado automaticamente no limite de contexto",
+  "03cd94573611a4bd": ["Compactado automaticamente ao atingir ", ["tokens"], " tokens"],
+  "b91f3fde78b7b738": "Compactando no limite de contexto…",
+  "96d6f66f3359c5f3": "Mostra quando o cache de prompt de uma conversa expira: na dica da janela de contexto ou na caixa de mensagem durante os últimos 10 minutos."
 }

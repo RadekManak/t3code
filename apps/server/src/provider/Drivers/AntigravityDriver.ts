@@ -1172,6 +1172,7 @@ export const AntigravityDriver: ProviderDriver<
     );
     const orchestrationAdapter = yield* makeAntigravityAdapterV2({
       instanceId,
+      autoCompactWindow: settings.autoCompactWindow,
       selfInvocation,
       makeRuntime,
       withProcess: authFlow.withProcess,
