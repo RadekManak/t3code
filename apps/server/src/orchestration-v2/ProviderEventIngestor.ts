@@ -568,7 +568,14 @@ export const layer: Layer.Layer<
                 yield* makeDomainEvent(input, {
                   type: "provider-turn.updated",
                   ...(input.event.threadId === undefined ? {} : { threadId: input.event.threadId }),
-                  payload: input.event.providerTurn,
+                  payload:
+                    input.event.providerTurn.status === "completed" &&
+                    input.event.providerTurn.tokenUsage !== undefined
+                      ? yield* projections.withCacheDeadline(
+                          input.providerInstanceId,
+                          input.event.providerTurn,
+                        )
+                      : input.event.providerTurn,
                   nodeId: input.event.providerTurn.nodeId,
                 }),
               ];

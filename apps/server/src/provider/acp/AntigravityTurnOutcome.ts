@@ -303,7 +303,11 @@ interface PromptBaseline {
 }
 
 // Where each check's prompt started, so a prompt-steer can read the whole turn.
-const promptBaselines = new WeakMap<PromptOutcomeCheck, PromptBaseline>();
+const promptBaselines = new WeakMap<object, PromptBaseline>();
+
+export function antigravityPromptBaseline(check: object) {
+  return promptBaselines.get(check);
+}
 
 /**
  * Antigravity reports an upstream API failure as a chat message and `end_turn`. Its
