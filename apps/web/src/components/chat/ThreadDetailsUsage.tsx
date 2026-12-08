@@ -1,4 +1,8 @@
 import {
+  PromptCacheStatus,
+  type PromptCacheDeadline,
+} from "../../fork/compaction/PromptCacheStatus";
+import {
   AuthProvidersManageScope,
   type EnvironmentId,
   type ProviderInstanceId,
@@ -52,6 +56,7 @@ export interface ThreadDetailsUsageInput {
   readonly providers: readonly ServerProvider[];
   readonly sources: UsageLimitSourceSnapshots;
   readonly contextWindow: ContextWindowSnapshot | null;
+  readonly promptCacheDeadline?: PromptCacheDeadline;
 }
 
 export type UsageTone = "error" | "warning" | null;
@@ -182,7 +187,13 @@ function UsageAccessRow({
 }
 
 /** The thread's context window. The bar fills as context is used; the tick marks auto-compaction. */
-export function ThreadDetailsContext({ usage }: { readonly usage: ContextWindowSnapshot }) {
+export function ThreadDetailsContext({
+  usage,
+  promptCacheDeadline,
+}: {
+  readonly usage: ContextWindowSnapshot;
+  readonly promptCacheDeadline?: PromptCacheDeadline;
+}) {
   const maxTokens = usage.maxTokens != null && usage.maxTokens > 0 ? usage.maxTokens : null;
   const used =
     maxTokens !== null && usage.usedPercentage !== null
@@ -235,6 +246,7 @@ export function ThreadDetailsContext({ usage }: { readonly usage: ContextWindowS
                   {formatContextWindowCompactionMessage(threshold, m)}
                 </span>
               ) : null}
+              <PromptCacheStatus deadline={promptCacheDeadline} mode="onHover" />
             </>
           }
         />

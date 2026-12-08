@@ -6,6 +6,7 @@ import {
   isSecretReference,
   isSecretSetting,
   type EnvironmentId,
+  type ExecutionEnvironmentCapabilities,
   type ProviderSettingsFormAnnotation,
   type ProviderSettingsFormControl,
   type ProviderSettingsFormOption,
@@ -15,6 +16,8 @@ import {
 import { msg, T, useGT, useMessages, type Msg } from "gt-react";
 import { PlusIcon, XIcon } from "lucide-react";
 
+import { showProviderCompactionField } from "../../fork/compaction/providerCompactionFields";
+import { useEnvironment } from "../../state/environments";
 import { m, type MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
@@ -110,6 +113,12 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
   ["CLAUDE_CONFIG_DIR path", msg("CLAUDE_CONFIG_DIR path")],
   ["Auto-compact after", msg("Auto-compact after")],
   ["Compact idle threads", msg("Compact idle threads")],
+  [
+    "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.",
+    msg(
+      "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.",
+    ),
+  ],
   ["Sign-in method", msg("Sign-in method")],
   ["API key", msg("API key")],
   ["GCP project", msg("GCP project")],
@@ -154,6 +163,12 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
   [
     "Compact after 100,000 to 1,000,000 tokens. Leave empty to use Claude's default.",
     msg("Compact after 100,000 to 1,000,000 tokens. Leave empty to use Claude's default."),
+  ],
+  [
+    "Compact after 100,000 to 1,000,000 tokens. Leave empty to use the server environment override or Antigravity's default.",
+    msg(
+      "Compact after 100,000 to 1,000,000 tokens. Leave empty to use the server environment override or Antigravity's default.",
+    ),
   ],
   [
     "When to compact an idle thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Overrides the default in Providers > Advanced.",
@@ -283,6 +298,7 @@ export function deriveProviderSettingsFields(
   definition: SettingsFormDefinition,
   value?: unknown,
   resolve: MessageResolver = m,
+  capabilities?: Pick<ExecutionEnvironmentCapabilities, "providerCompaction">,
 ): ReadonlyArray<ProviderSettingsFieldModel> {
   const isLocalAcp =
     definition.driverKind === "acpRegistry" &&
@@ -304,7 +320,11 @@ export function deriveProviderSettingsFields(
     .flatMap(({ key }) => {
       const fieldSchema = definition.settingsSchema.fields[key]!;
       const formAnnotation = readProviderSettingsFormAnnotation(fieldSchema);
-      if (formAnnotation.hidden) return [];
+      if (
+        formAnnotation.hidden ||
+        !showProviderCompactionField(definition.driverKind, key, capabilities)
+      )
+        return [];
       const visibleWhen = formAnnotation.visibleWhen;
       const controller =
         visibleWhen === undefined ? undefined : definition.settingsSchema.fields[visibleWhen.field];
@@ -322,10 +342,14 @@ export function deriveProviderSettingsFields(
       ) {
         return [];
       }
-      if (isLocalAcp && key !== "source" && key !== "commandPath") return [];
+      if (isLocalAcp && key !== "source" && key !== "commandPath" && key !== "idleCompaction")
+        return [];
 
       const annotatedTitle = readFieldAnnotationString(fieldSchema, "title");
-      const annotatedDescription = readFieldAnnotationString(fieldSchema, "description");
+      const annotatedDescription =
+        key === "idleCompaction" && capabilities?.providerCompaction === true
+          ? "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone."
+          : readFieldAnnotationString(fieldSchema, "description");
       return [
         {
           key,
@@ -966,7 +990,13 @@ export function ProviderSettingsForm({
   environmentId,
 }: ProviderSettingsFormProps) {
   const resolve = useMessages();
-  const fields = deriveProviderSettingsFields(definition, value ?? {}, resolve);
+  const environment = useEnvironment(environmentId ?? null);
+  const fields = deriveProviderSettingsFields(
+    definition,
+    value ?? {},
+    resolve,
+    environment?.serverConfig?.environment.capabilities,
+  );
   const isLocalAcp =
     definition.driverKind === "acpRegistry" &&
     readProviderConfigString(value, "source") === "local";
