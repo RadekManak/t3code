@@ -1,0 +1,18 @@
+# Fork surface: which upstream files fork carries may touch. Read by surface.sh.
+# Patterns are bash globs matched against repo paths; `*` also crosses `/`.
+# Guidance: .agents/skills/fork-changes/SKILL.md
+#
+# Files that are new relative to upstream need no entry: they never conflict.
+
+[protected]
+# The database upstream also opens. A fork write here survives rollback to an
+# upstream build, which may refuse to start on it. Changes need the
+# fork/rollback-breaking-approved PR label.
+apps/server/src/persistence/*
+
+[hooks]
+# Upstream files a carry edits in place. One line each, with the carry that owns it.
+README.md                                      # fork: mark README as an unadvertised personal fork
+apps/desktop/src/app/DesktopStartupRecovery.ts # fork: point CLI releases and recovery links at the fork
+packages/shared/src/cliRelease.ts              # fork: point CLI releases and recovery links at the fork
+apps/server/src/cloud/npmRelease.ts            # fork: read in-app update versions from the fork's releases
