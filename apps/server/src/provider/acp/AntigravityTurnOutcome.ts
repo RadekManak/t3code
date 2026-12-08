@@ -551,11 +551,19 @@ interface PromptBaseline {
 // A usage read adds the token for where it ended.
 const promptBaselines = new WeakMap<object, PromptBaseline>();
 
+<<<<<<< upstream v0.1.19-nightly.20270101.7124 (890b3d083543) with the carries before b17c364e188a
 // The error step of each session log whose latest prompt lost its stream before an answer, so
 // the next prompt knows without reading the log. Losing an entry costs one more failed prompt.
 const lostStreams = new Map<string, number>();
 const MAX_LOST_STREAMS = 256;
 
+||||||| parent of b17c364e188a
+=======
+export function antigravityPromptBaseline(check: object) {
+  return promptBaselines.get(check);
+}
+
+>>>>>>> b17c364e188a fork: compact every provider at its threshold and before its cache expires
 /** The same file as before the prompt, or one this prompt created, still unlinked. */
 const sameSessionLog = Effect.fnUntraced(function* ({
   root,

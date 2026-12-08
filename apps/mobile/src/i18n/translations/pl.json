@@ -9217,5 +9217,7 @@
   "090873a9148d7a14": "Użyj najwyżej 48 znaków.",
   "e16b34af251301d1": "Inny motyw ma już tę nazwę.",
   "b1735c6043d3add0": ["Wpisz kolor, na przykład ", ["example"], "."],
-  "3bc863e1b606f92e": "Wklej JSON"
+  "3bc863e1b606f92e": "Wklej JSON",
+  "73ba7f879c71f3f1": "Używa czasu życia pamięci podręcznej zgłaszanego przez dostawcę lub wyuczonego przez T3 Code z Twoich wątków. Wątki bez żadnego z nich pozostają bez zmian.",
+  "3e44ce0eecbffab4": "Kompaktuj po osiągnięciu od 100 000 do 1 000 000 tokenów. Pozostaw puste, aby użyć wartości ze środowiska serwera lub domyślnej wartości Antigravity."
 }
