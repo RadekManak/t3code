@@ -90,23 +90,25 @@ jobs:
           cd ..
           git fetch -q --no-tags --filter=blob:none https://github.com/pingdotgg/t3code.git '+refs/tags/v*:refs/tags/v*'
           base="$(.github/fork/carries.sh base-tag HEAD)"
-          # The desktop update panel parses this shape: a "vX · stats" line, then
-          # bullets, then everything else under the "Full changelog" fold.
-          carries="$(.github/fork/carries.sh list HEAD | cut -d' ' -f2-)"
-          {
-            echo "**v$version** · Upstream nightly $base with $(grep -c . <<<"$carries") fork changes"
-            echo
-            echo "- **Unofficial build.** From an unadvertised personal fork; unsupported and may break at any time. Official releases: [pingdotgg/t3code](https://github.com/pingdotgg/t3code/releases)."
-            sed 's/^/- /' <<<"$carries"
-            echo
-            echo '<details>'
-            echo '<summary>Full changelog</summary>'
-            echo
-            echo "Upstream nightly: [\`$base\`](https://github.com/pingdotgg/t3code/releases/tag/$base)"
-            echo
-            echo '</details>'
-          } > "$RUNNER_TEMP/notes.md"
-          .github/fork/xref-guard.sh text "$RUNNER_TEMP/notes.md"
+          # Mirror upstream's notes; the desktop update panel parses their shape (a
+          # "vX · stats" line, bullets, then a "Full changelog" fold). People and
+          # PR links are stripped so a release never references upstream work.
+          notes="$RUNNER_TEMP/notes.md"
+          if git merge-base --is-ancestor "refs/tags/$base" HEAD^1; then
+            printf '**v%s** · Rebuild of upstream nightly %s with fork changes only\n' "$version" "$base" > "$notes"
+          else
+            body="$(gh api "repos/pingdotgg/t3code/releases/tags/$base" --jq .body)" || body=""
+            sed -E \
+              -e "1s/^\*\*v[^*]+\*\*/**v$version**/" \
+              -e 's# by @[^ ]+ in https://github\.com/[^ ]+/(pull|issues)/[0-9]+##' \
+              -e 's| \(#[0-9]+\)||g' \
+              -e 's#(^|[[:space:](])@([[:alnum:]-]+)#\1\2#g' \
+              -e '\#github\.com/[^/ ]+/[^/ ]+/(issues|pull|discussions)/[0-9]+#d' \
+              -e '/^## New Contributors/d' <<<"$body" > "$notes"
+          fi
+          if ! grep -q . "$notes" || ! .github/fork/xref-guard.sh text "$notes"; then
+            printf '**v%s** · Upstream nightly %s\n' "$version" "$base" > "$notes"
+          fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "tag=v$version" >> "$GITHUB_OUTPUT"
 
