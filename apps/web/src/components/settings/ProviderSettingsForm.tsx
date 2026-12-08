@@ -18,6 +18,7 @@ import {
 import { T, useGT, useMessages } from "gt-react";
 import { ExternalLinkIcon, XIcon } from "lucide-react";
 
+import { useEnvironment } from "../../state/environments";
 import { Button, InlineButton } from "../ui/button";
 import { DraftInput } from "../ui/draft-input";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -437,9 +438,21 @@ export function ProviderSettingsForm({
   part,
 }: ProviderSettingsFormProps) {
   const resolve = useMessages();
+<<<<<<< upstream v0.1.18-nightly.20261225.6803 (5c6524073417) with the carries before ffac331f4650
   const fields = deriveProviderSettingsFields(definition, value ?? {}, resolve).filter(
     (field) => part === undefined || (field.signIn === true) === (part === "signIn"),
   );
+||||||| parent of ffac331f4650
+  const fields = deriveProviderSettingsFields(definition, value ?? {}, resolve);
+=======
+  const environment = useEnvironment(environmentId ?? null);
+  const fields = deriveProviderSettingsFields(
+    definition,
+    value ?? {},
+    resolve,
+    environment?.serverConfig?.environment.capabilities,
+  );
+>>>>>>> ffac331f4650 fork: compact every provider at its threshold and before its cache expires
   const isLocalAcp =
     part !== "signIn" &&
     definition.driverKind === "acpRegistry" &&

@@ -1,5 +1,7 @@
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
+import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts/environment";
+import type { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import type { SecretReference } from "@t3tools/contracts/secretReference";
 import {
   isSecretSetting,
@@ -100,6 +102,12 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
   ["Launch arguments", msg("Launch arguments")],
   ["Auto-compact after", msg("Auto-compact after")],
   ["Compact idle threads", msg("Compact idle threads")],
+  [
+    "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.",
+    msg(
+      "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.",
+    ),
+  ],
   ["Sign-in method", msg("Sign-in method")],
   ["API key", msg("API key")],
   ["Google Cloud project", msg("Google Cloud project")],
@@ -119,8 +127,182 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
     msg("Where Codex keeps its settings, sign-in and sessions. Sets CODEX_HOME."),
   ],
   [
+<<<<<<< upstream v0.1.18-nightly.20261225.6803 (5c6524073417) with the carries before ffac331f4650
     "Where Claude keeps its settings, sign-in and sessions. Sets CLAUDE_CONFIG_DIR.",
     msg("Where Claude keeps its settings, sign-in and sessions. Sets CLAUDE_CONFIG_DIR."),
+||||||| parent of ffac331f4650
+    "Additional CLI arguments passed to codex app-server on session start.",
+    msg("Additional CLI arguments passed to codex app-server on session start."),
+  ],
+  [
+    "Path to the Claude binary used by this instance.",
+    msg("Path to the Claude binary used by this instance."),
+  ],
+  [
+    "Custom Claude home and config directory. Keeps .claude.json and .claude separate.",
+    msg("Custom Claude home and config directory. Keeps .claude.json and .claude separate."),
+  ],
+  [
+    "Additional CLI arguments passed on session start.",
+    msg("Additional CLI arguments passed on session start."),
+  ],
+  [
+    "Compact after 100,000 to 1,000,000 tokens. Leave empty to use Claude's default.",
+    msg("Compact after 100,000 to 1,000,000 tokens. Leave empty to use Claude's default."),
+  ],
+  [
+    "When to compact an idle thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Overrides the default in Providers > Advanced.",
+    msg(
+      "When to compact an idle thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Overrides the default in Providers > Advanced.",
+    ),
+  ],
+  [
+    "Google account and Gemini Enterprise use your existing plan. Gemini API key and Agent Platform charge per use to your key or Google Cloud project.",
+    msg(
+      "Google account and Gemini Enterprise use your existing plan. Gemini API key and Agent Platform charge per use to your key or Google Cloud project.",
+    ),
+  ],
+  [
+    "Gemini or Vertex AI express key. Stored separately on the host.",
+    msg("Gemini or Vertex AI express key. Stored separately on the host."),
+  ],
+  [
+    "Required for Gemini Enterprise. Agent Platform uses it when no API key is set.",
+    msg("Required for Gemini Enterprise. Agent Platform uses it when no API key is set."),
+  ],
+  [
+    "Region for Gemini Enterprise or Agent Platform.",
+    msg("Region for Gemini Enterprise or Agent Platform."),
+  ],
+  [
+    "Custom ACP executable. Leave empty to select automatically.",
+    msg("Custom ACP executable. Leave empty to select automatically."),
+  ],
+  [
+    "Agent identifier from the official ACP Registry, for example 'devin'.",
+    msg("Agent identifier from the official ACP Registry, for example 'devin'."),
+  ],
+  [
+    "Executable on this environment. For registry agents, this overrides the distribution executable while keeping its arguments and environment.",
+    msg(
+      "Executable on this environment. For registry agents, this overrides the distribution executable while keeping its arguments and environment.",
+    ),
+  ],
+  [
+    "Optional ACP authentication method ID. By default, the first agent-managed method is selected.",
+    msg(
+      "Optional ACP authentication method ID. By default, the first agent-managed method is selected.",
+    ),
+  ],
+  [
+    "Path to the fx binary. All fx instances on this machine share its fx login.",
+    msg("Path to the fx binary. All fx instances on this machine share its fx login."),
+  ],
+  ["Path to the Kiro CLI binary.", msg("Path to the Kiro CLI binary.")],
+  [
+    "Path to the Muse Code binary on this environment. Sign in with muse login on that host.",
+    msg("Path to the Muse Code binary on this environment. Sign in with muse login on that host."),
+  ],
+  ["Path to the OpenCode binary.", msg("Path to the OpenCode binary.")],
+  [
+    "Leave blank to let T3 Code spawn the server when needed.",
+    msg("Leave blank to let T3 Code spawn the server when needed."),
+  ],
+  ["Stored separately on the host.", msg("Stored separately on the host.")],
+  ["Path to the Pi coding agent binary.", msg("Path to the Pi coding agent binary.")],
+  [
+    "Additional CLI arguments passed to pi --mode rpc on session start.",
+    msg("Additional CLI arguments passed to pi --mode rpc on session start."),
+=======
+    "Additional CLI arguments passed to codex app-server on session start.",
+    msg("Additional CLI arguments passed to codex app-server on session start."),
+  ],
+  [
+    "Path to the Claude binary used by this instance.",
+    msg("Path to the Claude binary used by this instance."),
+  ],
+  [
+    "Custom Claude home and config directory. Keeps .claude.json and .claude separate.",
+    msg("Custom Claude home and config directory. Keeps .claude.json and .claude separate."),
+  ],
+  [
+    "Additional CLI arguments passed on session start.",
+    msg("Additional CLI arguments passed on session start."),
+  ],
+  [
+    "Compact after 100,000 to 1,000,000 tokens. Leave empty to use Claude's default.",
+    msg("Compact after 100,000 to 1,000,000 tokens. Leave empty to use Claude's default."),
+  ],
+  [
+    "Compact after 100,000 to 1,000,000 tokens. Leave empty to use the server environment override or Antigravity's default.",
+    msg(
+      "Compact after 100,000 to 1,000,000 tokens. Leave empty to use the server environment override or Antigravity's default.",
+    ),
+  ],
+  [
+    "When to compact an idle thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Overrides the default in Providers > Advanced.",
+    msg(
+      "When to compact an idle thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Overrides the default in Providers > Advanced.",
+    ),
+  ],
+  [
+    "Google account and Gemini Enterprise use your existing plan. Gemini API key and Agent Platform charge per use to your key or Google Cloud project.",
+    msg(
+      "Google account and Gemini Enterprise use your existing plan. Gemini API key and Agent Platform charge per use to your key or Google Cloud project.",
+    ),
+  ],
+  [
+    "Gemini or Vertex AI express key. Stored separately on the host.",
+    msg("Gemini or Vertex AI express key. Stored separately on the host."),
+  ],
+  [
+    "Required for Gemini Enterprise. Agent Platform uses it when no API key is set.",
+    msg("Required for Gemini Enterprise. Agent Platform uses it when no API key is set."),
+  ],
+  [
+    "Region for Gemini Enterprise or Agent Platform.",
+    msg("Region for Gemini Enterprise or Agent Platform."),
+  ],
+  [
+    "Custom ACP executable. Leave empty to select automatically.",
+    msg("Custom ACP executable. Leave empty to select automatically."),
+  ],
+  [
+    "Agent identifier from the official ACP Registry, for example 'devin'.",
+    msg("Agent identifier from the official ACP Registry, for example 'devin'."),
+  ],
+  [
+    "Executable on this environment. For registry agents, this overrides the distribution executable while keeping its arguments and environment.",
+    msg(
+      "Executable on this environment. For registry agents, this overrides the distribution executable while keeping its arguments and environment.",
+    ),
+  ],
+  [
+    "Optional ACP authentication method ID. By default, the first agent-managed method is selected.",
+    msg(
+      "Optional ACP authentication method ID. By default, the first agent-managed method is selected.",
+    ),
+  ],
+  [
+    "Path to the fx binary. All fx instances on this machine share its fx login.",
+    msg("Path to the fx binary. All fx instances on this machine share its fx login."),
+  ],
+  ["Path to the Kiro CLI binary.", msg("Path to the Kiro CLI binary.")],
+  [
+    "Path to the Muse Code binary on this environment. Sign in with muse login on that host.",
+    msg("Path to the Muse Code binary on this environment. Sign in with muse login on that host."),
+  ],
+  ["Path to the OpenCode binary.", msg("Path to the OpenCode binary.")],
+  [
+    "Leave blank to let T3 Code spawn the server when needed.",
+    msg("Leave blank to let T3 Code spawn the server when needed."),
+  ],
+  ["Stored separately on the host.", msg("Stored separately on the host.")],
+  ["Path to the Pi coding agent binary.", msg("Path to the Pi coding agent binary.")],
+  [
+    "Additional CLI arguments passed to pi --mode rpc on session start.",
+    msg("Additional CLI arguments passed to pi --mode rpc on session start."),
+>>>>>>> ffac331f4650 fork: compact every provider at its threshold and before its cache expires
   ],
   ["Separate sign-in for a second account.", msg("Separate sign-in for a second account.")],
   ["Extra arguments for codex app-server.", msg("Extra arguments for codex app-server.")],
@@ -211,6 +393,20 @@ function hasConfiguredValue(config: unknown, key: string): boolean {
   return value !== undefined && value !== "";
 }
 
+function showProviderCompactionField(
+  driver: ProviderDriverKind | undefined,
+  field: string,
+  capabilities: Pick<ExecutionEnvironmentCapabilities, "providerCompaction"> | undefined,
+) {
+  if (
+    (field === "idleCompaction" && driver !== "claudeAgent") ||
+    (field === "autoCompactWindow" && driver === "antigravity")
+  ) {
+    return capabilities?.providerCompaction === true;
+  }
+  return true;
+}
+
 /**
  * Without a `value`, lists every field. With one, a `visibleWhen` field is hidden only while empty:
  * a leftover value still reaches the server, so it stays visible and clearable.
@@ -219,6 +415,7 @@ export function deriveProviderSettingsFields(
   definition: SettingsFormDefinition,
   value?: unknown,
   resolve: M = mSource,
+  capabilities?: Pick<ExecutionEnvironmentCapabilities, "providerCompaction">,
 ): ReadonlyArray<ProviderSettingsFieldModel> {
   const isLocalAcp =
     definition.driverKind === "acpRegistry" &&
@@ -238,7 +435,11 @@ export function deriveProviderSettingsFields(
     .flatMap(({ key }) => {
       const fieldSchema = definition.settingsSchema.fields[key]!;
       const formAnnotation = readProviderSettingsFormAnnotation(fieldSchema);
-      if (formAnnotation.hidden) return [];
+      if (
+        formAnnotation.hidden ||
+        !showProviderCompactionField(definition.driverKind, key, capabilities)
+      )
+        return [];
       const visibleWhen = formAnnotation.visibleWhen;
       const controller =
         visibleWhen === undefined ? undefined : definition.settingsSchema.fields[visibleWhen.field];
@@ -256,10 +457,14 @@ export function deriveProviderSettingsFields(
       ) {
         return [];
       }
-      if (isLocalAcp && key !== "source" && key !== "commandPath") return [];
+      if (isLocalAcp && key !== "source" && key !== "commandPath" && key !== "idleCompaction")
+        return [];
 
       const annotatedTitle = readFieldAnnotationString(fieldSchema, "title");
-      const annotatedDescription = readFieldAnnotationString(fieldSchema, "description");
+      const annotatedDescription =
+        key === "idleCompaction" && capabilities?.providerCompaction === true
+          ? "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone."
+          : readFieldAnnotationString(fieldSchema, "description");
       return [
         {
           key,
