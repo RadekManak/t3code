@@ -1214,6 +1214,7 @@ export const AntigravityDriver: ProviderDriver<
         const makeNativeLogger = yield* makeAcpNativeLoggerFactory();
         return yield* makeAntigravityAdapter({
           instanceId,
+          autoCompactWindow: settings.autoCompactWindow,
           selfInvocation,
           makeRuntime,
           withProcess: authFlow.withProcess,
