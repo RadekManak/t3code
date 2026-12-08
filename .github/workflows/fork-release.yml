@@ -2,10 +2,14 @@ name: Fork release
 
 # Publishes the artifacts Fork CI built and smoke-tested for the merged PR head.
 # A merge whose tree differs from that head (main moved under the PR) is not
-# what CI tested, so it publishes nothing.
+# what CI tested, so it publishes nothing. To release main without a PR, run
+# Fork CI by hand on main; its success publishes the commit it built.
 on:
   push:
     branches: [main]
+  workflow_run:
+    workflows: [Fork CI]
+    types: [completed]
   workflow_dispatch:
 
 concurrency:
@@ -19,23 +23,40 @@ permissions:
 jobs:
   release:
     name: Publish release
+    # PR runs of Fork CI release through their merge instead.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'workflow_dispatch' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      # A workflow_run event's own sha is main's tip, which may be newer than the build.
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
+          ref: ${{ env.SHA }}
           fetch-depth: 0
           filter: blob:none
           sparse-checkout: .github/fork
 
       - id: ci
         name: Find the Fork CI run for the merged head
+        env:
+          MANUAL_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
-          merge="$GITHUB_SHA"
+          if [[ -n "$MANUAL_RUN_ID" ]]; then
+            echo "Releasing manual Fork CI run $MANUAL_RUN_ID for $SHA."
+            echo "run_id=$MANUAL_RUN_ID" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          merge="$SHA"
           if ! head="$(git rev-parse -q --verify "$merge^2")"; then
             echo "$merge is not a merge commit; nothing to release."
             echo "run_id=" >> "$GITHUB_OUTPUT"
@@ -69,7 +90,7 @@ jobs:
         if: steps.ci.outputs.run_id != ''
         run: |
           built="$(cat "$RUNNER_TEMP/build-tree/tree")"
-          merged="$(git rev-parse "$GITHUB_SHA^{tree}")"
+          merged="$(git rev-parse "$SHA^{tree}")"
           [[ "$built" == "$merged" ]] || { echo "::error::Fork CI built tree $built, but main merged $merged; not releasing."; exit 1; }
 
       - id: meta
@@ -124,7 +145,7 @@ jobs:
             gh release edit "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
           else
             gh release create "$TAG" release-assets/* \
-              --target "$GITHUB_SHA" \
+              --target "$SHA" \
               --title "T3 Code fork $VERSION" \
               --notes-file "$RUNNER_TEMP/notes.md" \
               --prerelease --latest=false
