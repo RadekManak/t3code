@@ -2,10 +2,13 @@
 import * as NodeCrypto from "node:crypto";
 import { makeVoiceDecoder, hasM4aHeader } from "@t3tools/shared/m4a";
 import { encodeSpeechWav } from "@t3tools/shared/speech";
+import { isCompactCommand } from "@t3tools/shared/fork/compactionMessage";
+
 import { mcpServerVariableRecord, type ResolvedMcpServer } from "@t3tools/contracts/agentTools";
 import type {
   MessageId,
   ProviderThreadId,
+  RunId,
   RuntimeRequestId,
   ThreadId,
 } from "@t3tools/contracts/baseSchemas";
@@ -483,12 +486,28 @@ export interface AcpApprovalPresentation {
   readonly prompt?: string;
 }
 
+<<<<<<< upstream v0.1.19-nightly.20261227.6872 (848b8928f6db) with the carries before 9d7a13e50898
 interface AcpSubagentModel {
   /** The model ID the agent reports, kept apart from the catalog `modelSelection`. */
   readonly model: string;
   readonly modelSelection?: ModelSelection | undefined;
 }
 
+||||||| parent of 9d7a13e50898
+=======
+type AcpNativeMetadataUpdate =
+  | { readonly type: "usage"; readonly usedTokens: number }
+  | { readonly type: "commands"; readonly names: ReadonlySet<string> }
+  | { readonly type: "compacted"; readonly runId: RunId | undefined }
+  | {
+      readonly type: "turn-settled";
+      readonly runId: RunId;
+      readonly commands: ReadonlySet<string> | undefined;
+      readonly reportedTokens: number | undefined;
+      readonly compactedByCommand: boolean;
+    };
+
+>>>>>>> 9d7a13e50898 fork: compact every provider at its threshold and before its cache expires
 export interface AcpAdapterFlavor {
   readonly buildAttachmentPrompt?: (input: {
     readonly text: string;
@@ -589,6 +608,11 @@ export interface AcpAdapterFlavor {
    * attached client MCP servers.
    */
   readonly cancelResumedSessionBeforeRestartContinuation?: boolean;
+  readonly decorateContextUsage?: (usage: ThreadTokenUsageSnapshot) => ThreadTokenUsageSnapshot;
+  readonly updateNativeMetadata?: (
+    previous: OrchestrationV2ProviderThreadNativeMetadata | null,
+    update: AcpNativeMetadataUpdate,
+  ) => OrchestrationV2ProviderThreadNativeMetadata | null;
   readonly applyModelSelection?: (input: {
     readonly runtime: AcpSessionRuntime.AcpSessionRuntime["Service"];
     readonly startResult: AcpSessionRuntime.AcpSessionRuntimeStartResult;
@@ -825,6 +849,13 @@ export interface AcpAdapterFlavor {
    */
   readonly hasPendingReply?: (sessionId: string) => Effect.Effect<boolean>;
   /** The model the agent ran the session's latest reply on, when ACP does not report it. */
+  readonly readTurnCacheUsage?: (input: {
+    readonly sessionId: string;
+    readonly turnStart: AcpPromptOutcomeCheck;
+    readonly startedAt: DateTime.Utc;
+    readonly completedAt: DateTime.Utc;
+    readonly contextUsage: ThreadTokenUsageSnapshot | null;
+  }) => Effect.Effect<OrchestrationV2ProviderTurn["tokenUsage"]>;
   readonly executedModel?: (sessionId: string) => Effect.Effect<string | undefined>;
   readonly assertComplete?: Effect.Effect<void, EffectAcpErrors.AcpError>;
   /**
@@ -1103,11 +1134,6 @@ function forkFromTurnMetaFor(input: {
 
 function isCompactionMessage(message: ProviderAdapter.ProviderAdapterTurnMessage): boolean {
   return message.text.trim() === "/compact" && message.attachments.length === 0;
-}
-
-/** `/compact`, optionally followed by preservation instructions that some agents accept. */
-function isCompactCommand(message: ProviderAdapter.ProviderAdapterTurnMessage): boolean {
-  return /^\/compact(?:\s|$)/.test(message.text.trim()) && message.attachments.length === 0;
 }
 
 function negotiatedCapabilities(
@@ -2105,6 +2131,7 @@ interface ActiveAcpTurn {
       }
     | undefined;
   contextUsage: ThreadTokenUsageSnapshot | null;
+  readonly initialContextUsage: ThreadTokenUsageSnapshot | null;
   nativeMetadata: OrchestrationV2ProviderThreadNativeMetadata | null;
   readonly tools: Map<string, AcpToolCallState>;
   /** Confirmed T3 MCP tool outputs keyed by `${toolCallId}\0${tool}\0${inputHash}`. */
@@ -4042,6 +4069,22 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
             // Agents like Kimi report usage after the prompt settles, when no run receives it.
             ...(context === null ? { sessionScoped: true } : {}),
           });
+        });
+        const updateFlavorNativeMetadata = Effect.fnUntraced(function* (
+          sessionId: string,
+          update: AcpNativeMetadataUpdate,
+        ) {
+          if (flavor.updateNativeMetadata === undefined) return false;
+          if (sessionId !== (yield* Ref.get(activeSessionId))) return false;
+          const previous = (yield* Ref.get(nativeMetadataBySessionId)).get(sessionId) ?? null;
+          const metadata = flavor.updateNativeMetadata(previous, update);
+          if (metadata === null || metadata === previous) return false;
+          yield* Ref.update(nativeMetadataBySessionId, (current) =>
+            new Map(current).set(sessionId, metadata),
+          );
+          const context = yield* Ref.get(activeTurn);
+          if (context?.nativeThreadId === sessionId) context.nativeMetadata = metadata;
+          return true;
         });
         let scheduleDeferredFinalize: (context: ActiveAcpTurn) => Effect.Effect<void> = () =>
           Effect.void;
@@ -8286,11 +8329,18 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
             );
             if (stateEvent === undefined) return;
             if (stateEvent._tag === "UsageUpdated") {
+              const usage = flavor.decorateContextUsage?.(stateEvent.usage) ?? stateEvent.usage;
               yield* Ref.update(contextUsageBySessionId, (current) =>
-                new Map(current).set(notification.sessionId, stateEvent.usage),
+                new Map(current).set(notification.sessionId, usage),
               );
               if (context?.nativeThreadId === notification.sessionId) {
-                context.contextUsage = stateEvent.usage;
+                context.contextUsage = usage;
+              }
+              if (flavor.updateNativeMetadata !== undefined) {
+                yield* updateFlavorNativeMetadata(notification.sessionId, {
+                  type: "usage",
+                  usedTokens: usage.usedTokens,
+                });
               }
             } else {
               const metadata = yield* Ref.modify(nativeMetadataBySessionId, (current) => {
@@ -9479,14 +9529,24 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
               if (notification.update.sessionUpdate === "available_commands_update") {
                 const sessionId = rawNotification.sessionId;
                 const advertisedCommands = notification.update.availableCommands;
-                yield* SubscriptionRef.update(advertisedCommandNames, (current) => {
-                  const updated = new Map(current);
-                  updated.set(
+                const names = new Set(
+                  advertisedCommands.map((command) => command.name.trim().toLowerCase()),
+                );
+                yield* SubscriptionRef.update(advertisedCommandNames, (current) =>
+                  new Map(current).set(sessionId, names),
+                );
+                if (
+                  flavor.updateNativeMetadata !== undefined &&
+                  (yield* updateFlavorNativeMetadata(sessionId, { type: "commands", names }))
+                ) {
+                  const context = yield* Ref.get(activeTurn);
+                  yield* publishProviderThreadState(
                     sessionId,
-                    new Set(advertisedCommands.map((command) => command.name.trim().toLowerCase())),
+                    context?.finalized === false && context.nativeThreadId === sessionId
+                      ? context
+                      : null,
                   );
-                  return updated;
-                });
+                }
                 yield* flavor.onAvailableCommandsUpdate?.(advertisedCommands) ?? Effect.void;
               }
               if (
@@ -9507,6 +9567,24 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
                 normalized.update.sessionUpdate === "compaction_update" &&
                 normalized.update.status === "completed"
               ) {
+                const { sessionId } = normalized;
+                const { compactionId } = normalized.update;
+                if (
+                  flavor.updateNativeMetadata !== undefined &&
+                  !(yield* Ref.get(completedCompactionIds)).has(`${sessionId}\u0000${compactionId}`)
+                ) {
+                  const context = yield* Ref.get(activeTurn);
+                  const running =
+                    context?.nativeThreadId === sessionId && !context.finalized ? context : null;
+                  if (
+                    yield* updateFlavorNativeMetadata(sessionId, {
+                      type: "compacted",
+                      runId: running?.input.runId,
+                    })
+                  ) {
+                    yield* publishProviderThreadState(sessionId, running);
+                  }
+                }
                 yield* reportSessionCompacted(normalized.sessionId, normalized.update.compactionId);
               }
               yield* handleSessionUpdate(normalized);
@@ -11219,6 +11297,23 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
           ) {
             yield* markSessionCompacted(context.nativeThreadId);
           }
+          if (flavor.updateNativeMetadata !== undefined) {
+            const commands = yield* SubscriptionRef.get(advertisedCommandNames);
+            const completed = settledStatus === "completed";
+            yield* updateFlavorNativeMetadata(context.nativeThreadId, {
+              type: "turn-settled",
+              runId: context.input.runId,
+              commands: commands.get(context.nativeThreadId),
+              reportedTokens:
+                completed && context.contextUsage !== context.initialContextUsage
+                  ? context.contextUsage?.usedTokens
+                  : undefined,
+              compactedByCommand:
+                completed &&
+                isCompactCommand(context.input.message) &&
+                !context.tools.keys().some((id) => id.startsWith("acp-compaction:")),
+            });
+          }
           const now = yield* DateTime.now;
           if (
             compactsContext &&
@@ -11261,7 +11356,22 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
             flavor.executedModel === undefined
               ? undefined
               : yield* flavor.executedModel(context.nativeThreadId);
-          const settledTurn = providerTurnPayload(context, settledStatus, now);
+          const cacheUsage =
+            settledStatus === "completed" &&
+            context.turnOutcomeCheck !== undefined &&
+            flavor.readTurnCacheUsage !== undefined
+              ? yield* flavor.readTurnCacheUsage({
+                  sessionId: context.nativeThreadId,
+                  turnStart: context.turnOutcomeCheck,
+                  startedAt: context.startedAt,
+                  completedAt: now,
+                  contextUsage: context.contextUsage,
+                })
+              : undefined;
+          const settledTurn = {
+            ...providerTurnPayload(context, settledStatus, now),
+            ...(cacheUsage === undefined ? {} : { tokenUsage: cacheUsage }),
+          };
           const turn: OrchestrationV2ProviderTurn =
             executedModel === undefined
               ? settledTurn
@@ -12846,6 +12956,8 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
               resolvedProviderThread === turnInput.providerThread
                 ? turnInput
                 : { ...turnInput, providerThread: resolvedProviderThread };
+            const initialContextUsage =
+              rememberedContextUsage ?? turnInput.providerThread.contextUsage ?? null;
             const context: ActiveAcpTurn = {
               input: resolvedTurnInput,
               providerTurnId,
@@ -12876,7 +12988,8 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
               reasoning: { current: null, nextSegment: 0, closedNamedSegments: new Map() },
               closingAssistantSegments: [],
               nativeGoalEnded: false,
-              contextUsage: rememberedContextUsage ?? turnInput.providerThread.contextUsage ?? null,
+              contextUsage: initialContextUsage,
+              initialContextUsage,
               nativeMetadata: initialNativeMetadata,
               tools: new Map(),
               claimedToolResults: new Map(),
