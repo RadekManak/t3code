@@ -8664,5 +8664,7 @@
   "57dc123a383c3d0f": [["count"], " en cours"],
   "2489aef3d8315cca": "Affiche sa demande dans la discussion du capitaine",
   "883a983b7d95bde8": "Dirige ce fil",
-  "62231e7cc643ba4d": "Démarrer un fil ordinaire"
+  "62231e7cc643ba4d": "Démarrer un fil ordinaire",
+  "73ba7f879c71f3f1": "Utilise la durée de cache indiquée par le fournisseur, ou une durée que T3 Code apprend de vos fils. Les fils sans l'une ni l'autre restent inchangés.",
+  "3e44ce0eecbffab4": "Compacter entre 100 000 et 1 000 000 de jetons. Laissez vide pour utiliser le réglage de l’environnement du serveur ou la valeur par défaut d’Antigravity."
 }

@@ -8396,5 +8396,7 @@
   "57dc123a383c3d0f": [["count"], " arbetar"],
   "2489aef3d8315cca": "Visar dess begäran i kaptenens chatt",
   "883a983b7d95bde8": "Leder den här tråden",
-  "62231e7cc643ba4d": "Starta en vanlig tråd"
+  "62231e7cc643ba4d": "Starta en vanlig tråd",
+  "73ba7f879c71f3f1": "Använder cachelivslängden som leverantören rapporterar, eller en som T3 Code lär sig från dina trådar. Trådar utan någon av dem lämnas orörda.",
+  "3e44ce0eecbffab4": "Komprimera vid 100 000 till 1 000 000 token. Lämna tomt för att använda servermiljöns inställning eller Antigravitys standardvärde."
 }

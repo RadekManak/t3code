@@ -1,4 +1,9 @@
+<<<<<<< upstream v0.1.19-nightly.20270102.7171 (4b9174cb5add) with the carries before aaeae78f901f
 import * as ProgressBuffer from "./ProgressBuffer.ts";
+||||||| parent of aaeae78f901f
+=======
+import { withCacheDeadline } from "../fork/compaction/storedCacheLifetime.ts";
+>>>>>>> aaeae78f901f fork: compact every provider at its threshold and before its cache expires
 import type { ProjectThreadAwarenessV2Input } from "@t3tools/shared/agentAwareness";
 import {
   type PlanId,
@@ -952,6 +957,10 @@ export interface OlderSettledThreadsListing {
 }
 
 export interface ProjectionStoreV2Shape {
+  readonly withCacheDeadline: (
+    instanceId: ProviderInstanceId,
+    turn: OrchestrationV2ProviderTurn,
+  ) => Effect.Effect<OrchestrationV2ProviderTurn>;
   readonly searchThreadStream: (
     input: OrchestrationV2SearchThreadInput,
   ) => Stream.Stream<OrchestrationV2SearchThreadResult, ProjectionStoreV2Error>;
@@ -16475,6 +16484,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         return writes;
       }),
       applyStoredEvents,
+<<<<<<< upstream v0.1.19-nightly.20270102.7171 (4b9174cb5add) with the carries before aaeae78f901f
       getAgentAwarenessSnapshot: shellRead(getAgentAwarenessSnapshot),
       getShellSnapshot: shellRead(getShellSnapshot),
       getLiveSessionCwds: independent(getLiveSessionCwds),
@@ -16505,6 +16515,66 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
       getThreadLinkMetadata: independent(getThreadLinkMetadata),
       getThreadWorktreePaths: independent(getThreadWorktreePaths),
       getWorktreeUse: shellRead(getWorktreeUse),
+||||||| parent of aaeae78f901f
+      getAgentAwarenessSnapshot: readOnReader(getAgentAwarenessSnapshot),
+      getShellSnapshot: readOnReader(getShellSnapshot),
+      getLiveSessionCwds: readOnReader(getLiveSessionCwds),
+      getPullRequestSnapshot: readOnReader(getPullRequestSnapshot),
+      hasOtherProjectFolderRun: readOnReader(hasOtherProjectFolderRun),
+      getPendingHandoffSnapshot: readOnReader(getPendingHandoffSnapshot),
+      getPendingGuestSnapshot: readOnReader(getPendingGuestSnapshot),
+      listActiveSubagentThreadIds: readOnReader(listActiveSubagentThreadIds),
+      countThreads: readOnReader(countThreads),
+      findWelcomeThreadId: readOnReader(findWelcomeThreadId),
+      listActiveShellIndex: readOnReader(listActiveShellIndex),
+      listActiveThreads: readOnReader(listActiveThreads),
+      listActiveThreadPage: readOnReader(listActiveThreadPage),
+      readShellSnapshot: readOnReader(readShellSnapshot),
+      listOlderSettledThreads: readOnReader(listOlderSettledThreads),
+      getThreadShell: readOnReader(getThreadShell),
+      hasProviderThread: readOnReader(hasProviderThread),
+      findGuestShareThreadId: readOnReader(findGuestShareThreadId),
+      listGuestShares: readOnReader(listGuestShares),
+      getThread: readOnReader(getThread),
+      findThread: readOnReader(findThread),
+      getSettlementCandidates: readOnReader(getSettlementCandidates),
+      getThreadsWithPullRequests: readOnReader(getThreadsWithPullRequests),
+      getThreadTitles: readOnReader(getThreadTitles),
+      getThreadLinkMetadata: readOnReader(getThreadLinkMetadata),
+      getThreadWorktreePaths: readOnReader(getThreadWorktreePaths),
+      getWorktreeUse: readOnReader(getWorktreeUse),
+=======
+      withCacheDeadline: readOnReader((instanceId, turn) =>
+        withCacheDeadline(sql, instanceId, turn),
+      ),
+      getAgentAwarenessSnapshot: readOnReader(getAgentAwarenessSnapshot),
+      getShellSnapshot: readOnReader(getShellSnapshot),
+      getLiveSessionCwds: readOnReader(getLiveSessionCwds),
+      getPullRequestSnapshot: readOnReader(getPullRequestSnapshot),
+      hasOtherProjectFolderRun: readOnReader(hasOtherProjectFolderRun),
+      getPendingHandoffSnapshot: readOnReader(getPendingHandoffSnapshot),
+      getPendingGuestSnapshot: readOnReader(getPendingGuestSnapshot),
+      listActiveSubagentThreadIds: readOnReader(listActiveSubagentThreadIds),
+      countThreads: readOnReader(countThreads),
+      findWelcomeThreadId: readOnReader(findWelcomeThreadId),
+      listActiveShellIndex: readOnReader(listActiveShellIndex),
+      listActiveThreads: readOnReader(listActiveThreads),
+      listActiveThreadPage: readOnReader(listActiveThreadPage),
+      readShellSnapshot: readOnReader(readShellSnapshot),
+      listOlderSettledThreads: readOnReader(listOlderSettledThreads),
+      getThreadShell: readOnReader(getThreadShell),
+      hasProviderThread: readOnReader(hasProviderThread),
+      findGuestShareThreadId: readOnReader(findGuestShareThreadId),
+      listGuestShares: readOnReader(listGuestShares),
+      getThread: readOnReader(getThread),
+      findThread: readOnReader(findThread),
+      getSettlementCandidates: readOnReader(getSettlementCandidates),
+      getThreadsWithPullRequests: readOnReader(getThreadsWithPullRequests),
+      getThreadTitles: readOnReader(getThreadTitles),
+      getThreadLinkMetadata: readOnReader(getThreadLinkMetadata),
+      getThreadWorktreePaths: readOnReader(getThreadWorktreePaths),
+      getWorktreeUse: readOnReader(getWorktreeUse),
+>>>>>>> aaeae78f901f fork: compact every provider at its threshold and before its cache expires
       getOpenRemoteDelegatedTasks: getOpenRemoteDelegatedTasks.pipe(NodeSqliteClient.readOnly),
       listThreadsDelegatedFrom: independent(listThreadsDelegatedFrom),
       findRecordedRemoteChildren: independent(findRecordedRemoteChildren),
