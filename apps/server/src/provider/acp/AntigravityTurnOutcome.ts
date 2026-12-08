@@ -458,9 +458,21 @@ interface PromptBaseline {
   readonly startIndex: number;
 }
 
+<<<<<<< upstream v0.1.19-nightly.20261230.7032 (d40a5e9ebeee) with the carries before 9e2771ab3df9
 // Where each check's prompt started, so a prompt-steer or a usage read can cover the whole turn.
 // A usage read adds the token for where it ended.
 const promptBaselines = new WeakMap<object, PromptBaseline>();
+||||||| parent of 9e2771ab3df9
+// Where each check's prompt started, so a prompt-steer can read the whole turn.
+const promptBaselines = new WeakMap<PromptOutcomeCheck, PromptBaseline>();
+=======
+// Where each check's prompt started, so a prompt-steer can read the whole turn.
+const promptBaselines = new WeakMap<object, PromptBaseline>();
+
+export function antigravityPromptBaseline(check: object) {
+  return promptBaselines.get(check);
+}
+>>>>>>> 9e2771ab3df9 fork: compact every provider at its threshold and before its cache expires
 
 /** The same file as before the prompt, or one this prompt created, still unlinked. */
 const sameSessionLog = Effect.fnUntraced(function* ({
