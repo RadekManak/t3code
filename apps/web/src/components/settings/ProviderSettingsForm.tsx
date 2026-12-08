@@ -18,6 +18,7 @@ import {
 import { T, useGT, useMessages } from "gt-react";
 import { XIcon } from "lucide-react";
 
+import { useEnvironment } from "../../state/environments";
 import { Button, InlineButton } from "../ui/button";
 import { DraftInput } from "../ui/draft-input";
 import { ArgumentRows } from "./ArgumentRows";
@@ -373,7 +374,13 @@ export function ProviderSettingsForm({
   environmentId,
 }: ProviderSettingsFormProps) {
   const resolve = useMessages();
-  const fields = deriveProviderSettingsFields(definition, value ?? {}, resolve);
+  const environment = useEnvironment(environmentId ?? null);
+  const fields = deriveProviderSettingsFields(
+    definition,
+    value ?? {},
+    resolve,
+    environment?.serverConfig?.environment.capabilities,
+  );
   const isLocalAcp =
     definition.driverKind === "acpRegistry" &&
     readProviderConfigString(value, "source") === "local";
