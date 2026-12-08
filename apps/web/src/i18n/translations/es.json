@@ -23072,5 +23072,19 @@
   "cae9a2562d292fb2": "Se elimina cuando cierras sesión en T3 Connect o cambias de cuenta.",
   "d26940b4c84bc412": "No se pudo emparejar directamente",
   "cf60d69dc03bf548": "Esta ruta se modificó o se eliminó durante el emparejamiento.",
-  "7fb949a3145125c8": "Emparejando…"
+  "7fb949a3145125c8": "Emparejando…",
+  "73ba7f879c71f3f1": "Usa la duración de caché que informa el proveedor, o una que T3 Code aprende de tus hilos. Los hilos sin ninguna de las dos no se tocan.",
+  "3e44ce0eecbffab4": "Compacta al alcanzar entre 100.000 y 1.000.000 de tokens. Déjalo vacío para usar el valor del entorno del servidor o el predeterminado de Antigravity.",
+  "af0d1dc134c4dc04": "Mostrar estado de la caché de prompts",
+  "f5c70b1eff7dc1e4": ["La caché expiró a las ", ["time"]],
+  "2ce4c04f99cb001e": ["Caché activa hasta las ", ["time"]],
+  "06f6732c50af1de4": ["aprendido de ", ["count"], " regresos"],
+  "5a6b5f5deeb38884": ["La caché expira a las ", ["time"]],
+  "793c4122c835b2ae": "Desactivado",
+  "8b33b813df2db7b6": "Al pasar el cursor",
+  "2166043a58759f7e": "Antes de que expire",
+  "a33b7ce130c2a55d": "Compactado automáticamente al alcanzar el límite de contexto",
+  "03cd94573611a4bd": ["Compactado automáticamente al alcanzar ", ["tokens"], " tokens"],
+  "b91f3fde78b7b738": "Compactando al alcanzar el límite de contexto…",
+  "96d6f66f3359c5f3": "Muestra cuándo expira la caché de prompts de un hilo: en la información emergente de la ventana de contexto o en el cuadro de mensaje durante sus últimos 10 minutos."
 }

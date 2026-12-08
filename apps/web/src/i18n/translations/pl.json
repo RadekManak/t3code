@@ -24713,5 +24713,19 @@
   "cae9a2562d292fb2": "Usuwane po wylogowaniu z T3 Connect lub zmianie konta.",
   "d26940b4c84bc412": "Nie udało się sparować bezpośrednio",
   "cf60d69dc03bf548": "Podczas parowania ta trasa została zmieniona lub usunięta.",
-  "7fb949a3145125c8": "Parowanie…"
+  "7fb949a3145125c8": "Parowanie…",
+  "73ba7f879c71f3f1": "Używa czasu życia pamięci podręcznej zgłaszanego przez dostawcę lub wyuczonego przez T3 Code z Twoich wątków. Wątki bez żadnego z nich pozostają bez zmian.",
+  "3e44ce0eecbffab4": "Kompaktuj po osiągnięciu od 100 000 do 1 000 000 tokenów. Pozostaw puste, aby użyć wartości ze środowiska serwera lub domyślnej wartości Antigravity.",
+  "af0d1dc134c4dc04": "Pokazuj stan pamięci podręcznej promptów",
+  "f5c70b1eff7dc1e4": ["Pamięć podręczna wygasła o ", ["time"]],
+  "2ce4c04f99cb001e": ["Pamięć podręczna aktywna do ", ["time"]],
+  "06f6732c50af1de4": ["wyuczone z ", ["count"], " powrotów"],
+  "5a6b5f5deeb38884": ["Pamięć podręczna wygasa o ", ["time"]],
+  "793c4122c835b2ae": "Wyłączone",
+  "8b33b813df2db7b6": "Po najechaniu",
+  "2166043a58759f7e": "Przed wygaśnięciem",
+  "a33b7ce130c2a55d": "Automatycznie skompaktowano po osiągnięciu limitu kontekstu",
+  "03cd94573611a4bd": ["Automatycznie skompaktowano po osiągnięciu ", ["tokens"], " tokenów"],
+  "b91f3fde78b7b738": "Kompaktowanie po osiągnięciu limitu kontekstu…",
+  "96d6f66f3359c5f3": "Pokazuje, kiedy wygasa pamięć podręczna promptów wątku: w podpowiedzi okna kontekstu lub w polu wiadomości przez ostatnie 10 minut."
 }
