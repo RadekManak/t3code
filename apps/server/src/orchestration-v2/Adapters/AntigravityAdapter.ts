@@ -2,7 +2,11 @@ import { ANTIGRAVITY_DEFAULT_MODEL } from "@t3tools/contracts/model";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ProviderSetupError } from "@t3tools/contracts/providerSetup";
+import type { AntigravitySettings } from "@t3tools/contracts/settings";
 import type { ServerProviderModel } from "@t3tools/contracts/server";
+import { readAntigravityTurnCacheUsage } from "../../fork/compaction/antigravityCacheUsage.ts";
+import { antigravityCompactionMetadata } from "../../fork/compaction/antigravityCompactionState.ts";
+import { antigravityCompactThreshold } from "../../fork/compaction/providerCompactionPolicy.ts";
 import type { SelfInvocation } from "@t3tools/shared/nodeRuntime";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Deferred from "effect/Deferred";
@@ -132,11 +136,24 @@ export interface AntigravityAdapterOptions {
   readonly instanceId: ProviderInstanceId;
   readonly selfInvocation: SelfInvocation;
   readonly environment?: NodeJS.ProcessEnv;
+<<<<<<< upstream v0.1.19-nightly.20261230.7019 (1f9a4589f41f) with the carries before a084de073b52
   readonly makeRuntime: (input: AntigravityAdapterRuntimeInput) => Effect.Effect<
     AcpSessionRuntime.AcpSessionRuntime["Service"] & {
       /** The log agy writes, when it joined a process that was started with another one. */
       readonly profileMcpLogFile?: string | undefined;
     },
+||||||| parent of a084de073b52
+  readonly makeRuntime: (
+    input: AntigravityAdapterRuntimeInput,
+  ) => Effect.Effect<
+    AcpSessionRuntime.AcpSessionRuntime["Service"],
+=======
+  readonly autoCompactWindow?: AntigravitySettings["autoCompactWindow"];
+  readonly makeRuntime: (
+    input: AntigravityAdapterRuntimeInput,
+  ) => Effect.Effect<
+    AcpSessionRuntime.AcpSessionRuntime["Service"],
+>>>>>>> a084de073b52 fork: compact every provider at its threshold and before its cache expires
     EffectAcpErrors.AcpError | ProviderSetupError,
     Scope.Scope
   >;
@@ -525,6 +542,18 @@ export function makeAntigravityAcpAdapterFlavor(
     extractSubagentUpdate: extractAntigravitySubagentUpdate,
     supportsImagePrompts: true,
     compactViaAdvertisedCommand: true,
+    updateNativeMetadata: antigravityCompactionMetadata,
+    readTurnCacheUsage: (input) => readAntigravityTurnCacheUsage(options.instanceId, input),
+    decorateContextUsage: (usage) => {
+      const autoCompactThreshold = antigravityCompactThreshold(
+        options.autoCompactWindow,
+        usage.maxTokens,
+      );
+      return autoCompactThreshold !== undefined &&
+        (usage.maxTokens == null || autoCompactThreshold < usage.maxTokens)
+        ? { ...usage, autoCompactThreshold }
+        : usage;
+    },
     requiresSignIn: isAntigravitySignInRequiredError,
     promptFailure: antigravityPromptFailure,
     checksVersionAtHandshake: true,
