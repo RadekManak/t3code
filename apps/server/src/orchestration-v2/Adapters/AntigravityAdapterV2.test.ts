@@ -448,6 +448,57 @@ describe("AntigravityAdapterV2 profile MCP wait", () => {
   );
 });
 
+describe("AntigravityAdapterV2 profile MCP servers", () => {
+  it.effect(
+    "leaves out of every session a server the profile's mcp_config.json already loads",
+    () =>
+      Effect.gen(function* () {
+        const childProcessSpawner = yield* ChildProcessSpawner.ChildProcessSpawner;
+        const fileSystem = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const mockAgentPath = yield* path.fromFileUrl(
+          new URL("../../../scripts/acp-mock-agent.ts", import.meta.url),
+        );
+        const logs = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-ag-profile-mcp-" });
+        const requestLog = path.join(logs, "requests.ndjson");
+        const t3 = { name: "t3-code", command: "t3", args: [], env: [] };
+        const echoes = { name: "echoes", command: "node", args: ["echoes.mjs"], env: [] };
+        const other = { name: "other", command: "node", args: ["other.mjs"], env: [] };
+        const runtime = yield* makeAntigravityAcpRuntime({
+          cwd: logs,
+          childProcessSpawner,
+          spawn: {
+            command: process.execPath,
+            args: [mockAgentPath],
+            cwd: logs,
+            env: { T3_ACP_ANTIGRAVITY: "1", T3_ACP_REQUEST_LOG_PATH: requestLog },
+          },
+          mcpServers: [t3, echoes, other],
+          profileMcpNames: ["echoes"],
+        });
+        yield* runtime.start();
+        yield* runtime.newSession({ mcpServers: [t3, echoes, other] });
+        const sessionNews = (yield* fileSystem.readFileString(requestLog))
+          .trim()
+          .split("\n")
+          .map(
+            (line) =>
+              JSON.parse(line) as {
+                method?: string;
+                params?: { mcpServers?: ReadonlyArray<{ name: string }> };
+              },
+          )
+          .filter((request) => request.method === "session/new")
+          .map((request) => request.params?.mcpServers?.map((server) => server.name));
+        // agy keeps both copies of a same-named server and renames the second `echoes_<hash>`.
+        assert.deepEqual(sessionNews, [
+          ["t3-code", "other"],
+          ["t3-code", "other"],
+        ]);
+      }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+  );
+});
+
 describe("AntigravityAdapterV2 plugin MCP wait", () => {
   it.live("holds the first prompt until a profile plugin's MCP server is ready", () =>
     Effect.gen(function* () {
@@ -1967,8 +2018,6 @@ const openSessionWithRunningCommand = Effect.fn("openSessionWithRunningCommand")
   steering?: { readonly agentVersion: string; readonly holdsFirstPrompt: boolean },
   options?: {
     readonly profileDirectory?: string;
-    readonly autoCompactWindow?: string;
-    readonly availableCommands?: string;
     readonly initialToolCalls?: ReadonlyArray<EffectAcpSchema.SessionUpdate>;
     readonly skipInitialReply?: boolean;
     readonly skipInitialUsage?: boolean;
@@ -2037,7 +2086,6 @@ const openSessionWithRunningCommand = Effect.fn("openSessionWithRunningCommand")
   const adapterOptions: AntigravityAdapterV2Options = {
     instanceId,
     selfInvocation,
-    autoCompactWindow: options?.autoCompactWindow,
     continuationRequests: { offer: (request) => Effect.sync(() => void offers.push(request)) },
     makeRuntime: (input) => {
       terminate = input.onTermination;
@@ -2050,9 +2098,6 @@ const openSessionWithRunningCommand = Effect.fn("openSessionWithRunningCommand")
           cwd: input.cwd,
           env: {
             T3_ACP_ANTIGRAVITY: "1",
-            ...(options?.availableCommands === undefined
-              ? {}
-              : { T3_ACP_AVAILABLE_COMMANDS: options.availableCommands }),
             ...(steering === undefined ? {} : { T3_ACP_AGENT_VERSION: steering.agentVersion }),
           },
         },
@@ -2322,94 +2367,6 @@ const openSessionWithRunningCommand = Effect.fn("openSessionWithRunningCommand")
         ) ?? Effect.die("the adapter must watch its runtime"),
     ),
   };
-});
-
-describe("AntigravityAdapterV2 compaction usage", () => {
-  it.effect(
-    "publishes the threshold and root session command support before the terminal event",
-    () =>
-      Effect.gen(function* () {
-        const { startTurn, throughTerminal } = yield* openSessionWithRunningCommand(
-          {},
-          undefined,
-          undefined,
-          { initialToolCalls: [], autoCompactWindow: "267000", availableCommands: "compact" },
-        );
-        yield* startTurn(1, false);
-        const events = yield* throughTerminal;
-        const snapshot = events.findLast((event) => event.type === "provider_thread.updated");
-        assert.equal(snapshot?.providerThread.contextUsage?.autoCompactThreshold, 267_000);
-        assert.deepEqual(snapshot?.providerThread.nativeMetadata?.antigravityCompaction, {
-          runId: RunId.make("run-antigravity-wake-1"),
-          advertised: true,
-          reportedUsage: true,
-        });
-      }).pipe(Effect.provide(layerSession)),
-  );
-
-  it.effect("rearms on any usage dip after the last successful compaction", () =>
-    Effect.gen(function* () {
-      const completed = {
-        sessionUpdate: "compaction_update",
-        compactionId: "native-compact",
-        status: "completed",
-      } as const;
-      const failed = {
-        ...completed,
-        compactionId: "failed-compact",
-        status: "failed",
-      } as const;
-      const usage = (used: number, size = 1_048_576) => ({
-        sessionUpdate: "usage_update" as const,
-        used,
-        size,
-      });
-      const { send, startTurn, throughTerminal } = yield* openSessionWithRunningCommand(
-        {},
-        undefined,
-        undefined,
-        {
-          initialToolCalls: [usage(100_000), completed],
-          skipInitialUsage: true,
-          autoCompactWindow: "267000",
-          availableCommands: "compact",
-          onSteerPrompt: ({ attempt, send }) =>
-            Effect.gen(function* () {
-              if (attempt === 1) yield* send(failed);
-              if (attempt === 2) yield* send(usage(240_000));
-              if (attempt === 3) {
-                yield* send({ ...completed, compactionId: "next-compact" });
-                yield* send(usage(290_000, 250_000));
-              } else {
-                yield* send(usage(300_000));
-              }
-              return { stopReason: "end_turn" as const };
-            }),
-        },
-      );
-      const snapshotAfter = (ordinal: number) =>
-        Effect.gen(function* () {
-          yield* startTurn(ordinal, false);
-          const events = yield* throughTerminal;
-          return events.findLast((event) => event.type === "provider_thread.updated")
-            ?.providerThread;
-        });
-      const first = yield* snapshotAfter(1);
-      const state = first?.nativeMetadata?.antigravityCompaction;
-      assert.equal(state?.minimumSinceCompaction, null, "pre-compaction usage cannot rearm");
-      assert.equal(state?.reportedUsage, false);
-
-      yield* send(usage(285_000));
-      const second = yield* snapshotAfter(2);
-      assert.equal(second?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 285_000);
-      const third = yield* snapshotAfter(3);
-      assert.equal(third?.contextUsage?.usedTokens, 300_000);
-      assert.equal(third?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 240_000);
-      const fourth = yield* snapshotAfter(4);
-      assert.equal(fourth?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 290_000);
-      assert.isUndefined(fourth?.contextUsage?.autoCompactThreshold);
-    }).pipe(Effect.provide(layerSession)),
-  );
 });
 
 describe("AntigravityAdapterV2 work after the prompt ends", () => {

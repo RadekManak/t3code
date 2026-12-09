@@ -1,4 +1,7 @@
 import {
+  CommandId,
+  IDLE_COMPACTION_TEXT,
+  MessageId,
   resolveIdleCompaction,
   resolveProjectProviderInstanceEnabled,
   type RunId,
@@ -12,15 +15,16 @@ import * as Stream from "effect/Stream";
 
 import { forkParked } from "../serverActivation.ts";
 import * as ServerSettings from "../serverSettings.ts";
-import {
-  compactionDispatch,
-  idleWindowForProvider,
-  thresholdCompactionTokens,
-} from "../fork/compaction/compactionDecision.ts";
-import { compactionCandidate } from "./IdleCompaction.ts";
+import { idleCompactionWindow } from "./IdleCompaction.ts";
 import * as Orchestrator from "./Orchestrator.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 
+/**
+ * Beta: when a run completes on a Claude instance set to compact before the
+ * cache expires, waits until shortly before its prompt cache expires and sends
+ * `/compact` as a visible T3 Code turn. Timers live in
+ * memory, so a server restart skips compactions that were still waiting.
+ */
 export const make = Effect.gen(function* () {
   const orchestrator = yield* Orchestrator.OrchestratorV2;
   const projections = yield* ProjectionStore.ProjectionStoreV2;
@@ -29,18 +33,16 @@ export const make = Effect.gen(function* () {
   const compactWhenDue = Effect.fn("IdleCompactionService.compactWhenDue")(
     function* (threadId: ThreadId, completedRunId: RunId) {
       let runId = completedRunId;
-      let checkThreshold = true;
       // Loops after the wait or a retarget: the thread may have moved on.
       while (true) {
         const current = yield* settings.getSettings;
         const thread = yield* projections.getThread(threadId);
-        const instance = Object.hasOwn(current.providerInstances, thread.providerInstanceId)
-          ? current.providerInstances[thread.providerInstanceId]
-          : undefined;
-        const driver = instance?.driver ?? thread.providerInstanceId;
+        const claudeInstance = Object.hasOwn(current.providerInstances, thread.providerInstanceId)
+          ? current.providerInstances[thread.providerInstanceId]?.driver === "claudeAgent"
+          : thread.providerInstanceId === "claudeAgent";
         if (
-          (driver !== "antigravity" &&
-            resolveIdleCompaction(current, thread.providerInstanceId) !== "beforeCacheExpires") ||
+          !claudeInstance ||
+          resolveIdleCompaction(current, thread.providerInstanceId) !== "beforeCacheExpires" ||
           !resolveProjectProviderInstanceEnabled(
             current,
             thread.projectId,
@@ -71,13 +73,14 @@ export const make = Effect.gen(function* () {
             // Without an active provider thread there is no session to compact.
             providerThreadIds: activeProviderThreadIds,
             providerTurnThreadIds: activeProviderThreadIds,
-            latestProviderTurnOnly: true,
+            latestProviderTurnUsageOnly: true,
             runtimeRequestStatuses: ["pending"],
             contextTransferStatuses: ["pending"],
           },
         );
         if (
-          records.thread.providerInstanceId !== thread.providerInstanceId ||
+          resolveIdleCompaction(current, records.thread.providerInstanceId) !==
+            "beforeCacheExpires" ||
           !resolveProjectProviderInstanceEnabled(
             current,
             records.thread.projectId,
@@ -94,43 +97,28 @@ export const make = Effect.gen(function* () {
         // A late update for an earlier run replaced the latest run's timer, so take it over.
         if (latestRun?.status === "completed" && latestRun.id !== runId) {
           runId = latestRun.id;
-          checkThreshold = true;
           continue;
         }
         const nowMs = DateTime.toEpochMillis(yield* DateTime.now);
-        const candidate = compactionCandidate(records, nowMs);
-        if (candidate?.latestRun.id !== runId) return;
-        if (
-          candidate.providerThread.driver === "antigravity" &&
-          (yield* orchestrator.awaitRunCheckpointCapture(candidate.latestRun))
-        )
-          continue;
-        const tokens = checkThreshold ? thresholdCompactionTokens(candidate, current) : undefined;
-        if (tokens !== undefined) {
-          yield* orchestrator.dispatch(
-            compactionDispatch(threadId, runId, { type: "threshold", tokens }),
-          );
-          return;
-        }
-        if (
-          resolveIdleCompaction(current, records.thread.providerInstanceId) !== "beforeCacheExpires"
-        )
-          return;
-        const window = idleWindowForProvider(candidate, nowMs);
-        if (window === null) return;
+        const window = idleCompactionWindow(records, nowMs);
+        if (window?.runId !== runId) return;
         if (nowMs < window.startMs) {
-          checkThreshold = false;
           yield* Effect.sleep(Duration.millis(window.startMs - nowMs));
           continue;
         }
-        if (
-          candidate.providerThread.driver !== "antigravity" &&
-          (yield* orchestrator.awaitRunCheckpointCapture(candidate.latestRun))
-        )
-          continue;
-        yield* orchestrator.dispatch(
-          compactionDispatch(threadId, runId, { type: "idle", estimated: true }),
-        );
+        yield* orchestrator.dispatch({
+          type: "message.dispatch",
+          // One compaction per completed run, even across duplicate events.
+          commandId: CommandId.make(`server:idle-compact:${threadId}:${runId}`),
+          messageId: MessageId.make(`idle-compact:${threadId}:${runId}`),
+          threadId,
+          text: IDLE_COMPACTION_TEXT,
+          attachments: [],
+          createdBy: "agent",
+          creationSource: "server",
+          idleCompaction: "beforeCacheExpires",
+          dispatchMode: { type: "start_immediately" },
+        });
         return;
       }
     },

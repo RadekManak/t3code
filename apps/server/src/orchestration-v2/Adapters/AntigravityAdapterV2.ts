@@ -1,9 +1,5 @@
-import { readAntigravityTurnCacheUsage } from "../../fork/compaction/antigravityCacheUsage.ts";
-import { antigravityCompactionMetadata } from "../../fork/compaction/antigravityCompactionState.ts";
-import { antigravityCompactThreshold } from "../../fork/compaction/providerCompactionPolicy.ts";
 import {
   ANTIGRAVITY_DEFAULT_MODEL,
-  type AntigravitySettings,
   ProviderDriverKind,
   ProviderInstanceId,
   type OrchestrationV2ProviderCapabilities,
@@ -49,6 +45,7 @@ import { readAntigravityClientTextFile } from "../../provider/acp/AntigravityCli
 import { watchAntigravityPromptOutcome } from "../../provider/acp/AntigravityTurnOutcome.ts";
 import {
   antigravityApprovalOptions,
+  antigravityApprovalPresentation,
   antigravitySwarmAddChildSessionId,
   antigravitySwarmAddModel,
   antigravityToolMayChangeOutlivingSubagents,
@@ -104,7 +101,6 @@ export type AntigravityAdapterV2RuntimeInput = Omit<
 export interface AntigravityAdapterV2Options {
   readonly instanceId: ProviderInstanceId;
   readonly selfInvocation: SelfInvocation;
-  readonly autoCompactWindow?: AntigravitySettings["autoCompactWindow"];
   readonly makeRuntime: (
     input: AntigravityAdapterV2RuntimeInput,
   ) => Effect.Effect<
@@ -365,6 +361,7 @@ export function makeAntigravityAcpAdapterFlavor(
     },
     permissionDisposition: antigravityPermissionDisposition,
     approvalOptions: antigravityApprovalOptions,
+    approvalPresentation: antigravityApprovalPresentation,
     extractPermissionQuestion: (request) => {
       const question = extractAntigravityUserInputQuestion(request);
       if (question === undefined) return undefined;
@@ -378,18 +375,6 @@ export function makeAntigravityAcpAdapterFlavor(
     extractSubagentUpdate: extractAntigravitySubagentUpdate,
     supportsImagePrompts: true,
     compactViaAdvertisedCommand: true,
-    updateNativeMetadata: antigravityCompactionMetadata,
-    readTurnCacheUsage: (input) => readAntigravityTurnCacheUsage(options.instanceId, input),
-    decorateContextUsage: (usage) => {
-      const autoCompactThreshold = antigravityCompactThreshold(
-        options.autoCompactWindow,
-        usage.maxTokens,
-      );
-      return autoCompactThreshold !== undefined &&
-        (usage.maxTokens == null || autoCompactThreshold < usage.maxTokens)
-        ? { ...usage, autoCompactThreshold }
-        : usage;
-    },
     requiresSignIn: isAntigravitySignInRequiredError,
     checksVersionAtHandshake: true,
     // Antigravity can leave a prompt open without updates; long tools and approvals pause this.
