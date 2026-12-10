@@ -32,7 +32,6 @@ export function SidebarCostItem({
   const flags = {
     unpriced: summary.unpriced,
     partial: summary.partial,
-    approximate: summary.approximate,
   };
 
   if (token.id === "cost") {
