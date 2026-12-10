@@ -38,13 +38,9 @@ function useQualifierLabel() {
   return (qualifier: CostQualifier | null): string | null => {
     switch (qualifier) {
       case "unpriced":
-        return gt`No price for this model. Add one in Settings → Usage → Model prices.`;
+        return gt`No price for this model. Add one in Usage → Model prices.`;
       case "partial":
-        return gt`Some usage was not reported, so this is at least the amount shown.`;
-      case "approximate":
-        return gt`Includes subagent usage priced without a cache split.`;
-      case "estimate":
-        return gt`API-equivalent estimate at current model prices.`;
+        return gt`At least this much. Part of the usage has no price or was reported without its subagents.`;
       case null:
         return null;
     }
@@ -56,21 +52,22 @@ export function CostAmount({
   usd,
   flags,
   delegatesUsd = 0,
-  total = false,
+  partialLabel,
   className,
 }: {
   usd: number;
   flags: CostFlags;
   delegatesUsd?: number;
-  total?: boolean;
+  /** Says how much of a lower bound is missing, in place of the generic explanation. */
+  partialLabel?: string;
   className?: string;
 }) {
   const gt = useGT();
   const locale = useFormattingLocale();
   const labelFor = useQualifierLabel();
-  const { text, qualifier } = formatCost(usd, flags, { total, ...(locale ? { locale } : {}) });
+  const { text, qualifier } = formatCost(usd, flags, locale ? { locale } : {});
   const delegates = formatDelegateUsd(delegatesUsd, locale);
-  const label = labelFor(qualifier);
+  const label = qualifier === "partial" && partialLabel ? partialLabel : labelFor(qualifier);
   const content = (
     <>
       {text}
