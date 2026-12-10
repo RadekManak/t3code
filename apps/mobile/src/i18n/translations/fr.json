@@ -8679,5 +8679,7 @@
   "1c87438d92076772": ["Impossible d’enregistrer sur ", ["label"], " : ", ["message"]],
   "e75521c17d51ef09": ["Enregistré sur ", ["environments"], "."],
   "73ba7f879c71f3f1": "Utilise la durée de cache indiquée par le fournisseur, ou une durée que T3 Code apprend de vos fils. Les fils sans l'une ni l'autre restent inchangés.",
-  "3e44ce0eecbffab4": "Compacter entre 100 000 et 1 000 000 de jetons. Laissez vide pour utiliser le réglage de l’environnement du serveur ou la valeur par défaut d’Antigravity."
+  "3e44ce0eecbffab4": "Compacter entre 100 000 et 1 000 000 de jetons. Laissez vide pour utiliser le réglage de l’environnement du serveur ou la valeur par défaut d’Antigravity.",
+  "3577edc7f922cdce": "Coût",
+  "0daa9d17b82c8db1": "Modèles"
 }
