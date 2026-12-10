@@ -43,6 +43,7 @@ import * as ProjectionStore from "../../orchestration-v2/ProjectionStore.ts";
 import * as ProviderAdapterRegistry from "../../orchestration-v2/ProviderAdapterRegistry.ts";
 import * as ProviderReplayHarness from "../../orchestration-v2/testkit/ProviderReplayHarness.ts";
 import * as SqlitePersistence from "../../persistence/Sqlite.ts";
+import * as ScheduledTaskService from "../../scheduledTasks/ScheduledTaskService.ts";
 import * as ServerSettings from "../../serverSettings.ts";
 import { readDatabase } from "../../provider/Drivers/antigravityUsageReader.ts";
 import { cacheFamily, estimateCacheLifetime, type CacheTurn } from "./cacheLifetime.ts";
@@ -357,6 +358,9 @@ const testLayer = Layer.mergeAll(
         },
       },
     }),
+  }),
+  Layer.mock(ScheduledTaskService.ScheduledTaskService)({
+    findSettled: () => Effect.succeed(null),
   }),
   ProviderReplayHarness.layerWithRegistry(
     { name: "compaction" },
