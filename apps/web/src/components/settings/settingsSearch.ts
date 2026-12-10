@@ -437,6 +437,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("reasoning effort thinking bars graph word label level composer")],
   },
   {
+    id: "show-turn-cost",
+    title: msg("Show turn cost"),
+    to: "/settings/appearance",
+    searchTerms: [msg("price dollars usd api spend tokens turn chip model")],
+  },
+  {
     id: "math-rendering",
     title: msg("Render math"),
     to: "/settings/appearance",
