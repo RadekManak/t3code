@@ -1,4 +1,9 @@
+<<<<<<< upstream v0.1.18-nightly.20261224.6746 (75f4e27f75b6) with the carries before 1f5c7829f186
 import { htmlRenderCitation } from "@t3tools/client-runtime/html-render-citation";
+||||||| parent of 1f5c7829f186
+=======
+import { TurnModelChip } from "../../fork/cost/TurnModelChip";
+>>>>>>> 1f5c7829f186 fork: show model and API cost on turns, threads, and the sidebar
 import { ReadAloudButton, toastReadAloudError } from "./ReadAloudButton";
 import {
   clearReadAloudHover,
@@ -321,6 +326,9 @@ function AssistantMessageMeta({
           {formatDayAwareTimestamp(message.updatedAt, ctx.timestampFormat, undefined, undefined, m)}
         </SharedTooltipTrigger>
       )}
+      {!message.streaming && message.runId && !ctx.forkFoldedRunIds?.has(message.runId) ? (
+        <TurnModelChip runId={message.runId} />
+      ) : null}
     </div>
   );
 }

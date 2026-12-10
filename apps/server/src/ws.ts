@@ -1,4 +1,6 @@
+import * as ForkThreadCost from "./fork/cost/ForkThreadCost.ts";
 import {
+<<<<<<< upstream v0.1.18-nightly.20261224.6746 (75f4e27f75b6) with the carries before 1f5c7829f186
   AcpRegistryOperationError,
   type AcpRegistryDisableProviderInput,
   type AcpRegistryListProvidersInput,
@@ -54,6 +56,12 @@ import {
 } from "@t3tools/contracts/environment";
 import { type FilesystemBrowseFailure, FilesystemBrowseError } from "@t3tools/contracts/filesystem";
 import {
+||||||| parent of 1f5c7829f186
+  AgentToolsListError,
+=======
+  FORK_THREAD_COST_METHODS,
+  AgentToolsListError,
+>>>>>>> 1f5c7829f186 fork: show model and API cost on turns, threads, and the sidebar
   GitCommandError,
   type GitActionProgressEvent,
   type GitManagerServiceError,
@@ -3527,6 +3535,7 @@ const layerWsRpc = (
                 Effect.orElseSucceed(() => null),
               );
         const usage = yield* UsageService.UsageService;
+        const forkThreadCost = yield* ForkThreadCost.make;
         const worktreeSetupTracker = yield* WorktreeSetupTracker.WorktreeSetupTracker;
         const projectCloneTracker = yield* ProjectCloneTracker.ProjectCloneTracker;
         const repositoryIdentityResolver =
@@ -4490,6 +4499,9 @@ const layerWsRpc = (
             processResourceMonitor.readHistory(input),
           [WS_METHODS.serverGetUsageSummary]: (input) => usage.readSummary(input),
           [WS_METHODS.serverRefreshUsageRates]: (_input) => usage.refreshRates,
+          [FORK_THREAD_COST_METHODS.summaries]: (input) =>
+            forkThreadCost.summaries(input.threadIds),
+          [FORK_THREAD_COST_METHODS.detail]: (input) => forkThreadCost.detail(input.threadId),
           [WS_METHODS.serverCheckOtlpEndpoint]: (input) => otlpEndpointCheck.check(input),
           [WS_METHODS.serverListTextGeneratorModels]: (input) => textGenerators.listModels(input),
           [WS_METHODS.serverPrepareTriage]: (input) => triage.prepare(input),
