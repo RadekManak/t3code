@@ -8343,5 +8343,7 @@
   "b1735c6043d3add0": ["Ange en färg, till exempel ", ["example"], "."],
   "3bc863e1b606f92e": "Klistra in JSON",
   "73ba7f879c71f3f1": "Använder cachelivslängden som leverantören rapporterar, eller en som T3 Code lär sig från dina trådar. Trådar utan någon av dem lämnas orörda.",
-  "3e44ce0eecbffab4": "Komprimera vid 100 000 till 1 000 000 token. Lämna tomt för att använda servermiljöns inställning eller Antigravitys standardvärde."
+  "3e44ce0eecbffab4": "Komprimera vid 100 000 till 1 000 000 token. Lämna tomt för att använda servermiljöns inställning eller Antigravitys standardvärde.",
+  "3577edc7f922cdce": "Kostnad",
+  "0daa9d17b82c8db1": "Modeller"
 }
