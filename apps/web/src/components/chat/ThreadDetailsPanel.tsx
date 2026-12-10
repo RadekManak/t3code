@@ -7,6 +7,7 @@ import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 
 import type { ComposerThreadTarget, DraftId } from "../../composerDraftStore";
+import { ThreadDetailsCost } from "../../fork/cost/ThreadDetailsCost";
 import { useT3ProjectFileState } from "../../hooks/useT3ProjectFileScripts";
 import { type EnvMode, type EnvironmentOption } from "../BranchToolbar.logic";
 import { BranchToolbar } from "../BranchToolbar";
@@ -338,6 +339,10 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 showLineage={visible.lineage}
                 showSideChats={visible.sideChats}
               />
+            ) : null,
+          cost:
+            props.isServerThread && visible.cost ? (
+              <ThreadDetailsCost environmentId={props.environmentId} threadId={props.threadId} />
             ) : null,
           tasks:
             visible.tasks && props.taskList ? (
