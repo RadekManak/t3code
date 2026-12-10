@@ -15,6 +15,8 @@ const SIDEBAR_ROW_ITEM_IDS = [
   "agents",
   "subagents",
   "time",
+  "cost",
+  "models",
   "spacer",
 ] as const;
 export type SidebarRowItemId = (typeof SIDEBAR_ROW_ITEM_IDS)[number];
@@ -31,6 +33,10 @@ export const SIDEBAR_ROW_ITEM_FORMS: Partial<
   environment: ["wide", "compact"],
   branch: ["wide", "compact"],
   title: ["truncate", "wrap"],
+  // Cost: total ("compact") or own plus delegates ("wide"). Models: a mix bar ("compact") or
+  // the main model and a count of the others ("wide").
+  cost: ["compact", "wide"],
+  models: ["compact", "wide"],
 };
 
 /** Lines that may collapse when a thread has nothing for them; the top line always shows. */
@@ -58,7 +64,7 @@ export const DEFAULT_STORED_SIDEBAR_ROW_LAYOUT: DefaultStoredSidebarRowLayout = 
     "issues",
     "agents",
   ],
-  hidden: ["branch:wide"],
+  hidden: ["branch:wide", "cost", "models"],
 };
 
 // Every client receives the layout in server settings, so it stays small.

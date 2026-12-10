@@ -41,6 +41,8 @@ export const SIDEBAR_ROW_ITEMS = [
       context: "how long ago a thread was active, or its status such as Working",
     })`Time and status`,
   },
+  { id: "cost", label: msg({ context: "a thread's estimated API cost in dollars" })`Cost` },
+  { id: "models", label: msg({ context: "the AI models a thread used" })`Models` },
   { id: "spacer", label: msg({ context: "flexible empty space in a layout" })`Spacer` },
 ] as const satisfies ReadonlyArray<{ readonly id: SidebarRowItemId; readonly label: unknown }>;
 
@@ -82,7 +84,7 @@ export const MOBILE_DEFAULT_STORED_LAYOUT: DefaultStoredSidebarRowLayout = {
   top: ["projectIcon", "title:wrap", "time"],
   middle: [],
   bottom: ["environment:wide", "spacer", "pullRequest", "agents"],
-  hidden: ["projectName", "branch:wide", "terminals", "subagents", "issues"],
+  hidden: ["projectName", "branch:wide", "terminals", "subagents", "issues", "cost", "models"],
   keep: ["middle", "bottom"],
 };
 
