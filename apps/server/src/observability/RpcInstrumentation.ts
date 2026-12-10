@@ -1,4 +1,15 @@
+<<<<<<< upstream v0.1.18-nightly.20261223.6670 (5af8b66ed9da) with the carries before d9a9f8ce644a
 import { ORCHESTRATION_V2_WS_METHODS, WS_METHODS, WsRpcGroup } from "@t3tools/contracts";
+||||||| parent of d9a9f8ce644a
+import { ORCHESTRATION_V2_WS_METHODS, WS_METHODS, type WsRpcGroup } from "@t3tools/contracts";
+=======
+import {
+  FORK_THREAD_COST_METHODS,
+  ORCHESTRATION_V2_WS_METHODS,
+  WS_METHODS,
+  type WsRpcGroup,
+} from "@t3tools/contracts";
+>>>>>>> d9a9f8ce644a fork: show model and API cost on turns, threads, and the sidebar
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
@@ -13,6 +24,8 @@ type WsRpcMethod = RpcGroup.Rpcs<typeof WsRpcGroup>["_tag"];
 
 // Trace queries and dashboards depend on these labels, including deviations from method prefixes.
 const RPC_AGGREGATES = {
+  [FORK_THREAD_COST_METHODS.summaries]: "forkThreadCost",
+  [FORK_THREAD_COST_METHODS.detail]: "forkThreadCost",
   [ORCHESTRATION_V2_WS_METHODS.dispatchCommand]: "orchestrationV2",
   [ORCHESTRATION_V2_WS_METHODS.getWorkflowScript]: "orchestration",
   [ORCHESTRATION_V2_WS_METHODS.getNativeChildWork]: "orchestration",
