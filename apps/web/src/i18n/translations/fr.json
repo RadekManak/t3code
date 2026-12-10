@@ -23479,5 +23479,58 @@
   "a33b7ce130c2a55d": "Compacté automatiquement à la limite du contexte",
   "03cd94573611a4bd": ["Compacté automatiquement à ", ["tokens"], " jetons"],
   "b91f3fde78b7b738": "Compactage à la limite du contexte…",
-  "96d6f66f3359c5f3": "Indique quand le cache de prompt d'un fil expire : dans l'infobulle de la fenêtre de contexte, ou dans la zone de message pendant ses 10 dernières minutes."
+  "96d6f66f3359c5f3": "Indique quand le cache de prompt d'un fil expire : dans l'infobulle de la fenêtre de contexte, ou dans la zone de message pendant ses 10 dernières minutes.",
+  "3577edc7f922cdce": "Coût",
+  "0daa9d17b82c8db1": "Modèles",
+  "caf693888d24ef86": "Afficher le coût du tour",
+  "e103d7e31843b928": "prix coût dollars usd api dépense jetons tour puce modèle",
+  "0e7ba10caad2b0e3": "Aucun prix pour ce modèle. Ajoutez-en un dans Paramètres → Utilisation → Prix des modèles.",
+  "840f6395f3e256e8": "Une partie de l'utilisation n'a pas été signalée : le montant réel est au moins celui affiché.",
+  "7b8e040f9de18b11": "Inclut l'utilisation de sous-agents calculée sans répartition du cache.",
+  "91536043ea23b5a3": "Estimation équivalente à l'API aux prix actuels des modèles.",
+  "02ddd2fe0645119f": [["delegates"], " pour les fils délégués."],
+  "0e90f584c276e027": "Affiche le coût API estimé de chaque tour terminé à côté de son modèle.",
+  "e9b3841bd5e32f1e": "Rétablir le coût du tour par défaut",
+  "5cb4e75378c50a0d": [
+    "Modèle principal : ",
+    ["model"],
+    ". ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " modèle au total"],
+        "other": [["count"], " modèles au total"]
+      }
+    ]
+  ],
+  "f63e58455ef47d01": "dernier tour",
+  "6c9aa89730dc32f3": "Par modèle",
+  "cafa73502ce09dbd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tour"],
+        "other": [["count"], " tours"]
+      }
+    ]
+  ],
+  "c6e68d3fa13a6d6f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " délégué"],
+        "other": [["count"], " délégués"]
+      }
+    ]
+  ],
+  "120eb06b162f0b8e": "Ce fil",
+  "97a47910b6954d6b": "Délégués",
+  "a12dff6e23361c9e": ["Exécuté sur ", ["executed"], " (sélectionné : ", ["selected"], ")"],
+  "b3618b55c27242c9": "Propre + délégués",
+  "e050f4aa371e7fb9": "Total",
+  "6ec6db21fecad4aa": "Principal +N",
+  "c15379a16136134f": "Barre de répartition"
 }
