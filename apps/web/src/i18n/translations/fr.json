@@ -23433,10 +23433,20 @@
   "0daa9d17b82c8db1": "Modèles",
   "caf693888d24ef86": "Afficher le coût du tour",
   "e103d7e31843b928": "prix coût dollars usd api dépense jetons tour puce modèle",
-  "0e7ba10caad2b0e3": "Aucun prix pour ce modèle. Ajoutez-en un dans Paramètres → Utilisation → Prix des modèles.",
-  "840f6395f3e256e8": "Une partie de l'utilisation n'a pas été signalée : le montant réel est au moins celui affiché.",
-  "7b8e040f9de18b11": "Inclut l'utilisation de sous-agents calculée sans répartition du cache.",
-  "91536043ea23b5a3": "Estimation équivalente à l'API aux prix actuels des modèles.",
+  "3b30fcb6610643ff": "Aucun prix pour ce modèle. Ajoutez-en un dans Utilisation → Prix des modèles.",
+  "6dd0d8d6c4ea43e6": "Au moins ce montant. Une partie de l'utilisation n'a pas de prix ou a été signalée sans ses sous-agents.",
+  "fb62f6fb5d948833": [
+    "Au moins ce montant. ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tour sur ", ["total"], " a"],
+        "other": [["count"], " tours sur ", ["total"], " ont"]
+      }
+    ],
+    " une utilisation sans prix ou signalée sans ses sous-agents."
+  ],
   "02ddd2fe0645119f": [["delegates"], " pour les fils délégués."],
   "0e90f584c276e027": "Affiche le coût API estimé de chaque tour terminé à côté de son modèle.",
   "e9b3841bd5e32f1e": "Rétablir le coût du tour par défaut",

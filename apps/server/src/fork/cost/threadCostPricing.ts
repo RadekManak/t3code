@@ -7,7 +7,10 @@ import {
   type RunId,
   type ThreadId,
   type TurnTokenUsage,
+  type UsageProviderKind,
 } from "@t3tools/contracts";
+import type { UsageRecord } from "@t3tools/provider-core/server/usage";
+import * as DateTime from "effect/DateTime";
 
 import { lookupRate, priceUsage, type RateTable } from "../../usage/usagePricing.ts";
 
@@ -16,25 +19,36 @@ export interface CostRates {
   readonly overrides: RateTable;
   /** Provider mappers the Usage page applies, such as Antigravity's effort-suffixed ids. */
   readonly rateModels?: ReadonlyArray<(model: string) => string | undefined>;
+  /** Settings → Usage → Map to, resolved: an alias takes its target's price. */
+  readonly modelAliases?: ReadonlyMap<string, string>;
+  readonly providerRateModel?: (provider: UsageProviderKind, model: string) => string | undefined;
 }
 
-const hasRate = (rates: CostRates, model: string) =>
-  lookupRate(rates.overrides, model) !== null || lookupRate(rates.rates, model) !== null;
+/** A provider session's requests from the Usage page's scans, or none when it has not read them. */
+export type SessionRecords = (sessionId: string) => readonly UsageRecord[];
 
-/** The id to price and group a turn under: the model itself, else a provider's rate model. */
+// Overrides match the exact id, as the Usage page prices them.
+const hasRate = (rates: CostRates, model: string) =>
+  rates.overrides.has(model.trim()) || lookupRate(rates.rates, model) !== null;
+
+/**
+ * The id to price and group a turn under: the model itself, else a provider's rate model, else
+ * the id without its gateway prefix (OpenCode's `provider/model`, which Usage records drop).
+ */
 function resolveRateModel(rates: CostRates, model: string): string {
   if (hasRate(rates, model)) return model;
   for (const map of rates.rateModels ?? []) {
     const mapped = map(model);
     if (mapped !== undefined && mapped !== model && hasRate(rates, mapped)) return mapped;
   }
+  const slash = model.indexOf("/");
+  if (slash > 0 && hasRate(rates, model.slice(slash + 1))) return model.slice(slash + 1);
   return model;
 }
 
 /** Priced or not, how much a set of turns cost and how far to trust the sum. */
 export interface CostTally {
   usd: number;
-  approximateUsd: number;
   pricedAny: boolean;
   missingAny: boolean;
   partialAny: boolean;
@@ -42,7 +56,6 @@ export interface CostTally {
 
 export const emptyTally = (): CostTally => ({
   usd: 0,
-  approximateUsd: 0,
   pricedAny: false,
   missingAny: false,
   partialAny: false,
@@ -50,7 +63,6 @@ export const emptyTally = (): CostTally => ({
 
 export function addTally(into: CostTally, from: CostTally): void {
   into.usd += from.usd;
-  into.approximateUsd += from.approximateUsd;
   into.pricedAny ||= from.pricedAny;
   into.missingAny ||= from.missingAny;
   into.partialAny ||= from.partialAny;
@@ -60,45 +72,43 @@ export function tallyFlags(tally: CostTally) {
   return {
     unpriced: !tally.pricedAny && tally.missingAny,
     partial: tally.partialAny || (tally.pricedAny && tally.missingAny),
-    approximate: tally.approximateUsd > 0,
+    approximate: false,
   };
 }
 
-function priceTokens(
+/** One request as the Usage page prices it: an alias takes its target's rate. */
+function priceRequest(
   rates: CostRates,
-  model: string,
-  tokens: {
-    readonly uncached: number;
-    readonly cached: number;
-    readonly cacheCreation: number;
-    readonly output: number;
-    readonly reasoning: number;
-  },
-): number | null {
-  const priced = priceUsage(
-    rates.rates,
-    {
-      model,
-      totals: {
-        uncachedInputTokens: tokens.uncached,
-        cachedInputTokens: tokens.cached,
-        cacheCreationTokens: tokens.cacheCreation,
-        outputTokens: tokens.output,
-        reasoningTokens: tokens.reasoning,
-      },
-      speed: "standard",
-      reportedCostUsd: null,
-    },
-    rates.overrides,
-  );
-  return priced.costSource === "unpriced" ? null : priced.costUsd;
+  record: UsageRecord,
+): { readonly model: string; readonly usd: number | null } {
+  const alias = rates.modelAliases?.get(record.model);
+  let priced: UsageRecord = record;
+  if (alias !== undefined) {
+    const { rateModel: _rateModel, ...rest } = record;
+    const rateModel =
+      lookupRate(rates.rates, alias) === null
+        ? rates.providerRateModel?.(record.provider, alias)
+        : undefined;
+    priced =
+      rateModel === undefined ? { ...rest, model: alias } : { ...rest, model: alias, rateModel };
+  }
+  const cost = priceUsage(rates.rates, priced, rates.overrides);
+  return {
+    model: priced.rateModel ?? priced.model,
+    usd: cost.costSource === "unpriced" ? null : cost.costUsd,
+  };
 }
 
-/** A turn's API-equivalent price. Ledger usage beyond the main agent has no cache split. */
+/**
+ * A turn's price from its own token report, for runs the Usage page has no requests for. The
+ * report sums every request, so a long-context price tier is picked from the context size at the
+ * turn's end; with no context size the turn takes the base rate.
+ */
 export function priceTurn(
   usage: TurnTokenUsage | undefined,
   model: string | null,
   rates: CostRates,
+  contextTokens?: number,
 ): CostTally {
   const tally = emptyTally();
   if (usage?.localCommand === true) return tally;
@@ -106,35 +116,42 @@ export function priceTurn(
     tally.missingAny = true;
     return tally;
   }
-  tally.partialAny = usage.usageStatus === "partial";
   const cached = usage.cachedInputTokens ?? 0;
   const cacheCreation = usage.cacheCreationTokens ?? 0;
-  const main = priceTokens(rates, model, {
-    uncached: Math.max(0, (usage.inputTokens ?? 0) - cached - cacheCreation),
-    cached,
-    cacheCreation,
-    output: usage.outputTokens ?? 0,
-    reasoning: usage.reasoningTokens ?? 0,
-  });
-  if (main === null) {
+  const input = usage.inputTokens ?? 0;
+  const modelCalls =
+    contextTokens !== undefined && contextTokens > 0
+      ? Math.max(1, Math.round(input / contextTokens))
+      : Number.MAX_SAFE_INTEGER;
+  const priced = priceUsage(
+    rates.rates,
+    {
+      model,
+      totals: {
+        uncachedInputTokens: Math.max(0, input - cached - cacheCreation),
+        cachedInputTokens: cached,
+        cacheCreationTokens: cacheCreation,
+        outputTokens: usage.outputTokens ?? 0,
+        reasoningTokens: usage.reasoningTokens ?? 0,
+      },
+      speed: "standard",
+      reportedCostUsd: null,
+      modelCalls,
+    },
+    rates.overrides,
+  );
+  if (priced.costSource === "unpriced") {
     tally.missingAny = true;
     return tally;
   }
   tally.pricedAny = true;
-  tally.usd = main;
+  tally.usd = priced.costUsd;
+  // Subagent and background requests arrive only as one total without a cache split or model,
+  // so the turn is a lower bound rather than a guess.
   const other = usage.otherUsage;
-  if (other !== undefined && other.inputTokens + other.outputTokens > 0) {
-    const approximate =
-      priceTokens(rates, model, {
-        uncached: other.inputTokens,
-        cached: 0,
-        cacheCreation: 0,
-        output: other.outputTokens,
-        reasoning: 0,
-      }) ?? 0;
-    tally.usd += approximate;
-    tally.approximateUsd = approximate;
-  }
+  tally.partialAny =
+    usage.usageStatus === "partial" ||
+    (other !== undefined && other.inputTokens + other.outputTokens > 0);
   return tally;
 }
 
@@ -166,6 +183,8 @@ export interface ThreadOwnCost {
     readonly title: string | null;
     readonly model: string | null;
   }>;
+  /** Provider sessions priced from Usage records, so a cache can tell when they gain requests. */
+  readonly sessions: ReadonlyArray<string>;
 }
 
 function turnModel(turn: OrchestrationV2ProviderTurn): string | null {
@@ -175,9 +194,55 @@ function turnModel(turn: OrchestrationV2ProviderTurn): string | null {
 const rateModelOrNull = (rates: CostRates, model: string | null) =>
   model === null ? null : resolveRateModel(rates, model);
 
-/** Prices every provider turn of every run; delegated child threads are priced separately. */
-export function priceThreadOwn(records: CostRecords, rates: CostRates): ThreadOwnCost {
-  const attemptsByRun = new Map<RunId, Array<CostRecords["attempts"][number]>>();
+const epochMs = (value: DateTime.Utc | string | null | undefined) =>
+  value === null || value === undefined
+    ? null
+    : typeof value === "string"
+      ? Date.parse(value)
+      : DateTime.toEpochMillis(value);
+
+type Attempt = CostRecords["attempts"][number];
+
+/**
+ * Hands each session request to the attempt that was running when it was made: the last one
+ * started before it. A session can span runs, and its subagents write into the same session.
+ */
+function requestsByAttempt(
+  attempts: ReadonlyArray<Attempt>,
+  sessionRecords: SessionRecords,
+): Map<string, UsageRecord[]> {
+  const bySession = new Map<string, Array<{ readonly id: string; readonly startMs: number }>>();
+  for (const attempt of attempts) {
+    const session = attempt.nativeThreadId;
+    if (session === undefined || session.length === 0) continue;
+    const list = bySession.get(session) ?? [];
+    list.push({ id: attempt.id, startMs: epochMs(attempt.startedAt) ?? Number.POSITIVE_INFINITY });
+    bySession.set(session, list);
+  }
+  const byAttempt = new Map<string, UsageRecord[]>();
+  for (const [session, list] of bySession) {
+    list.sort((a, b) => a.startMs - b.startMs);
+    for (const record of sessionRecords(session)) {
+      const owner = list.findLast((attempt) => attempt.startMs <= record.timestampMs) ?? list[0]!;
+      const requests = byAttempt.get(owner.id) ?? [];
+      requests.push(record);
+      byAttempt.set(owner.id, requests);
+    }
+  }
+  return byAttempt;
+}
+
+/**
+ * Prices every run of a thread from the Usage page's requests for its provider sessions, which
+ * include native subagents. A run with none falls back to its turns' token reports. Delegated
+ * child threads are priced separately.
+ */
+export function priceThreadOwn(
+  records: CostRecords,
+  rates: CostRates,
+  sessionRecords: SessionRecords = () => [],
+): ThreadOwnCost {
+  const attemptsByRun = new Map<RunId, Attempt[]>();
   for (const attempt of records.attempts) {
     const list = attemptsByRun.get(attempt.runId) ?? [];
     list.push(attempt);
@@ -197,26 +262,37 @@ export function priceThreadOwn(records: CostRecords, rates: CostRates): ThreadOw
       nativeChildModel.set(subagent.providerThreadId, model);
     }
   }
+  const requests = requestsByAttempt(records.attempts, sessionRecords);
 
   const byModel = new Map<string, ModelCost>();
-  const addModel = (model: string | null, tally: CostTally) => {
-    if (model === null) return;
-    const key = normalizeModelId(model);
-    const entry = byModel.get(key) ?? { usd: 0, turns: 0, unpricedTurns: 0 };
-    entry.usd += tally.usd;
-    entry.turns += 1;
-    if (!tally.pricedAny) entry.unpricedTurns += 1;
-    byModel.set(key, entry);
+  const addModels = (models: ReadonlyMap<string, CostTally>) => {
+    for (const [model, tally] of models) {
+      const key = normalizeModelId(model);
+      const entry = byModel.get(key) ?? { usd: 0, turns: 0, unpricedTurns: 0 };
+      entry.usd += tally.usd;
+      entry.turns += 1;
+      if (!tally.pricedAny) entry.unpricedTurns += 1;
+      byModel.set(key, entry);
+    }
   };
 
   const total = emptyTally();
   const runs: RunOwnCost[] = [];
   for (const run of records.runs) {
     const tally = emptyTally();
+    const runModels = new Map<string, CostTally>();
+    const addToModel = (model: string | null, cost: CostTally) => {
+      if (model === null) return;
+      const entry = runModels.get(model) ?? emptyTally();
+      addTally(entry, cost);
+      runModels.set(model, entry);
+    };
     let runModel: string | null = null;
     const roots: Array<{ turn: OrchestrationV2ProviderTurn; model: string }> = [];
     const children: Array<{ turn: OrchestrationV2ProviderTurn; model: string | null }> = [];
+    const runRequests: UsageRecord[] = [];
     for (const attempt of attemptsByRun.get(run.id) ?? []) {
+      runRequests.push(...(requests.get(attempt.id) ?? []));
       for (const turn of turnsByAttempt.get(attempt.id) ?? []) {
         if (turn.providerThreadId === attempt.providerThreadId) {
           roots.push({
@@ -235,26 +311,50 @@ export function priceThreadOwn(records: CostRecords, rates: CostRates): ThreadOw
       }
     }
     roots.sort((a, b) => a.turn.ordinal - b.turn.ordinal);
-    for (const { turn, model } of roots) {
-      const turnTally = priceTurn(turn.turnTokenUsage, model, rates);
-      addTally(tally, turnTally);
-      if (turn.turnTokenUsage?.localCommand === true) continue;
-      addModel(model, turnTally);
-      runModel = model;
-    }
-    // A root report with ledger usage already counts its native subagents.
-    const rootCoversChildren = roots.some(({ turn }) => turn.turnTokenUsage?.otherUsage);
-    if (!rootCoversChildren) {
+    const reported = roots.filter(({ turn }) => turn.turnTokenUsage?.localCommand !== true);
+    runModel = reported.at(-1)?.model ?? null;
+
+    // A provider's records can stop early, such as transcripts written while its Usage access
+    // was off; requests that add up to less than the turns reported fall back to the reports.
+    const recordedInput = runRequests.reduce(
+      (sum, { totals }) =>
+        sum + totals.uncachedInputTokens + totals.cachedInputTokens + totals.cacheCreationTokens,
+      0,
+    );
+    const reportedInput = reported.reduce(
+      (sum, { turn }) => sum + (turn.turnTokenUsage?.inputTokens ?? 0),
+      0,
+    );
+    if (runRequests.length > 0 && recordedInput >= reportedInput * 0.95) {
+      for (const record of runRequests) {
+        const { model, usd } = priceRequest(rates, record);
+        const cost = emptyTally();
+        if (usd === null) cost.missingAny = true;
+        else {
+          cost.usd = usd;
+          cost.pricedAny = true;
+        }
+        addTally(tally, cost);
+        addToModel(model, cost);
+      }
+      if (runModel === null) {
+        runModel = [...runModels].toSorted((a, b) => b[1].usd - a[1].usd)[0]?.[0] ?? null;
+      }
+    } else {
+      for (const { turn, model } of reported) {
+        const cost = priceTurn(turn.turnTokenUsage, model, rates, turn.tokenUsage?.usedTokens);
+        addTally(tally, cost);
+        addToModel(model, cost);
+      }
       for (const { turn, model } of children) {
         if (turn.turnTokenUsage === undefined) continue;
-        const turnTally = priceTurn(turn.turnTokenUsage, model, rates);
-        addTally(tally, turnTally);
-        addModel(model, turnTally);
+        const cost = priceTurn(turn.turnTokenUsage, model, rates, turn.tokenUsage?.usedTokens);
+        addTally(tally, cost);
+        addToModel(model, cost);
       }
+      if (roots.length === 0 && run.status === "completed") tally.missingAny = true;
     }
-    if (roots.length === 0 && run.status === "completed") {
-      tally.missingAny = true;
-    }
+    addModels(runModels);
     addTally(total, tally);
     // Local commands and runs with no provider turn yet have nothing to price.
     if (tally.pricedAny || tally.missingAny) runs.push({ runId: run.id, tally, model: runModel });
@@ -272,7 +372,10 @@ export function priceThreadOwn(records: CostRecords, rates: CostRates): ThreadOw
         ]
       : [],
   );
-  return { runs, tally: total, byModel, delegates };
+  const sessions = [
+    ...new Set(records.attempts.flatMap((attempt) => attempt.nativeThreadId ?? [])),
+  ];
+  return { runs, tally: total, byModel, delegates, sessions };
 }
 
 /** The model with the largest priced share, else the one used most recently. */

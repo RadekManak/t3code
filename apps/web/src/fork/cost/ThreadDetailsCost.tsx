@@ -10,7 +10,7 @@ import { CostAmount, MakerDot } from "./CostParts";
 import { modelDisplayName } from "./modelNames";
 import { useThreadCostDetail } from "./threadCostState";
 
-/** `Cost  last turn $0.31  ≈ $2.42 ›`, opening to the split by model and by delegate. */
+/** `Cost  last turn $0.31  $2.42 ›`, opening to the split by model and by delegate. */
 export function ThreadDetailsCost({
   environmentId,
   threadId,
@@ -25,12 +25,14 @@ export function ThreadDetailsCost({
     useAtomValue(serverEnvironment.providersValueAtom(environmentId)) ?? EMPTY_SERVER_PROVIDERS;
   if (detail == null || detail.runs.length === 0) return null;
 
-  const lastRun = detail.runs.findLast((run) => !run.unpriced) ?? detail.runs.at(-1);
-  const flags = {
-    unpriced: detail.unpriced,
-    partial: detail.partial,
-    approximate: detail.approximate,
-  };
+  const lastRun = detail.runs.at(-1);
+  const flags = { unpriced: detail.unpriced, partial: detail.partial };
+  const shortRuns = detail.runs.filter((run) => run.partial || run.unpriced).length;
+  const runCount = detail.runs.length;
+  const partialLabel =
+    shortRuns > 0
+      ? gt`At least this much. ${plural({ count: shortRuns }, { one: part`${{ count: shortRuns }} of ${{ total: runCount }} turns has`, other: part`${{ count: shortRuns }} of ${{ total: runCount }} turns have` })} usage with no price or reported without its subagents.`
+      : undefined;
   const widest = Math.max(0, ...detail.byModel.map((entry) => entry.usd));
   const delegateCount = detail.delegates.length;
 
@@ -54,18 +56,14 @@ export function ThreadDetailsCost({
               {gt`last turn`}{" "}
               <CostAmount
                 usd={lastRun.usd}
-                flags={{
-                  unpriced: lastRun.unpriced,
-                  partial: lastRun.partial,
-                  approximate: lastRun.approximateUsd > 0,
-                }}
+                flags={{ unpriced: lastRun.unpriced, partial: lastRun.partial }}
               />
             </span>
           ) : null}
           <CostAmount
-            total
             usd={detail.ownUsd + detail.delegatesUsd}
             flags={flags}
+            {...(partialLabel ? { partialLabel } : {})}
             className="ms-auto shrink-0 font-medium text-foreground"
           />
           {expanded ? (
@@ -127,7 +125,11 @@ export function ThreadDetailsCost({
             <div className="flex flex-col gap-0.5 border-t border-border/60 pt-1.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted-foreground">{gt`This thread`}</span>
-                <CostAmount usd={detail.ownUsd} flags={flags} />
+                <CostAmount
+                  usd={detail.ownUsd}
+                  flags={flags}
+                  {...(partialLabel ? { partialLabel } : {})}
+                />
               </div>
               {delegateCount > 0 ? (
                 <div className="flex items-center justify-between gap-2">
