@@ -72,6 +72,7 @@ import {
   sameRateTable,
 } from "./usagePricing.ts";
 import { piLaunchSessionDir } from "@t3tools/provider-pi/server/usage";
+import { observeUsageScan } from "../fork/cost/usageSessionIndex.ts";
 import {
   DESKTOP_HOST_SCOPE_ENV,
   hashCacheDiscriminator,
@@ -348,6 +349,16 @@ export class UsageService extends Context.Service<
     readonly readSummary: (input: UsageSummaryInput) => Effect.Effect<UsageSummary, UsageReadError>;
     readonly refreshRates: Effect.Effect<UsagePricing>;
     readonly readRates: Effect.Effect<RateTable | null>;
+    readonly readCostRates: Effect.Effect<
+      {
+        rates: RateTable;
+        overrides: RateTable;
+        rateModels: ReadonlyArray<(model: string) => string | undefined>;
+        modelAliases: ReadonlyMap<string, string>;
+        providerRateModel: (provider: UsageProviderKind, model: string) => string | undefined;
+      },
+      UsageReadError
+    >;
   }
 >()("t3/usage/UsageService") {}
 
@@ -2093,6 +2104,7 @@ export const make = Effect.gen(function* () {
       [collect, provisional ? Effect.void : ensureRates(false)],
       { concurrency: 2 },
     );
+    observeUsageScan(scannedDirs, correctedRecord);
 
     const priceOverrides = createOverrideRateTable(settings.usagePriceOverrides);
     const modelAliases = resolveModelAliases(settings.usageModelAliases);
@@ -2741,7 +2753,16 @@ export const make = Effect.gen(function* () {
     return summary;
   });
 
-  return { readSummary, refreshRates, readRates, awaitPersisted } as const;
+  const readCostRates = Effect.zipWith(ensureRates(false), readSettings, (_, settings) => ({
+    rates,
+    overrides: createOverrideRateTable(settings.usagePriceOverrides),
+    rateModels: [...providerRateModels.values()],
+    modelAliases: resolveModelAliases(settings.usageModelAliases),
+    providerRateModel: (provider: UsageProviderKind, model: string) =>
+      providerRateModels.get(provider)?.(model),
+  }));
+
+  return { readSummary, refreshRates, readRates, awaitPersisted, readCostRates } as const;
 });
 
 const encodeRevisionPayload = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
