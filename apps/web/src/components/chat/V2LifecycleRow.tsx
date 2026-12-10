@@ -1,3 +1,4 @@
+import { DelegateCost } from "../../fork/cost/DelegateCost";
 import { T, Var, msg, useGT, useMessages, type Msg } from "gt-react";
 import { runStopReasonLabel } from "@t3tools/client-runtime/contract-labels";
 import { ThreadHoverCardPopup } from "../ThreadHoverCard";
@@ -557,6 +558,9 @@ function SubagentTimelineLink(props: {
         >
           {statusLabel}
         </span>
+      ) : null}
+      {threadId !== null && settled ? (
+        <DelegateCost environmentId={props.parentRef.environmentId} threadId={threadId} />
       ) : null}
       <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
         {props.event ? props.event.timestamp : <SubagentElapsed agent={timing} />}

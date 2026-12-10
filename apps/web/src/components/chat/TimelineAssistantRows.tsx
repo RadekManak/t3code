@@ -1,3 +1,4 @@
+import { TurnModelChip } from "../../fork/cost/TurnModelChip";
 import { ReadAloudButton, toastReadAloudError } from "./ReadAloudButton";
 import {
   clearReadAloudHover,
@@ -268,6 +269,9 @@ function AssistantMessageMeta({
           {formatDayAwareTimestamp(message.updatedAt, ctx.timestampFormat, undefined, undefined, m)}
         </SharedTooltipTrigger>
       )}
+      {!message.streaming && message.runId && !ctx.forkFoldedRunIds?.has(message.runId) ? (
+        <TurnModelChip runId={message.runId} />
+      ) : null}
     </div>
   );
 }

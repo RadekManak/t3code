@@ -1,3 +1,5 @@
+import { ForkThreadCostRpcGroup } from "./fork/threadCost.ts";
+export * from "./fork/threadCost.ts";
 import {
   OrchestrationV2SearchThreadError,
   OrchestrationV2SearchThreadInput,
@@ -2970,4 +2972,6 @@ export const WsRpcGroup = RpcGroup.make(
   WsOrchestrationV2SubscribeThreadRpc,
   WsOrchestrationV2SubscribeCommandOutputRpc,
   WsOrchestrationV2SubscribePromptSuggestionRpc,
-).middleware(RpcScopeAuthorization);
+)
+  .merge(ForkThreadCostRpcGroup)
+  .middleware(RpcScopeAuthorization);
