@@ -19,10 +19,10 @@ Usage aggregates history across Codex, Claude Code, Grok Build, OpenCode, Antigr
 
 Each turn shows the model that ran it and its reasoning effort. A ⚠ means the provider ran a different model than the one you selected.
 
-- **Thread details → Cost** shows the thread's estimated API-equivalent total, broken down by model and by delegated threads.
+- **Thread details → Cost** shows the thread's estimated API-equivalent total, broken down by model and by delegated threads. Costs are priced request by request from the same records as the Usage page, so they match it. When the Usage page cannot read a provider, for example because the provider is disabled, the cost comes from the token counts the turn reported.
 - **Settings → Appearance → Show turn cost** adds each finished turn's cost next to its model.
 - **Settings → Appearance → Sidebar thread rows** can add **Cost** and **Models** to sidebar rows.
-- `≈` marks a total, `≥` means a provider did not report all of its usage, and `~` marks subagent usage priced without a cache split. `—` means the model has no price. Add one in **Usage → Model prices**. Agents that do not report per-turn tokens, such as Pi, Kiro, and most ACP agents, show no cost.
+- `≥` means the amount is a lower bound: part of the usage has no price, or a turn reported its usage without its subagents. `—` means the model has no price. Add one in **Usage → Model prices**. Turns with no token usage from either source show no cost.
 
 ## Custom model prices and filtering
 
