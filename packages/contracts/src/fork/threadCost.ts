@@ -31,13 +31,13 @@ export function modelMaker(id: string): ModelMaker {
   return "other";
 }
 
-/** Dollar amounts are API-equivalent estimates from the server's model price table. */
+/** Dollar amounts price the Usage page's per-request records with its model price table. */
 const CostFlags = {
   /** No turn had a price: the model is missing from the table or usage was not reported. */
   unpriced: Schema.Boolean,
-  /** Some turns are missing or reported partial usage, so the total is a lower bound. */
+  /** Some usage has no price or was reported without its subagents, so the total is a lower bound. */
   partial: Schema.Boolean,
-  /** Part of the total was priced without a cache split, such as native subagent usage. */
+  /** Always false; older fork clients read it. */
   approximate: Schema.Boolean,
 };
 
@@ -56,7 +56,7 @@ export type ThreadCostSummary = typeof ThreadCostSummary.Type;
 export const ThreadCostRun = Schema.Struct({
   runId: RunId,
   usd: Schema.Number,
-  /** The part of `usd` priced from usage without a cache split. */
+  /** Always 0; older fork clients read it. */
   approximateUsd: Schema.Number,
   unpriced: Schema.Boolean,
   partial: Schema.Boolean,
