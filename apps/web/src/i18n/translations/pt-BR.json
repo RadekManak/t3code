@@ -23374,5 +23374,58 @@
   "a33b7ce130c2a55d": "Compactado automaticamente no limite de contexto",
   "03cd94573611a4bd": ["Compactado automaticamente ao atingir ", ["tokens"], " tokens"],
   "b91f3fde78b7b738": "Compactando no limite de contexto…",
-  "96d6f66f3359c5f3": "Mostra quando o cache de prompt de uma conversa expira: na dica da janela de contexto ou na caixa de mensagem durante os últimos 10 minutos."
+  "96d6f66f3359c5f3": "Mostra quando o cache de prompt de uma conversa expira: na dica da janela de contexto ou na caixa de mensagem durante os últimos 10 minutos.",
+  "3577edc7f922cdce": "Custo",
+  "0daa9d17b82c8db1": "Modelos",
+  "caf693888d24ef86": "Mostrar custo do turno",
+  "e103d7e31843b928": "preço custo dólares usd api gasto tokens turno chip modelo",
+  "0e7ba10caad2b0e3": "Nenhum preço para este modelo. Adicione um em Configurações → Uso → Preços dos modelos.",
+  "840f6395f3e256e8": "Parte do uso não foi informada, então este é pelo menos o valor mostrado.",
+  "7b8e040f9de18b11": "Inclui uso de subagentes calculado sem divisão de cache.",
+  "91536043ea23b5a3": "Estimativa equivalente à API pelos preços atuais dos modelos.",
+  "02ddd2fe0645119f": [["delegates"], " por threads delegadas."],
+  "0e90f584c276e027": "Mostra o custo estimado de API de cada turno concluído ao lado do modelo.",
+  "e9b3841bd5e32f1e": "Redefinir custo do turno para o padrão",
+  "5cb4e75378c50a0d": [
+    "Modelo principal: ",
+    ["model"],
+    ". ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " modelo no total"],
+        "other": [["count"], " modelos no total"]
+      }
+    ]
+  ],
+  "f63e58455ef47d01": "último turno",
+  "6c9aa89730dc32f3": "Por modelo",
+  "cafa73502ce09dbd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " turno"],
+        "other": [["count"], " turnos"]
+      }
+    ]
+  ],
+  "c6e68d3fa13a6d6f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " delegado"],
+        "other": [["count"], " delegados"]
+      }
+    ]
+  ],
+  "120eb06b162f0b8e": "Esta thread",
+  "97a47910b6954d6b": "Delegados",
+  "a12dff6e23361c9e": ["Executado em ", ["executed"], " (selecionado: ", ["selected"], ")"],
+  "b3618b55c27242c9": "Próprio + delegados",
+  "e050f4aa371e7fb9": "Total",
+  "6ec6db21fecad4aa": "Principal +N",
+  "c15379a16136134f": "Barra de composição"
 }

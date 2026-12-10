@@ -23207,5 +23207,58 @@
   "a33b7ce130c2a55d": "Komprimerades automatiskt vid kontextgränsen",
   "03cd94573611a4bd": ["Komprimerades automatiskt vid ", ["tokens"], " token"],
   "b91f3fde78b7b738": "Komprimerar vid kontextgränsen …",
-  "96d6f66f3359c5f3": "Visar när en tråds promptcache går ut: i kontextfönstrets verktygstips, eller i meddelanderutan under de sista 10 minuterna."
+  "96d6f66f3359c5f3": "Visar när en tråds promptcache går ut: i kontextfönstrets verktygstips, eller i meddelanderutan under de sista 10 minuterna.",
+  "3577edc7f922cdce": "Kostnad",
+  "0daa9d17b82c8db1": "Modeller",
+  "caf693888d24ef86": "Visa kostnad per tur",
+  "e103d7e31843b928": "pris kostnad dollar usd api utgift tokens tur chip modell",
+  "0e7ba10caad2b0e3": "Inget pris för den här modellen. Lägg till ett under Inställningar → Användning → Modellpriser.",
+  "840f6395f3e256e8": "En del av användningen rapporterades inte, så detta är minst det visade beloppet.",
+  "7b8e040f9de18b11": "Inkluderar subagentanvändning prissatt utan cacheuppdelning.",
+  "91536043ea23b5a3": "API-motsvarande uppskattning till aktuella modellpriser.",
+  "02ddd2fe0645119f": [["delegates"], " för delegerade trådar."],
+  "0e90f584c276e027": "Visa varje avslutad turs uppskattade API-kostnad bredvid dess modell.",
+  "e9b3841bd5e32f1e": "Återställ turkostnad till standard",
+  "5cb4e75378c50a0d": [
+    "Huvudmodell: ",
+    ["model"],
+    ". ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " modell totalt"],
+        "other": [["count"], " modeller totalt"]
+      }
+    ]
+  ],
+  "f63e58455ef47d01": "senaste tur",
+  "6c9aa89730dc32f3": "Per modell",
+  "cafa73502ce09dbd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tur"],
+        "other": [["count"], " turer"]
+      }
+    ]
+  ],
+  "c6e68d3fa13a6d6f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " delegat"],
+        "other": [["count"], " delegater"]
+      }
+    ]
+  ],
+  "120eb06b162f0b8e": "Den här tråden",
+  "97a47910b6954d6b": "Delegater",
+  "a12dff6e23361c9e": ["Kördes på ", ["executed"], " (valt: ", ["selected"], ")"],
+  "b3618b55c27242c9": "Egen + delegater",
+  "e050f4aa371e7fb9": "Totalt",
+  "6ec6db21fecad4aa": "Huvud +N",
+  "c15379a16136134f": "Fördelningsstapel"
 }

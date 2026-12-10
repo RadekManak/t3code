@@ -23436,5 +23436,58 @@
   "a33b7ce130c2a55d": "Am Kontextlimit automatisch komprimiert",
   "03cd94573611a4bd": ["Bei ", ["tokens"], " Tokens automatisch komprimiert"],
   "b91f3fde78b7b738": "Kontext wird am Limit komprimiert …",
-  "96d6f66f3359c5f3": "Zeigt, wann der Prompt-Cache eines Threads abläuft: im Tooltip des Kontextfensters oder im Nachrichtenfeld während der letzten 10 Minuten."
+  "96d6f66f3359c5f3": "Zeigt, wann der Prompt-Cache eines Threads abläuft: im Tooltip des Kontextfensters oder im Nachrichtenfeld während der letzten 10 Minuten.",
+  "3577edc7f922cdce": "Kosten",
+  "0daa9d17b82c8db1": "Modelle",
+  "caf693888d24ef86": "Turn-Kosten anzeigen",
+  "e103d7e31843b928": "preis kosten dollar usd api ausgaben tokens turn chip modell",
+  "0e7ba10caad2b0e3": "Kein Preis für dieses Modell. Lege einen unter Einstellungen → Nutzung → Modellpreise fest.",
+  "840f6395f3e256e8": "Ein Teil der Nutzung wurde nicht gemeldet, daher ist dies mindestens der angezeigte Betrag.",
+  "7b8e040f9de18b11": "Enthält Subagent-Nutzung, die ohne Cache-Aufteilung berechnet wurde.",
+  "91536043ea23b5a3": "Schätzung der API-Kosten zu aktuellen Modellpreisen.",
+  "02ddd2fe0645119f": [["delegates"], " für delegierte Threads."],
+  "0e90f584c276e027": "Zeigt die geschätzten API-Kosten jedes abgeschlossenen Turns neben dessen Modell.",
+  "e9b3841bd5e32f1e": "Turn-Kosten auf Standard zurücksetzen",
+  "5cb4e75378c50a0d": [
+    "Hauptmodell: ",
+    ["model"],
+    ". ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Modell insgesamt"],
+        "other": [["count"], " Modelle insgesamt"]
+      }
+    ]
+  ],
+  "f63e58455ef47d01": "letzter Turn",
+  "6c9aa89730dc32f3": "Nach Modell",
+  "cafa73502ce09dbd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Turn"],
+        "other": [["count"], " Turns"]
+      }
+    ]
+  ],
+  "c6e68d3fa13a6d6f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Delegierter"],
+        "other": [["count"], " Delegierte"]
+      }
+    ]
+  ],
+  "120eb06b162f0b8e": "Dieser Thread",
+  "97a47910b6954d6b": "Delegierte",
+  "a12dff6e23361c9e": ["Lief auf ", ["executed"], " (ausgewählt: ", ["selected"], ")"],
+  "b3618b55c27242c9": "Eigene + Delegierte",
+  "e050f4aa371e7fb9": "Gesamt",
+  "6ec6db21fecad4aa": "Haupt +N",
+  "c15379a16136134f": "Anteilsbalken"
 }
