@@ -8242,5 +8242,7 @@
   "a3ba97233cdeb61c": ["Desconectar todos os outros clientes em ", ["count"], " ambientes?"],
   "5effc6199cade99e": ["Os vínculos de outras máquinas param de funcionar: ", ["machines"], "."],
   "73ba7f879c71f3f1": "Usa a duração de cache informada pelo provedor ou uma que o T3 Code aprende com suas conversas. Conversas sem nenhuma das duas ficam como estão.",
-  "3e44ce0eecbffab4": "Compacta ao atingir entre 100.000 e 1.000.000 de tokens. Deixe em branco para usar o valor do ambiente do servidor ou o padrão do Antigravity."
+  "3e44ce0eecbffab4": "Compacta ao atingir entre 100.000 e 1.000.000 de tokens. Deixe em branco para usar o valor do ambiente do servidor ou o padrão do Antigravity.",
+  "3577edc7f922cdce": "Custo",
+  "0daa9d17b82c8db1": "Modelos"
 }
