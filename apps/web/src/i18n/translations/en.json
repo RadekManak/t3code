@@ -23129,10 +23129,6 @@
   "0daa9d17b82c8db1": "Models",
   "caf693888d24ef86": "Show turn cost",
   "e103d7e31843b928": "price dollars usd api spend tokens turn chip model",
-  "0e7ba10caad2b0e3": "No price for this model. Add one in Settings → Usage → Model prices.",
-  "840f6395f3e256e8": "Some usage was not reported, so this is at least the amount shown.",
-  "7b8e040f9de18b11": "Includes subagent usage priced without a cache split.",
-  "91536043ea23b5a3": "API-equivalent estimate at current model prices.",
   "02ddd2fe0645119f": [["delegates"], " for delegated threads."],
   "0e90f584c276e027": "Show each finished turn's estimated API cost next to its model.",
   "e9b3841bd5e32f1e": "Reset turn cost to default",
@@ -23201,5 +23197,19 @@
   "c53e8fb0ab16fdf7": "Thread history the advisor reads",
   "7f39b6205ae8cf81": "Command output per command",
   "56d7ea70680a13a7": "Who can consult the advisor",
-  "c8430e295324e474": "Reuse the advisor's warm context"
+  "c8430e295324e474": "Reuse the advisor's warm context",
+  "3b30fcb6610643ff": "No price for this model. Add one in Usage → Model prices.",
+  "6dd0d8d6c4ea43e6": "At least this much. Part of the usage has no price or was reported without its subagents.",
+  "fb62f6fb5d948833": [
+    "At least this much. ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " of ", ["total"], " turns has"],
+        "other": [["count"], " of ", ["total"], " turns have"]
+      }
+    ],
+    " usage with no price or reported without its subagents."
+  ]
 }

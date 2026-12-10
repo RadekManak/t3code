@@ -23499,10 +23499,6 @@
   "0daa9d17b82c8db1": "Modelle",
   "caf693888d24ef86": "Turn-Kosten anzeigen",
   "e103d7e31843b928": "preis kosten dollar usd api ausgaben tokens turn chip modell",
-  "0e7ba10caad2b0e3": "Kein Preis für dieses Modell. Lege einen unter Einstellungen → Nutzung → Modellpreise fest.",
-  "840f6395f3e256e8": "Ein Teil der Nutzung wurde nicht gemeldet, daher ist dies mindestens der angezeigte Betrag.",
-  "7b8e040f9de18b11": "Enthält Subagent-Nutzung, die ohne Cache-Aufteilung berechnet wurde.",
-  "91536043ea23b5a3": "Schätzung der API-Kosten zu aktuellen Modellpreisen.",
   "02ddd2fe0645119f": [["delegates"], " für delegierte Threads."],
   "0e90f584c276e027": "Zeigt die geschätzten API-Kosten jedes abgeschlossenen Turns neben dessen Modell.",
   "e9b3841bd5e32f1e": "Turn-Kosten auf Standard zurücksetzen",
@@ -23571,5 +23567,19 @@
   "c53e8fb0ab16fdf7": "Thread-Verlauf, den der Berater liest",
   "7f39b6205ae8cf81": "Befehlsausgabe pro Befehl",
   "56d7ea70680a13a7": "Wer den Berater fragen darf",
-  "c8430e295324e474": "Warmen Kontext des Beraters wiederverwenden"
+  "c8430e295324e474": "Warmen Kontext des Beraters wiederverwenden",
+  "3b30fcb6610643ff": "Kein Preis für dieses Modell. Lege einen unter Nutzung → Modellpreise fest.",
+  "6dd0d8d6c4ea43e6": "Mindestens dieser Betrag. Ein Teil der Nutzung hat keinen Preis oder wurde ohne Subagenten gemeldet.",
+  "fb62f6fb5d948833": [
+    "Mindestens dieser Betrag. ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " von ", ["total"], " Turns hat"],
+        "other": [["count"], " von ", ["total"], " Turns haben"]
+      }
+    ],
+    " Nutzung ohne Preis oder ohne Subagenten gemeldet."
+  ]
 }
