@@ -1,4 +1,5 @@
 import { PromptCacheStatusSelect } from "../../fork/compaction/PromptCacheStatus";
+import { AdvisorSettingsSection } from "../../fork/advisor/AdvisorSettingsSection";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m as resolveMessage } from "~/i18n/messages";
 import { useAtomValue } from "@effect/atom-react";
@@ -1527,6 +1528,8 @@ export function ChatSettingsPanel() {
           }
         />
       </SettingsSection>
+
+      <AdvisorSettingsSection />
 
       <SettingsSection id="activity" title={gt`Activity`}>
         <ToolCallVisibilityRow />
