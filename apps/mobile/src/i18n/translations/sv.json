@@ -8383,5 +8383,7 @@
   "883a983b7d95bde8": "Leder den här tråden",
   "62231e7cc643ba4d": "Starta en vanlig tråd",
   "73ba7f879c71f3f1": "Använder cachelivslängden som leverantören rapporterar, eller en som T3 Code lär sig från dina trådar. Trådar utan någon av dem lämnas orörda.",
-  "3e44ce0eecbffab4": "Komprimera vid 100 000 till 1 000 000 token. Lämna tomt för att använda servermiljöns inställning eller Antigravitys standardvärde."
+  "3e44ce0eecbffab4": "Komprimera vid 100 000 till 1 000 000 token. Lämna tomt för att använda servermiljöns inställning eller Antigravitys standardvärde.",
+  "3577edc7f922cdce": "Kostnad",
+  "0daa9d17b82c8db1": "Modeller"
 }
