@@ -70,6 +70,7 @@ import {
   sameRateTable,
 } from "./usagePricing.ts";
 import { piLaunchSessionDir } from "@t3tools/provider-pi/server/usage";
+import { observeUsageScan } from "../fork/cost/usageSessionIndex.ts";
 import {
   DESKTOP_HOST_SCOPE_ENV,
   hashCacheDiscriminator,
@@ -346,6 +347,8 @@ export class UsageService extends Context.Service<
         rates: RateTable;
         overrides: RateTable;
         rateModels: ReadonlyArray<(model: string) => string | undefined>;
+        modelAliases: ReadonlyMap<string, string>;
+        providerRateModel: (provider: UsageProviderKind, model: string) => string | undefined;
       },
       UsageReadError
     >;
@@ -2061,6 +2064,7 @@ export const make = Effect.gen(function* () {
       [collect, provisional ? Effect.void : ensureRates(false)],
       { concurrency: 2 },
     );
+    observeUsageScan(scannedDirs, correctedRecord);
 
     const priceOverrides = createOverrideRateTable(settings.usagePriceOverrides);
     const modelAliases = resolveModelAliases(settings.usageModelAliases);
@@ -2697,6 +2701,9 @@ export const make = Effect.gen(function* () {
     rates,
     overrides: createOverrideRateTable(settings.usagePriceOverrides),
     rateModels: [...providerRateModels.values()],
+    modelAliases: resolveModelAliases(settings.usageModelAliases),
+    providerRateModel: (provider: UsageProviderKind, model: string) =>
+      providerRateModels.get(provider)?.(model),
   }));
 
   return { readSummary, refreshRates, awaitPersisted, readRates } as const;
