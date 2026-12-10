@@ -8883,5 +8883,7 @@
   "a3ba97233cdeb61c": ["Wylogować wszystkich pozostałych klientów w środowiskach (", ["count"], ")?"],
   "5effc6199cade99e": ["Połączenia z innych komputerów przestaną działać: ", ["machines"], "."],
   "73ba7f879c71f3f1": "Używa czasu życia pamięci podręcznej zgłaszanego przez dostawcę lub wyuczonego przez T3 Code z Twoich wątków. Wątki bez żadnego z nich pozostają bez zmian.",
-  "3e44ce0eecbffab4": "Kompaktuj po osiągnięciu od 100 000 do 1 000 000 tokenów. Pozostaw puste, aby użyć wartości ze środowiska serwera lub domyślnej wartości Antigravity."
+  "3e44ce0eecbffab4": "Kompaktuj po osiągnięciu od 100 000 do 1 000 000 tokenów. Pozostaw puste, aby użyć wartości ze środowiska serwera lub domyślnej wartości Antigravity.",
+  "3577edc7f922cdce": "Koszt",
+  "0daa9d17b82c8db1": "Modele"
 }
