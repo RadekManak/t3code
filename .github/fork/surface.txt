@@ -16,7 +16,7 @@ README.md                                      # fork: mark README as an unadver
 apps/desktop/src/app/DesktopStartupRecovery.ts # fork: point CLI releases and recovery links at the fork
 packages/shared/src/cliRelease.ts              # fork: point CLI releases and recovery links at the fork
 apps/server/src/cloud/npmRelease.ts            # fork: read in-app update versions from the fork's releases
-apps/server/src/environment/ServerEnvironment.ts                                   # fork: compact every provider at its threshold and before its cache expires
+apps/server/src/environment/ServerEnvironment.ts                                   # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
 apps/server/src/orchestration-v2/Adapters/AntigravityAdapterV2.ts                  # fork: compact every provider at its threshold and before its cache expires
 apps/server/src/orchestration-v2/IdleCompaction.test.ts                            # fork: compact every provider at its threshold and before its cache expires
 apps/server/src/orchestration-v2/IdleCompaction.ts                                 # fork: compact every provider at its threshold and before its cache expires
@@ -26,22 +26,22 @@ apps/server/src/provider/Drivers/AntigravityDriver.ts                           
 apps/web/src/components/chat/MessagesTimeline.logic.ts                             # fork: compact every provider at its threshold and before its cache expires
 apps/web/src/components/settings/ProviderSettingsForm.test.ts                      # fork: compact every provider at its threshold and before its cache expires
 apps/web/src/components/settings/ProviderSettingsForm.tsx                          # fork: compact every provider at its threshold and before its cache expires
-apps/web/src/components/settings/SettingsPanels.tsx                                # fork: compact every provider at its threshold and before its cache expires
-apps/web/src/i18n/translations/de.json                                             # fork: compact every provider at its threshold and before its cache expires
-apps/web/src/i18n/translations/en.json                                             # fork: compact every provider at its threshold and before its cache expires
-apps/web/src/i18n/translations/es.json                                             # fork: compact every provider at its threshold and before its cache expires
-apps/web/src/i18n/translations/fr.json                                             # fork: compact every provider at its threshold and before its cache expires
-apps/web/src/i18n/translations/ja.json                                             # fork: compact every provider at its threshold and before its cache expires
-apps/web/src/i18n/translations/ko.json                                             # fork: compact every provider at its threshold and before its cache expires
-apps/web/src/i18n/translations/pl.json                                             # fork: compact every provider at its threshold and before its cache expires
-apps/web/src/i18n/translations/pt-BR.json                                          # fork: compact every provider at its threshold and before its cache expires
-apps/web/src/i18n/translations/ru.json                                             # fork: compact every provider at its threshold and before its cache expires
-apps/web/src/i18n/translations/sv.json                                             # fork: compact every provider at its threshold and before its cache expires
-apps/web/src/i18n/translations/zh.json                                             # fork: compact every provider at its threshold and before its cache expires
+apps/web/src/components/settings/SettingsPanels.tsx                                # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
+apps/web/src/i18n/translations/de.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
+apps/web/src/i18n/translations/en.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
+apps/web/src/i18n/translations/es.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
+apps/web/src/i18n/translations/fr.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
+apps/web/src/i18n/translations/ja.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
+apps/web/src/i18n/translations/ko.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
+apps/web/src/i18n/translations/pl.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
+apps/web/src/i18n/translations/pt-BR.json                                          # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
+apps/web/src/i18n/translations/ru.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
+apps/web/src/i18n/translations/sv.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
+apps/web/src/i18n/translations/zh.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
 docs/user/providers-antigravity.md                                                 # fork: compact every provider at its threshold and before its cache expires
-packages/contracts/src/environment.ts                                              # fork: compact every provider at its threshold and before its cache expires
+packages/contracts/src/environment.ts                                              # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
 packages/contracts/src/orchestrationV2.ts                                          # fork: compact every provider at its threshold and before its cache expires
-packages/contracts/src/settings.ts                                                 # fork: compact every provider at its threshold and before its cache expires
+packages/contracts/src/settings.ts                                                 # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
 packages/provider-acp/src/server/adapter.ts                                        # fork: compact every provider at its threshold and before its cache expires
 packages/shared/package.json                                                       # fork: compact every provider at its threshold and before its cache expires
 apps/server/src/orchestration-v2/Adapters/AntigravityAdapterV2.test.ts             # fork: compact every provider at its threshold and before its cache expires
@@ -57,7 +57,7 @@ apps/web/src/components/chat/ChatComposer.tsx                                   
 apps/web/src/components/chat/ThreadDetailsPanel.tsx                                # fork: compact every provider at its threshold and before its cache expires
 apps/web/src/components/chat/ThreadDetailsUsage.tsx                                # fork: compact every provider at its threshold and before its cache expires
 apps/web/src/components/ChatView.tsx                                               # fork: compact every provider at its threshold and before its cache expires
-apps/web/src/components/settings/settingsSearch.ts                                 # fork: compact every provider at its threshold and before its cache expires
+apps/web/src/components/settings/settingsSearch.ts                                 # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
 docs/user/composer.md                                                              # fork: compact every provider at its threshold and before its cache expires
 docs/user/providers-claude.md                                                      # fork: compact every provider at its threshold and before its cache expires
 packages/client-runtime/src/state/contextWindow.ts                                 # fork: compact every provider at its threshold and before its cache expires
@@ -94,3 +94,11 @@ packages/client-runtime/package.json                                            
 packages/client-runtime/src/handoff.ts                                             # fork: show model and API cost on turns, threads, and the sidebar
 packages/client-runtime/src/threadRowLayout.ts                                     # fork: show model and API cost on turns, threads, and the sidebar
 packages/contracts/src/rpc.ts                                                      # fork: show model and API cost on turns, threads, and the sidebar
+apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.test.ts                   # fork: let agents consult another model as an advisor
+apps/server/src/mcp/McpHttpServer.ts                                               # fork: let agents consult another model as an advisor
+apps/server/src/mcp/McpInvocationContext.ts                                        # fork: let agents consult another model as an advisor
+apps/server/src/mcp/McpToolAccess.ts                                               # fork: let agents consult another model as an advisor
+apps/server/src/mcp/OrchestratorMcpService.ts                                      # fork: let agents consult another model as an advisor
+apps/server/src/provider/AgentContextBudget.test.ts                                # fork: let agents consult another model as an advisor
+packages/provider-core/src/server/mcpSession.ts                                    # fork: let agents consult another model as an advisor
+packages/shared/src/serverSettings.ts                                              # fork: let agents consult another model as an advisor
