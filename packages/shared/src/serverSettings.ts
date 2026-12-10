@@ -1,6 +1,11 @@
 import type { ModelPreferences } from "@t3tools/contracts/settings";
 import {
+<<<<<<< a0141f811d9b844ee5de4c18a77d548d646ea8fb
   codexMcpToolApprovalKey,
+||||||| 2b9902fa184746c00f5f8e867f5565f864d20d4f
+=======
+  applyAdvisorSettingsPatch,
+>>>>>>> 45a8bc72f01ae8da281c529feb6a34a9fd70c7f8
   DEFAULT_MODEL_BY_PROVIDER,
   DEFAULT_TEXT_GENERATION_MODEL,
   DEFAULT_TEXT_GENERATION_MODEL_BY_PROVIDER,
@@ -440,6 +445,7 @@ export function applyServerSettingsPatch(
     rememberCodexMcpToolApproval,
     revokeCodexMcpToolApprovals,
     setAgentMcpServerOff,
+    advisor: advisorPatch,
     // Entry replacement: deepMerge would keep keys the client meant to clear.
     projectSettingsOverrides: projectSettingsOverridesPatch,
     projectAgentBrowserAccessOverrides: _legacyBrowserAccess,
@@ -660,6 +666,9 @@ export function applyServerSettingsPatch(
       : {}),
     ...(patch.defaultModelSelection !== undefined
       ? { defaultModelSelection: patch.defaultModelSelection }
+      : {}),
+    ...(advisorPatch !== undefined
+      ? { advisor: applyAdvisorSettingsPatch(current.advisor, advisorPatch) }
       : {}),
     ...(patch.fallbackModelSelection !== undefined
       ? { fallbackModelSelection: patch.fallbackModelSelection }
