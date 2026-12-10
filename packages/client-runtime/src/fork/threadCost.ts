@@ -121,10 +121,9 @@ export function createThreadCostAtoms<R, E>(
 export interface CostFlags {
   readonly unpriced: boolean;
   readonly partial: boolean;
-  readonly approximate?: boolean;
 }
 
-export type CostQualifier = "unpriced" | "partial" | "approximate" | "estimate";
+export type CostQualifier = "unpriced" | "partial";
 
 /** USD with two decimals, `<$0.01` for a nonzero amount that would round to nothing. */
 function formatUsd(usd: number, locale?: string): string {
@@ -137,23 +136,17 @@ function formatUsd(usd: number, locale?: string): string {
   }).format(usd);
 }
 
-/**
- * An amount with its trust marker: `—` unpriced, `≥` a lower bound, `~` partly estimated without
- * a cache split, and `≈` on totals, which are always estimates.
- */
+/** An amount with its trust marker: `—` unpriced, `≥` a lower bound. */
 export function formatCost(
   usd: number,
   flags: CostFlags,
-  options: { readonly total?: boolean; readonly locale?: string } = {},
+  options: { readonly locale?: string } = {},
 ): { readonly text: string; readonly qualifier: CostQualifier | null } {
   // oxlint-disable-next-line t3code/no-em-dash-copy -- The dash is the "no price" placeholder glyph, not prose.
   if (flags.unpriced) return { text: "—", qualifier: "unpriced" };
   const amount = formatUsd(usd, options.locale);
   if (flags.partial) return { text: `≥${amount}`, qualifier: "partial" };
-  if (flags.approximate === true) return { text: `~${amount}`, qualifier: "approximate" };
-  return options.total === true
-    ? { text: `≈ ${amount}`, qualifier: "estimate" }
-    : { text: amount, qualifier: null };
+  return { text: amount, qualifier: null };
 }
 
 /** A delegate add-on such as `+0.11`, empty when there is nothing to add. */

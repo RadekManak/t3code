@@ -4,12 +4,14 @@ import {
   type ThreadCostSummary,
   type ThreadId,
   type RunId,
+  UsageDay,
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 
 import * as ThreadManagementService from "../../orchestration-v2/ThreadManagementService.ts";
 import * as UsageService from "../../usage/UsageService.ts";
+import { mergeUsageCopies } from "../../usage/usageAggregation.ts";
 import type { RateTable } from "../../usage/usagePricing.ts";
 import {
   addTally,
@@ -21,12 +23,17 @@ import {
   type CostRates,
   type CostTally,
   type ModelCost,
+  type SessionRecords,
   type ThreadOwnCost,
 } from "./threadCostPricing.ts";
+import { keepUsageSince, sessionRecords, sessionsVersion } from "./usageSessionIndex.ts";
 
 const MAX_DELEGATE_DEPTH = 8;
 const MAX_CACHED_THREADS = 2_000;
 const READ_CONCURRENCY = 4;
+// A finished turn's requests are in its transcript by the time a client asks again.
+const SCAN_REUSE_MS = 5_000;
+const fromUsageRecords: SessionRecords = (sessionId) => sessionRecords(sessionId, mergeUsageCopies);
 
 interface ThreadTotal {
   readonly title: string;
@@ -65,9 +72,26 @@ export const make = Effect.gen(function* () {
         id = nextTableId++;
         tableIds.set(rates.rates, id);
       }
-      return { rates, key: `${id}:${JSON.stringify([...rates.overrides])}` };
+      return {
+        rates,
+        key: `${id}:${JSON.stringify([[...rates.overrides], [...(rates.modelAliases ?? [])]])}`,
+      };
     }),
   );
+
+  // Reads the Usage page's latest requests into the session index, reusing a scan of the last few
+  // seconds. Its window starts two months back, so a key shared by every caller changes monthly.
+  const scanUsage = Effect.gen(function* () {
+    const now = yield* DateTime.now;
+    const since = DateTime.startOf(DateTime.subtract(now, { months: 2 }), "month");
+    keepUsageSince(DateTime.toEpochMillis(since));
+    yield* usage.readSummary({
+      sinceDay: UsageDay.make(DateTime.formatIsoDateUtc(since)),
+      untilDay: UsageDay.make(DateTime.formatIsoDateUtc(now)),
+      timeZone: "UTC",
+      maxStaleMs: SCAN_REUSE_MS,
+    });
+  }).pipe(Effect.ignore);
 
   const ownCost = Effect.fn("ForkThreadCost.ownCost")(function* (
     threadId: ThreadId,
@@ -78,16 +102,18 @@ export const make = Effect.gen(function* () {
     if (shell === null) return null;
     const key = `${DateTime.formatIso(shell.updatedAt)}|${ratesKey}`;
     const cached = cache.get(threadId);
-    if (cached?.key === key) return { title: shell.title, own: cached.own };
+    if (cached !== undefined && cached.key === `${key}|${sessionsVersion(cached.own.sessions)}`) {
+      return { title: shell.title, own: cached.own };
+    }
     const records = yield* threads.getThreadRecords(threadId, [
       "runs",
       "attempts",
       "providerTurns",
       "subagents",
     ]);
-    const own = priceThreadOwn(records, rates);
+    const own = priceThreadOwn(records, rates, fromUsageRecords);
     cache.delete(threadId);
-    cache.set(threadId, { key, own });
+    cache.set(threadId, { key: `${key}|${sessionsVersion(own.sessions)}`, own });
     if (cache.size > MAX_CACHED_THREADS) {
       const oldest = cache.keys().next().value;
       if (oldest !== undefined) cache.delete(oldest);
@@ -156,6 +182,7 @@ export const make = Effect.gen(function* () {
   const summaries = Effect.fn("ForkThreadCost.summaries")(function* (
     threadIds: ReadonlyArray<ThreadId>,
   ) {
+    yield* scanUsage;
     const { rates, key } = yield* readRates;
     const totals = yield* Effect.forEach(
       [...new Set(threadIds)],
@@ -184,6 +211,7 @@ export const make = Effect.gen(function* () {
   });
 
   const detail = Effect.fn("ForkThreadCost.detail")(function* (threadId: ThreadId) {
+    yield* scanUsage;
     const { rates, key } = yield* readRates;
     const total = yield* threadTotal(threadId, rates, key, new Set());
     if (total === null) return yield* new ThreadCostError({ detail: "Thread not found." });
@@ -202,14 +230,14 @@ export const make = Effect.gen(function* () {
         return {
           runId: run.runId,
           usd: run.tally.usd,
-          approximateUsd: run.tally.approximateUsd,
+          approximateUsd: 0,
           unpriced,
           partial,
           model: nonEmpty(run.model),
           delegatesUsd: delegateUsdByRun.get(run.runId) ?? 0,
         };
       }),
-      byModel: [...total.own.byModel]
+      byModel: [...total.byModel]
         .filter(([model]) => model.length > 0)
         .map(([model, cost]) => ({
           model,

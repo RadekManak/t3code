@@ -23,12 +23,7 @@ export function DelegateCost({
   return (
     <CostAmount
       usd={usd}
-      total={summary.delegatesUsd > 0}
-      flags={{
-        unpriced: summary.unpriced,
-        partial: summary.partial,
-        approximate: summary.approximate,
-      }}
+      flags={{ unpriced: summary.unpriced, partial: summary.partial }}
       className={cn("shrink-0 text-2xs tabular-nums text-muted-foreground", className)}
     />
   );
