@@ -9,6 +9,7 @@ import type {
   EnvironmentThreadStructure,
 } from "@t3tools/client-runtime/state/shell";
 import type { RunId } from "@t3tools/contracts";
+import type { ChatMessage } from "../../types";
 import { Atom } from "effect/reactivity";
 import { useGT } from "gt-react";
 import { use } from "react";
@@ -30,6 +31,20 @@ const EMPTY_STRUCTURE_ATOM = Atom.make<EnvironmentThreadStructure | null>(null).
 );
 
 const Separator = () => <span aria-hidden>·</span>;
+
+/** With turn cost on, a turn's closing row stays visible so its cost does not hide behind hover. */
+export function useTurnCostPinned(
+  message: ChatMessage,
+  foldedRunIds: ReadonlySet<RunId> | undefined,
+): boolean {
+  const showTurnCost = useClientSettings((settings) => settings.forkShowTurnCost === true);
+  return (
+    showTurnCost &&
+    !message.streaming &&
+    message.runId !== null &&
+    foldedRunIds?.has(message.runId) !== true
+  );
+}
 
 /**
  * `· ● Opus 5.5 · high · $0.71 +0.11` for a turn. With no run id it follows the running turn and
@@ -101,11 +116,7 @@ export function TurnModelChip({ runId }: { runId: RunId | null }) {
           <CostAmount
             usd={cost.usd}
             delegatesUsd={cost.delegatesUsd}
-            flags={{
-              unpriced: cost.unpriced,
-              partial: cost.partial,
-              approximate: cost.approximateUsd > 0,
-            }}
+            flags={{ unpriced: cost.unpriced, partial: cost.partial }}
             className="shrink-0"
           />
         </>
