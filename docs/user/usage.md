@@ -15,6 +15,15 @@ Usage aggregates history across Codex, Claude Code, Grok Build, OpenCode, Antigr
 - **Custom data directories**: Honors `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, `GROK_HOME`, `PI_CODING_AGENT_DIR` / `PI_CODING_AGENT_SESSION_DIR`, `OPENCODE_DATA_DIR`, `ANTIGRAVITY_DATA_DIR`, and `XDG_DATA_HOME` (Muse). Use absolute or `~/` paths. Set `T3CODE_HOST_ID` to pin a container's host identity.
 - **Exclusions**: Codex and Claude Code 2.0.63+ text-generation runs (titles, commits, PR text, review guides) are not included.
 
+## Cost in threads (web/desktop)
+
+Each turn shows the model that ran it and its reasoning effort. A ⚠ means the provider ran a different model than the one you selected.
+
+- **Thread details → Cost** shows the thread's estimated API-equivalent total, broken down by model and by delegated threads.
+- **Settings → Appearance → Show turn cost** adds each finished turn's cost next to its model.
+- **Settings → Appearance → Sidebar thread rows** can add **Cost** and **Models** to sidebar rows.
+- `≈` marks a total, `≥` means a provider did not report all of its usage, and `~` marks subagent usage priced without a cache split. `—` means the model has no price. Add one in **Usage → Model prices**. Agents that do not report per-turn tokens, such as Pi, Kiro, and most ACP agents, show no cost.
+
 ## Custom model prices and filtering
 
 - **Custom prices & model mapping**: Open the environment dropdown on **Usage → Model prices** (or click **Set price** on an unpriced model) to set USD per million input/output/cache tokens, or set **Map to** to merge a preview/alias model ID into a target model's totals.
