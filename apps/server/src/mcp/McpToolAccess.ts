@@ -33,6 +33,7 @@ import {
   callerLinkOrigin,
 } from "./linkOrigin.ts";
 import * as McpInvocationContext from "./McpInvocationContext.ts";
+import { hiddenWithoutAdvisor } from "../fork/advisor/advisorAccess.ts";
 import { resolveInteractionMode, resolveRuntimeMode } from "./delegatedTaskModes.ts";
 import {
   assertBroadestAccess,
@@ -475,7 +476,12 @@ const linksUnavailable = new OrchestratorMcpFailure({
 const THREAD_ONLY = new Set<unknown>([
   McpInvocationContext.hiddenFromOutsideClients,
   McpInvocationContext.hiddenWithoutBackgroundWait,
+<<<<<<< upstream v0.1.19-nightly.20270101.7146 (afed833cbc84) with the carries before 9a2715eec41a
   McpInvocationContext.captainsOnly,
+||||||| parent of 9a2715eec41a
+=======
+  hiddenWithoutAdvisor,
+>>>>>>> 9a2715eec41a fork: let agents consult another model as an advisor
 ]);
 
 /**
