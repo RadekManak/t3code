@@ -23231,5 +23231,58 @@
   "a33b7ce130c2a55d": "Compactado automáticamente al alcanzar el límite de contexto",
   "03cd94573611a4bd": ["Compactado automáticamente al alcanzar ", ["tokens"], " tokens"],
   "b91f3fde78b7b738": "Compactando al alcanzar el límite de contexto…",
-  "96d6f66f3359c5f3": "Muestra cuándo expira la caché de prompts de un hilo: en la información emergente de la ventana de contexto o en el cuadro de mensaje durante sus últimos 10 minutos."
+  "96d6f66f3359c5f3": "Muestra cuándo expira la caché de prompts de un hilo: en la información emergente de la ventana de contexto o en el cuadro de mensaje durante sus últimos 10 minutos.",
+  "3577edc7f922cdce": "Coste",
+  "0daa9d17b82c8db1": "Modelos",
+  "caf693888d24ef86": "Mostrar coste del turno",
+  "e103d7e31843b928": "precio coste dólares usd api gasto tokens turno chip modelo",
+  "0e7ba10caad2b0e3": "No hay precio para este modelo. Añade uno en Ajustes → Uso → Precios de modelos.",
+  "840f6395f3e256e8": "Parte del uso no se informó, así que esto es como mínimo la cantidad mostrada.",
+  "7b8e040f9de18b11": "Incluye uso de subagentes calculado sin desglose de caché.",
+  "91536043ea23b5a3": "Estimación equivalente a la API con los precios actuales de los modelos.",
+  "02ddd2fe0645119f": [["delegates"], " por hilos delegados."],
+  "0e90f584c276e027": "Muestra el coste estimado de API de cada turno terminado junto a su modelo.",
+  "e9b3841bd5e32f1e": "Restablecer el coste del turno al valor predeterminado",
+  "5cb4e75378c50a0d": [
+    "Modelo principal: ",
+    ["model"],
+    ". ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " modelo en total"],
+        "other": [["count"], " modelos en total"]
+      }
+    ]
+  ],
+  "f63e58455ef47d01": "último turno",
+  "6c9aa89730dc32f3": "Por modelo",
+  "cafa73502ce09dbd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " turno"],
+        "other": [["count"], " turnos"]
+      }
+    ]
+  ],
+  "c6e68d3fa13a6d6f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " delegado"],
+        "other": [["count"], " delegados"]
+      }
+    ]
+  ],
+  "120eb06b162f0b8e": "Este hilo",
+  "97a47910b6954d6b": "Delegados",
+  "a12dff6e23361c9e": ["Se ejecutó en ", ["executed"], " (seleccionado: ", ["selected"], ")"],
+  "b3618b55c27242c9": "Propio + delegados",
+  "e050f4aa371e7fb9": "Total",
+  "6ec6db21fecad4aa": "Principal +N",
+  "c15379a16136134f": "Barra de mezcla"
 }

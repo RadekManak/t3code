@@ -24866,5 +24866,64 @@
   "a33b7ce130c2a55d": "Automatycznie skompaktowano po osiągnięciu limitu kontekstu",
   "03cd94573611a4bd": ["Automatycznie skompaktowano po osiągnięciu ", ["tokens"], " tokenów"],
   "b91f3fde78b7b738": "Kompaktowanie po osiągnięciu limitu kontekstu…",
-  "96d6f66f3359c5f3": "Pokazuje, kiedy wygasa pamięć podręczna promptów wątku: w podpowiedzi okna kontekstu lub w polu wiadomości przez ostatnie 10 minut."
+  "96d6f66f3359c5f3": "Pokazuje, kiedy wygasa pamięć podręczna promptów wątku: w podpowiedzi okna kontekstu lub w polu wiadomości przez ostatnie 10 minut.",
+  "3577edc7f922cdce": "Koszt",
+  "0daa9d17b82c8db1": "Modele",
+  "caf693888d24ef86": "Pokazuj koszt tury",
+  "e103d7e31843b928": "cena koszt dolary usd api wydatki tokeny tura chip model",
+  "0e7ba10caad2b0e3": "Brak ceny dla tego modelu. Dodaj ją w Ustawienia → Użycie → Ceny modeli.",
+  "840f6395f3e256e8": "Część użycia nie została zgłoszona, więc to co najmniej pokazana kwota.",
+  "7b8e040f9de18b11": "Obejmuje użycie subagentów wycenione bez podziału na cache.",
+  "91536043ea23b5a3": "Szacunek w cenach API według bieżących cen modeli.",
+  "02ddd2fe0645119f": [["delegates"], " za delegowane wątki."],
+  "0e90f584c276e027": "Pokazuje szacowany koszt API każdej zakończonej tury obok jej modelu.",
+  "e9b3841bd5e32f1e": "Przywróć domyślne ustawienie kosztu tury",
+  "5cb4e75378c50a0d": [
+    "Główny model: ",
+    ["model"],
+    ". ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " model łącznie"],
+        "other": [["count"], " modelu łącznie"],
+        "few": [["count"], " modele łącznie"],
+        "many": [["count"], " modeli łącznie"]
+      }
+    ]
+  ],
+  "f63e58455ef47d01": "ostatnia tura",
+  "6c9aa89730dc32f3": "Według modelu",
+  "cafa73502ce09dbd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tura"],
+        "other": [["count"], " tury"],
+        "few": [["count"], " tury"],
+        "many": [["count"], " tur"]
+      }
+    ]
+  ],
+  "c6e68d3fa13a6d6f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " delegat"],
+        "other": [["count"], " delegata"],
+        "few": [["count"], " delegaty"],
+        "many": [["count"], " delegatów"]
+      }
+    ]
+  ],
+  "120eb06b162f0b8e": "Ten wątek",
+  "97a47910b6954d6b": "Delegaty",
+  "a12dff6e23361c9e": ["Uruchomiono na ", ["executed"], " (wybrano ", ["selected"], ")"],
+  "b3618b55c27242c9": "Własny + delegaty",
+  "e050f4aa371e7fb9": "Razem",
+  "6ec6db21fecad4aa": "Główny +N",
+  "c15379a16136134f": "Pasek udziałów"
 }
