@@ -1,0 +1,14 @@
+/* Model maker dots, used by turn chips, the thread cost card and the sidebar model mix. */
+:root {
+  --fork-maker-anthropic: oklch(0.646 0.172 41);
+  --fork-maker-google: oklch(0.586 0.2 262);
+  --fork-maker-openai: oklch(0.596 0.145 163);
+  --fork-maker-other: oklch(0.6 0.01 265);
+}
+
+.dark {
+  --fork-maker-anthropic: oklch(0.72 0.16 45);
+  --fork-maker-google: oklch(0.68 0.16 258);
+  --fork-maker-openai: oklch(0.7 0.14 163);
+  --fork-maker-other: oklch(0.62 0.01 265);
+}
