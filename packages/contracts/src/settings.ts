@@ -1,4 +1,6 @@
 import { PromptCacheStatus } from "./fork/promptCache.ts";
+import { AdvisorSettings, AdvisorSettingsPatch } from "./fork/advisor.ts";
+export * from "./fork/advisor.ts";
 import { ReadAloudPreference } from "./readAloud.ts";
 import { EasDeviceHostConfigs, SimlockDeviceHostConfigs, SshDeviceHostConfigs } from "./device.ts";
 import {
@@ -1796,6 +1798,7 @@ export const ServerSettings = Schema.Struct({
   ),
   /** Skill names hidden from every agent on this environment. */
   disabledSkills: DisabledSkills.pipe(Schema.withDecodingDefault(Effect.succeed([]))),
+  advisor: Schema.optionalKey(AdvisorSettings),
 });
 export type ServerSettings = typeof ServerSettings.Type;
 
@@ -2513,6 +2516,7 @@ export const ServerSettingsPatch = Schema.Struct({
     Schema.Struct({ projectId: ProjectId, name: McpServerName }),
   ),
   disabledSkills: Schema.optionalKey(DisabledSkills),
+  advisor: Schema.optionalKey(AdvisorSettingsPatch),
 });
 export type ServerSettingsPatch = typeof ServerSettingsPatch.Type;
 
