@@ -13971,5 +13971,7 @@
   "86542df2932ed704": "A full swipe runs the first button. Snooze opens a time picker.",
   "a244ed9424fae977": "Reset swipe actions",
   "2e7e31ce49484ffa": ["Opens the thread. Swipe left for ", ["actions"], "."],
-  "21b356f469c39669": "Unread"
+  "21b356f469c39669": "Unread",
+  "3577edc7f922cdce": "Cost",
+  "0daa9d17b82c8db1": "Models"
 }
