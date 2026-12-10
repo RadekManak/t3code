@@ -30,6 +30,15 @@ t3 usage cost --since 2026-09-01 --until 2026-09-26
 
 `tokens` and `cost` report daily totals by model. Each date defaults to today in UTC. Both dates are inclusive. Token totals count reasoning tokens once. Costs estimate what the same usage would cost at API rates. In `cost`, check `cacheSavingsStatus` before using `cacheSavingsUsd`. Check `unpricedRecords` for records with no known price and `accessRequests` for providers awaiting usage access in the app.
 
+## Cost in threads (web/desktop)
+
+Each turn shows the model that ran it and its reasoning effort. A ⚠ means the provider ran a different model than the one you selected.
+
+- **Thread details → Cost** shows the thread's estimated API-equivalent total, broken down by model and by delegated threads.
+- **Settings → Appearance → Show turn cost** adds each finished turn's cost next to its model.
+- **Settings → Appearance → Sidebar thread rows** can add **Cost** and **Models** to sidebar rows.
+- `≈` marks a total, `≥` means a provider did not report all of its usage, and `~` marks subagent usage priced without a cache split. `—` means the model has no price. Add one in **Usage → Model prices**. Agents that do not report per-turn tokens, such as Pi, Kiro, and most ACP agents, show no cost.
+
 ## Custom model prices and filtering
 
 - **Custom prices & model mapping**: Open the environment dropdown on **Usage → Model prices** (or click **Set price** on an unpriced model) to set USD per million input/output/cache tokens, or set **Map to** to merge a preview/alias model ID into a target model's totals.
