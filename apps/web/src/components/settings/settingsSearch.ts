@@ -1,3 +1,4 @@
+import { ADVISOR_SETTINGS_SEARCH_ITEMS } from "../../fork/advisor/advisorSettingsSearch";
 import { HOSTED_APP_CHANNEL } from "~/branding";
 import { isElectron } from "~/env";
 import { isMacPlatform, isWindowsPlatform, normalizeSearchText } from "~/lib/utils";
@@ -1071,6 +1072,7 @@ const SETTINGS_ROWS = [
       ),
     ],
   },
+  ...ADVISOR_SETTINGS_SEARCH_ITEMS, // fork: consult_advisor
   {
     id: "file-link-open-target",
     title: msg("Open file links in"),
