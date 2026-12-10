@@ -23212,10 +23212,6 @@
   "0daa9d17b82c8db1": "Modeller",
   "caf693888d24ef86": "Visa kostnad per tur",
   "e103d7e31843b928": "pris kostnad dollar usd api utgift tokens tur chip modell",
-  "0e7ba10caad2b0e3": "Inget pris för den här modellen. Lägg till ett under Inställningar → Användning → Modellpriser.",
-  "840f6395f3e256e8": "En del av användningen rapporterades inte, så detta är minst det visade beloppet.",
-  "7b8e040f9de18b11": "Inkluderar subagentanvändning prissatt utan cacheuppdelning.",
-  "91536043ea23b5a3": "API-motsvarande uppskattning till aktuella modellpriser.",
   "02ddd2fe0645119f": [["delegates"], " för delegerade trådar."],
   "0e90f584c276e027": "Visa varje avslutad turs uppskattade API-kostnad bredvid dess modell.",
   "e9b3841bd5e32f1e": "Återställ turkostnad till standard",
@@ -23284,5 +23280,19 @@
   "c53e8fb0ab16fdf7": "Trådhistorik som rådgivaren läser",
   "7f39b6205ae8cf81": "Utdata per kommando",
   "56d7ea70680a13a7": "Vem som får fråga rådgivaren",
-  "c8430e295324e474": "Återanvänd rådgivarens varma kontext"
+  "c8430e295324e474": "Återanvänd rådgivarens varma kontext",
+  "3b30fcb6610643ff": "Inget pris för den här modellen. Lägg till ett under Användning → Modellpriser.",
+  "6dd0d8d6c4ea43e6": "Minst så här mycket. En del av användningen saknar pris eller rapporterades utan sina subagenter.",
+  "fb62f6fb5d948833": [
+    "Minst så här mycket. ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " av ", ["total"], " turer har"],
+        "other": [["count"], " av ", ["total"], " turer har"]
+      }
+    ],
+    " användning utan pris eller rapporterad utan subagenter."
+  ]
 }

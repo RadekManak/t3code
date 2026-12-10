@@ -23371,10 +23371,6 @@
   "0daa9d17b82c8db1": "Modelos",
   "caf693888d24ef86": "Mostrar coste del turno",
   "e103d7e31843b928": "precio coste dólares usd api gasto tokens turno chip modelo",
-  "0e7ba10caad2b0e3": "No hay precio para este modelo. Añade uno en Ajustes → Uso → Precios de modelos.",
-  "840f6395f3e256e8": "Parte del uso no se informó, así que esto es como mínimo la cantidad mostrada.",
-  "7b8e040f9de18b11": "Incluye uso de subagentes calculado sin desglose de caché.",
-  "91536043ea23b5a3": "Estimación equivalente a la API con los precios actuales de los modelos.",
   "02ddd2fe0645119f": [["delegates"], " por hilos delegados."],
   "0e90f584c276e027": "Muestra el coste estimado de API de cada turno terminado junto a su modelo.",
   "e9b3841bd5e32f1e": "Restablecer el coste del turno al valor predeterminado",
@@ -23443,5 +23439,19 @@
   "c53e8fb0ab16fdf7": "Historial del hilo que lee el asesor",
   "7f39b6205ae8cf81": "Salida de cada comando",
   "56d7ea70680a13a7": "Quién puede consultar al asesor",
-  "c8430e295324e474": "Reutilizar el contexto activo del asesor"
+  "c8430e295324e474": "Reutilizar el contexto activo del asesor",
+  "3b30fcb6610643ff": "No hay precio para este modelo. Añade uno en Uso → Precios de modelos.",
+  "6dd0d8d6c4ea43e6": "Como mínimo esta cantidad. Parte del uso no tiene precio o se informó sin sus subagentes.",
+  "fb62f6fb5d948833": [
+    "Como mínimo esta cantidad. ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " de ", ["total"], " turnos tiene"],
+        "other": [["count"], " de ", ["total"], " turnos tienen"]
+      }
+    ],
+    " uso sin precio o informado sin sus subagentes."
+  ]
 }
