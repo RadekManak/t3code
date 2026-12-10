@@ -1,9 +1,15 @@
+<<<<<<< upstream v0.1.18-nightly.20261224.6746 (75f4e27f75b6) with the carries before 0f0c3b7d87e5
 <<<<<<< upstream v0.1.18-nightly.20261224.6746 (75f4e27f75b6) with the carries before 1f5c7829f186
 import { htmlRenderCitation } from "@t3tools/client-runtime/html-render-citation";
 ||||||| parent of 1f5c7829f186
 =======
 import { TurnModelChip } from "../../fork/cost/TurnModelChip";
 >>>>>>> 1f5c7829f186 fork: show model and API cost on turns, threads, and the sidebar
+||||||| parent of 0f0c3b7d87e5
+import { TurnModelChip } from "../../fork/cost/TurnModelChip";
+=======
+import { TurnModelChip, useTurnCostPinned } from "../../fork/cost/TurnModelChip";
+>>>>>>> 0f0c3b7d87e5 fork: price thread cost from the Usage page's per-request records
 import { ReadAloudButton, toastReadAloudError } from "./ReadAloudButton";
 import {
   clearReadAloudHover,
@@ -285,12 +291,13 @@ function AssistantMessageMeta({
 }) {
   const ctx = use(TimelineRowCtx);
   const m = useMessages();
+  const showsTurnCost = useTurnCostPinned(message, ctx.forkFoldedRunIds);
 
   return (
     <div
       className={cn(
         "flex items-center gap-2 text-xs tabular-nums transition-opacity duration-200",
-        alwaysVisible
+        alwaysVisible || showsTurnCost
           ? "opacity-100"
           : "opacity-0 pointer-coarse:opacity-100 focus-within:opacity-100 group-hover/assistant:opacity-100 has-[[aria-describedby]]:opacity-100",
         className,

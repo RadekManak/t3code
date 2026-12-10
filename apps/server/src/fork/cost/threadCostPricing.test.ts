@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import type { TurnTokenUsage } from "@t3tools/contracts";
+import type { UsageRecord } from "@t3tools/provider-core/server/usage";
 
 import { createOverrideRateTable } from "../../usage/usagePricing.ts";
 import { priceThreadOwn, priceTurn, tallyFlags, type CostRecords } from "./threadCostPricing.ts";
@@ -30,13 +31,39 @@ const usage = (
 });
 
 // Fixtures carry only the fields pricing reads.
-const records = (turns: ReadonlyArray<object>) =>
+const records = (
+  turns: ReadonlyArray<object>,
+  runs: ReadonlyArray<{ id: string; startedAt: string }> = [{ id: "r1", startedAt: "" }],
+) =>
   ({
-    runs: [{ id: "r1", status: "completed", modelSelection: { model: "m" } }],
-    attempts: [{ id: "a1", runId: "r1", providerThreadId: "root" }],
-    providerTurns: turns.map((turn, ordinal) => ({ runAttemptId: "a1", ordinal, ...turn })),
+    runs: runs.map(({ id }) => ({ id, status: "completed", modelSelection: { model: "m" } })),
+    attempts: runs.map(({ id, startedAt }) => ({
+      id: `a-${id}`,
+      runId: id,
+      providerThreadId: "root",
+      nativeThreadId: "session",
+      startedAt,
+    })),
+    providerTurns: turns.map((turn, ordinal) => ({ runAttemptId: "a-r1", ordinal, ...turn })),
     subagents: [],
   }) as unknown as CostRecords;
+
+const request = (timestamp: string, model: string, uncached: number): UsageRecord => ({
+  provider: "claude",
+  timestampMs: Date.parse(timestamp),
+  model,
+  sessionId: "session",
+  totals: {
+    uncachedInputTokens: uncached,
+    cachedInputTokens: 0,
+    cacheCreationTokens: 0,
+    outputTokens: 0,
+    reasoningTokens: 0,
+  },
+  reportedCostUsd: null,
+  speed: "standard",
+  dedupeKey: null,
+});
 
 describe("threadCostPricing", () => {
   it("prices input tokens net of cache reads and writes", () => {
@@ -48,20 +75,48 @@ describe("threadCostPricing", () => {
     expect(tally.usd).toBeCloseTo(0.5 + 0.04 + 0.125 + 0.2);
   });
 
-  it("counts native child turns only when the root report does not already include them", () => {
-    const child = { providerThreadId: "child", model: "m", turnTokenUsage: usage(1_000_000, 0) };
-    const root = { providerThreadId: "root", model: "m", turnTokenUsage: usage(1_000_000, 0) };
-    expect(priceThreadOwn(records([root, child]), rates).tally.usd).toBeCloseTo(2);
+  it("prices each run from the session requests made while it was the latest run", () => {
+    const thread = records(
+      [],
+      [
+        { id: "r1", startedAt: "2026-12-01T10:00:00Z" },
+        { id: "r2", startedAt: "2026-12-01T11:00:00Z" },
+      ],
+    );
+    const own = priceThreadOwn(thread, rates, () => [
+      request("2026-12-01T10:05:00Z", "m", 1_000_000),
+      request("2026-12-01T10:59:00Z", "m", 1_000_000),
+      request("2026-12-01T11:01:00Z", "m", 3_000_000),
+    ]);
+    expect(own.runs.map((run) => run.tally.usd)).toEqual([2, 3]);
+    expect(own.byModel.get("m")).toEqual({ usd: 5, turns: 2, unpricedTurns: 0 });
+  });
 
-    const rootWithLedger = {
-      ...root,
-      turnTokenUsage: usage(1_000_000, 0, {
-        otherUsage: { inputTokens: 1_000_000, outputTokens: 0 },
-      }),
-    };
-    const own = priceThreadOwn(records([rootWithLedger, child]), rates);
-    expect(own.tally.usd).toBeCloseTo(2);
-    expect(tallyFlags(own.tally)).toEqual({ unpriced: false, partial: false, approximate: true });
+  it("falls back to turn reports when the session requests stop short of them", () => {
+    const thread = records([
+      { providerThreadId: "root", model: "m", turnTokenUsage: usage(4_000_000, 0) },
+    ]);
+    const own = priceThreadOwn(thread, rates, () => [
+      request("2026-12-01T10:05:00Z", "m", 1_000_000),
+    ]);
+    expect(own.tally.usd).toBeCloseTo(4);
+  });
+
+  it("marks a turn report with unsplit subagent usage as a lower bound instead of pricing it", () => {
+    const own = priceThreadOwn(
+      records([
+        {
+          providerThreadId: "root",
+          model: "m",
+          turnTokenUsage: usage(1_000_000, 0, {
+            otherUsage: { inputTokens: 13_000_000, outputTokens: 0 },
+          }),
+        },
+      ]),
+      rates,
+    );
+    expect(own.tally.usd).toBeCloseTo(1);
+    expect(tallyFlags(own.tally)).toEqual({ unpriced: false, partial: true, approximate: false });
   });
 
   it("flags a run with an unpriced model as partial rather than free", () => {
@@ -76,13 +131,18 @@ describe("threadCostPricing", () => {
     expect(tallyFlags(own.tally).partial).toBe(true);
   });
 
-  it("prices an effort-suffixed id through the provider's rate model", () => {
-    const own = priceThreadOwn(
-      records([{ providerThreadId: "root", model: "m-high", turnTokenUsage: usage(1_000_000, 0) }]),
-      { ...rates, rateModels: [(model) => model.replace(/-high$/, "")] },
-    );
-    expect(own.tally.usd).toBeCloseTo(1);
-    expect([...own.byModel.keys()]).toEqual(["m"]);
+  it("prices a provider-prefixed or effort-suffixed id through the id the price table knows", () => {
+    const priced = (model: string, extra = {}) =>
+      priceThreadOwn(
+        records([{ providerThreadId: "root", model, turnTokenUsage: usage(1_000_000, 0) }]),
+        { ...rates, ...extra },
+      );
+    expect(priced("gateway/m").tally.usd).toBeCloseTo(1);
+    const suffixed = priced("m-high", {
+      rateModels: [(model: string) => model.replace(/-high$/, "")],
+    });
+    expect(suffixed.tally.usd).toBeCloseTo(1);
+    expect([...suffixed.byModel.keys()]).toEqual(["m"]);
   });
 
   it("leaves local-command runs out instead of listing them as free", () => {
