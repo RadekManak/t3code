@@ -1,5 +1,18 @@
 import { AssetCreateUrlInput } from "@t3tools/contracts/assets";
 import {
+<<<<<<< upstream v0.1.18-nightly.20261224.6720 (283517ffbe88) with the carries before 1f5c7829f186
+||||||| parent of 1f5c7829f186
+  CLIENT_GUARDED_RPC_SCOPES,
+  type DeviceListInput,
+  clientRpcRequiredScopes,
+  containsSecretReference,
+=======
+  CLIENT_GUARDED_RPC_SCOPES,
+  FORK_THREAD_COST_RPC_SCOPES,
+  type DeviceListInput,
+  clientRpcRequiredScopes,
+  containsSecretReference,
+>>>>>>> 1f5c7829f186 fork: show model and API cost on turns, threads, and the sidebar
   authScopeRequiredResponse,
   AuthAccessReadScope,
   AuthSettingsWriteScope,
@@ -48,6 +61,7 @@ type WsRpcMethod = RpcGroup.Rpcs<typeof WsRpcGroup>["_tag"];
 
 export const RPC_REQUIRED_SCOPES = {
   ...CLIENT_GUARDED_RPC_SCOPES,
+  ...FORK_THREAD_COST_RPC_SCOPES,
   [ORCHESTRATION_V2_WS_METHODS.dispatchCommand]: AuthOrchestrationOperateScope,
   [ORCHESTRATION_V2_WS_METHODS.getWorkflowScript]: AuthOrchestrationReadScope,
   [ORCHESTRATION_V2_WS_METHODS.getNativeChildWork]: AuthOrchestrationReadScope,

@@ -1,7 +1,28 @@
+<<<<<<< upstream v0.1.18-nightly.20261224.6720 (283517ffbe88) with the carries before 1f5c7829f186
 import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { EditorId } from "@t3tools/contracts/editor";
 import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
 import type { ProjectScript } from "@t3tools/contracts/project";
+||||||| parent of 1f5c7829f186
+import type {
+  EditorId,
+  EnvironmentId,
+  ProjectId,
+  ProjectScript,
+  ResolvedKeybindingsConfig,
+  ThreadId,
+} from "@t3tools/contracts";
+=======
+import { ThreadDetailsCost } from "../../fork/cost/ThreadDetailsCost";
+import type {
+  EditorId,
+  EnvironmentId,
+  ProjectId,
+  ProjectScript,
+  ResolvedKeybindingsConfig,
+  ThreadId,
+} from "@t3tools/contracts";
+>>>>>>> 1f5c7829f186 fork: show model and API cost on turns, threads, and the sidebar
 
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
@@ -338,6 +359,10 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 showLineage={visible.lineage}
                 showSideChats={visible.sideChats}
               />
+            ) : null,
+          cost:
+            props.isServerThread && visible.cost ? (
+              <ThreadDetailsCost environmentId={props.environmentId} threadId={props.threadId} />
             ) : null,
           tasks:
             visible.tasks && props.taskList ? (
