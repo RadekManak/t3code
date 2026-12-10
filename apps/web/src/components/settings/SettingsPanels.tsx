@@ -3,7 +3,12 @@ import { scopedIdleCompaction } from "@t3tools/client-runtime/provider-advanced"
 ||||||| parent of e6d07b9f55ea
 =======
 import { PromptCacheStatusSelect } from "../../fork/compaction/PromptCacheStatus";
+<<<<<<< upstream v0.1.18-nightly.20261224.6746 (75f4e27f75b6) with the carries before b9887346680a
 >>>>>>> e6d07b9f55ea fork: compact every provider at its threshold and before its cache expires
+||||||| parent of b9887346680a
+=======
+import { AdvisorSettingsSection } from "../../fork/advisor/AdvisorSettingsSection";
+>>>>>>> b9887346680a fork: let agents consult another model as an advisor
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { useAtomValue } from "@effect/atom-react";
@@ -1672,6 +1677,7 @@ export function ChatSettingsPanel() {
           }
         />
       </SettingsSection>
+      <AdvisorSettingsSection />
 
       <SettingsSection id="activity" title={gt`Activity`}>
         <ToolCallVisibilityRow />
