@@ -33,9 +33,16 @@ import * as IssueTrackerConnections from "../issue/IssueTrackerConnections.ts";
 import * as IssueTrackerRegistry from "../issue/IssueTrackerRegistry.ts";
 import * as McpHttpServer from "../mcp/McpHttpServer.ts";
 import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
+<<<<<<< 864821b51505b90bdb4f42a9387cacdfe6117117
 import * as McpSessionRegistryTestkit from "../mcp/McpSessionRegistry.testkit.ts";
 import * as PreviewAutomationBroker from "../mcp/PreviewAutomationBroker.ts";
 import * as MilestoneHub from "../milestones/MilestoneHub.ts";
+||||||| 2b9902fa184746c00f5f8e867f5565f864d20d4f
+import { PreviewAutomationBroker } from "../mcp/PreviewAutomationBroker.ts";
+=======
+import { hiddenWithoutAdvisor } from "../fork/advisor/advisorAccess.ts";
+import { PreviewAutomationBroker } from "../mcp/PreviewAutomationBroker.ts";
+>>>>>>> 45a8bc72f01ae8da281c529feb6a34a9fd70c7f8
 import {
   CLAUDE_PROVIDER,
   makeClaudeQueryOptions,
@@ -357,6 +364,7 @@ it.layer(layerAdvertisedTools)("AgentContextBudget", (it) => {
   it.effect("agent context matches the committed budget", () =>
     Effect.gen(function* () {
       const mcp = yield* McpServer.McpServer;
+<<<<<<< 864821b51505b90bdb4f42a9387cacdfe6117117
       const measured = {
         claudeSystemAppendBytes: utf8Bytes(claudeSystemAppend()),
         codexAdditionalContextBytes: utf8Bytes(codexAdditionalContext()),
@@ -378,6 +386,82 @@ it.layer(layerAdvertisedTools)("AgentContextBudget", (it) => {
                 inputSchema: tool.inputSchema,
               })),
           ),
+||||||| 2b9902fa184746c00f5f8e867f5565f864d20d4f
+      const alwaysLoad = mcp.tools
+        .filter(({ tool }) => tool._meta?.["anthropic/alwaysLoad"] !== undefined)
+        .map(({ tool }) => [tool.name, tool._meta]);
+      expect(alwaysLoad).toEqual([
+        ["t3_background_wait", { "anthropic/alwaysLoad": true }],
+        ["request_secret", { "anthropic/alwaysLoad": true }],
+        ["send_to_user", { "anthropic/alwaysLoad": true }],
+      ]);
+    }).pipe(Effect.provide(layerAdvertisedTools)),
+);
+
+// CI rejects a PR that raises any value above main's agentContextBudget.json, so growth
+// needs the agent-context-increase label. Lower the values when the text shrinks.
+it.effect("agent context matches the committed budget", () =>
+  Effect.gen(function* () {
+    const mcp = yield* McpServer.McpServer;
+    const measured = {
+      claudeSystemAppendBytes: utf8Bytes(claudeSystemAppend()),
+      codexAdditionalContextBytes: utf8Bytes(codexAdditionalContext()),
+      // The model sees these fields. outputSchema and annotations are protocol metadata.
+      mcpToolListJsonBytes: utf8Bytes(
+        JSON.stringify(
+          mcp.tools
+            // No agent in a thread is offered these, so they cost no agent any context.
+            .filter(({ annotations }) => {
+              const enabledWhen = Context.getOrUndefined(annotations, McpSchema.EnabledWhen);
+              return (
+                enabledWhen !== McpInvocationContext.hiddenFromThreads &&
+                enabledWhen !== McpInvocationContext.linkedCallersOnly
+              );
+            })
+            .map(({ tool }) => ({
+              name: tool.name,
+              description: tool.description,
+              inputSchema: tool.inputSchema,
+            })),
+=======
+      const alwaysLoad = mcp.tools
+        .filter(({ tool }) => tool._meta?.["anthropic/alwaysLoad"] !== undefined)
+        .map(({ tool }) => [tool.name, tool._meta]);
+      expect(alwaysLoad).toEqual([
+        ["t3_background_wait", { "anthropic/alwaysLoad": true }],
+        ["request_secret", { "anthropic/alwaysLoad": true }],
+        ["send_to_user", { "anthropic/alwaysLoad": true }],
+      ]);
+    }).pipe(Effect.provide(layerAdvertisedTools)),
+);
+
+// CI rejects a PR that raises any value above main's agentContextBudget.json, so growth
+// needs the agent-context-increase label. Lower the values when the text shrinks.
+it.effect("agent context matches the committed budget", () =>
+  Effect.gen(function* () {
+    const mcp = yield* McpServer.McpServer;
+    const measured = {
+      claudeSystemAppendBytes: utf8Bytes(claudeSystemAppend()),
+      codexAdditionalContextBytes: utf8Bytes(codexAdditionalContext()),
+      // The model sees these fields. outputSchema and annotations are protocol metadata.
+      mcpToolListJsonBytes: utf8Bytes(
+        JSON.stringify(
+          mcp.tools
+            // No agent in a thread is offered these, so they cost no agent any context.
+            .filter(({ annotations }) => {
+              const enabledWhen = Context.getOrUndefined(annotations, McpSchema.EnabledWhen);
+              return (
+                enabledWhen !== McpInvocationContext.hiddenFromThreads &&
+                enabledWhen !== McpInvocationContext.linkedCallersOnly &&
+                enabledWhen !== hiddenWithoutAdvisor // fork: listed only once Settings turns it on
+              );
+            })
+            .map(({ tool }) => ({
+              name: tool.name,
+              description: tool.description,
+              inputSchema: tool.inputSchema,
+            })),
+>>>>>>> 45a8bc72f01ae8da281c529feb6a34a9fd70c7f8
         ),
       };
 
