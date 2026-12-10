@@ -23244,10 +23244,20 @@
   "0daa9d17b82c8db1": "Modelos",
   "caf693888d24ef86": "Mostrar custo do turno",
   "e103d7e31843b928": "preço custo dólares usd api gasto tokens turno chip modelo",
-  "0e7ba10caad2b0e3": "Nenhum preço para este modelo. Adicione um em Configurações → Uso → Preços dos modelos.",
-  "840f6395f3e256e8": "Parte do uso não foi informada, então este é pelo menos o valor mostrado.",
-  "7b8e040f9de18b11": "Inclui uso de subagentes calculado sem divisão de cache.",
-  "91536043ea23b5a3": "Estimativa equivalente à API pelos preços atuais dos modelos.",
+  "3b30fcb6610643ff": "Nenhum preço para este modelo. Adicione um em Uso → Preços dos modelos.",
+  "6dd0d8d6c4ea43e6": "Pelo menos este valor. Parte do uso não tem preço ou foi informada sem seus subagentes.",
+  "fb62f6fb5d948833": [
+    "Pelo menos este valor. ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " de ", ["total"], " turnos tem"],
+        "other": [["count"], " de ", ["total"], " turnos têm"]
+      }
+    ],
+    " uso sem preço ou informado sem seus subagentes."
+  ],
   "02ddd2fe0645119f": [["delegates"], " por threads delegadas."],
   "0e90f584c276e027": "Mostra o custo estimado de API de cada turno concluído ao lado do modelo.",
   "e9b3841bd5e32f1e": "Redefinir custo do turno para o padrão",

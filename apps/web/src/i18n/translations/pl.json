@@ -24871,10 +24871,22 @@
   "0daa9d17b82c8db1": "Modele",
   "caf693888d24ef86": "Pokazuj koszt tury",
   "e103d7e31843b928": "cena koszt dolary usd api wydatki tokeny tura chip model",
-  "0e7ba10caad2b0e3": "Brak ceny dla tego modelu. Dodaj ją w Ustawienia → Użycie → Ceny modeli.",
-  "840f6395f3e256e8": "Część użycia nie została zgłoszona, więc to co najmniej pokazana kwota.",
-  "7b8e040f9de18b11": "Obejmuje użycie subagentów wycenione bez podziału na cache.",
-  "91536043ea23b5a3": "Szacunek w cenach API według bieżących cen modeli.",
+  "3b30fcb6610643ff": "Brak ceny dla tego modelu. Dodaj ją w Użycie → Ceny modeli.",
+  "6dd0d8d6c4ea43e6": "Co najmniej tyle. Część użycia nie ma ceny lub została zgłoszona bez swoich subagentów.",
+  "fb62f6fb5d948833": [
+    "Co najmniej tyle. ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " z ", ["total"], " tur ma"],
+        "few": [["count"], " z ", ["total"], " tur mają"],
+        "many": [["count"], " z ", ["total"], " tur ma"],
+        "other": [["count"], " z ", ["total"], " tur ma"]
+      }
+    ],
+    " użycie bez ceny lub zgłoszone bez subagentów."
+  ],
   "02ddd2fe0645119f": [["delegates"], " za delegowane wątki."],
   "0e90f584c276e027": "Pokazuje szacowany koszt API każdej zakończonej tury obok jej modelu.",
   "e9b3841bd5e32f1e": "Przywróć domyślne ustawienie kosztu tury",
