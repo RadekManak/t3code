@@ -1,4 +1,3 @@
-import { DelegateCost } from "../../fork/cost/DelegateCost";
 import { useAtomValue } from "@effect/atom-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import {
@@ -637,9 +636,6 @@ function SubagentRowItem(props: {
                 <GitForkIcon aria-hidden className="size-3" />
                 <span className="tabular-nums">{row.childCount}</span>
               </span>
-            ) : null}
-            {childThreadId !== null && !active ? (
-              <DelegateCost environmentId={ctx.threadRef.environmentId} threadId={childThreadId} />
             ) : null}
           </>
         }
