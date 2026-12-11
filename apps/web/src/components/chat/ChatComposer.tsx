@@ -4899,18 +4899,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     "hidden sm:flex",
                 )}
               >
-<<<<<<< HEAD
                 {composerAttachButton ? <div className="me-2">{composerAttachButton}</div> : null}
-||||||| parent of f23a5e3f4f8 (fork: compact every provider at its threshold and before its cache expires)
-                {composerAttachButton && !dictationTakesFooter ? (
-                  <div className="me-2">{composerAttachButton}</div>
-                ) : null}
-=======
-                {composerAttachButton && !dictationTakesFooter ? (
-                  <div className="me-2">{composerAttachButton}</div>
-                ) : null}
                 <PromptCacheStatus deadline={props.promptCacheDeadline} mode="beforeExpiry" />
->>>>>>> f23a5e3f4f8 (fork: compact every provider at its threshold and before its cache expires)
                 <div
                   data-chat-composer-actions="right"
                   data-chat-composer-transition-actions="true"

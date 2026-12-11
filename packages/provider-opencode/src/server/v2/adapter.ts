@@ -2544,31 +2544,9 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         turnTokenUsage: turnTokenUsage(turn, terminal.status),
         ...(lastStep === undefined
           ? {}
-<<<<<<< HEAD
-          : { tokenUsage: stepTokenUsage(lastStep, window, completedAt) }),
-||||||| parent of f23a5e3f4f8 (fork: compact every provider at its threshold and before its cache expires)
           : {
               tokenUsage: {
-                usedTokens:
-                  lastStep.input + lastStep.cache.read + lastStep.cache.write + lastStep.output,
-                maxTokens: window ?? null,
-                inputTokens: lastStep.input + lastStep.cache.read + lastStep.cache.write,
-                cachedInputTokens: lastStep.cache.read,
-                outputTokens: lastStep.output,
-                reasoningOutputTokens: lastStep.reasoning,
-                updatedAt: DateTime.formatIso(completedAt),
-              },
-            }),
-=======
-          : {
-              tokenUsage: {
-                usedTokens:
-                  lastStep.input + lastStep.cache.read + lastStep.cache.write + lastStep.output,
-                maxTokens: window ?? null,
-                inputTokens: lastStep.input + lastStep.cache.read + lastStep.cache.write,
-                cachedInputTokens: lastStep.cache.read,
-                outputTokens: lastStep.output,
-                reasoningOutputTokens: lastStep.reasoning,
+                ...stepTokenUsage(lastStep, window, completedAt),
                 updatedAt:
                   turn.lastStep === undefined
                     ? (turn.lastCacheRequestEndedAt ?? DateTime.formatIso(completedAt))
@@ -2583,7 +2561,6 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
                   : {}),
               },
             }),
->>>>>>> f23a5e3f4f8 (fork: compact every provider at its threshold and before its cache expires)
       });
       // Subagent turns are runless; their calls own settlement.
       if (state.subagent !== undefined) {

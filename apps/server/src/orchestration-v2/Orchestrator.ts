@@ -8193,12 +8193,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       }
     }
 
-<<<<<<< HEAD
     // The service checked idleness before this command; a run or a delegated result that landed
     // since makes the thread busy, and that turn refreshes the cache anyway.
-    if (
-      command.idleCompaction === "beforeCacheExpires" &&
-      (projection.thread.archivedAt !== null ||
+    if (command.idleCompaction === "beforeCacheExpires") {
+      const busy =
+        projection.thread.archivedAt !== null ||
         projection.thread.deletedAt !== null ||
         projection.runs.some(
           (run) =>
@@ -8209,57 +8208,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               !projection.messages.some(
                 (message) => message.id === run.delegatedCompletion?.delivery?.messageId,
               )),
-        ))
-    ) {
-      yield* emit(
-        events,
-        command,
-      )({
-        type: "thread.metadata-updated",
-        threadId: command.threadId,
-        occurredAt: yield* DateTime.now,
-        payload: projection.thread,
-      });
-      return;
-||||||| parent of f23a5e3f4f8 (fork: compact every provider at its threshold and before its cache expires)
-    // The service checked idleness before this command; a run or a delegated result that landed
-    // since makes the thread busy, and that turn refreshes the cache anyway.
-    if (
-      command.idleCompaction === "beforeCacheExpires" &&
-      projection.runs.some(
-        (run) =>
-          run.status === "queued" ||
-          isActiveRun(run) ||
-          (run.delegatedCompletion?.disposition === "open" &&
-            run.delegatedCompletion.delivery !== null &&
-            !projection.messages.some(
-              (message) => message.id === run.delegatedCompletion?.delivery?.messageId,
-            )),
-      )
-    ) {
-      yield* emit(
-        events,
-        command,
-      )({
-        type: "thread.metadata-updated",
-        threadId: command.threadId,
-        occurredAt: yield* DateTime.now,
-        payload: projection.thread,
-      });
-      return;
-=======
-    // A queued run or a delegated delivery can land after the service's read.
-    if (command.idleCompaction === "beforeCacheExpires") {
-      const busy = projection.runs.some(
-        (run) =>
-          run.status === "queued" ||
-          isActiveRun(run) ||
-          (run.delegatedCompletion?.disposition === "open" &&
-            run.delegatedCompletion.delivery !== null &&
-            !projection.messages.some(
-              (message) => message.id === run.delegatedCompletion?.delivery?.messageId,
-            )),
-      );
+        );
       if (isForkCompactionDispatch(command)) {
         if (busy) return;
         const { turnItems } = yield* projectionStore
@@ -8283,7 +8232,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         });
         return;
       }
->>>>>>> f23a5e3f4f8 (fork: compact every provider at its threshold and before its cache expires)
     }
 
     if (projection.thread.deletedAt !== null || projection.thread.archivedAt !== null) {

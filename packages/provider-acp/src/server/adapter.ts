@@ -574,21 +574,17 @@ export interface AcpAdapterV2Flavor {
   readonly modelOptionArrivesLate?: boolean;
   /** Reopen a session with `session/resume` when the agent offers both it and `session/load`. */
   readonly preferResumeSession?: boolean;
-<<<<<<< HEAD
   /**
    * Cancel a freshly resumed session before its first restart-continuation prompt when no detached
    * subagents are running, clearing any auto-resume the agent started before `session/resume`
    * attached client MCP servers.
    */
   readonly cancelResumedSessionBeforeRestartContinuation?: boolean;
-||||||| parent of f23a5e3f4f8 (fork: compact every provider at its threshold and before its cache expires)
-=======
   readonly decorateContextUsage?: (usage: ThreadTokenUsageSnapshot) => ThreadTokenUsageSnapshot;
   readonly updateNativeMetadata?: (
     previous: OrchestrationV2ProviderThreadNativeMetadata | null,
     update: AcpNativeMetadataUpdate,
   ) => OrchestrationV2ProviderThreadNativeMetadata | null;
->>>>>>> f23a5e3f4f8 (fork: compact every provider at its threshold and before its cache expires)
   readonly getModelContextWindow?: (
     selection: ModelSelection,
     session: AcpSessionRuntime.AcpSessionRuntimeStartResult,
