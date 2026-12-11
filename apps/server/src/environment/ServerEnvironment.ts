@@ -160,12 +160,8 @@ const makeIdentity = Effect.gen(function* () {
     ),
   );
 
-  const environmentIdRaw = yield* Effect.gen(function* () {
-    const persisted = yield* readPersistedEnvironmentId;
-    if (persisted) {
-      return persisted;
-    }
-
+  let environmentIdRaw = yield* readPersistedEnvironmentId;
+  if (!environmentIdRaw) {
     const generated = yield* random.uuidV4();
     yield* persistEnvironmentId(generated, "create");
     let winner = yield* readPersistedEnvironmentId;
@@ -179,8 +175,8 @@ const makeIdentity = Effect.gen(function* () {
         environmentIdPath: serverConfig.environmentIdPath,
       });
     }
-    return winner;
-  });
+    environmentIdRaw = winner;
+  }
 
   const environmentId = EnvironmentId.make(environmentIdRaw);
   return ServerEnvironmentIdentity.of({
@@ -228,9 +224,6 @@ export const make = Effect.gen(function* () {
     ...(databaseMigration === undefined ? {} : { databaseMigration }),
     capabilities: {
       repositoryIdentity: true,
-      providerCompaction: true,
-      forkThreadCost: true,
-      advisor: true,
       connectionProbe: true,
       attachmentUploads: true,
       accessTokenRenewal: true,

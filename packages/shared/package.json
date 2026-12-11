@@ -3,7 +3,6 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./fork/compactionMessage": "./src/fork/compactionMessage.ts",
     "./read-aloud": "./src/readAloud.ts",
     "./formatBytes": {
       "types": "./src/formatBytes.ts",
@@ -168,6 +167,10 @@
     "./KeyedLock": {
       "types": "./src/KeyedLock.ts",
       "import": "./src/KeyedLock.ts"
+    },
+    "./Quiescence": {
+      "types": "./src/Quiescence.ts",
+      "import": "./src/Quiescence.ts"
     },
     "./schemaJson": {
       "types": "./src/schemaJson.ts",
@@ -751,7 +754,6 @@
     }
   },
   "scripts": {
-    "typecheck": "effect-tsgo tsrs --noEmit",
     "test": "vp test run --config ../../vite.config.ts --dir ."
   },
   "dependencies": {

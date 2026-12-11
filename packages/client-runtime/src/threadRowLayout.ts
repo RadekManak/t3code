@@ -26,8 +26,6 @@ export const SIDEBAR_ROW_ITEMS = [
       context: "how long ago a thread was active, or its status such as Working",
     })`Time and status`,
   },
-  { id: "cost", label: msg({ context: "a thread's estimated API cost in dollars" })`Cost` },
-  { id: "models", label: msg({ context: "the AI models a thread used" })`Models` },
   { id: "spacer", label: msg({ context: "flexible empty space in a layout" })`Spacer` },
 ] as const;
 
@@ -44,10 +42,6 @@ const SIDEBAR_ROW_ITEM_FORMS: Partial<Record<SidebarRowItemId, ReadonlyArray<Sid
     environment: ["wide", "compact"],
     branch: ["wide", "compact"],
     title: ["truncate", "wrap"],
-    // Cost: total ("compact") or own plus delegates ("wide"). Models: a mix bar ("compact") or
-    // the main model and a count of the others ("wide").
-    cost: ["compact", "wide"],
-    models: ["compact", "wide"],
   };
 
 /** The forms an item can take, in their default-first order; empty for items with one look. */
@@ -94,7 +88,7 @@ const DEFAULT_STORED_LAYOUT: DefaultStoredLayout = {
     "issues",
     "agents",
   ],
-  hidden: ["branch:wide", "cost", "models"],
+  hidden: ["branch:wide"],
 };
 
 const ITEM_IDS = new Set<string>(SIDEBAR_ROW_ITEMS.map((item) => item.id));
@@ -114,7 +108,7 @@ export const MOBILE_DEFAULT_STORED_LAYOUT: DefaultStoredLayout = {
   top: ["projectIcon", "title:wrap", "time"],
   middle: [],
   bottom: ["environment:wide", "spacer", "pullRequest", "agents"],
-  hidden: ["projectName", "branch:wide", "terminals", "subagents", "issues", "cost", "models"],
+  hidden: ["projectName", "branch:wide", "terminals", "subagents", "issues"],
   keep: ["middle", "bottom"],
 };
 

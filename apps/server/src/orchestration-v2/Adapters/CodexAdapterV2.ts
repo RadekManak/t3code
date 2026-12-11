@@ -309,7 +309,7 @@ export function normalizeCodexThreadLoadModelSelection(selection: ModelSelection
 }
 
 // Reasoning-effort changes preserve the tokenizer and context window; other changes need fresh telemetry.
-export function canReuseCodexContextUsage(previous: ModelSelection, next: ModelSelection): boolean {
+function canReuseCodexContextUsage(previous: ModelSelection, next: ModelSelection): boolean {
   return modelSelectionsEqual(
     {
       ...previous,
@@ -1540,10 +1540,6 @@ type CodexSteerUpdate = Extract<
 >;
 
 interface ActiveCodexTurnContext {
-  firstCacheRequest?: NonNullable<
-    import("@t3tools/contracts").OrchestrationV2ProviderTurnTokenUsage["firstCacheRequest"]
-  >;
-  latestCacheUsage?: ReturnType<typeof codexProviderTurnTokenUsage>;
   promptPending?: boolean;
   /**
    * Steers Codex acknowledged but has not recorded, by the client id sent with each.
@@ -5858,20 +5854,6 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
               return;
             }
             const now = yield* DateTime.now;
-            const usage = codexProviderTurnTokenUsage(payload.tokenUsage, DateTime.formatIso(now));
-            if (usage.inputTokens > 0) {
-              context.firstCacheRequest ??= {
-                startedAt: DateTime.formatIso(context.startedAt),
-                inputTokens: usage.inputTokens,
-                cacheReadTokens: usage.cachedInputTokens,
-                model:
-                  reroutedTurnModels.get(payload.turnId) ??
-                  subagentSelections.get(payload.threadId)?.model ??
-                  context.input.modelSelection.model,
-                route: context.providerThread.providerInstanceId,
-              };
-              context.latestCacheUsage = usage;
-            }
             yield* emitProviderEvent({
               type: "provider_turn.updated",
               driver: CODEX_PROVIDER,
@@ -5890,7 +5872,10 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                 status: "running",
                 startedAt: context.startedAt,
                 completedAt: null,
-                tokenUsage: usage,
+                tokenUsage: codexProviderTurnTokenUsage(
+                  payload.tokenUsage,
+                  DateTime.formatIso(now),
+                ),
               },
             });
           }).pipe(Effect.orDie),
@@ -7947,17 +7932,6 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                 startedAt: input.context.startedAt,
                 completedAt: input.completedAt,
                 ...(input.promptDropped === true ? { promptDropped: true } : {}),
-                ...(input.context.latestCacheUsage === undefined
-                  ? {}
-                  : {
-                      tokenUsage: {
-                        ...input.context.latestCacheUsage,
-                        ...(input.context.firstCacheRequest === undefined
-                          ? {}
-                          : { firstCacheRequest: input.context.firstCacheRequest }),
-                        lastCacheRequestEndedAt: input.context.latestCacheUsage.updatedAt,
-                      },
-                    }),
                 turnTokenUsage: completeCodexTurnTokenUsage(
                   usageStateForThread(
                     input.context.providerThread.nativeThreadRef?.nativeId ??
@@ -10299,6 +10273,7 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
                 Effect.andThen(client.request("config/mcpServer/reload", undefined)),
                 Effect.mapError(
                   () =>
+                    // oxlint-disable-next-line t3code/require-error-cause -- RPC wire error with no cause field; clients show only this detail
                     new ProviderMcpSignInError({
                       server,
                       detail: `Signed in, but ${server} didn't reconnect. Restart the agent session to use it.`,

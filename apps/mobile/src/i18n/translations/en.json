@@ -13912,7 +13912,5 @@
   "8b02d3cdb4d6ac64": "Start T3 Code there, then reconnect to link without a pairing code.",
   "c582e63ceef6b938": "Gate script (optional)",
   "88ce790ab2ad728f": "Runs before each scheduled run. The agent starts only if it exits 0.",
-  "b751a2090c6d9411": "Runs before each scheduled run. The agent starts only if it exits 0.",
-  "3577edc7f922cdce": "Cost",
-  "0daa9d17b82c8db1": "Models"
+  "b751a2090c6d9411": "Runs before each scheduled run. The agent starts only if it exits 0."
 }
