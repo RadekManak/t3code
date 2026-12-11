@@ -218,6 +218,58 @@ jobs:
       - name: Compare wire contracts with upstream
         run: .github/fork/wire-compat.sh
 
+  # Upstream CI stays disabled on the fork, so this is the only place carries
+  # and their hand-made conflict resolutions get typechecked and tested. Sync PRs
+  # and manual runs check every carry against the upstream nightly; a feature PR
+  # checks only its own commit.
+  verify:
+    name: Typecheck and test
+    needs: guard
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: |
+            /*
+            !/.repos/
+          sparse-checkout-cone-mode: false
+
+      - name: Fetch upstream nightly tags
+        run: git fetch --quiet --no-tags --filter=blob:none https://github.com/pingdotgg/t3code.git '+refs/tags/v*:refs/tags/v*'
+
+      - name: Setup dependencies
+        uses: ./.github/actions/setup-ci-deps
+        env:
+          pnpm_config_cache_dir: ${{ runner.temp }}/pnpm-metadata
+
+      - name: Resolve Playwright version
+        id: playwright_version
+        run: echo "version=$(node -p "require('./apps/web/node_modules/playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Chromium
+        id: chromium_cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-chromium-shell-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright_version.outputs.version }}
+
+      - name: Install Chromium for web browser tests
+        if: steps.chromium_cache.outputs.cache-hit != 'true'
+        run: node apps/web/node_modules/playwright/cli.js install --only-shell --with-deps chromium
+
+      # Carries change package.json files, so every sync PR runs the unused patch
+      # check. It resolves without pnpm-lock.yaml, so a newly published release can
+      # miss a pinned peer and fail resolution. Unused patches still fail with this off.
+      - name: Check the changed files
+        env:
+          pnpm_config_strict_peer_dependencies: "false"
+          BASE: ${{ github.event_name == 'pull_request' && github.head_ref != 'rebase' && format('origin/{0}', github.base_ref) || needs.guard.outputs.base_tag }}
+        run: vp run check:changed "$BASE" --compact
+
   android:
     name: Android APK
     needs: [guard]
@@ -315,7 +367,7 @@ jobs:
   required:
     name: Fork CI
     if: always()
-    needs: [guard, build_bundle, desktop_linux_x64, wire_compat, android]
+    needs: [guard, build_bundle, desktop_linux_x64, wire_compat, verify, android]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
