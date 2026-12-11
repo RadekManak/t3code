@@ -2,7 +2,7 @@
 # Fork carry inspection. A replay is: synthetic merge S (tree equal to its
 # upstream-tag parent) followed by the replayed carries.
 #
-#   carries.sh list <rev>              carries of <rev>, oldest first ("<sha> <subject>")
+#   carries.sh list <rev>              carries of <rev> in replay order ("<sha> <subject>")
 #   carries.sh base-tag <rev>          upstream nightly tag that <rev> replays onto
 #   carries.sh check <base> <head>     fail when a carry of <base> is missing from <head>
 #
@@ -23,14 +23,27 @@ synthetic_merge() {
   done
 }
 
+# Lists carries in the order they entered <rev>'s first-parent history, the order a
+# replay needs. Commit dates can put a feature carry before a carry it builds on.
 list() {
-  local s
+  local s carries f
   s="$(synthetic_merge "$1")"
   if [[ -n "$s" ]]; then
-    git log --reverse --no-merges --format='%H %s' "$1" --not "$s"
+    carries="$(git rev-list --reverse --no-merges "$1" --not "$s")"
   else
-    git log --reverse --no-merges --format='%H %s' "$1" --not --tags='v*-nightly.*'
+    carries="$(git rev-list --reverse --no-merges "$1" --not --tags='v*-nightly.*')"
   fi
+  [[ -n "$carries" ]] || return 0
+  {
+    for f in $(git rev-list --reverse --first-parent -n 200 "$1"); do
+      if git rev-parse -q --verify "$f^2" >/dev/null; then
+        git rev-list --reverse --topo-order --no-merges "$f^1..$f^2"
+      else
+        echo "$f"
+      fi
+    done | grep -Fxf <(echo "$carries") || true
+    echo "$carries"
+  } | awk '!seen[$0]++' | git log --no-walk=unsorted --stdin --format='%H %s'
 }
 
 base_tag() {
