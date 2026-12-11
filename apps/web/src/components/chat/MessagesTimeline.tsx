@@ -1,4 +1,3 @@
-import { TurnModelChip } from "../../fork/cost/TurnModelChip";
 import { readAloudController } from "../../speech/readAloud";
 import { setReadAloudRevealer } from "../../speech/readAloudHighlight";
 import { readAloudSourceAt } from "../../speech/readAloudHighlight";
@@ -94,6 +93,7 @@ import {
 } from "./timelineScrollAnchoring";
 import { AssistantSelectionToolbar } from "./AssistantSelectionToolbar";
 import type { AssistantCitationSourceAnchor } from "~/lib/assistantTextSelection";
+import type { ShortcutMatchContext } from "~/keybindings";
 import { type AssistantCitationRequest } from "./AssistantCitationSource";
 import { useAssistantCitationTarget } from "./useAssistantCitationTarget";
 import { worktreeSetupAgentStarted } from "@t3tools/client-runtime/worktree-setup";
@@ -264,6 +264,7 @@ interface MessagesTimelineProps {
     citation: AssistantCitation,
     sourceAnchor: AssistantCitationSourceAnchor,
   ) => boolean;
+  getShortcutContext?: (target?: EventTarget | null) => ShortcutMatchContext;
   onAskAssistantTextInSideChat?: (citation: AssistantCitation) => boolean;
   onReplyToResponse?: TimelineRowSharedState["onReplyToResponse"];
   isWorking: boolean;
@@ -402,6 +403,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   citationRequest = null,
   citationHistory = CITED_HISTORY_LOADING,
   onCiteAssistantText,
+  getShortcutContext,
   onAskAssistantTextInSideChat,
   onReplyToResponse,
   isWorking,
@@ -1326,7 +1328,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
       .map((approval) => [approval.requestId, approval]),
   );
   const sharedState: TimelineRowSharedState = {
-    forkFoldedRunIds: new Set(rows.flatMap((row) => (row.kind === "turn-fold" ? [row.runId] : []))),
     pendingApprovals: pendingApprovalsByRequestId,
     respondingRequestIds,
     canOperateThread,
@@ -1734,6 +1735,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
                 viewport={timelineViewportElement}
                 threadRef={citationThreadRef}
                 {...(onCiteAssistantText ? { onCite: onCiteAssistantText } : {})}
+                {...(getShortcutContext ? { getShortcutContext } : {})}
                 {...(onAskAssistantTextInSideChat
                   ? { onAskInSideChat: onAskAssistantTextInSideChat }
                   : {})}
@@ -2228,7 +2230,6 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
             <ChevronRightIcon className="size-3.5" />
           )}
         </button>
-        <TurnModelChip runId={row.runId} />
         <TimelineRowTimestamp
           createdAt={row.createdAt}
           timestampFormat={ctx.timestampFormat}

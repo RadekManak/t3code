@@ -1,7 +1,3 @@
-import {
-  PromptCacheStatus,
-  type PromptCacheDeadline,
-} from "../../fork/compaction/PromptCacheStatus";
 import { copySnapshot } from "./copySnapshot";
 import { VoiceInputSetup } from "./VoiceInputSetup";
 import { useComposerTypingGuard } from "./useComposerTypingGuard";
@@ -497,7 +493,6 @@ export interface ChatComposerProps {
   /** The Scroll to end button is showing just above the composer, where the level pill floats. */
   scrollToEndShown?: boolean;
   resumeCompactionTokens: number | null;
-  promptCacheDeadline?: PromptCacheDeadline;
   keepFullHistory: boolean;
   onToggleKeepFullHistory: () => void;
   onUsageLimitsCommand?: (() => void) | undefined;
@@ -4901,7 +4896,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                 )}
               >
                 {composerAttachButton ? <div className="me-2">{composerAttachButton}</div> : null}
-                <PromptCacheStatus deadline={props.promptCacheDeadline} mode="beforeExpiry" />
                 <div
                   data-chat-composer-actions="right"
                   data-chat-composer-transition-actions="true"

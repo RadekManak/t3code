@@ -3669,7 +3669,6 @@
   "2623428ac6566efa": [["count"], " Std."],
   "0494da6b334ce1dc": [["count"], " T."],
   "99176868269d7231": "Mehr",
-  "d45dc451f6f567a2": "Anordnen",
   "768276567a03861e": "Erledigen",
   "9d8419ae066f8832": "Neu anordnen",
   "a0e3354bdf2fe7d5": "Anheften",
@@ -8540,6 +8539,7 @@
   "2015dc02d7941a79": "Screenshot nicht verfügbar",
   "2011a2b6ad6ad620": [["label"], ". Details anzeigen"],
   "235efc13ab0959f1": [["kind"], " ", ["label"], " öffnen: ", ["title"]],
+  "da60b023e109ece8": ["Bildanhang, ", ["name"], ", ", ["size"], ", ", ["status"]],
   "d8b012879dd4aea8": ["Bildanhang, ", ["name"], ", ", ["size"]],
   "c8cd74c7315ff2e9": ["Nicht verfügbarer Kontext, ", ["label"]],
   "37f1cbba3275d771": "Diese Installation verwendet die richtige Architektur.",
@@ -9448,6 +9448,9 @@
   "392f151cfaf9c7cc": "Enter speichert den Zitatkommentar; Command/Ctrl+Enter speichert und sendet; Shift+Enter für eine neue Zeile.",
   "719979312f837062": "Optionalen Kommentar hinzufügen...",
   "5faaba2f94d48413": "Kommentar kürzen",
+  "49e356fb6a8bc6f1": ["Im Eingabefeld speichern (", ["shortcut"], ")"],
+  "b667ece21d884a48": ["Speichern und senden (", ["shortcut"], ")"],
+  "5b77aa0071e5b735": "Senden",
   "3c8a9de1773bb67a": "Kommentar verwerfen?",
   "abac141768d80661": "Weiter bearbeiten",
   "55ea4384a5bea291": "Speichern",
@@ -17455,6 +17458,7 @@
   "ea0324bb5ddefc34": "Chat: Neu lokal",
   "a12ba346e38de964": "Chat: Neu ohne Projekt",
   "9885c51393e9dc11": "Chat: Suchen",
+  "5e8bbccb58ddd7fe": "Chat: Auswahl zitieren",
   "8d71d280ab32e12a": "Editor: Favoriten öffnen",
   "7966c09e415a4f70": "Modellauswahl: Umschalten",
   "3f1877579ffd92cf": "Modellauswahl: Vorheriger Anbieter",
@@ -23423,105 +23427,6 @@
       }
     ]
   ],
-  "73ba7f879c71f3f1": "Verwendet die Cache-Lebensdauer, die der Anbieter meldet, oder eine, die T3 Code aus deinen Threads lernt. Threads ohne beides bleiben unverändert.",
-  "3e44ce0eecbffab4": "Bei 100.000 bis 1.000.000 Tokens komprimieren. Leer lassen, um die Einstellung aus der Serverumgebung oder den Antigravity-Standard zu verwenden.",
-  "af0d1dc134c4dc04": "Prompt-Cache-Status anzeigen",
-  "f5c70b1eff7dc1e4": ["Cache abgelaufen um ", ["time"]],
-  "2ce4c04f99cb001e": ["Cache aktiv bis ", ["time"]],
-  "06f6732c50af1de4": ["gelernt aus ", ["count"], " Rückkehren"],
-  "5a6b5f5deeb38884": ["Cache läuft ab um ", ["time"]],
-  "793c4122c835b2ae": "Aus",
-  "8b33b813df2db7b6": "Beim Darüberfahren",
-  "2166043a58759f7e": "Vor dem Ablauf",
-  "a33b7ce130c2a55d": "Am Kontextlimit automatisch komprimiert",
-  "03cd94573611a4bd": ["Bei ", ["tokens"], " Tokens automatisch komprimiert"],
-  "b91f3fde78b7b738": "Kontext wird am Limit komprimiert …",
-  "96d6f66f3359c5f3": "Zeigt, wann der Prompt-Cache eines Threads abläuft: im Tooltip des Kontextfensters oder im Nachrichtenfeld während der letzten 10 Minuten.",
-  "3577edc7f922cdce": "Kosten",
-  "0daa9d17b82c8db1": "Modelle",
-  "caf693888d24ef86": "Turn-Kosten anzeigen",
-  "e103d7e31843b928": "preis kosten dollar usd api ausgaben tokens turn chip modell",
-  "02ddd2fe0645119f": [["delegates"], " für delegierte Threads."],
-  "0e90f584c276e027": "Zeigt die geschätzten API-Kosten jedes abgeschlossenen Turns neben dessen Modell.",
-  "e9b3841bd5e32f1e": "Turn-Kosten auf Standard zurücksetzen",
-  "5cb4e75378c50a0d": [
-    "Hauptmodell: ",
-    ["model"],
-    ". ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Modell insgesamt"],
-        "other": [["count"], " Modelle insgesamt"]
-      }
-    ]
-  ],
-  "f63e58455ef47d01": "letzter Turn",
-  "6c9aa89730dc32f3": "Nach Modell",
-  "cafa73502ce09dbd": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Turn"],
-        "other": [["count"], " Turns"]
-      }
-    ]
-  ],
-  "c6e68d3fa13a6d6f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Delegierter"],
-        "other": [["count"], " Delegierte"]
-      }
-    ]
-  ],
-  "120eb06b162f0b8e": "Dieser Thread",
-  "97a47910b6954d6b": "Delegierte",
-  "a12dff6e23361c9e": ["Lief auf ", ["executed"], " (ausgewählt: ", ["selected"], ")"],
-  "b3618b55c27242c9": "Eigene + Delegierte",
-  "e050f4aa371e7fb9": "Gesamt",
-  "6ec6db21fecad4aa": "Haupt +N",
-  "c15379a16136134f": "Anteilsbalken",
-  "c795fc8d513ff584": "Modell nicht gespeichert",
-  "78cbc6651b51b23d": "Was der Berater über seine Aufgabe erfährt. Leer verwendet den hier gezeigten eingebauten Prompt.",
-  "185b7a62b80ad835": "Berater-Prompt auf den eingebauten zurücksetzen",
-  "24910dc71769381f": "Berater",
-  "6c748c3c2ce0370a": "Agenten können mit consult_advisor ein anderes Modell um Rat fragen. Es liest eine gekürzte Kopie des Threads und antwortet in einem Subagenten-Thread.",
-  "a1344b16e77eff04": "Das Modell, das berät. Ein Agent kann beim Fragen ein anderes nennen.",
-  "1450609bdeeacdb7": "Ein günstigeres Modell, dem der Berater Kleinarbeit überlässt, etwa Logs zusammenfassen oder Testcode schreiben.",
-  "9b3cb407909aeead": "Höchstens so viele Tokens des Thread-Verlaufs liest der Berater, die neuesten zuerst. Eine Nachricht fasst etwa 28.000.",
-  "9dce89107a21a465": "Zeichen, die vom Ende jeder Befehlsausgabe in diesem Verlauf erhalten bleiben.",
-  "4871c46fe1a25628": "Ein Berater fragt nie einen Berater.",
-  "49558d93a210ec5a": "Auch Subagenten",
-  "9dfbfa27618776f9": "Threads der obersten Ebene",
-  "d8bc07a8e2a742b0": "Solange der Prompt-Cache des Beraters warm ist, nur senden, was sich seit seinem letzten Rat geändert hat.",
-  "7a6f7e2b2481ea9e": "Threads der obersten Ebene",
-  "28095f007ec6f5ff": "Auch Subagenten",
-  "106bd6dc9b6dcb46": "Ein Berater-Modell fragen",
-  "b84b13a797b268e7": "berater zweite meinung consult_advisor anderes modell fragen",
-  "11b0d1e7634733fb": "Berater-Modell",
-  "e6d0a51ee45644f7": "Hilfsmodell für den Berater",
-  "d9b0853ba5bfabae": "Berater-Prompt",
-  "c53e8fb0ab16fdf7": "Thread-Verlauf, den der Berater liest",
-  "7f39b6205ae8cf81": "Befehlsausgabe pro Befehl",
-  "56d7ea70680a13a7": "Wer den Berater fragen darf",
-  "c8430e295324e474": "Warmen Kontext des Beraters wiederverwenden",
-  "3b30fcb6610643ff": "Kein Preis für dieses Modell. Lege einen unter Nutzung → Modellpreise fest.",
-  "6dd0d8d6c4ea43e6": "Mindestens dieser Betrag. Ein Teil der Nutzung hat keinen Preis oder wurde ohne Subagenten gemeldet.",
-  "fb62f6fb5d948833": [
-    "Mindestens dieser Betrag. ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " von ", ["total"], " Turns hat"],
-        "other": [["count"], " von ", ["total"], " Turns haben"]
-      }
-    ],
-    " Nutzung ohne Preis oder ohne Subagenten gemeldet."
-  ]
+  "41c31c6ea26aba37": "Organisieren",
+  "cdba86ce40c29852": "Übergeben"
 }

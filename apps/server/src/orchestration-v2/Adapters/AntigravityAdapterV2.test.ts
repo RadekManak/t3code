@@ -166,14 +166,10 @@ describe("AntigravityAdapterV2 flavor", () => {
 });
 
 const layerSession = Layer.mergeAll(
-  NodeServices.layer,
-  NodeCrypto.layer,
   IdAllocator.layer,
   McpProviderSessions.layer,
-  TestProviderHost.layer().pipe(
-    Layer.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
-  ),
-);
+  TestProviderHost.layer(),
+).pipe(Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)));
 
 describe("AntigravityAdapterV2 compaction", () => {
   it.live.each([
@@ -2018,8 +2014,6 @@ const openSessionWithRunningCommand = Effect.fn("openSessionWithRunningCommand")
   steering?: { readonly agentVersion: string; readonly holdsFirstPrompt: boolean },
   options?: {
     readonly profileDirectory?: string;
-    readonly autoCompactWindow?: string;
-    readonly availableCommands?: string;
     readonly initialToolCalls?: ReadonlyArray<EffectAcpSchema.SessionUpdate>;
     readonly skipInitialReply?: boolean;
     readonly skipInitialUsage?: boolean;
@@ -2090,7 +2084,6 @@ const openSessionWithRunningCommand = Effect.fn("openSessionWithRunningCommand")
   const adapterOptions: AntigravityAdapterV2Options = {
     instanceId,
     selfInvocation,
-    autoCompactWindow: options?.autoCompactWindow,
     continuationRequests: { offer: (request) => Effect.sync(() => void offers.push(request)) },
     makeRuntime: (input) => {
       terminate = input.onTermination;
@@ -2103,9 +2096,6 @@ const openSessionWithRunningCommand = Effect.fn("openSessionWithRunningCommand")
           cwd: input.cwd,
           env: {
             T3_ACP_ANTIGRAVITY: "1",
-            ...(options?.availableCommands === undefined
-              ? {}
-              : { T3_ACP_AVAILABLE_COMMANDS: options.availableCommands }),
             ...(steering === undefined ? {} : { T3_ACP_AGENT_VERSION: steering.agentVersion }),
           },
         },
@@ -2379,94 +2369,6 @@ const openSessionWithRunningCommand = Effect.fn("openSessionWithRunningCommand")
         ) ?? Effect.die("the adapter must watch its runtime"),
     ),
   };
-});
-
-describe("AntigravityAdapterV2 compaction usage", () => {
-  it.effect(
-    "publishes the threshold and root session command support before the terminal event",
-    () =>
-      Effect.gen(function* () {
-        const { startTurn, throughTerminal } = yield* openSessionWithRunningCommand(
-          {},
-          undefined,
-          undefined,
-          { initialToolCalls: [], autoCompactWindow: "267000", availableCommands: "compact" },
-        );
-        yield* startTurn(1, false);
-        const events = yield* throughTerminal;
-        const snapshot = events.findLast((event) => event.type === "provider_thread.updated");
-        assert.equal(snapshot?.providerThread.contextUsage?.autoCompactThreshold, 267_000);
-        assert.deepEqual(snapshot?.providerThread.nativeMetadata?.antigravityCompaction, {
-          runId: RunId.make("run-antigravity-wake-1"),
-          advertised: true,
-          reportedUsage: true,
-        });
-      }).pipe(Effect.provide(layerSession)),
-  );
-
-  it.effect("rearms on any usage dip after the last successful compaction", () =>
-    Effect.gen(function* () {
-      const completed = {
-        sessionUpdate: "compaction_update",
-        compactionId: "native-compact",
-        status: "completed",
-      } as const;
-      const failed = {
-        ...completed,
-        compactionId: "failed-compact",
-        status: "failed",
-      } as const;
-      const usage = (used: number, size = 1_048_576) => ({
-        sessionUpdate: "usage_update" as const,
-        used,
-        size,
-      });
-      const { send, startTurn, throughTerminal } = yield* openSessionWithRunningCommand(
-        {},
-        undefined,
-        undefined,
-        {
-          initialToolCalls: [usage(100_000), completed],
-          skipInitialUsage: true,
-          autoCompactWindow: "267000",
-          availableCommands: "compact",
-          onSteerPrompt: ({ attempt, send }) =>
-            Effect.gen(function* () {
-              if (attempt === 1) yield* send(failed);
-              if (attempt === 2) yield* send(usage(240_000));
-              if (attempt === 3) {
-                yield* send({ ...completed, compactionId: "next-compact" });
-                yield* send(usage(290_000, 250_000));
-              } else {
-                yield* send(usage(300_000));
-              }
-              return { stopReason: "end_turn" as const };
-            }),
-        },
-      );
-      const snapshotAfter = (ordinal: number) =>
-        Effect.gen(function* () {
-          yield* startTurn(ordinal, false);
-          const events = yield* throughTerminal;
-          return events.findLast((event) => event.type === "provider_thread.updated")
-            ?.providerThread;
-        });
-      const first = yield* snapshotAfter(1);
-      const state = first?.nativeMetadata?.antigravityCompaction;
-      assert.equal(state?.minimumSinceCompaction, null, "pre-compaction usage cannot rearm");
-      assert.equal(state?.reportedUsage, false);
-
-      yield* send(usage(285_000));
-      const second = yield* snapshotAfter(2);
-      assert.equal(second?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 285_000);
-      const third = yield* snapshotAfter(3);
-      assert.equal(third?.contextUsage?.usedTokens, 300_000);
-      assert.equal(third?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 240_000);
-      const fourth = yield* snapshotAfter(4);
-      assert.equal(fourth?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 290_000);
-      assert.isUndefined(fourth?.contextUsage?.autoCompactThreshold);
-    }).pipe(Effect.provide(layerSession)),
-  );
 });
 
 describe("AntigravityAdapterV2 work after the prompt ends", () => {
@@ -3264,7 +3166,6 @@ describe("AntigravityAdapterV2 work after the prompt ends", () => {
         getInstance: () => Effect.undefined,
       });
       return Layer.mergeAll(
-        layerSession,
         database,
         stores,
         eventSink,
@@ -3279,11 +3180,10 @@ describe("AntigravityAdapterV2 work after the prompt ends", () => {
               eventSink,
               IdAllocator.layer,
               ThreadCommandExecutor.layer,
-              git,
-            ),
+            ).pipe(Layer.provideMerge(git)),
           ),
         ),
-      );
+      ).pipe(Layer.provideMerge(layerSession));
     })();
 
     it.effect(
@@ -3544,6 +3444,72 @@ describe("AntigravityAdapterV2 work after the prompt ends", () => {
           steerEvents(run).filter(([messageId]) => messageId === secondSteerId),
           [],
         );
+      }).pipe(Effect.provide(layerSession)),
+    );
+
+    it.effect("marks a steer read at the next model step when no assistant text preceded it", () =>
+      Effect.gen(function* () {
+        const opened = yield* openSessionWithRunningCommand(
+          {},
+          undefined,
+          { agentVersion: "1.5.11", holdsFirstPrompt: true },
+          { initialToolCalls: [], skipInitialReply: true, skipInitialUsage: true },
+        );
+        const { session, providerThread, usage, send, startTurn, until } = opened;
+        const steerId = MessageId.make("message-antigravity-tool-only-steer");
+        const tool = (toolCallId: string, status: "in_progress" | "completed") =>
+          ({
+            sessionUpdate: status === "in_progress" ? "tool_call" : "tool_call_update",
+            toolCallId,
+            kind: "execute",
+            title: `run ${toolCallId}`,
+            status,
+            rawInput: { CommandLine: `run ${toolCallId}` },
+          }) as const;
+
+        yield* startTurn(1, false);
+        // A tool-only step: agy runs a command without any visible assistant text.
+        yield* send(tool("call_step_1", "in_progress"));
+        const beforeSteer = yield* until(
+          (event) => event.type === "turn_item.updated" && event.turnItem.type !== "user_message",
+        );
+        const providerTurnId = beforeSteer.flatMap((event) =>
+          event.type === "provider_turn.updated" ? [event.providerTurn.id] : [],
+        )[0]!;
+
+        yield* session.steerTurn({
+          threadId: ThreadId.make("thread-antigravity-wake"),
+          runId: RunId.make("run-antigravity-wake-1"),
+          providerThread,
+          providerTurnId,
+          message: makeSteerMessage(steerId, "Also run the integration suite"),
+        });
+        yield* send(tool("call_step_1", "completed"));
+        yield* send(usage);
+        // The next model step acts on the steer, still without assistant text.
+        yield* send(tool("call_step_2", "in_progress"));
+        yield* send(tool("call_step_2", "completed"));
+        yield* send(usage);
+        yield* send({
+          sessionUpdate: "agent_thought_chunk",
+          content: { type: "text", text: "Checking the integration suite output." },
+        });
+        const midTurn = yield* until(
+          (event) => event.type === "turn_item.updated" && event.turnItem.type === "reasoning",
+        );
+
+        // agy read the steer at the step boundary; it must not stay pending until turn end,
+        // or a turn that then fails (e.g. a usage limit) requeues and replays it.
+        assert.deepEqual(
+          steerEvents([...beforeSteer, ...midTurn]).filter(([id]) => id === steerId),
+          [
+            [steerId, "pending", false],
+            [steerId, "completed", true],
+          ],
+        );
+
+        yield* opened.releaseSteer;
+        yield* until((event) => event.type === "turn.terminal");
       }).pipe(Effect.provide(layerSession)),
     );
 

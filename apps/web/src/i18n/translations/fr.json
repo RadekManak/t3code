@@ -3657,7 +3657,6 @@
   "2623428ac6566efa": [["count"], " h"],
   "0494da6b334ce1dc": [["count"], " j"],
   "99176868269d7231": "Plus",
-  "d45dc451f6f567a2": "Organiser",
   "768276567a03861e": "Clore",
   "9d8419ae066f8832": "Réordonner",
   "a0e3354bdf2fe7d5": "Épingler",
@@ -8540,6 +8539,7 @@
   "2015dc02d7941a79": "Capture d’écran indisponible",
   "2011a2b6ad6ad620": [["label"], ". Afficher les détails"],
   "235efc13ab0959f1": ["Ouvrir ", ["kind"], " ", ["label"], " : ", ["title"]],
+  "da60b023e109ece8": ["Image jointe, ", ["name"], ", ", ["size"], ", ", ["status"]],
   "d8b012879dd4aea8": ["Image jointe, ", ["name"], ", ", ["size"]],
   "c8cd74c7315ff2e9": ["Contexte indisponible, ", ["label"]],
   "37f1cbba3275d771": "Cette installation utilise la bonne architecture.",
@@ -9420,6 +9420,9 @@
   "392f151cfaf9c7cc": "Enter pour enregistrer le commentaire de la citation ; Command/Ctrl+Enter pour enregistrer et envoyer ; Shift+Enter pour une nouvelle ligne.",
   "719979312f837062": "Ajoutez un commentaire facultatif...",
   "5faaba2f94d48413": "Raccourcir le commentaire",
+  "49e356fb6a8bc6f1": ["Enregistrer dans le brouillon (", ["shortcut"], ")"],
+  "b667ece21d884a48": ["Enregistrer et envoyer (", ["shortcut"], ")"],
+  "5b77aa0071e5b735": "Envoyer",
   "3c8a9de1773bb67a": "Abandonner votre commentaire ?",
   "abac141768d80661": "Continuer la modification",
   "55ea4384a5bea291": "Enregistrer",
@@ -17456,6 +17459,7 @@
   "ea0324bb5ddefc34": "Discussion : nouvelle en local",
   "a12ba346e38de964": "Discussion : nouvelle sans projet",
   "9885c51393e9dc11": "Discussion : rechercher",
+  "5e8bbccb58ddd7fe": "Discussion : citer la sélection",
   "8d71d280ab32e12a": "Éditeur : ouvrir le favori",
   "7966c09e415a4f70": "Sélecteur de modèle : afficher/masquer",
   "3f1877579ffd92cf": "Sélecteur de modèle : fournisseur précédent",
@@ -23460,105 +23464,6 @@
       }
     ]
   ],
-  "73ba7f879c71f3f1": "Utilise la durée de cache indiquée par le fournisseur, ou une durée que T3 Code apprend de vos fils. Les fils sans l'une ni l'autre restent inchangés.",
-  "3e44ce0eecbffab4": "Compacter entre 100 000 et 1 000 000 de jetons. Laissez vide pour utiliser le réglage de l’environnement du serveur ou la valeur par défaut d’Antigravity.",
-  "af0d1dc134c4dc04": "Afficher l'état du cache de prompt",
-  "f5c70b1eff7dc1e4": ["Cache expiré à ", ["time"]],
-  "2ce4c04f99cb001e": ["Cache actif jusqu'à ", ["time"]],
-  "06f6732c50af1de4": ["appris de ", ["count"], " retours"],
-  "5a6b5f5deeb38884": ["Le cache expire à ", ["time"]],
-  "793c4122c835b2ae": "Désactivé",
-  "8b33b813df2db7b6": "Au survol",
-  "2166043a58759f7e": "Avant expiration",
-  "a33b7ce130c2a55d": "Compacté automatiquement à la limite du contexte",
-  "03cd94573611a4bd": ["Compacté automatiquement à ", ["tokens"], " jetons"],
-  "b91f3fde78b7b738": "Compactage à la limite du contexte…",
-  "96d6f66f3359c5f3": "Indique quand le cache de prompt d'un fil expire : dans l'infobulle de la fenêtre de contexte, ou dans la zone de message pendant ses 10 dernières minutes.",
-  "3577edc7f922cdce": "Coût",
-  "0daa9d17b82c8db1": "Modèles",
-  "caf693888d24ef86": "Afficher le coût du tour",
-  "e103d7e31843b928": "prix coût dollars usd api dépense jetons tour puce modèle",
-  "02ddd2fe0645119f": [["delegates"], " pour les fils délégués."],
-  "0e90f584c276e027": "Affiche le coût API estimé de chaque tour terminé à côté de son modèle.",
-  "e9b3841bd5e32f1e": "Rétablir le coût du tour par défaut",
-  "5cb4e75378c50a0d": [
-    "Modèle principal : ",
-    ["model"],
-    ". ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " modèle au total"],
-        "other": [["count"], " modèles au total"]
-      }
-    ]
-  ],
-  "f63e58455ef47d01": "dernier tour",
-  "6c9aa89730dc32f3": "Par modèle",
-  "cafa73502ce09dbd": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " tour"],
-        "other": [["count"], " tours"]
-      }
-    ]
-  ],
-  "c6e68d3fa13a6d6f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " délégué"],
-        "other": [["count"], " délégués"]
-      }
-    ]
-  ],
-  "120eb06b162f0b8e": "Ce fil",
-  "97a47910b6954d6b": "Délégués",
-  "a12dff6e23361c9e": ["Exécuté sur ", ["executed"], " (sélectionné : ", ["selected"], ")"],
-  "b3618b55c27242c9": "Propre + délégués",
-  "e050f4aa371e7fb9": "Total",
-  "6ec6db21fecad4aa": "Principal +N",
-  "c15379a16136134f": "Barre de répartition",
-  "c795fc8d513ff584": "Modèle non enregistré",
-  "78cbc6651b51b23d": "Ce que l'on dit au conseiller sur son rôle. Vide utilise le prompt intégré affiché ici.",
-  "185b7a62b80ad835": "Rétablir le prompt intégré du conseiller",
-  "24910dc71769381f": "Conseiller",
-  "6c748c3c2ce0370a": "Les agents peuvent demander conseil à un autre modèle avec consult_advisor. Il lit une copie réduite du fil et répond dans un fil de sous-agent.",
-  "a1344b16e77eff04": "Le modèle qui conseille. Un agent peut en désigner un autre en posant sa question.",
-  "1450609bdeeacdb7": "Un modèle moins coûteux auquel le conseiller confie les tâches annexes, comme résumer des journaux ou écrire du code de test.",
-  "9b3cb407909aeead": "Nombre maximal de tokens de l'historique du fil que lit le conseiller, les plus récents d'abord. Un message en contient environ 28 000.",
-  "9dce89107a21a465": "Caractères conservés à la fin de la sortie de chaque commande dans cet historique.",
-  "4871c46fe1a25628": "Un conseiller ne consulte jamais un conseiller.",
-  "49558d93a210ec5a": "Sous-agents aussi",
-  "9dfbfa27618776f9": "Fils de premier niveau",
-  "d8bc07a8e2a742b0": "Tant que le cache de prompt du conseiller est chaud, n'envoyer que ce qui a changé depuis son dernier conseil.",
-  "7a6f7e2b2481ea9e": "Fils de premier niveau",
-  "28095f007ec6f5ff": "Sous-agents aussi",
-  "106bd6dc9b6dcb46": "Consulter un modèle conseiller",
-  "b84b13a797b268e7": "conseiller second avis consult_advisor demander à un autre modèle",
-  "11b0d1e7634733fb": "Modèle conseiller",
-  "e6d0a51ee45644f7": "Modèle d'assistance du conseiller",
-  "d9b0853ba5bfabae": "Prompt du conseiller",
-  "c53e8fb0ab16fdf7": "Historique du fil lu par le conseiller",
-  "7f39b6205ae8cf81": "Sortie par commande",
-  "56d7ea70680a13a7": "Qui peut consulter le conseiller",
-  "c8430e295324e474": "Réutiliser le contexte chaud du conseiller",
-  "3b30fcb6610643ff": "Aucun prix pour ce modèle. Ajoutez-en un dans Utilisation → Prix des modèles.",
-  "6dd0d8d6c4ea43e6": "Au moins ce montant. Une partie de l'utilisation n'a pas de prix ou a été signalée sans ses sous-agents.",
-  "fb62f6fb5d948833": [
-    "Au moins ce montant. ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " tour sur ", ["total"], " a"],
-        "other": [["count"], " tours sur ", ["total"], " ont"]
-      }
-    ],
-    " une utilisation sans prix ou signalée sans ses sous-agents."
-  ]
+  "41c31c6ea26aba37": "Organiser",
+  "cdba86ce40c29852": "Transférer"
 }

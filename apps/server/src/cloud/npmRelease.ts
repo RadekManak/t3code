@@ -3,11 +3,7 @@ import {
   ServerNpmReleaseInput,
   type ServerNpmRelease,
 } from "@t3tools/contracts";
-import {
-  cliReleaseIndexPageUrl,
-  newestCliReleaseVersion,
-  npmReleaseDatabaseMigration,
-} from "@t3tools/shared/cliRelease";
+import { npmReleaseDatabaseMigration } from "@t3tools/shared/cliRelease";
 import { resolveCommandPath } from "@t3tools/shared/shell";
 import * as Cache from "effect/Cache";
 import * as Context from "effect/Context";
@@ -17,7 +13,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
-import { FetchHttpClient, HttpClient } from "effect/http";
+import { HttpClient } from "effect/http";
 
 import * as ProcessRunner from "../processRunner.ts";
 
@@ -132,63 +128,4 @@ export const make = Effect.fn("NpmRelease.make")(function* () {
   });
 });
 
-const decodeForkReleaseIndex = Schema.decodeUnknownOption(
-  Schema.fromJsonString(
-    Schema.Array(
-      Schema.Struct({ tag_name: Schema.String, draft: Schema.optionalKey(Schema.Boolean) }),
-    ),
-  ),
-);
-
-// Fork builds publish only to the fork's GitHub releases, where its servers also update from.
-// npm's `t3` is upstream, whose versions those releases never contain.
-const makeFromForkReleases = Effect.fn("NpmRelease.makeFromForkReleases")(function* () {
-  const http = yield* HttpClient.HttpClient;
-  const unreachable = new ServerNpmReleaseError({
-    reason: "The fork's GitHub releases could not be reached.",
-  });
-  const cache = yield* Cache.make({
-    capacity: 32,
-    timeToLive: Duration.minutes(1),
-    lookup: Effect.fn("NpmRelease.lookupForkRelease")(function* (spec: string) {
-      const text = yield* Effect.gen(function* () {
-        const response = yield* http.get(cliReleaseIndexPageUrl(1), {
-          headers: { accept: "application/vnd.github+json" },
-        });
-        if (response.status < 200 || response.status >= 300) return yield* unreachable;
-        return yield* response.text;
-      }).pipe(
-        Effect.timeout(Duration.seconds(15)),
-        Effect.mapError(() => unreachable),
-      );
-      const releases = Option.getOrUndefined(decodeForkReleaseIndex(text));
-      if (releases === undefined) {
-        return yield* new ServerNpmReleaseError({
-          reason: "GitHub returned invalid release metadata.",
-        });
-      }
-      const version =
-        spec === "latest" || spec === "nightly"
-          ? newestCliReleaseVersion(releases, spec === "nightly" ? "nightly" : "stable")
-          : releases.some((release) => release.tag_name === `v${spec}` && release.draft !== true)
-            ? spec
-            : undefined;
-      return version === undefined ? null : { version };
-    }),
-  });
-  return NpmRelease.of({
-    get: Effect.fn("NpmRelease.get")(function* (input) {
-      const { spec } = yield* decodeInput(input).pipe(
-        Effect.mapError(
-          // oxlint-disable-next-line t3code/require-error-cause -- RPC wire error with no cause field; the reason already names the invalid input
-          () => new ServerNpmReleaseError({ reason: "Invalid release version or track." }),
-        ),
-      );
-      return yield* Cache.get(cache, spec);
-    }),
-  });
-});
-
-export const layer = Layer.effect(NpmRelease, makeFromForkReleases()).pipe(
-  Layer.provide([ProcessRunner.layer, FetchHttpClient.layer]),
-);
+export const layer = Layer.effect(NpmRelease, make()).pipe(Layer.provide(ProcessRunner.layer));

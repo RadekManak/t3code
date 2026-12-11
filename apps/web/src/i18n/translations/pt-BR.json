@@ -3634,7 +3634,6 @@
   "2623428ac6566efa": [["count"], "h"],
   "0494da6b334ce1dc": [["count"], "d"],
   "99176868269d7231": "Mais",
-  "d45dc451f6f567a2": "Organizar",
   "768276567a03861e": "Concluir",
   "9d8419ae066f8832": "Reordenar",
   "a0e3354bdf2fe7d5": "Fixar",
@@ -8525,6 +8524,7 @@
   "2015dc02d7941a79": "Captura de tela indisponível",
   "2011a2b6ad6ad620": [["label"], ". Mostrar detalhes"],
   "235efc13ab0959f1": ["Abrir ", ["kind"], " ", ["label"], ": ", ["title"]],
+  "da60b023e109ece8": ["Imagem anexada, ", ["name"], ", ", ["size"], ", ", ["status"]],
   "d8b012879dd4aea8": ["Imagem anexada, ", ["name"], ", ", ["size"]],
   "c8cd74c7315ff2e9": ["Contexto indisponível, ", ["label"]],
   "37f1cbba3275d771": "Esta instalação usa a arquitetura correta.",
@@ -9398,6 +9398,9 @@
   "392f151cfaf9c7cc": "Enter para salvar o comentário da citação; Command/Ctrl+Enter para salvar e enviar; Shift+Enter para nova linha.",
   "719979312f837062": "Adicione um comentário opcional...",
   "5faaba2f94d48413": "Encurtar comentário",
+  "49e356fb6a8bc6f1": ["Salvar no editor (", ["shortcut"], ")"],
+  "b667ece21d884a48": ["Salvar e enviar (", ["shortcut"], ")"],
+  "5b77aa0071e5b735": "Enviar",
   "3c8a9de1773bb67a": "Descartar seu comentário?",
   "abac141768d80661": "Continuar editando",
   "55ea4384a5bea291": "Salvar",
@@ -17407,6 +17410,7 @@
   "ea0324bb5ddefc34": "Chat: novo local",
   "a12ba346e38de964": "Chat: novo sem projeto",
   "9885c51393e9dc11": "Chat: localizar",
+  "5e8bbccb58ddd7fe": "Chat: citar seleção",
   "8d71d280ab32e12a": "Editor: abrir favorito",
   "7966c09e415a4f70": "Seletor de modelos: alternar",
   "3f1877579ffd92cf": "Seletor de modelos: provedor anterior",
@@ -23361,105 +23365,6 @@
       }
     ]
   ],
-  "73ba7f879c71f3f1": "Usa a duração de cache informada pelo provedor ou uma que o T3 Code aprende com suas conversas. Conversas sem nenhuma das duas ficam como estão.",
-  "3e44ce0eecbffab4": "Compacta ao atingir entre 100.000 e 1.000.000 de tokens. Deixe em branco para usar o valor do ambiente do servidor ou o padrão do Antigravity.",
-  "af0d1dc134c4dc04": "Mostrar status do cache de prompt",
-  "f5c70b1eff7dc1e4": ["Cache expirou às ", ["time"]],
-  "2ce4c04f99cb001e": ["Cache ativo até ", ["time"]],
-  "06f6732c50af1de4": ["aprendido de ", ["count"], " retornos"],
-  "5a6b5f5deeb38884": ["Cache expira às ", ["time"]],
-  "793c4122c835b2ae": "Desativado",
-  "8b33b813df2db7b6": "Ao passar o mouse",
-  "2166043a58759f7e": "Antes de expirar",
-  "a33b7ce130c2a55d": "Compactado automaticamente no limite de contexto",
-  "03cd94573611a4bd": ["Compactado automaticamente ao atingir ", ["tokens"], " tokens"],
-  "b91f3fde78b7b738": "Compactando no limite de contexto…",
-  "96d6f66f3359c5f3": "Mostra quando o cache de prompt de uma conversa expira: na dica da janela de contexto ou na caixa de mensagem durante os últimos 10 minutos.",
-  "3577edc7f922cdce": "Custo",
-  "0daa9d17b82c8db1": "Modelos",
-  "caf693888d24ef86": "Mostrar custo do turno",
-  "e103d7e31843b928": "preço custo dólares usd api gasto tokens turno chip modelo",
-  "02ddd2fe0645119f": [["delegates"], " por threads delegadas."],
-  "0e90f584c276e027": "Mostra o custo estimado de API de cada turno concluído ao lado do modelo.",
-  "e9b3841bd5e32f1e": "Redefinir custo do turno para o padrão",
-  "5cb4e75378c50a0d": [
-    "Modelo principal: ",
-    ["model"],
-    ". ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " modelo no total"],
-        "other": [["count"], " modelos no total"]
-      }
-    ]
-  ],
-  "f63e58455ef47d01": "último turno",
-  "6c9aa89730dc32f3": "Por modelo",
-  "cafa73502ce09dbd": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " turno"],
-        "other": [["count"], " turnos"]
-      }
-    ]
-  ],
-  "c6e68d3fa13a6d6f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " delegado"],
-        "other": [["count"], " delegados"]
-      }
-    ]
-  ],
-  "120eb06b162f0b8e": "Esta thread",
-  "97a47910b6954d6b": "Delegados",
-  "a12dff6e23361c9e": ["Executado em ", ["executed"], " (selecionado: ", ["selected"], ")"],
-  "b3618b55c27242c9": "Próprio + delegados",
-  "e050f4aa371e7fb9": "Total",
-  "6ec6db21fecad4aa": "Principal +N",
-  "c15379a16136134f": "Barra de composição",
-  "c795fc8d513ff584": "Modelo não salvo",
-  "78cbc6651b51b23d": "O que o consultor sabe sobre a tarefa dele. Vazio usa o prompt integrado mostrado aqui.",
-  "185b7a62b80ad835": "Redefinir o prompt do consultor para o integrado",
-  "24910dc71769381f": "Consultor",
-  "6c748c3c2ce0370a": "Agentes podem pedir conselho a outro modelo com consult_advisor. Ele lê uma cópia reduzida da thread e responde em uma thread de subagente.",
-  "a1344b16e77eff04": "O modelo que dá conselhos. Um agente pode indicar outro ao perguntar.",
-  "1450609bdeeacdb7": "Um modelo mais barato para o qual o consultor delega tarefas menores, como resumir logs ou escrever código de teste.",
-  "9b3cb407909aeead": "Máximo de tokens do histórico da thread que o consultor lê, dos mais recentes primeiro. Uma mensagem comporta cerca de 28.000.",
-  "9dce89107a21a465": "Caracteres mantidos do final da saída de cada comando nesse histórico.",
-  "4871c46fe1a25628": "Um consultor nunca consulta outro consultor.",
-  "49558d93a210ec5a": "Subagentes também",
-  "9dfbfa27618776f9": "Threads de nível superior",
-  "d8bc07a8e2a742b0": "Enquanto o cache de prompt do consultor estiver ativo, enviar apenas o que mudou desde o último conselho.",
-  "7a6f7e2b2481ea9e": "Threads de nível superior",
-  "28095f007ec6f5ff": "Subagentes também",
-  "106bd6dc9b6dcb46": "Consultar um modelo consultor",
-  "b84b13a797b268e7": "consultor segunda opinião consult_advisor perguntar a outro modelo",
-  "11b0d1e7634733fb": "Modelo consultor",
-  "e6d0a51ee45644f7": "Modelo auxiliar do consultor",
-  "d9b0853ba5bfabae": "Prompt do consultor",
-  "c53e8fb0ab16fdf7": "Histórico da thread que o consultor lê",
-  "7f39b6205ae8cf81": "Saída por comando",
-  "56d7ea70680a13a7": "Quem pode consultar o consultor",
-  "c8430e295324e474": "Reutilizar o contexto ativo do consultor",
-  "3b30fcb6610643ff": "Nenhum preço para este modelo. Adicione um em Uso → Preços dos modelos.",
-  "6dd0d8d6c4ea43e6": "Pelo menos este valor. Parte do uso não tem preço ou foi informada sem seus subagentes.",
-  "fb62f6fb5d948833": [
-    "Pelo menos este valor. ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " de ", ["total"], " turnos tem"],
-        "other": [["count"], " de ", ["total"], " turnos têm"]
-      }
-    ],
-    " uso sem preço ou informado sem seus subagentes."
-  ]
+  "41c31c6ea26aba37": "Organizar",
+  "cdba86ce40c29852": "Transferir"
 }

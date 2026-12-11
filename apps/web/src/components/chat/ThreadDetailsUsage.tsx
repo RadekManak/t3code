@@ -1,8 +1,4 @@
 import {
-  PromptCacheStatus,
-  type PromptCacheDeadline,
-} from "../../fork/compaction/PromptCacheStatus";
-import {
   AuthProvidersManageScope,
   type EnvironmentId,
   type ProviderInstanceId,
@@ -56,7 +52,6 @@ export interface ThreadDetailsUsageInput {
   readonly providers: readonly ServerProvider[];
   readonly sources: UsageLimitSourceSnapshots;
   readonly contextWindow: ContextWindowSnapshot | null;
-  readonly promptCacheDeadline?: PromptCacheDeadline;
 }
 
 export type UsageTone = "error" | "warning" | null;
@@ -187,13 +182,7 @@ function UsageAccessRow({
 }
 
 /** The thread's context window. The bar fills as context is used; the tick marks auto-compaction. */
-export function ThreadDetailsContext({
-  usage,
-  promptCacheDeadline,
-}: {
-  readonly usage: ContextWindowSnapshot;
-  readonly promptCacheDeadline?: PromptCacheDeadline;
-}) {
+export function ThreadDetailsContext({ usage }: { readonly usage: ContextWindowSnapshot }) {
   const maxTokens = usage.maxTokens != null && usage.maxTokens > 0 ? usage.maxTokens : null;
   const used =
     maxTokens !== null && usage.usedPercentage !== null
@@ -246,7 +235,6 @@ export function ThreadDetailsContext({
                   {formatContextWindowCompactionMessage(threshold, m)}
                 </span>
               ) : null}
-              <PromptCacheStatus deadline={promptCacheDeadline} mode="onHover" />
             </>
           }
         />
@@ -424,11 +412,12 @@ export function UsageRow({
           {label}
         </span>
         {fill !== null ? (
-          <span className="relative h-[3px] rounded-full bg-muted-foreground/30 dark:bg-muted-foreground/20">
+          <span className="relative h-[3px] rounded-full bg-muted-foreground/30 dark:bg-muted-foreground/20 forced-colors:outline">
             {fill > 0 ? (
               <span
                 className={cn(
                   "absolute inset-y-0 left-0 rounded-full",
+                  "forced-colors:bg-[Highlight]",
                   tone === "error"
                     ? "bg-error"
                     : tone === "warning"

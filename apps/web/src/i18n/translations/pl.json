@@ -4308,7 +4308,6 @@
   "2623428ac6566efa": [["count"], " godz."],
   "0494da6b334ce1dc": [["count"], " dni"],
   "99176868269d7231": "Więcej",
-  "d45dc451f6f567a2": "Uporządkuj",
   "768276567a03861e": "Dokończ",
   "9d8419ae066f8832": "Zmień kolejność",
   "a0e3354bdf2fe7d5": "Przypnij",
@@ -9396,6 +9395,7 @@
   "2015dc02d7941a79": "Zrzut ekranu niedostępny",
   "2011a2b6ad6ad620": [["label"], ". Pokaż szczegóły"],
   "235efc13ab0959f1": ["Otwórz ", ["kind"], " ", ["label"], ": ", ["title"]],
+  "da60b023e109ece8": ["Załącznik obrazu, ", ["name"], ", ", ["size"], ", ", ["status"]],
   "d8b012879dd4aea8": ["Załącznik obrazu, ", ["name"], ", ", ["size"]],
   "c8cd74c7315ff2e9": ["Niedostępny kontekst, ", ["label"]],
   "37f1cbba3275d771": "Ta instalacja używa poprawnej architektury.",
@@ -10317,6 +10317,9 @@
   "392f151cfaf9c7cc": "Enter zapisuje komentarz do cytatu; Command/Ctrl+Enter zapisuje i wysyła; Shift+Enter tworzy nową linię.",
   "719979312f837062": "Dodaj opcjonalny komentarz...",
   "5faaba2f94d48413": "Skróć komentarz",
+  "49e356fb6a8bc6f1": ["Zapisz w polu wiadomości (", ["shortcut"], ")"],
+  "b667ece21d884a48": ["Zapisz i wyślij (", ["shortcut"], ")"],
+  "5b77aa0071e5b735": "Wyślij",
   "3c8a9de1773bb67a": "Odrzucić komentarz?",
   "abac141768d80661": "Edytuj dalej",
   "55ea4384a5bea291": "Zapisz",
@@ -18797,6 +18800,7 @@
   "ea0324bb5ddefc34": "Czat: Nowy lokalny",
   "a12ba346e38de964": "Czat: Nowy bez projektu",
   "9885c51393e9dc11": "Czat: Znajdź",
+  "5e8bbccb58ddd7fe": "Czat: Zacytuj zaznaczenie",
   "8d71d280ab32e12a": "Edytor: Otwórz ulubiony",
   "7966c09e415a4f70": "Selektor modeli: Przełącz",
   "3f1877579ffd92cf": "Selektor modeli: Poprzedni dostawca",
@@ -24995,113 +24999,6 @@
       }
     ]
   ],
-  "73ba7f879c71f3f1": "Używa czasu życia pamięci podręcznej zgłaszanego przez dostawcę lub wyuczonego przez T3 Code z Twoich wątków. Wątki bez żadnego z nich pozostają bez zmian.",
-  "3e44ce0eecbffab4": "Kompaktuj po osiągnięciu od 100 000 do 1 000 000 tokenów. Pozostaw puste, aby użyć wartości ze środowiska serwera lub domyślnej wartości Antigravity.",
-  "af0d1dc134c4dc04": "Pokazuj stan pamięci podręcznej promptów",
-  "f5c70b1eff7dc1e4": ["Pamięć podręczna wygasła o ", ["time"]],
-  "2ce4c04f99cb001e": ["Pamięć podręczna aktywna do ", ["time"]],
-  "06f6732c50af1de4": ["wyuczone z ", ["count"], " powrotów"],
-  "5a6b5f5deeb38884": ["Pamięć podręczna wygasa o ", ["time"]],
-  "793c4122c835b2ae": "Wyłączone",
-  "8b33b813df2db7b6": "Po najechaniu",
-  "2166043a58759f7e": "Przed wygaśnięciem",
-  "a33b7ce130c2a55d": "Automatycznie skompaktowano po osiągnięciu limitu kontekstu",
-  "03cd94573611a4bd": ["Automatycznie skompaktowano po osiągnięciu ", ["tokens"], " tokenów"],
-  "b91f3fde78b7b738": "Kompaktowanie po osiągnięciu limitu kontekstu…",
-  "96d6f66f3359c5f3": "Pokazuje, kiedy wygasa pamięć podręczna promptów wątku: w podpowiedzi okna kontekstu lub w polu wiadomości przez ostatnie 10 minut.",
-  "3577edc7f922cdce": "Koszt",
-  "0daa9d17b82c8db1": "Modele",
-  "caf693888d24ef86": "Pokazuj koszt tury",
-  "e103d7e31843b928": "cena koszt dolary usd api wydatki tokeny tura chip model",
-  "02ddd2fe0645119f": [["delegates"], " za delegowane wątki."],
-  "0e90f584c276e027": "Pokazuje szacowany koszt API każdej zakończonej tury obok jej modelu.",
-  "e9b3841bd5e32f1e": "Przywróć domyślne ustawienie kosztu tury",
-  "5cb4e75378c50a0d": [
-    "Główny model: ",
-    ["model"],
-    ". ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " model łącznie"],
-        "other": [["count"], " modelu łącznie"],
-        "few": [["count"], " modele łącznie"],
-        "many": [["count"], " modeli łącznie"]
-      }
-    ]
-  ],
-  "f63e58455ef47d01": "ostatnia tura",
-  "6c9aa89730dc32f3": "Według modelu",
-  "cafa73502ce09dbd": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " tura"],
-        "other": [["count"], " tury"],
-        "few": [["count"], " tury"],
-        "many": [["count"], " tur"]
-      }
-    ]
-  ],
-  "c6e68d3fa13a6d6f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " delegat"],
-        "other": [["count"], " delegata"],
-        "few": [["count"], " delegaty"],
-        "many": [["count"], " delegatów"]
-      }
-    ]
-  ],
-  "120eb06b162f0b8e": "Ten wątek",
-  "97a47910b6954d6b": "Delegaty",
-  "a12dff6e23361c9e": ["Uruchomiono na ", ["executed"], " (wybrano ", ["selected"], ")"],
-  "b3618b55c27242c9": "Własny + delegaty",
-  "e050f4aa371e7fb9": "Razem",
-  "6ec6db21fecad4aa": "Główny +N",
-  "c15379a16136134f": "Pasek udziałów",
-  "c795fc8d513ff584": "Nie zapisano modelu",
-  "78cbc6651b51b23d": "Co doradca wie o swoim zadaniu. Puste pole używa wbudowanego promptu pokazanego tutaj.",
-  "185b7a62b80ad835": "Przywróć wbudowany prompt doradcy",
-  "24910dc71769381f": "Doradca",
-  "6c748c3c2ce0370a": "Agenci mogą poprosić inny model o radę przez consult_advisor. Czyta on skróconą kopię wątku i odpowiada w wątku subagenta.",
-  "a1344b16e77eff04": "Model, który doradza. Agent może wskazać inny, gdy pyta.",
-  "1450609bdeeacdb7": "Tańszy model, któremu doradca zleca drobną pracę, na przykład streszczanie logów albo pisanie kodu testów.",
-  "9b3cb407909aeead": "Najwięcej tokenów historii wątku, które czyta doradca, od najnowszych. Jedna wiadomość mieści około 28 000.",
-  "9dce89107a21a465": "Liczba znaków zachowywanych z końca wyjścia każdego polecenia w tej historii.",
-  "4871c46fe1a25628": "Doradca nigdy nie pyta innego doradcy.",
-  "49558d93a210ec5a": "Także subagenci",
-  "9dfbfa27618776f9": "Wątki najwyższego poziomu",
-  "d8bc07a8e2a742b0": "Dopóki pamięć podręczna promptów doradcy jest aktywna, wysyłaj tylko to, co zmieniło się od jego ostatniej rady.",
-  "7a6f7e2b2481ea9e": "Wątki najwyższego poziomu",
-  "28095f007ec6f5ff": "Także subagenci",
-  "106bd6dc9b6dcb46": "Pytaj model doradcy",
-  "b84b13a797b268e7": "doradca druga opinia consult_advisor zapytaj inny model",
-  "11b0d1e7634733fb": "Model doradcy",
-  "e6d0a51ee45644f7": "Model pomocniczy doradcy",
-  "d9b0853ba5bfabae": "Prompt doradcy",
-  "c53e8fb0ab16fdf7": "Historia wątku czytana przez doradcę",
-  "7f39b6205ae8cf81": "Wyjście każdego polecenia",
-  "56d7ea70680a13a7": "Kto może pytać doradcę",
-  "c8430e295324e474": "Używaj ponownie aktywnego kontekstu doradcy",
-  "3b30fcb6610643ff": "Brak ceny dla tego modelu. Dodaj ją w Użycie → Ceny modeli.",
-  "6dd0d8d6c4ea43e6": "Co najmniej tyle. Część użycia nie ma ceny lub została zgłoszona bez swoich subagentów.",
-  "fb62f6fb5d948833": [
-    "Co najmniej tyle. ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " z ", ["total"], " tur ma"],
-        "few": [["count"], " z ", ["total"], " tur mają"],
-        "many": [["count"], " z ", ["total"], " tur ma"],
-        "other": [["count"], " z ", ["total"], " tur ma"]
-      }
-    ],
-    " użycie bez ceny lub zgłoszone bez subagentów."
-  ]
+  "41c31c6ea26aba37": "Organizuj",
+  "cdba86ce40c29852": "Przekaż"
 }
