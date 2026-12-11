@@ -26,9 +26,32 @@ behind="$(git tag -l 'v*-nightly.*' | awk -F. -v b="$(run_of "$base")" -v t="$(r
 first="$(git tag -l 'v*-nightly.*' | awk -F. -v b="$(run_of "$base")" '$NF > b { print $NF, $0 }' | sort -n | head -n1 | cut -d' ' -f2)"
 lag_hours=$(( ($(date +%s) - $(git log -1 --format=%ct "${first:-$tag}")) / 3600 ))
 
-reason="$(grep -E 'RepoException|Upstream content was lost|conflict|xref-guard' "$log" | tail -n 3 | cut -c1-300 || true)"
-if [[ -n "$reason" ]] && ! printf '%s\n' "$reason" | "$here/xref-guard.sh" text 2>/dev/null; then
-  reason="(rebasebot's error mentions an issue or PR reference; see the workflow log)"
+# Replays every carry onto the held merge without stopping, so the comment and the repair
+# agent see each carry that conflicts, not only the first one rebasebot stopped at.
+conflicting_carries() {
+  local head="$held" sha subject out status files
+  while read -r sha subject; do
+    status=0
+    out="$("$here/git-merge.sh" merge-tree --write-tree --name-only --merge-base="$sha^" "$head" "$sha")" || status=$?
+    ((status <= 1)) || return 1
+    if ((status == 1)); then
+      files="$(sed -n '2,/^$/p' <<<"$out" | sed '/^$/d; s/.*/`&`/' | paste -sd, - | sed 's/,/, /g')"
+      printf -- '- %s: %s\n' "$subject" "$files"
+      out="$("$here/git-merge.sh" merge-tree --write-tree -X theirs --merge-base="$sha^" "$head" "$sha")" || true
+    fi
+    head="$(git commit-tree "$(sed -n 1p <<<"$out")" -p "$head" -m "$subject")"
+  done < <("$here/carries.sh" list refs/fork-hold/main)
+}
+
+conflicts="$(conflicting_carries || true)"
+if [[ -n "$conflicts" ]]; then
+  reason="Carries git cannot merge on its own, each replayed onto the ones before it:"$'\n\n'"$conflicts"
+else
+  reason="$(grep -E 'RepoException|Upstream content was lost|conflict|xref-guard' "$log" | tail -n 3 | cut -c1-300 || true)"
+  reason="Rebasebot stopped with:"$'\n\n```\n'"${reason:-(no error line; see the workflow log)}"$'\n```'
+fi
+if ! printf '%s\n' "$reason" | "$here/xref-guard.sh" text 2>/dev/null; then
+  reason="The failure text mentions an issue or PR reference; see the workflow log."
 fi
 
 title="Merge $upstream/tree/$tag ($(git rev-parse --short=7 "$tag^{commit}")) into main"
@@ -36,12 +59,10 @@ body="Rolling sync of the fork's carries onto upstream nightly \`$tag\`."
 comment="$(cat <<EOF
 Sync held at \`$tag\`: the carries did not replay cleanly.
 
-\`\`\`
-${reason:-See the workflow log.}
-\`\`\`
+$reason
 
 Fork main is on \`$base\`, $behind upstream nightlies and about ${lag_hours}h behind. The last good release stays live.
-A repair agent runs once the repair is approved in T3 Code: it adds \`rebase/agent\`, replays the carries onto this branch, then removes \`rebase/manual\`. Run: $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID
+A repair agent starts in T3 Code: it adds \`rebase/agent\`, replays the carries onto this branch, then removes \`rebase/manual\`. When it resolves a carry by hand, the PR merges only after that resolution is approved. Run: $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID
 EOF
 )"
 printf '%s\n%s\n%s\n' "$title" "$body" "$comment" | "$here/xref-guard.sh" text
@@ -54,5 +75,6 @@ else
 fi
 gh pr edit "$number" --repo "$GH_REPO" --add-label rebase/manual
 gh pr comment "$number" --repo "$GH_REPO" --body "$comment"
-gh pr merge "$number" --repo "$GH_REPO" --auto --merge
+# A held PR merges only after its repair is reviewed, so drop auto-merge left from a clean sync.
+gh pr merge "$number" --repo "$GH_REPO" --disable-auto 2>/dev/null || true
 echo "Held PR #$number at $tag ($behind nightlies, ${lag_hours}h behind)."
