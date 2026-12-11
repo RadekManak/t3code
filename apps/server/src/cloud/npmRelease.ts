@@ -142,7 +142,7 @@ const decodeForkReleaseIndex = Schema.decodeUnknownOption(
 
 // Fork builds publish only to the fork's GitHub releases, where its servers also update from.
 // npm's `t3` is upstream, whose versions those releases never contain.
-export const makeFromForkReleases = Effect.fn("NpmRelease.makeFromForkReleases")(function* () {
+const makeFromForkReleases = Effect.fn("NpmRelease.makeFromForkReleases")(function* () {
   const http = yield* HttpClient.HttpClient;
   const unreachable = new ServerNpmReleaseError({
     reason: "The fork's GitHub releases could not be reached.",
