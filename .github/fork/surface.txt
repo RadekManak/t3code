@@ -95,6 +95,7 @@ packages/client-runtime/package.json                                            
 packages/client-runtime/src/handoff.ts                                             # fork: show model and API cost on turns, threads, and the sidebar
 packages/client-runtime/src/threadRowLayout.ts                                     # fork: show model and API cost on turns, threads, and the sidebar
 packages/contracts/src/rpc.ts                                                      # fork: show model and API cost on turns, threads, and the sidebar
+apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.test.ts                   # fork: let agents consult another model as an advisor
 apps/server/src/mcp/McpHttpServer.ts                                               # fork: let agents consult another model as an advisor
 apps/server/src/mcp/McpInvocationContext.ts                                        # fork: let agents consult another model as an advisor
 apps/server/src/mcp/McpToolAccess.ts                                               # fork: let agents consult another model as an advisor
