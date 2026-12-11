@@ -15,12 +15,7 @@ import type * as Effect from "effect/Effect";
 export const MCP_TOOL_EXPOSURE_HEADER = "t3-tool-exposure";
 /** Sent on Codex's direct-only MCP registration so `tools/list` returns only its direct pair. */
 export const MCP_DIRECT_TOOLS_HEADER = "t3-direct-tools";
-// fork: consult_advisor blocks like the others.
-export const CODEX_DIRECT_ONLY_T3_TOOLS = [
-  "t3_thread_wait",
-  "delegate_task",
-  "consult_advisor",
-] as const;
+export const CODEX_DIRECT_ONLY_T3_TOOLS = ["t3_thread_wait", "delegate_task"] as const;
 export const CODEX_DIRECT_ONLY_T3_TOOL_SET: ReadonlySet<string> = new Set(
   CODEX_DIRECT_ONLY_T3_TOOLS,
 );
@@ -44,6 +39,8 @@ export interface McpProviderSessionTools {
   readonly servers: ReadonlyArray<ResolvedMcpServer>;
   /** Skill names hidden from the agent, sorted. */
   readonly disabledSkills: ReadonlyArray<string>;
+  /** Servers of the agent's own config the session skips, sorted; absent means none. */
+  readonly disabledAgentMcpServers?: ReadonlyArray<string>;
   /**
    * Changes whenever `servers` or `disabledSkills` do, without exposing a
    * secret. Adapters compare it to decide when a live process is stale.

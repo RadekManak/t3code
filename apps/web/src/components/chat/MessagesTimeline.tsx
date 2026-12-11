@@ -1,4 +1,3 @@
-import { TurnModelChip } from "../../fork/cost/TurnModelChip";
 import { readAloudController } from "../../speech/readAloud";
 import { setReadAloudRevealer } from "../../speech/readAloudHighlight";
 import { readAloudSourceAt } from "../../speech/readAloudHighlight";
@@ -1324,7 +1323,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
       .map((approval) => [approval.requestId, approval]),
   );
   const sharedState: TimelineRowSharedState = {
-    forkFoldedRunIds: new Set(rows.flatMap((row) => (row.kind === "turn-fold" ? [row.runId] : []))),
     pendingApprovals: pendingApprovalsByRequestId,
     respondingRequestIds,
     canOperateThread,
@@ -1952,7 +1950,10 @@ function getItemType(item: MessagesTimelineRow) {
 
 const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: TimelineRow }) {
   const isExpandedToolGroup = row.kind === "work" && row.isExpandedToolGroup;
-  const isSubagentGroup = row.kind === "event" && row.projectedItem.item.type === "subagent";
+  const isWorkLogEvent =
+    row.kind === "event" &&
+    (row.projectedItem.item.type === "subagent" ||
+      row.projectedItem.item.type === "run_interrupt_result");
   const isWorkLogRow =
     row.kind === "work" ||
     row.kind === "work-live" ||
@@ -1965,7 +1966,7 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
   return (
     <div
       className={cn(
-        isWorkLogRow || isSubagentGroup
+        isWorkLogRow || isWorkLogEvent
           ? undefined
           : row.kind === "turn-fold" || row.kind === "working"
             ? "pb-1.5"
@@ -2213,7 +2214,6 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
             <ChevronRightIcon className="size-3.5" />
           )}
         </button>
-        <TurnModelChip runId={row.runId} />
         <TimelineRowTimestamp
           createdAt={row.createdAt}
           timestampFormat={ctx.timestampFormat}

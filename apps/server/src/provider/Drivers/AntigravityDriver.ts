@@ -1132,6 +1132,7 @@ export const AntigravityDriver: ProviderDriver<
       probeUsage: usage.probe,
       usageAccess,
       clearUsage: usage.clear,
+      readAccountEmail: usage.accountEmail,
       auth: { type: auth.authMethod, label: antigravityAuthLabel(auth.authMethod) },
       ...(rememberedRuntimeModes ? { rememberedRuntimeModes } : {}),
       rememberRuntimeModes: (modes) =>
@@ -1171,7 +1172,6 @@ export const AntigravityDriver: ProviderDriver<
     );
     const orchestrationAdapter = yield* makeAntigravityAdapterV2({
       instanceId,
-      autoCompactWindow: settings.autoCompactWindow,
       selfInvocation,
       makeRuntime,
       withProcess: authFlow.withProcess,

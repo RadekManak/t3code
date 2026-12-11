@@ -1,5 +1,3 @@
-import { PromptCacheStatusSelect } from "../../fork/compaction/PromptCacheStatus";
-import { AdvisorSettingsSection } from "../../fork/advisor/AdvisorSettingsSection";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m as resolveMessage } from "~/i18n/messages";
 import { useAtomValue } from "@effect/atom-react";
@@ -330,7 +328,13 @@ function AboutVersionSection() {
   };
 
   const action = updateState ? resolveDesktopUpdateButtonAction(updateState) : "none";
-  const buttonTooltip = updateState ? getDesktopUpdateButtonTooltip(updateState, messages) : null;
+  const disabledReason = getDesktopUpdateDisabledReason(updateState, updatesDenial, messages);
+  const buttonTooltip =
+    action === "none" && disabledReason !== null
+      ? null
+      : updateState
+        ? getDesktopUpdateButtonTooltip(updateState, messages)
+        : null;
   const buttonDisabled =
     action === "none"
       ? !canCheckForUpdate(updateState)
@@ -348,8 +352,7 @@ function AboutVersionSection() {
   const description =
     action === "download" || action === "install"
       ? gt`Update available.`
-      : (getDesktopUpdateDisabledReason(updateState, updatesDenial, messages) ??
-        gt`Current version of the application.`);
+      : (disabledReason ?? gt`Current version of the application.`);
 
   return (
     <>
@@ -1299,26 +1302,9 @@ export function ChatSettingsPanel() {
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
 
-  const { connectedEnvironments } = useSettingsScope();
-  const showPromptCacheSettings = connectedEnvironments.some(
-    ({ serverConfig }) => serverConfig?.environment.capabilities.providerCompaction === true,
-  );
-
   return (
     <SettingsPageContainer>
       <SettingsSection id="composer" title={gt`Composer`}>
-        {showPromptCacheSettings ? (
-          <SettingsRow
-            {...setting("prompt-cache-status")}
-            description={gt`Show when a thread's prompt cache expires: in the context window tooltip, or in the message box during its last 10 minutes.`}
-            control={
-              <PromptCacheStatusSelect
-                value={settings.promptCacheStatus}
-                onChange={(promptCacheStatus) => updateSettings({ promptCacheStatus })}
-              />
-            }
-          />
-        ) : null}
         <SettingsRow
           {...setting("composer-rich-text")}
           description={gt`Show formatted Markdown as you type.`}
@@ -1523,8 +1509,6 @@ export function ChatSettingsPanel() {
           }
         />
       </SettingsSection>
-
-      <AdvisorSettingsSection />
 
       <SettingsSection id="activity" title={gt`Activity`}>
         <ToolCallVisibilityRow />
@@ -1893,6 +1877,45 @@ export function DiffsSettingsPanel() {
   );
 }
 
+function PromptSuggestionsRow() {
+  const setting = useSearchableSetting();
+  const settings = useScopedSettings();
+  const updateSettings = useUpdateScopedSettings();
+  const mixed = useScopedSettingsMixed(["promptSuggestionsEnabled"]);
+  const gt = useGT();
+  return (
+    <SettingsRow
+      serverScoped
+      {...setting("prompt-suggestions")}
+      settingKeys={["promptSuggestionsEnabled"]}
+      description={gt`Show a predicted next message in the empty composer after a Claude or Codex turn. Tab uses it. Each is an extra cached request on your plan. Needs Codex 0.165+. Claude threads update on restart.`}
+      resetAction={
+        mixed ||
+        settings.promptSuggestionsEnabled !== DEFAULT_UNIFIED_SETTINGS.promptSuggestionsEnabled ? (
+          <SettingResetButton
+            ariaLabel={gt`Reset suggest next prompt to default`}
+            onClick={() =>
+              updateSettings({
+                promptSuggestionsEnabled: DEFAULT_UNIFIED_SETTINGS.promptSuggestionsEnabled,
+              })
+            }
+          />
+        ) : null
+      }
+      control={
+        <ScopedSwitch
+          settingKeys={["promptSuggestionsEnabled"]}
+          checked={settings.promptSuggestionsEnabled}
+          onCheckedChange={(checked) =>
+            updateSettings({ promptSuggestionsEnabled: Boolean(checked) })
+          }
+          aria-label={gt`Suggest next prompt`}
+        />
+      }
+    />
+  );
+}
+
 /** The Providers panel can render without a settings scope, as its tests do; this row needs one. */
 export function CompactIdleThreadsRow() {
   return useOptionalSettingsScope() === null ? null : <ScopedCompactIdleThreadsRow />;
@@ -1910,12 +1933,7 @@ function ScopedCompactIdleThreadsRow() {
   const messages = useMessages();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
-  const { targets, connectedEnvironments } = useSettingsScope();
-  const supportsProviderCompaction =
-    connectedEnvironments.length > 0 &&
-    connectedEnvironments.every(
-      ({ serverConfig }) => serverConfig?.environment.capabilities.providerCompaction === true,
-    );
+  const { targets } = useSettingsScope();
   const idleCompaction = scopedIdleCompaction(targets.length > 0 ? targets : [{ settings }]);
 
   return (
@@ -1924,11 +1942,7 @@ function ScopedCompactIdleThreadsRow() {
       settingKeys={["idleCompaction", "compactIdleThreads"]}
       mixed={idleCompaction.mixed}
       {...setting("compact-idle-threads")}
-      description={
-        supportsProviderCompaction
-          ? gt`Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.`
-          : gt`When to compact an idle Claude thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Each Claude provider can override this.`
-      }
+      description={gt`When to compact an idle Claude thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Each Claude provider can override this.`}
       resetAction={
         globalIdleCompaction(settings) !== globalIdleCompaction(DEFAULT_UNIFIED_SETTINGS) ? (
           <SettingResetButton
@@ -2352,6 +2366,7 @@ export function ThreadsSettingsPanel() {
             )
           }
         />
+        <PromptSuggestionsRow />
         <AdvancedSettings
           targetIds={[setting("thread-title-instructions").id, setting("response-streaming").id]}
         >
@@ -2602,7 +2617,12 @@ export function AboutSettingsPanel() {
             {...setting("welcome-page")}
             description={gt`See your agents, import projects, and set up your phone.`}
             control={
-              <Button size="sm" variant="outline" render={<Link to="/welcome" />}>
+              // The agents hash opens setup itself, past the first-run sign-in step.
+              <Button
+                size="sm"
+                variant="outline"
+                render={<Link to="/welcome" hash={`agents:${primaryEnvironmentId}`} />}
+              >
                 <T context="verb, opens a page">Open</T>
               </Button>
             }

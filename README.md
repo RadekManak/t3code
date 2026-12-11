@@ -1,6 +1,3 @@
-> [!WARNING]
-> **This is an unadvertised personal fork, not T3 Code's official repository.** Its builds are unsupported and may break at any time. To use T3 Code, install the official releases from [pingdotgg/t3code](https://github.com/pingdotgg/t3code/releases).
-
 <p align="center">
   <a href="https://t3.codes">
     <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="T3 Code logo" />
@@ -53,6 +50,8 @@ It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, M
 | Arch Linux     | `yay -S t3code-bin`                                                  |
 | Nix            | `nix profile add github:NixOS/nixpkgs/nixos-unstable#t3code`         |
 | Debian, Ubuntu | `.deb` from [Releases](https://github.com/pingdotgg/t3code/releases) |
+
+If you haven't added the Extras bucket, run `scoop bucket add extras` before installing with Scoop.
 
 ### Command line
 
