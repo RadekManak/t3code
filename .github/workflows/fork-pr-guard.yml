@@ -25,7 +25,7 @@ jobs:
         with:
           sparse-checkout: .github/fork
 
-      # Auto-merge stays on for the sync PR; this keeps a held PR from merging.
+      # Keeps a held sync PR from merging before its carries are replayed.
       - name: Refuse a held sync PR
         if: contains(github.event.pull_request.labels.*.name, 'rebase/manual')
         run: |
