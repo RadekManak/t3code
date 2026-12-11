@@ -69,7 +69,7 @@ jobs:
         run: echo "tag=$(.github/fork/newest-nightly.sh)" | tee -a "$GITHUB_OUTPUT"
 
       # A hold waits for a repair agent. A newer nightly retries the replay,
-      # unless an agent is mid-repair (rebase/agent).
+      # unless a repair is running or waits for review (rebase/agent).
       - id: pr
         name: Inspect the sync PR
         env:
@@ -85,7 +85,7 @@ jobs:
           echo "number=$number" >> "$GITHUB_OUTPUT"
           echo "PR #$number holds ${held:-?}, labels: ${labels:-none}"
           if [[ " $labels " == *" rebase/agent "* ]]; then
-            echo "A repair agent is working on PR #$number; not replaying over it."
+            echo "PR #$number has a repair running or waiting for review; not replaying over it."
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -113,6 +113,14 @@ jobs:
       - name: Install rebasebot
         if: steps.pr.outputs.skip != 'true' && steps.done.outputs.skip != 'true'
         run: pipx install "git+https://github.com/openshift-eng/rebasebot@$REBASEBOT_REF"
+
+      # Rebasebot clones its own working copy, so the catalog merge driver
+      # (see git-merge.sh) has to come from global config.
+      - name: Merge translation catalogs by key
+        if: steps.pr.outputs.skip != 'true' && steps.done.outputs.skip != 'true'
+        run: |
+          git config --global merge.gtcatalog.driver "node $PWD/.github/fork/catalog-merge.mjs %O %A %B %P"
+          git config --global core.attributesFile "$PWD/.github/fork/merge-attributes"
 
       - id: bot
         name: Replay carries
