@@ -1,6 +1,3 @@
-import { PromptCacheStatus } from "./fork/promptCache.ts";
-import { AdvisorSettings, AdvisorSettingsPatch } from "./fork/advisor.ts";
-export * from "./fork/advisor.ts";
 import { ReadAloudPreference, ReadAloudSettings } from "./readAloud.ts";
 import { EasDeviceHostConfigs, SimlockDeviceHostConfigs, SshDeviceHostConfigs } from "./device.ts";
 import {
@@ -10,12 +7,8 @@ import {
   AuthProvidersManageScope,
   type AuthEnvironmentScope,
 } from "./auth.ts";
-import {
-  AntigravityAutoCompactWindowSetting,
-  makeProviderIdleCompactionSetting,
-  readIdleCompactionOverride,
-} from "./fork/providerCompactionSettings.ts";
 import * as Effect from "effect/Effect";
+import * as Option from "effect/Option";
 import * as Duration from "effect/Duration";
 import * as Schema from "effect/Schema";
 import * as SchemaGetter from "effect/SchemaGetter";
@@ -559,8 +552,6 @@ export const ClientSettingsSchema = Schema.Struct({
 
   pullRequestLinksOpenInApp: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
 
-  promptCacheStatus: Schema.optionalKey(PromptCacheStatus),
-  forkShowTurnCost: Schema.optionalKey(Schema.Boolean),
   composerRichTextEnabled: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(true))),
   sendShortcut: Schema.Literals(["enter", "mod-enter-multiline", "mod-enter"]).pipe(
     Schema.withDecodingDefault(Effect.succeed("enter")),
@@ -754,45 +745,19 @@ export type ProviderSettingsOrder<Fields extends Schema.Struct.Fields> = readonl
   string
 >[];
 
-type WithIdleCompaction<Fields extends Schema.Struct.Fields> = "idleCompaction" extends keyof Fields
-  ? Fields
-  : Fields & { readonly idleCompaction: typeof ProviderIdleCompactionSetting };
-
 export function makeProviderSettingsSchema<const Fields extends Schema.Struct.Fields>(
   fields: Fields,
   options?: {
     readonly order?: ProviderSettingsOrder<Fields> | undefined;
   },
-): Schema.Struct<WithIdleCompaction<Fields>> {
-  return (
-    Schema.Struct({ idleCompaction: ProviderIdleCompactionSetting, ...fields }) as Schema.Struct<
-      WithIdleCompaction<Fields>
-    >
-  ).pipe(
+): Schema.Struct<Fields> {
+  return Schema.Struct(fields).pipe(
     Schema.annotate({
       providerSettingsFormSchema:
         options?.order === undefined ? undefined : { order: options.order },
     }),
   );
 }
-
-export const IDLE_COMPACTION_MODES = [
-  { value: "onReturn", label: "When you return" },
-  { value: "beforeCacheExpires", label: "Before the cache expires (beta)" },
-  { value: "off", label: "Never" },
-] as const;
-
-export const INSTANCE_IDLE_COMPACTION_MODES = [
-  { value: "default", label: "Use default" },
-  ...IDLE_COMPACTION_MODES,
-] as const;
-export const InstanceIdleCompaction = Schema.Literals(
-  INSTANCE_IDLE_COMPACTION_MODES.map((mode) => mode.value),
-);
-
-export const isInstanceIdleCompaction = Schema.is(InstanceIdleCompaction);
-
-const ProviderIdleCompactionSetting = makeProviderIdleCompactionSetting();
 
 export const CodexSettings = makeProviderSettingsSchema(
   {
@@ -840,26 +805,38 @@ export const CodexSettings = makeProviderSettingsSchema(
         description: "Additional CLI arguments passed to codex app-server on session start.",
       }),
     ),
-    idleCompaction: ProviderIdleCompactionSetting,
     customModels: Schema.Array(CustomModelSetting).pipe(
       Schema.withDecodingDefault(Effect.succeed([])),
       Schema.annotateKey({ providerSettingsForm: { hidden: true } }),
     ),
   },
   {
-    order: ["binaryPath", "homePath", "shadowHomePath", "idleCompaction", "launchArgs"],
+    order: ["binaryPath", "homePath", "shadowHomePath", "launchArgs"],
   },
 );
 export type CodexSettings = typeof CodexSettings.Type;
 
 const CLAUDE_AUTO_COMPACT_WINDOW_PATTERN = /^(?:|[1-9]\d{5}|1000000)$/;
 
+export const IDLE_COMPACTION_MODES = [
+  { value: "onReturn", label: "When you return" },
+  { value: "beforeCacheExpires", label: "Before the cache expires (beta)" },
+  { value: "off", label: "Never" },
+] as const;
 export const IdleCompactionMode = Schema.Literals(IDLE_COMPACTION_MODES.map((mode) => mode.value));
 export type IdleCompactionMode = typeof IdleCompactionMode.Type;
 
 // Shipped clients reject the whole server config unless `compactIdleThreads` is boolean.
 // Keep the mode in `idleCompaction`, but accept strings from older servers.
 const LegacyCompactIdleThreads = Schema.Union([Schema.Boolean, IdleCompactionMode]);
+
+const INSTANCE_IDLE_COMPACTION_MODES = [
+  { value: "default", label: "Use default" },
+  ...IDLE_COMPACTION_MODES,
+] as const;
+const InstanceIdleCompaction = Schema.Literals(
+  INSTANCE_IDLE_COMPACTION_MODES.map((mode) => mode.value),
+);
 
 export const ClaudeSettings = makeProviderSettingsSchema(
   {
@@ -1013,24 +990,12 @@ export const AntigravitySettings = makeProviderSettingsSchema(
         providerSettingsForm: { placeholder: "Automatic", clearWhenEmpty: "persist" },
       }),
     ),
-    autoCompactWindow: AntigravityAutoCompactWindowSetting,
-    idleCompaction: ProviderIdleCompactionSetting,
     customModels: Schema.Array(CustomModelSetting).pipe(
       Schema.withDecodingDefault(Effect.succeed([])),
       Schema.annotateKey({ providerSettingsForm: { hidden: true } }),
     ),
   },
-  {
-    order: [
-      "authMethod",
-      "apiKey",
-      "gcpProject",
-      "gcpLocation",
-      "binaryPath",
-      "autoCompactWindow",
-      "idleCompaction",
-    ],
-  },
+  { order: ["authMethod", "apiKey", "gcpProject", "gcpLocation", "binaryPath"] },
 );
 export type AntigravitySettings = typeof AntigravitySettings.Type;
 
@@ -1760,7 +1725,6 @@ export const ServerSettings = Schema.Struct({
   mcpServers: McpServers.pipe(Schema.withDecodingDefault(Effect.succeed({}))),
   /** Skill names hidden from every agent on this environment. */
   disabledSkills: DisabledSkills.pipe(Schema.withDecodingDefault(Effect.succeed([]))),
-  advisor: Schema.optionalKey(AdvisorSettings),
 });
 export type ServerSettings = typeof ServerSettings.Type;
 
@@ -2093,6 +2057,8 @@ export const resolveTextGenerationSelectionEnabled = (
   textGeneratorForSelection(settings, instanceId)?.enabled ??
   resolveProjectProviderInstanceEnabled(settings, projectId, instanceId);
 
+const decodeClaudeSettings = Schema.decodeUnknownOption(ClaudeSettings);
+
 type IdleCompactionSettings = Pick<ServerSettings, "compactIdleThreads" | "idleCompaction">;
 
 /** The environment-wide idle compaction mode, from whichever field the settings carry. */
@@ -2133,7 +2099,10 @@ export const resolveIdleCompaction = (
   const instance = Object.hasOwn(settings.providerInstances, instanceId)
     ? settings.providerInstances[instanceId]
     : undefined;
-  const override = readIdleCompactionOverride(instance?.config) ?? "default";
+  const override = decodeClaudeSettings(instance?.config ?? {}).pipe(
+    Option.map((config) => config.idleCompaction),
+    Option.getOrElse(() => "default" as const),
+  );
   return override === "default" ? globalIdleCompaction(settings) : override;
 };
 
@@ -2415,7 +2384,6 @@ export const ServerSettingsPatch = Schema.Struct({
    */
   mcpServers: Schema.optionalKey(Schema.Record(McpServerName, Schema.NullOr(McpServerConfig))),
   disabledSkills: Schema.optionalKey(DisabledSkills),
-  advisor: Schema.optionalKey(AdvisorSettingsPatch),
 });
 export type ServerSettingsPatch = typeof ServerSettingsPatch.Type;
 
@@ -2549,8 +2517,6 @@ export const ClientSettingsPatch = Schema.Struct({
     Schema.Record(TrimmedNonEmptyString, PullRequestMergeMethod),
   ),
   pullRequestLinksOpenInApp: Schema.optionalKey(Schema.Boolean),
-  promptCacheStatus: Schema.optionalKey(PromptCacheStatus),
-  forkShowTurnCost: Schema.optionalKey(Schema.Boolean),
   composerRichTextEnabled: Schema.optionalKey(Schema.Boolean),
   sendShortcut: Schema.optionalKey(Schema.Literals(["enter", "mod-enter-multiline", "mod-enter"])),
   followUpBehavior: Schema.optionalKey(Schema.Literals(["queue", "steer"])),

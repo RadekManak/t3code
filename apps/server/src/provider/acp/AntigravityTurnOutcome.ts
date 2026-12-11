@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off -- node:sqlite and lstat read the native session log.
+// oxlint-disable effecttsgo/node-builtin-import -- node:sqlite and lstat read the native session log.
 import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 import * as NodeSqlite from "node:sqlite";
@@ -352,11 +352,7 @@ interface PromptBaseline {
 }
 
 // Where each check's prompt started, so a prompt-steer can read the whole turn.
-const promptBaselines = new WeakMap<object, PromptBaseline>();
-
-export function antigravityPromptBaseline(check: object) {
-  return promptBaselines.get(check);
-}
+const promptBaselines = new WeakMap<PromptOutcomeCheck, PromptBaseline>();
 
 /**
  * Antigravity reports an upstream API failure as a chat message and `end_turn`. Its
