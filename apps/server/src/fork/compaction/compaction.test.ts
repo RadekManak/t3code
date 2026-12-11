@@ -2,7 +2,6 @@ import { describe, expect, it } from "@effect/vitest";
 import {
   CheckpointId,
   CheckpointScopeId,
-  DEFAULT_SERVER_SETTINGS,
   resolveIdleCompaction,
   ServerSettings as ServerSettingsSchema,
   CommandId,
@@ -346,19 +345,17 @@ const antigravityInstance = ProviderInstanceId.make("antigravity");
 const database = SqlitePersistence.layerMemory;
 const testLayer = Layer.mergeAll(
   ProjectionStore.layer.pipe(Layer.provide(NodeCrypto.layerDigest), Layer.provide(database)),
-  Layer.mock(ServerSettings.ServerSettingsService)({
-    getSettings: Effect.succeed({
-      ...DEFAULT_SERVER_SETTINGS,
-      idleCompaction: "off",
-      providerInstances: {
-        [antigravityInstance]: {
-          driver: antigravity,
-          enabled: true,
-          config: { autoCompactWindow: "100000" },
-        },
+  ServerSettings.ServerSettingsService.layerTest({
+    idleCompaction: "off",
+    providerInstances: {
+      [antigravityInstance]: {
+        driver: antigravity,
+        enabled: true,
+        config: { autoCompactWindow: "100000" },
       },
-    }),
+    },
   }),
+  // oxlint-disable-next-line t3code/no-mock-soup-in-tests -- compaction only asks whether a scheduled task settled; the real service needs the whole scheduler
   Layer.mock(ScheduledTaskService.ScheduledTaskService)({
     findSettled: () => Effect.succeed(null),
   }),

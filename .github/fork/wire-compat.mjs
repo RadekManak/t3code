@@ -1,4 +1,4 @@
-// Usage: node wire-compat.ts <upstream-contracts-dir> <fork-contracts-dir>, both resolving one
+// Usage: node wire-compat.mjs <upstream-contracts-dir> <fork-contracts-dir>, both resolving one
 // `effect` install. Fails unless every upstream schema, including those inside RPC groups and
 // HTTP APIs, survives with only new optional keys. Guidance: .agents/skills/fork-changes/SKILL.md
 import * as NodeFS from "node:fs";
@@ -6,11 +6,9 @@ import * as NodeModule from "node:module";
 import * as NodePath from "node:path";
 import * as NodeURL from "node:url";
 
-type Json = { [key: string]: any };
-
 const [baseDir, headDir] = process.argv.slice(2).map((dir) => NodePath.resolve(dir));
 if (!baseDir || !headDir) {
-  console.error("usage: wire-compat.ts <upstream-contracts-dir> <fork-contracts-dir>");
+  console.error("usage: wire-compat.mjs <upstream-contracts-dir> <fork-contracts-dir>");
   process.exit(2);
 }
 
@@ -31,7 +29,7 @@ const ANNOTATIONS = new Set([
   "writeOnly",
 ]);
 
-function sourceFiles(dir: string): string[] {
+function sourceFiles(dir) {
   return NodeFS.readdirSync(NodePath.join(dir, "src"), { recursive: true, encoding: "utf8" })
     .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts") && !file.endsWith(".d.ts"))
     .sort()
@@ -39,13 +37,13 @@ function sourceFiles(dir: string): string[] {
 }
 
 // Schemas reachable from module exports, keyed by a path stable across both trees.
-async function collect(dir: string): Promise<Map<string, unknown>> {
-  const found = new Map<string, unknown>();
-  const seen = new WeakSet<object>();
-  const visit = (value: unknown, path: string, depth: number) => {
+async function collect(dir) {
+  const found = new Map();
+  const seen = new WeakSet();
+  const visit = (value, path, depth) => {
     if (value === null || (typeof value !== "object" && typeof value !== "function")) return;
-    if (STREAM in (value as object)) {
-      const stream = value as Json;
+    if (STREAM in value) {
+      const stream = value;
       visit(stream.success, `${path}.success`, depth);
       visit(stream.error, `${path}.error`, depth);
       return;
@@ -54,12 +52,12 @@ async function collect(dir: string): Promise<Map<string, unknown>> {
       found.set(path, value);
       return;
     }
-    if (depth >= 5 || seen.has(value as object)) return;
-    seen.add(value as object);
+    if (depth >= 5 || seen.has(value)) return;
+    seen.add(value);
     const entries =
       value instanceof Map
-        ? [...value.entries()].map(([key, item]) => [String(key), item] as const)
-        : Object.entries(value as object);
+        ? [...value.entries()].map(([key, item]) => [String(key), item])
+        : Object.entries(value);
     for (const [key, item] of entries) visit(item, `${path}.${key}`, depth + 1);
   };
   for (const file of sourceFiles(dir)) {
@@ -70,25 +68,25 @@ async function collect(dir: string): Promise<Map<string, unknown>> {
   return found;
 }
 
-const canonical = (value: unknown): string =>
+const canonical = (value) =>
   JSON.stringify(value, (_key, item) =>
     item && typeof item === "object" && !Array.isArray(item)
       ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b)))
       : item,
   );
 
-function compare(baseDoc: Json, headDoc: Json): string[] {
-  const problems: string[] = [];
-  const visited = new Set<string>();
-  const deref = (node: Json, doc: Json): [Json, string | undefined] => {
-    let ref: string | undefined;
+function compare(baseDoc, headDoc) {
+  const problems = [];
+  const visited = new Set();
+  const deref = (node, doc) => {
+    let ref;
     while (node && typeof node.$ref === "string") {
       ref = node.$ref;
       node = doc.definitions?.[ref.replace(/^#\/(\$defs|definitions)\//, "")] ?? {};
     }
     return [node, ref];
   };
-  const walk = (rawBase: Json, rawHead: Json, at: string) => {
+  const walk = (rawBase, rawHead, at) => {
     const [base, baseRef] = deref(rawBase, baseDoc);
     const [head, headRef] = deref(rawHead, headDoc);
     if (baseRef !== undefined || headRef !== undefined) {
@@ -106,7 +104,7 @@ function compare(baseDoc: Json, headDoc: Json): string[] {
       const b = base[key];
       const h = head[key];
       if (key === "properties") {
-        const required = new Set<string>(head.required ?? []);
+        const required = new Set(head.required ?? []);
         for (const name of Object.keys(h ?? {})) {
           if (!(name in (b ?? {}))) {
             if (required.has(name)) problems.push(`${at}.${name}: new required key`);
@@ -138,10 +136,8 @@ function compare(baseDoc: Json, headDoc: Json): string[] {
           for (const pattern of Object.keys(b ?? {}))
             walk(b[pattern], h[pattern], `${at}[${pattern}]`);
       } else if (key === "required") {
-        const added = new Set<string>(
-          (h ?? []).filter((name: string) => name in (base.properties ?? {})),
-        );
-        if (canonical([...new Set<string>(b ?? [])].sort()) !== canonical([...added].sort())) {
+        const added = new Set((h ?? []).filter((name) => name in (base.properties ?? {})));
+        if (canonical([...new Set(b ?? [])].sort()) !== canonical([...added].sort())) {
           problems.push(`${at}: required keys changed`);
         }
       } else if (canonical(b) !== canonical(h)) {
@@ -154,8 +150,8 @@ function compare(baseDoc: Json, headDoc: Json): string[] {
 }
 
 const [base, head] = [await collect(baseDir), await collect(headDir)];
-const failures: string[] = [];
-const comparedPairs = new Map<unknown, Set<unknown>>();
+const failures = [];
+const comparedPairs = new Map();
 let differing = 0;
 for (const [path, baseSchema] of base) {
   const headSchema = head.get(path);

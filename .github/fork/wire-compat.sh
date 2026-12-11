@@ -14,4 +14,4 @@ git archive "refs/tags/$base" packages/contracts | tar -x -C "$dir" --strip-comp
 # Both trees must load one `effect` install, or their schemas are not comparable.
 ln -s "$root/packages/contracts/node_modules" "$dir/node_modules"
 echo "Comparing wire contracts with $base"
-node "$here/wire-compat.ts" "$dir" "$root/packages/contracts"
+node "$here/wire-compat.mjs" "$dir" "$root/packages/contracts"
