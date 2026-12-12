@@ -4,6 +4,7 @@ import {
   type OrchestrationV2ProviderTurn,
   type ProviderInstanceId,
 } from "@t3tools/contracts";
+import { CODEX_SUBSCRIPTION_ROUTE } from "@t3tools/shared/fork/compactionMessage";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -32,6 +33,7 @@ export const withCacheDeadline = Effect.fnUntraced(function* (
     return { ...turn, tokenUsage: { ...usage, promptCacheDeadline: reported } };
   }
   const first = usage.firstCacheRequest;
+  if (first?.route === CODEX_SUBSCRIPTION_ROUTE) return turn;
   const endedAt = Date.parse(usage.lastCacheRequestEndedAt ?? "");
   if (first === undefined || !Number.isFinite(endedAt)) return turn;
   const nowMs = DateTime.toEpochMillis(yield* DateTime.now);
