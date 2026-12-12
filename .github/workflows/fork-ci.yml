@@ -191,6 +191,33 @@ jobs:
       cli_archive: true
       launch_check: true
 
+  desktop_win_x64:
+    name: Desktop Windows x64
+    needs: [guard, public_config, build_bundle]
+    uses: ./.github/workflows/release-desktop.yml
+    permissions:
+      actions: read
+      contents: read
+    with:
+      version: ${{ needs.guard.outputs.version }}
+      ref: ${{ github.sha }}
+      release_channel: nightly
+      relay_client_tracing: false
+      clerk_publishable_key: ${{ needs.public_config.outputs.clerk_publishable_key }}
+      clerk_jwt_template: ${{ needs.public_config.outputs.clerk_jwt_template }}
+      clerk_cli_oauth_client_id: ${{ needs.public_config.outputs.clerk_cli_oauth_client_id }}
+      relay_url: ${{ needs.public_config.outputs.relay_url }}
+      label: Windows x64
+      runner: ubuntu-24.04
+      verify_runner: windows-2025
+      platform: win
+      target: nsis
+      arch: x64
+      rust_target: x86_64-pc-windows-msvc
+      resource_key: win32-x64
+      cli_archive: false
+      save_pnpm_store: false
+
   wire_compat:
     name: Wire compatibility
     runs-on: ubuntu-24.04
@@ -367,7 +394,7 @@ jobs:
   required:
     name: Fork CI
     if: always()
-    needs: [guard, build_bundle, desktop_linux_x64, wire_compat, verify, android]
+    needs: [guard, build_bundle, desktop_linux_x64, desktop_win_x64, wire_compat, verify, android]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
