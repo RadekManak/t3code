@@ -70,6 +70,24 @@ describe("ProviderSettingsForm helpers", () => {
       nextProviderConfigWithFieldValue({ launchArgs: "--x" }, autoCompactWindow!, "300000"),
     ).toEqual({ launchArgs: "--x", autoCompactWindow: "300000" });
   });
+
+  it.each([
+    { driver: "antigravity", fields: ["autoCompactWindow", "idleCompaction"] },
+    { driver: "codex", fields: ["idleCompaction"] },
+  ])(
+    "shows $driver compaction fields only on a server that supports them",
+    ({ driver, fields }) => {
+      const provider = providerClients.get(ProviderDriverKind.make(driver))!;
+      const configured = { idleCompaction: "beforeCacheExpires", autoCompactWindow: "300000" };
+      const compactionFields = (capabilities?: { providerCompaction?: boolean }) =>
+        deriveProviderSettingsFields(provider, configured, undefined, capabilities)
+          .map(({ key }) => key)
+          .filter((key) => fields.includes(key));
+      expect(compactionFields()).toEqual([]);
+      expect(compactionFields({})).toEqual([]);
+      expect(compactionFields({ providerCompaction: true })).toEqual(fields);
+    },
+  );
 });
 
 describe("reconcileRowsDraft", () => {
