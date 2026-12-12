@@ -55,6 +55,11 @@
     ["organization"],
     " erlaubt keine Worktree-Layout-Befehle von Projekten."
   ],
+  "7f077a6f7a5a8548": [
+    "Kontext vorbereiten, während der Agent mit ",
+    ["providers"],
+    " arbeitet. In Codex-Tests sanken Pausen von 7–8 Sekunden auf etwa 20 ms. Codex benötigt Remote-Kompaktierung v2 und übernimmt Änderungen im nächsten Zug."
+  ],
   "5d32a2f2dc3fa825": "Standard verwenden",
   "9166fb07e13f1ba7": "Wenn du zurückkommst",
   "6df173423afc9e8e": "Bevor der Cache abläuft (Beta)",
@@ -6668,6 +6673,7 @@
   "809d0e3585ae77f9": "Subagenten-Threads können keine Nebenchats starten.",
   "2bf8fbd744403f7e": "Nebenchats sind noch nicht bereit. Versuche es gleich noch einmal.",
   "d8eefaa63f4e7c6d": "Aktualisiere den T3-Code-Server dieser Umgebung, um Nebenchats zu nutzen.",
+  "7ce4baaec52762dd": "Kehre zum Hauptfenster zurück, um einen Nebenchat zu starten.",
   "04c97ae61f290b83": "Nebenchats sind nach der ersten Nachricht verfügbar.",
   "48b6684ebd5e0190": "Verfügbar, sobald der Worktree des Threads eingerichtet ist.",
   "f8abce94738017ae": "Kontext konnte nicht komprimiert werden.",
@@ -8440,6 +8446,7 @@
     ["message"],
     ". Schließe das Terminal und öffne es erneut, um es noch einmal zu versuchen."
   ],
+  "75564189a4660dd1": "Im Terminal suchen",
   "7ddf4a6c388df5f9": "Einzeln",
   "8439849a7c713585": "Gestapelt",
   "bceed73aed25e9b6": "Nebeneinander",
@@ -11247,6 +11254,7 @@
     }
   ],
   "55b936e3014e16c8": "Diff öffnen",
+  "0a669d9783403000": "Diff öffnen",
   "61ec59d311a6d89f": "Eingereiht",
   "faafe7a671300409": "Läuft",
   "38d6f9a6c39ef905": "Wartet",
@@ -11275,6 +11283,7 @@
   ],
   "0832a03c4dc5eac4": "Thread erstellt",
   "34a2e814d1437969": "Mikrofon blockiert",
+  "e7f7a1847aaf1a15": "Kein Mikrofon gefunden",
   "fd863349018b1913": "Entwurf nicht verfügbar",
   "d5bb0dc2473a1317": "Nimmt bereits auf",
   "ed7434ecdbb51112": "Spracheingabe nicht verfügbar",
@@ -17556,6 +17565,7 @@
   "bb45f1f3e73b1a88": "Gemischt",
   "1fdf38562bbcf86e": "Nach einer Claude- oder Codex-Runde eine vorhergesagte nächste Nachricht im leeren Eingabefeld anzeigen. Tab übernimmt sie. Jede ist eine zusätzliche gecachte Anfrage in deinem Tarif. Erfordert Codex 0.165+. Claude-Threads werden nach einem Neustart aktualisiert.",
   "ab8c13ed56c1c28b": "Nächsten Prompt vorschlagen",
+  "bfe8496c33b2169d": "Komprimierung im Hintergrund",
   "4674823505f89562": "Agenten erreichen HTTP-MCP-Server über T3 Code, das sie anmeldet und die Anmeldung aus der Konfiguration des Agenten heraushält. Anderswo angemeldete Server werden hier neu angemeldet. Offene Threads wechseln, sobald ihr Agent neu startet.",
   "889c35cc22f62748": "MCP-Gateway",
   "a9a30551ce8c448f": "Simlock-Geräte-Hosts",
@@ -21196,6 +21206,7 @@
   "88a0f175a2ee5030": "beta teilen gast einladen link teammitglied zuschauen t3 connect tunnel",
   "250a9fc4b7e8bbda": "beta workflow dauerhafte läufe automatisierung schritte zeitplan webhook ordner",
   "ad9c3407cab83d7a": "workflow verlauf aufbewahrung löschen alte übersprungene läufe webhook history retention skipped runs",
+  "ab8f35e31aabf233": "beta komprimieren komprimierung kontext kontextfenster zusammenfassen pause compact codex claude pi opencode",
   "d2f2aa0fd4e21fc9": "tab complete autovervollständigung vervollständigung nächsten prompt nächste nachricht vorhersagen claude codex ghost text",
   "c6fcc247fc1ddb08": "„Nächsten Prompt vorschlagen“ auf Standard zurücksetzen",
   "68cb5aca87d53d1d": "beta mcp server gateway anmelden oauth token claude codex connector proxy",
@@ -21990,6 +22001,26 @@
       }
     ],
     " aktualisiert"
+  ],
+  "44f4b38d4af447bd": [
+    [
+      "providers",
+      "plural",
+      {
+        "one": [["providers"], " Anbieter"],
+        "other": [["providers"], " Anbieter"]
+      }
+    ],
+    " auf ",
+    [
+      "machines",
+      "plural",
+      {
+        "one": [["machines"], " Rechner"],
+        "other": [["machines"], " Rechnern"]
+      }
+    ],
+    " aktualisieren"
   ],
   "e1d8d85e5aa14824": [
     [
@@ -23291,7 +23322,11 @@
   "42b160509203f90d": "Fenster anzeigen",
   "4e4aef4304d3d46b": "Zurück zum Hauptfenster",
   "fdce7a834dd0dc4e": "In eigenem Fenster öffnen",
-  "3c308ae0ad70a2b1": "Klicke mit der rechten Maustaste auf einen Thread, um ihn in einem eigenen Fenster zu öffnen.",
+  "1fc9a5b50f2757e7": "Das Thread-Fenster konnte nicht geöffnet werden",
+  "9bcd5d376f71671d": "Dieser Browser-Tab befindet sich im Hauptfenster",
+  "8d5cae422ef84b98": "Zurück zum Hauptfenster, um den Browser anzuzeigen",
+  "33f48a29f21532b7": "Thread: In eigenem Fenster öffnen",
+  "4d8fc9313e363b2d": "Öffne einen Thread in einem eigenen Fenster, über sein Titel- oder Rechtsklickmenü.",
   "d5955ff43dc976f4": "Thread-Pop-out-Fenster",
   "0419a86dcbff1088": "beta popout ablösen schwebend eigenständig thread fenster",
   "1157f537c401b4c1": "Subagenten anzeigen",
@@ -23429,105 +23464,21 @@
   ],
   "41c31c6ea26aba37": "Organisieren",
   "cdba86ce40c29852": "Übergeben",
-  "73ba7f879c71f3f1": "Verwendet die Cache-Lebensdauer, die der Anbieter meldet, oder eine, die T3 Code aus deinen Threads lernt. Threads ohne beides bleiben unverändert.",
-  "3e44ce0eecbffab4": "Bei 100.000 bis 1.000.000 Tokens komprimieren. Leer lassen, um die Einstellung aus der Serverumgebung oder den Antigravity-Standard zu verwenden.",
-  "af0d1dc134c4dc04": "Prompt-Cache-Status anzeigen",
-  "f5c70b1eff7dc1e4": ["Cache abgelaufen um ", ["time"]],
-  "2ce4c04f99cb001e": ["Cache aktiv bis ", ["time"]],
-  "06f6732c50af1de4": ["gelernt aus ", ["count"], " Rückkehren"],
-  "5a6b5f5deeb38884": ["Cache läuft ab um ", ["time"]],
-  "793c4122c835b2ae": "Aus",
-  "8b33b813df2db7b6": "Beim Darüberfahren",
-  "2166043a58759f7e": "Vor dem Ablauf",
-  "a33b7ce130c2a55d": "Am Kontextlimit automatisch komprimiert",
-  "03cd94573611a4bd": ["Bei ", ["tokens"], " Tokens automatisch komprimiert"],
-  "b91f3fde78b7b738": "Kontext wird am Limit komprimiert …",
-  "96d6f66f3359c5f3": "Zeigt, wann der Prompt-Cache eines Threads abläuft: im Tooltip des Kontextfensters oder im Nachrichtenfeld während der letzten 10 Minuten.",
-  "3577edc7f922cdce": "Kosten",
-  "0daa9d17b82c8db1": "Modelle",
-  "caf693888d24ef86": "Turn-Kosten anzeigen",
-  "e103d7e31843b928": "preis kosten dollar usd api ausgaben tokens turn chip modell",
-  "02ddd2fe0645119f": [["delegates"], " für delegierte Threads."],
-  "0e90f584c276e027": "Zeigt die geschätzten API-Kosten jedes abgeschlossenen Turns neben dessen Modell.",
-  "e9b3841bd5e32f1e": "Turn-Kosten auf Standard zurücksetzen",
-  "5cb4e75378c50a0d": [
-    "Hauptmodell: ",
-    ["model"],
-    ". ",
+  "1957ad8996a70911": [
+    "In Warteschlange (#",
+    ["position"],
+    ", ",
     [
-      "count",
-      "plural",
+      "state",
+      "select",
       {
-        "one": [["count"], " Modell insgesamt"],
-        "other": [["count"], " Modelle insgesamt"]
-      }
-    ]
-  ],
-  "f63e58455ef47d01": "letzter Turn",
-  "6c9aa89730dc32f3": "Nach Modell",
-  "cafa73502ce09dbd": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Turn"],
-        "other": [["count"], " Turns"]
-      }
-    ]
-  ],
-  "c6e68d3fa13a6d6f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Delegierter"],
-        "other": [["count"], " Delegierte"]
-      }
-    ]
-  ],
-  "120eb06b162f0b8e": "Dieser Thread",
-  "97a47910b6954d6b": "Delegierte",
-  "a12dff6e23361c9e": ["Lief auf ", ["executed"], " (ausgewählt: ", ["selected"], ")"],
-  "b3618b55c27242c9": "Eigene + Delegierte",
-  "e050f4aa371e7fb9": "Gesamt",
-  "6ec6db21fecad4aa": "Haupt +N",
-  "c15379a16136134f": "Anteilsbalken",
-  "c795fc8d513ff584": "Modell nicht gespeichert",
-  "78cbc6651b51b23d": "Was der Berater über seine Aufgabe erfährt. Leer verwendet den hier gezeigten eingebauten Prompt.",
-  "185b7a62b80ad835": "Berater-Prompt auf den eingebauten zurücksetzen",
-  "24910dc71769381f": "Berater",
-  "6c748c3c2ce0370a": "Agenten können mit consult_advisor ein anderes Modell um Rat fragen. Es liest eine gekürzte Kopie des Threads und antwortet in einem Subagenten-Thread.",
-  "a1344b16e77eff04": "Das Modell, das berät. Ein Agent kann beim Fragen ein anderes nennen.",
-  "1450609bdeeacdb7": "Ein günstigeres Modell, dem der Berater Kleinarbeit überlässt, etwa Logs zusammenfassen oder Testcode schreiben.",
-  "9b3cb407909aeead": "Höchstens so viele Tokens des Thread-Verlaufs liest der Berater, die neuesten zuerst. Eine Nachricht fasst etwa 28.000.",
-  "9dce89107a21a465": "Zeichen, die vom Ende jeder Befehlsausgabe in diesem Verlauf erhalten bleiben.",
-  "4871c46fe1a25628": "Ein Berater fragt nie einen Berater.",
-  "49558d93a210ec5a": "Auch Subagenten",
-  "9dfbfa27618776f9": "Threads der obersten Ebene",
-  "d8bc07a8e2a742b0": "Solange der Prompt-Cache des Beraters warm ist, nur senden, was sich seit seinem letzten Rat geändert hat.",
-  "7a6f7e2b2481ea9e": "Threads der obersten Ebene",
-  "28095f007ec6f5ff": "Auch Subagenten",
-  "106bd6dc9b6dcb46": "Ein Berater-Modell fragen",
-  "b84b13a797b268e7": "berater zweite meinung consult_advisor anderes modell fragen",
-  "11b0d1e7634733fb": "Berater-Modell",
-  "e6d0a51ee45644f7": "Hilfsmodell für den Berater",
-  "d9b0853ba5bfabae": "Berater-Prompt",
-  "c53e8fb0ab16fdf7": "Thread-Verlauf, den der Berater liest",
-  "7f39b6205ae8cf81": "Befehlsausgabe pro Befehl",
-  "56d7ea70680a13a7": "Wer den Berater fragen darf",
-  "c8430e295324e474": "Warmen Kontext des Beraters wiederverwenden",
-  "3b30fcb6610643ff": "Kein Preis für dieses Modell. Lege einen unter Nutzung → Modellpreise fest.",
-  "6dd0d8d6c4ea43e6": "Mindestens dieser Betrag. Ein Teil der Nutzung hat keinen Preis oder wurde ohne Subagenten gemeldet.",
-  "fb62f6fb5d948833": [
-    "Mindestens dieser Betrag. ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " von ", ["total"], " Turns hat"],
-        "other": [["count"], " von ", ["total"], " Turns haben"]
+        "locked": "gesperrt",
+        "mergeable": "bereit zum Mergen",
+        "other": "wartet auf Prüfungen",
+        "queued": "wartet",
+        "unmergeable": "Merge nicht möglich"
       }
     ],
-    " Nutzung ohne Preis oder ohne Subagenten gemeldet."
+    ")"
   ]
 }

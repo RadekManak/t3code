@@ -1,4 +1,3 @@
-import { ThreadDetailsCost } from "../../fork/cost/ThreadDetailsCost";
 import type {
   EditorId,
   EnvironmentId,
@@ -172,7 +171,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
         // Popups the card opens bubble here through React; they, fields, links, and selected text
         // keep their own menus.
         const target = event.target;
-        const selection = window.getSelection();
+        const selection = event.currentTarget.ownerDocument.getSelection();
         if (
           !(target instanceof Element) ||
           !event.currentTarget.contains(target) ||
@@ -312,10 +311,6 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 showSideChats={visible.sideChats}
               />
             ) : null,
-          cost:
-            props.isServerThread && visible.cost ? (
-              <ThreadDetailsCost environmentId={props.environmentId} threadId={props.threadId} />
-            ) : null,
           tasks:
             visible.tasks && props.taskList ? (
               <ThreadDetailsTasks plan={props.taskList} compact={density !== "full"} />
@@ -325,10 +320,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           ) : null,
           context:
             visible.context && props.usage.contextWindow ? (
-              <ThreadDetailsContext
-                usage={props.usage.contextWindow}
-                promptCacheDeadline={props.usage.promptCacheDeadline}
-              />
+              <ThreadDetailsContext usage={props.usage.contextWindow} />
             ) : null,
           machineLoad: visible.machineLoad ? (
             <ThreadDetailsMachineLoad environmentId={props.environmentId} />

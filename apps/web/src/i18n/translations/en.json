@@ -42,6 +42,11 @@
     ["organization"],
     "'s policy does not allow project worktree layout commands."
   ],
+  "7f077a6f7a5a8548": [
+    "Prepare context while the agent works with ",
+    ["providers"],
+    ". In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn."
+  ],
   "5d32a2f2dc3fa825": "Use default",
   "9166fb07e13f1ba7": "When you return",
   "6df173423afc9e8e": "Before the cache expires (beta)",
@@ -6465,6 +6470,7 @@
   "809d0e3585ae77f9": "Subagent threads cannot start side chats.",
   "2bf8fbd744403f7e": "Side chats are not ready yet. Try again in a moment.",
   "d8eefaa63f4e7c6d": "Update this environment's T3 Code server to use side chats.",
+  "7ce4baaec52762dd": "Return to the main window to start a side chat.",
   "04c97ae61f290b83": "Side chats start after the first message.",
   "48b6684ebd5e0190": "Available once the thread's worktree is set up.",
   "f8abce94738017ae": "Failed to compact context.",
@@ -8254,6 +8260,7 @@
   "0f1b6a056664b5d9": "Unable to open path",
   "6a3e1703658aff72": "Unable to initialize libghostty-vt",
   "8b9207fb5f694c45": [["message"], ". Close and reopen the terminal to retry."],
+  "75564189a4660dd1": "Find in terminal",
   "7ddf4a6c388df5f9": "Single",
   "8439849a7c713585": "Stacked",
   "bceed73aed25e9b6": "Side by side",
@@ -10951,6 +10958,7 @@
     }
   ],
   "55b936e3014e16c8": "Open diff",
+  "0a669d9783403000": "Open diff",
   "61ec59d311a6d89f": "Queued",
   "faafe7a671300409": "Running",
   "38d6f9a6c39ef905": "Waiting",
@@ -10979,6 +10987,7 @@
   ],
   "0832a03c4dc5eac4": "Created thread",
   "34a2e814d1437969": "Mic blocked",
+  "e7f7a1847aaf1a15": "No mic found",
   "fd863349018b1913": "Draft unavailable",
   "d5bb0dc2473a1317": "Already recording",
   "ed7434ecdbb51112": "Voice input unavailable",
@@ -17270,6 +17279,7 @@
   "bb45f1f3e73b1a88": "Mixed",
   "1fdf38562bbcf86e": "Show a predicted next message in the empty composer after a Claude or Codex turn. Tab uses it. Each is an extra cached request on your plan. Needs Codex 0.165+. Claude threads update on restart.",
   "ab8c13ed56c1c28b": "Suggest next prompt",
+  "bfe8496c33b2169d": "Background compaction",
   "4674823505f89562": "Agents reach HTTP MCP servers through T3 Code, which signs them in and keeps the sign-in out of the agent's config. Servers signed in elsewhere sign in again here. Open threads switch over when their agent restarts.",
   "889c35cc22f62748": "MCP gateway",
   "a9a30551ce8c448f": "Simlock device hosts",
@@ -20863,6 +20873,7 @@
   "88a0f175a2ee5030": "beta share guest invite link teammate watch t3 connect tunnel",
   "250a9fc4b7e8bbda": "beta workflow durable runs automation steps schedule webhook folder",
   "ad9c3407cab83d7a": "workflow history retention delete old skipped runs webhook",
+  "ab8f35e31aabf233": "beta compact compaction context window summarize pause codex claude pi opencode",
   "d2f2aa0fd4e21fc9": "tab complete autocomplete completion predict next prompt message claude codex ghost text",
   "c6fcc247fc1ddb08": "Reset suggest next prompt to default",
   "68cb5aca87d53d1d": "beta mcp server gateway sign in oauth token claude codex connector proxy",
@@ -21628,6 +21639,26 @@
       {
         "one": [["servers"], " server"],
         "other": [["servers"], " servers"]
+      }
+    ]
+  ],
+  "44f4b38d4af447bd": [
+    "Update ",
+    [
+      "providers",
+      "plural",
+      {
+        "one": [["providers"], " provider"],
+        "other": [["providers"], " providers"]
+      }
+    ],
+    " on ",
+    [
+      "machines",
+      "plural",
+      {
+        "one": [["machines"], " machine"],
+        "other": [["machines"], " machines"]
       }
     ]
   ],
@@ -22927,7 +22958,11 @@
   "42b160509203f90d": "Show window",
   "4e4aef4304d3d46b": "Return to main window",
   "fdce7a834dd0dc4e": "Pop out into window",
-  "3c308ae0ad70a2b1": "Right-click a thread to open it in its own window.",
+  "1fc9a5b50f2757e7": "Could not open the thread window",
+  "9bcd5d376f71671d": "This browser tab is in the main window",
+  "8d5cae422ef84b98": "Return to main window to view browser",
+  "33f48a29f21532b7": "Thread: Pop Out into Window",
+  "4d8fc9313e363b2d": "Open a thread in its own window, from its title or right-click menu.",
   "d5955ff43dc976f4": "Thread pop-out windows",
   "0419a86dcbff1088": "beta popout pop out detach floating standalone thread window",
   "1157f537c401b4c1": "Show subagents",
@@ -23059,105 +23094,21 @@
   ],
   "41c31c6ea26aba37": "Organize",
   "cdba86ce40c29852": "Hand off",
-  "73ba7f879c71f3f1": "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.",
-  "3e44ce0eecbffab4": "Compact after 100,000 to 1,000,000 tokens. Leave empty to use the server environment override or Antigravity's default.",
-  "af0d1dc134c4dc04": "Show prompt cache status",
-  "f5c70b1eff7dc1e4": ["Cache expired at ", ["time"]],
-  "2ce4c04f99cb001e": ["Cache warm until ", ["time"]],
-  "06f6732c50af1de4": ["learned from ", ["count"], " returns"],
-  "5a6b5f5deeb38884": ["Cache expires at ", ["time"]],
-  "793c4122c835b2ae": "Off",
-  "8b33b813df2db7b6": "On hover",
-  "2166043a58759f7e": "Before it expires",
-  "a33b7ce130c2a55d": "Auto-compacted at the context limit",
-  "03cd94573611a4bd": ["Auto-compacted at ", ["tokens"], " tokens"],
-  "b91f3fde78b7b738": "Compacting at the context limit…",
-  "96d6f66f3359c5f3": "Show when a thread's prompt cache expires: in the context window tooltip, or in the message box during its last 10 minutes.",
-  "3577edc7f922cdce": "Cost",
-  "0daa9d17b82c8db1": "Models",
-  "caf693888d24ef86": "Show turn cost",
-  "e103d7e31843b928": "price dollars usd api spend tokens turn chip model",
-  "02ddd2fe0645119f": [["delegates"], " for delegated threads."],
-  "0e90f584c276e027": "Show each finished turn's estimated API cost next to its model.",
-  "e9b3841bd5e32f1e": "Reset turn cost to default",
-  "5cb4e75378c50a0d": [
-    "Main model: ",
-    ["model"],
-    ". ",
+  "1957ad8996a70911": [
+    "Queued (#",
+    ["position"],
+    ", ",
     [
-      "count",
-      "plural",
+      "state",
+      "select",
       {
-        "one": [["count"], " model in all"],
-        "other": [["count"], " models in all"]
-      }
-    ]
-  ],
-  "f63e58455ef47d01": "last turn",
-  "6c9aa89730dc32f3": "By model",
-  "cafa73502ce09dbd": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " turn"],
-        "other": [["count"], " turns"]
-      }
-    ]
-  ],
-  "c6e68d3fa13a6d6f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " delegate"],
-        "other": [["count"], " delegates"]
-      }
-    ]
-  ],
-  "120eb06b162f0b8e": "This thread",
-  "97a47910b6954d6b": "Delegates",
-  "a12dff6e23361c9e": ["Ran on ", ["executed"], " (selected ", ["selected"], ")"],
-  "b3618b55c27242c9": "Own + delegates",
-  "e050f4aa371e7fb9": "Total",
-  "6ec6db21fecad4aa": "Main +N",
-  "c15379a16136134f": "Mix bar",
-  "c795fc8d513ff584": "Model not saved",
-  "78cbc6651b51b23d": "What the advisor is told about its job. Empty uses the built-in prompt shown here.",
-  "185b7a62b80ad835": "Reset the advisor prompt to the built-in one",
-  "24910dc71769381f": "Advisor",
-  "6c748c3c2ce0370a": "Agents can ask another model for advice with consult_advisor. It reads a trimmed copy of the thread and answers in a subagent thread.",
-  "a1344b16e77eff04": "The model that gives advice. An agent can name another one when it asks.",
-  "1450609bdeeacdb7": "A cheaper model the advisor hands legwork to, such as summarizing logs or writing test code.",
-  "9b3cb407909aeead": "Most tokens of thread history the advisor reads, newest first. One message fits about 28,000.",
-  "9dce89107a21a465": "Characters kept from the end of each command's output in that history.",
-  "4871c46fe1a25628": "An advisor never consults an advisor.",
-  "49558d93a210ec5a": "Subagents too",
-  "9dfbfa27618776f9": "Top-level threads",
-  "d8bc07a8e2a742b0": "While the advisor's prompt cache is warm, send only what changed since its last advice.",
-  "7a6f7e2b2481ea9e": "Top-level threads",
-  "28095f007ec6f5ff": "Subagents too",
-  "106bd6dc9b6dcb46": "Consult an advisor model",
-  "b84b13a797b268e7": "advisor second opinion consult_advisor ask another model",
-  "11b0d1e7634733fb": "Advisor model",
-  "e6d0a51ee45644f7": "Helper model for the advisor",
-  "d9b0853ba5bfabae": "Advisor prompt",
-  "c53e8fb0ab16fdf7": "Thread history the advisor reads",
-  "7f39b6205ae8cf81": "Command output per command",
-  "56d7ea70680a13a7": "Who can consult the advisor",
-  "c8430e295324e474": "Reuse the advisor's warm context",
-  "3b30fcb6610643ff": "No price for this model. Add one in Usage → Model prices.",
-  "6dd0d8d6c4ea43e6": "At least this much. Part of the usage has no price or was reported without its subagents.",
-  "fb62f6fb5d948833": [
-    "At least this much. ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " of ", ["total"], " turns has"],
-        "other": [["count"], " of ", ["total"], " turns have"]
+        "locked": "locked",
+        "mergeable": "ready to merge",
+        "other": "awaiting checks",
+        "queued": "waiting",
+        "unmergeable": "cannot merge"
       }
     ],
-    " usage with no price or reported without its subagents."
+    ")"
   ]
 }

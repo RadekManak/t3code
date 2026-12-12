@@ -24,7 +24,6 @@ import { TaskFolders } from "../workspace/TaskFolders.ts";
 import { WorkspaceFolders } from "../workspace/WorkspaceFolders.ts";
 import * as McpHttpServer from "../mcp/McpHttpServer.ts";
 import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
-import { hiddenWithoutAdvisor } from "../fork/advisor/advisorAccess.ts";
 import { PreviewAutomationBroker } from "../mcp/PreviewAutomationBroker.ts";
 import {
   CLAUDE_PROVIDER,
@@ -182,8 +181,7 @@ it.effect("agent context matches the committed budget", () =>
               const enabledWhen = Context.getOrUndefined(annotations, McpSchema.EnabledWhen);
               return (
                 enabledWhen !== McpInvocationContext.hiddenFromThreads &&
-                enabledWhen !== McpInvocationContext.linkedCallersOnly &&
-                enabledWhen !== hiddenWithoutAdvisor // fork: listed only once Settings turns it on
+                enabledWhen !== McpInvocationContext.linkedCallersOnly
               );
             })
             .map(({ tool }) => ({

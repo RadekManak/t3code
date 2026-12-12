@@ -52,6 +52,11 @@
     ["organization"],
     " no permite comandos de diseño de worktrees de proyectos."
   ],
+  "7f077a6f7a5a8548": [
+    "Prepara el contexto mientras el agente trabaja con ",
+    ["providers"],
+    ". En pruebas con Codex, las pausas pasaron de 7–8 segundos a unos 20 ms. Codex necesita compactación remota v2 y aplica los cambios en el siguiente turno."
+  ],
   "5d32a2f2dc3fa825": "Usar valor predeterminado",
   "9166fb07e13f1ba7": "Cuando vuelvas",
   "6df173423afc9e8e": "Antes de que caduque la caché (beta)",
@@ -6594,6 +6599,7 @@
   "809d0e3585ae77f9": "Los hilos de subagentes no pueden iniciar chats laterales.",
   "2bf8fbd744403f7e": "Los chats laterales aún no están listos. Vuelve a intentarlo en un momento.",
   "d8eefaa63f4e7c6d": "Actualiza el servidor de T3 Code de este entorno para usar chats laterales.",
+  "7ce4baaec52762dd": "Vuelve a la ventana principal para iniciar un chat lateral.",
   "04c97ae61f290b83": "Los chats laterales empiezan después del primer mensaje.",
   "48b6684ebd5e0190": "Disponible cuando el worktree del hilo esté configurado.",
   "f8abce94738017ae": "No se pudo compactar el contexto.",
@@ -8393,6 +8399,7 @@
   "0f1b6a056664b5d9": "No se puede abrir la ruta",
   "6a3e1703658aff72": "No se puede inicializar libghostty-vt",
   "8b9207fb5f694c45": [["message"], ". Cierra y vuelve a abrir la terminal para reintentarlo."],
+  "75564189a4660dd1": "Buscar en la terminal",
   "7ddf4a6c388df5f9": "Individual",
   "8439849a7c713585": "Apiladas",
   "bceed73aed25e9b6": "En paralelo",
@@ -11112,6 +11119,7 @@
     }
   ],
   "55b936e3014e16c8": "Abrir diff",
+  "0a669d9783403000": "Abrir diff",
   "61ec59d311a6d89f": "En cola",
   "faafe7a671300409": "En ejecución",
   "38d6f9a6c39ef905": "Esperando",
@@ -11140,6 +11148,7 @@
   ],
   "0832a03c4dc5eac4": "Hilo creado",
   "34a2e814d1437969": "Micrófono bloqueado",
+  "e7f7a1847aaf1a15": "Micrófono no encontrado",
   "fd863349018b1913": "Borrador no disponible",
   "d5bb0dc2473a1317": "Ya se está grabando",
   "ed7434ecdbb51112": "Entrada de voz no disponible",
@@ -17465,6 +17474,7 @@
   "bb45f1f3e73b1a88": "Mixto",
   "1fdf38562bbcf86e": "Muestra un mensaje siguiente previsto en el cuadro de mensaje vacío tras un turno de Claude o Codex. Tab lo usa. Cada uno es una solicitud extra en caché de tu plan. Requiere Codex 0.165+. Los hilos de Claude se actualizan al reiniciar.",
   "ab8c13ed56c1c28b": "Sugerir el siguiente prompt",
+  "bfe8496c33b2169d": "Compactación en segundo plano",
   "4674823505f89562": "Los agentes acceden a los servidores MCP HTTP a través de T3 Code, que inicia sesión en ellos y mantiene la sesión fuera de la configuración del agente. Los servidores con sesión iniciada en otro lugar vuelven a iniciarla aquí. Los hilos abiertos cambian cuando su agente se reinicia.",
   "889c35cc22f62748": "Pasarela MCP",
   "a9a30551ce8c448f": "Hosts de dispositivos Simlock",
@@ -21108,6 +21118,7 @@
   "88a0f175a2ee5030": "beta compartir invitado invitar enlace compañero ver t3 connect túnel",
   "250a9fc4b7e8bbda": "beta flujo de trabajo workflow ejecuciones duraderas automatización pasos programación webhook carpeta",
   "ad9c3407cab83d7a": "workflow flujo historial retención eliminar antiguas ejecuciones omitidas webhook history retention skipped runs",
+  "ab8f35e31aabf233": "beta compactar compactación contexto ventana de contexto resumir pausa codex claude pi opencode",
   "d2f2aa0fd4e21fc9": "tab complete autocompletar completado predecir siguiente prompt mensaje claude codex texto fantasma",
   "c6fcc247fc1ddb08": "Restablecer la sugerencia del siguiente prompt al valor predeterminado",
   "68cb5aca87d53d1d": "beta mcp servidor pasarela gateway iniciar sesión oauth token claude codex conector proxy",
@@ -21895,6 +21906,26 @@
       {
         "one": ["Se actualizó ", ["servers"], " servidor"],
         "other": ["Se actualizaron ", ["servers"], " servidores"]
+      }
+    ]
+  ],
+  "44f4b38d4af447bd": [
+    "Actualizar ",
+    [
+      "providers",
+      "plural",
+      {
+        "one": [["providers"], " proveedor"],
+        "other": [["providers"], " proveedores"]
+      }
+    ],
+    " en ",
+    [
+      "machines",
+      "plural",
+      {
+        "one": [["machines"], " máquina"],
+        "other": [["machines"], " máquinas"]
       }
     ]
   ],
@@ -23220,7 +23251,11 @@
   "42b160509203f90d": "Mostrar ventana",
   "4e4aef4304d3d46b": "Volver a la ventana principal",
   "fdce7a834dd0dc4e": "Abrir en ventana independiente",
-  "3c308ae0ad70a2b1": "Haz clic derecho en un hilo para abrirlo en su propia ventana.",
+  "1fc9a5b50f2757e7": "No se pudo abrir la ventana del hilo",
+  "9bcd5d376f71671d": "Esta pestaña del navegador está en la ventana principal",
+  "8d5cae422ef84b98": "Volver a la ventana principal para ver el navegador",
+  "33f48a29f21532b7": "Hilo: abrir en ventana independiente",
+  "4d8fc9313e363b2d": "Abre un hilo en su propia ventana desde el menú de su título o con clic derecho.",
   "d5955ff43dc976f4": "Ventanas emergentes de hilos",
   "0419a86dcbff1088": "beta popout emergente separar flotante independiente hilo ventana",
   "1157f537c401b4c1": "Mostrar subagentes",
@@ -23359,105 +23394,21 @@
   ],
   "41c31c6ea26aba37": "Organizar",
   "cdba86ce40c29852": "Transferir",
-  "73ba7f879c71f3f1": "Usa la duración de caché que informa el proveedor, o una que T3 Code aprende de tus hilos. Los hilos sin ninguna de las dos no se tocan.",
-  "3e44ce0eecbffab4": "Compacta al alcanzar entre 100.000 y 1.000.000 de tokens. Déjalo vacío para usar el valor del entorno del servidor o el predeterminado de Antigravity.",
-  "af0d1dc134c4dc04": "Mostrar estado de la caché de prompts",
-  "f5c70b1eff7dc1e4": ["La caché expiró a las ", ["time"]],
-  "2ce4c04f99cb001e": ["Caché activa hasta las ", ["time"]],
-  "06f6732c50af1de4": ["aprendido de ", ["count"], " regresos"],
-  "5a6b5f5deeb38884": ["La caché expira a las ", ["time"]],
-  "793c4122c835b2ae": "Desactivado",
-  "8b33b813df2db7b6": "Al pasar el cursor",
-  "2166043a58759f7e": "Antes de que expire",
-  "a33b7ce130c2a55d": "Compactado automáticamente al alcanzar el límite de contexto",
-  "03cd94573611a4bd": ["Compactado automáticamente al alcanzar ", ["tokens"], " tokens"],
-  "b91f3fde78b7b738": "Compactando al alcanzar el límite de contexto…",
-  "96d6f66f3359c5f3": "Muestra cuándo expira la caché de prompts de un hilo: en la información emergente de la ventana de contexto o en el cuadro de mensaje durante sus últimos 10 minutos.",
-  "3577edc7f922cdce": "Coste",
-  "0daa9d17b82c8db1": "Modelos",
-  "caf693888d24ef86": "Mostrar coste del turno",
-  "e103d7e31843b928": "precio coste dólares usd api gasto tokens turno chip modelo",
-  "02ddd2fe0645119f": [["delegates"], " por hilos delegados."],
-  "0e90f584c276e027": "Muestra el coste estimado de API de cada turno terminado junto a su modelo.",
-  "e9b3841bd5e32f1e": "Restablecer el coste del turno al valor predeterminado",
-  "5cb4e75378c50a0d": [
-    "Modelo principal: ",
-    ["model"],
-    ". ",
+  "1957ad8996a70911": [
+    "En cola (#",
+    ["position"],
+    ", ",
     [
-      "count",
-      "plural",
+      "state",
+      "select",
       {
-        "one": [["count"], " modelo en total"],
-        "other": [["count"], " modelos en total"]
-      }
-    ]
-  ],
-  "f63e58455ef47d01": "último turno",
-  "6c9aa89730dc32f3": "Por modelo",
-  "cafa73502ce09dbd": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " turno"],
-        "other": [["count"], " turnos"]
-      }
-    ]
-  ],
-  "c6e68d3fa13a6d6f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " delegado"],
-        "other": [["count"], " delegados"]
-      }
-    ]
-  ],
-  "120eb06b162f0b8e": "Este hilo",
-  "97a47910b6954d6b": "Delegados",
-  "a12dff6e23361c9e": ["Se ejecutó en ", ["executed"], " (seleccionado: ", ["selected"], ")"],
-  "b3618b55c27242c9": "Propio + delegados",
-  "e050f4aa371e7fb9": "Total",
-  "6ec6db21fecad4aa": "Principal +N",
-  "c15379a16136134f": "Barra de mezcla",
-  "c795fc8d513ff584": "Modelo no guardado",
-  "78cbc6651b51b23d": "Lo que se le dice al asesor sobre su tarea. Vacío usa el prompt integrado que se muestra aquí.",
-  "185b7a62b80ad835": "Restablecer el prompt del asesor al integrado",
-  "24910dc71769381f": "Asesor",
-  "6c748c3c2ce0370a": "Los agentes pueden pedir consejo a otro modelo con consult_advisor. Lee una copia recortada del hilo y responde en un hilo de subagente.",
-  "a1344b16e77eff04": "El modelo que da consejos. Un agente puede indicar otro al preguntar.",
-  "1450609bdeeacdb7": "Un modelo más barato al que el asesor delega tareas menores, como resumir registros o escribir código de prueba.",
-  "9b3cb407909aeead": "Máximo de tokens del historial del hilo que lee el asesor, primero los más recientes. Un mensaje admite unos 28.000.",
-  "9dce89107a21a465": "Caracteres que se conservan del final de la salida de cada comando en ese historial.",
-  "4871c46fe1a25628": "Un asesor nunca consulta a otro asesor.",
-  "49558d93a210ec5a": "También subagentes",
-  "9dfbfa27618776f9": "Hilos de nivel superior",
-  "d8bc07a8e2a742b0": "Mientras la caché de prompts del asesor esté activa, enviar solo lo que cambió desde su último consejo.",
-  "7a6f7e2b2481ea9e": "Hilos de nivel superior",
-  "28095f007ec6f5ff": "También subagentes",
-  "106bd6dc9b6dcb46": "Consultar a un modelo asesor",
-  "b84b13a797b268e7": "asesor segunda opinión consult_advisor preguntar a otro modelo",
-  "11b0d1e7634733fb": "Modelo asesor",
-  "e6d0a51ee45644f7": "Modelo auxiliar del asesor",
-  "d9b0853ba5bfabae": "Prompt del asesor",
-  "c53e8fb0ab16fdf7": "Historial del hilo que lee el asesor",
-  "7f39b6205ae8cf81": "Salida de cada comando",
-  "56d7ea70680a13a7": "Quién puede consultar al asesor",
-  "c8430e295324e474": "Reutilizar el contexto activo del asesor",
-  "3b30fcb6610643ff": "No hay precio para este modelo. Añade uno en Uso → Precios de modelos.",
-  "6dd0d8d6c4ea43e6": "Como mínimo esta cantidad. Parte del uso no tiene precio o se informó sin sus subagentes.",
-  "fb62f6fb5d948833": [
-    "Como mínimo esta cantidad. ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " de ", ["total"], " turnos tiene"],
-        "other": [["count"], " de ", ["total"], " turnos tienen"]
+        "locked": "bloqueada",
+        "mergeable": "lista para fusionar",
+        "other": "esperando comprobaciones",
+        "queued": "en espera",
+        "unmergeable": "no se puede fusionar"
       }
     ],
-    " uso sin precio o informado sin sus subagentes."
+    ")"
   ]
 }

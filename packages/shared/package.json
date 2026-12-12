@@ -3,7 +3,6 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./fork/compactionMessage": "./src/fork/compactionMessage.ts",
     "./read-aloud": "./src/readAloud.ts",
     "./formatBytes": {
       "types": "./src/formatBytes.ts",
