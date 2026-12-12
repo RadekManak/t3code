@@ -47,6 +47,7 @@ import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as PeerNameLookup from "./PeerNameLookup.ts";
+import * as TailscalePeerUrls from "./TailscalePeerUrls.ts";
 
 const PeerHttpApi = HttpApi.make(EnvironmentHttpApi.identifier)
   .add(EnvironmentHttpApi.groups.metadata)
@@ -307,6 +308,7 @@ const make = Effect.gen(function* () {
   const environment = yield* ServerEnvironment.ServerEnvironment;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const isOwnLoopback = yield* LoopbackHost;
+  const resolveTailscaleUrls = yield* TailscalePeerUrls.make;
   const disabled = managedCapabilityDenial(serverSettings.managedPolicy, "linkedEnvironments");
 
   /** A fresh name for one link's token; the row records it. */
@@ -533,7 +535,7 @@ const make = Effect.gen(function* () {
     name: string,
   ) {
     const [valid, invalid] = Arr.separate(
-      yield* Effect.forEach(urls, (url) =>
+      yield* Effect.forEach(yield* resolveTailscaleUrls(urls), (url) =>
         Effect.gen(function* () {
           const origin = yield* peerOrigin(url);
           // Loopback is this machine, where anything may answer as the one picked.
