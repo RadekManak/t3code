@@ -132,13 +132,6 @@ export const make = Effect.fn("NpmRelease.make")(function* () {
   });
 });
 
-<<<<<<< upstream
-export const layer = Layer.effect(NpmRelease, make()).pipe(Layer.provide(ProcessRunner.layer));
-||||||| common base
-export const layer = Layer.effect(NpmRelease, make()).pipe(
-  Layer.provide([ProcessRunner.layer, FetchHttpClient.layer]),
-);
-=======
 const decodeForkReleaseIndex = Schema.decodeUnknownOption(
   Schema.fromJsonString(
     Schema.Array(
@@ -197,6 +190,5 @@ export const makeFromForkReleases = Effect.fn("NpmRelease.makeFromForkReleases")
 });
 
 export const layer = Layer.effect(NpmRelease, makeFromForkReleases()).pipe(
-  Layer.provide([ProcessRunner.layer, FetchHttpClient.layer]),
+  Layer.provide(ProcessRunner.layer),
 );
->>>>>>> carry
