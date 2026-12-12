@@ -45,6 +45,7 @@ import * as SqlitePersistence from "../../persistence/Sqlite.ts";
 import * as ScheduledTaskService from "../../scheduledTasks/ScheduledTaskService.ts";
 import * as ServerSettings from "../../serverSettings.ts";
 import { readDatabase } from "../../provider/Drivers/antigravityUsageReader.ts";
+import { codexCacheRoute } from "@t3tools/shared/fork/compactionMessage";
 import { cacheFamily, estimateCacheLifetime, type CacheTurn } from "./cacheLifetime.ts";
 import { compactionDispatch } from "./compactionDecision.ts";
 import { antigravityCompactThreshold } from "./providerCompactionPolicy.ts";
@@ -202,6 +203,19 @@ describe("learned cache expiry", () => {
         },
       },
     ];
+    if (driver === "codex") {
+      const usage = data.providerTurns[0]!.tokenUsage!;
+      const withRoute = (route: string) => {
+        const firstCacheRequest = cacheTurns([[25, true]], route)[1]!.tokenUsage!
+          .firstCacheRequest!;
+        data.providerTurns = [{ ...turn!, tokenUsage: { ...usage, firstCacheRequest } }];
+      };
+      withRoute("codex");
+      expect(idleCompactionWindow(data, NOW_MS)).toBeNull();
+      withRoute(codexCacheRoute("chatgpt")!);
+      expect(idleCompactionWindow(data, NOW_MS)).toBeNull();
+      withRoute(codexCacheRoute("apikey")!);
+    }
     expect(idleCompactionWindow(data, NOW_MS)).toEqual({
       runId,
       startMs: endMs - 2 * MINUTE_MS,
