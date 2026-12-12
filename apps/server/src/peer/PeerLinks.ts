@@ -47,6 +47,7 @@ import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as PeerNameLookup from "./PeerNameLookup.ts";
+import * as TailscalePeerUrls from "./TailscalePeerUrls.ts";
 
 const PeerHttpApi = HttpApi.make(EnvironmentHttpApi.identifier)
   .add(EnvironmentHttpApi.groups.metadata)
@@ -307,6 +308,7 @@ const make = Effect.gen(function* () {
   const environment = yield* ServerEnvironment.ServerEnvironment;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const isOwnLoopback = yield* LoopbackHost;
+  const resolveTailscaleUrls = yield* TailscalePeerUrls.make;
   const disabled = managedCapabilityDenial(serverSettings.managedPolicy, "linkedEnvironments");
 
   /** A fresh name for one link's token; the row records it. */
@@ -532,8 +534,18 @@ const make = Effect.gen(function* () {
     environmentId: EnvironmentId,
     name: string,
   ) {
+<<<<<<< upstream v0.1.19-nightly.20261227.6859 (e642c1fa8fc2) with the carries before ce0598b3a5f8
     const [valid, invalid] = Arr.separate(
       yield* Effect.forEach(urls, (url) =>
+||||||| parent of ce0598b3a5f8
+    const checked = yield* Effect.forEach(
+      urls,
+      (url) =>
+=======
+    const checked = yield* Effect.forEach(
+      yield* resolveTailscaleUrls(urls),
+      (url) =>
+>>>>>>> ce0598b3a5f8 fork: resolve saved Tailscale peers by MagicDNS when linking
         Effect.gen(function* () {
           const origin = yield* peerOrigin(url);
           // Loopback is this machine, where anything may answer as the one picked.
