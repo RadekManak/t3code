@@ -73,7 +73,7 @@ jobs:
         with:
           run-id: ${{ steps.ci.outputs.run_id }}
           github-token: ${{ github.token }}
-          pattern: "{desktop-linux-x64,cli-linux-x64,android-apk}"
+          pattern: "{desktop-linux-x64,desktop-win-x64,cli-linux-x64,android-apk}"
           merge-multiple: true
           path: release-assets
 
@@ -104,9 +104,12 @@ jobs:
           version="${cli#t3-}"
           version="${version%-linux-x64.tar.gz}"
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]{8}\.[0-9]+$ ]] || { echo "::error::Bad version $version"; exit 1; }
-          for f in T3-Code-Nightly-x86_64.AppImage nightly-linux.yml "t3code-android-$version.apk"; do
+          tag="v$version"
+          win_installer="T3-Code-${version}-x64.exe"
+          for f in T3-Code-Nightly-x86_64.AppImage nightly-linux.yml nightly-win-x64.yml "$win_installer" "$win_installer.blockmap" "t3code-android-$version.apk"; do
             [[ -f "$f" ]] || { echo "::error::Missing release asset $f"; exit 1; }
           done
+          mv nightly-win-x64.yml nightly.yml
           sha256sum -- * > SHA256SUMS
           cd ..
           git fetch -q --no-tags --filter=blob:none https://github.com/pingdotgg/t3code.git '+refs/tags/v*:refs/tags/v*'
@@ -130,8 +133,10 @@ jobs:
           if ! grep -q . "$notes" || ! .github/fork/xref-guard.sh text "$notes"; then
             printf '**v%s** · Upstream nightly %s\n' "$version" "$base" > "$notes"
           fi
+          printf '\n[Download the Windows x64 installer](%s/%s/releases/download/%s/%s)\n' \
+            "$GITHUB_SERVER_URL" "$GH_REPO" "$tag" "$win_installer" >> "$notes"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - name: Publish release
         if: steps.ci.outputs.run_id != ''
