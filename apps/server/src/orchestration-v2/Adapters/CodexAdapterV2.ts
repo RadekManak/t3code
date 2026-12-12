@@ -3,6 +3,7 @@ import {
   type CodexSteerState,
   type CodexSteerUpdate,
 } from "./CodexSteerReceipts.ts";
+import { codexCacheRoute, CODEX_SUBSCRIPTION_ROUTE } from "@t3tools/shared/fork/compactionMessage";
 import { pipe } from "effect/Function";
 import * as DocumentText from "../../provider/DocumentText.ts";
 import { brokenRuntimeError } from "../../provider/providerCompatibility.ts";
@@ -5847,6 +5848,13 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
           }).pipe(Effect.orDie),
         );
 
+        let cacheRoute = adapterOptions.resolveRuntime ? CODEX_SUBSCRIPTION_ROUTE : undefined;
+        yield* client.handleServerNotification("account/updated", ({ authMode }) =>
+          Effect.sync(() => {
+            if (!adapterOptions.resolveRuntime) cacheRoute = codexCacheRoute(authMode);
+          }),
+        );
+
         yield* client.handleServerNotification("account/rateLimits/updated", (payload) =>
           Effect.gen(function* () {
             const previous = yield* Ref.getAndUpdate(rateLimitSnapshot, (previous) =>
@@ -5912,16 +5920,18 @@ export const makeCodexAdapterV2 = Effect.fn("makeCodexAdapterV2")(function* (
             const now = yield* DateTime.now;
             const usage = codexProviderTurnTokenUsage(payload.tokenUsage, DateTime.formatIso(now));
             if (usage.inputTokens > 0) {
-              context.firstCacheRequest ??= {
-                startedAt: DateTime.formatIso(context.startedAt),
-                inputTokens: usage.inputTokens,
-                cacheReadTokens: usage.cachedInputTokens,
-                model:
-                  reroutedTurnModels.get(payload.turnId) ??
-                  subagentSelections.get(payload.threadId)?.model ??
-                  context.input.modelSelection.model,
-                route: context.providerThread.providerInstanceId,
-              };
+              if (cacheRoute !== undefined) {
+                context.firstCacheRequest ??= {
+                  startedAt: DateTime.formatIso(context.startedAt),
+                  inputTokens: usage.inputTokens,
+                  cacheReadTokens: usage.cachedInputTokens,
+                  model:
+                    reroutedTurnModels.get(payload.turnId) ??
+                    subagentSelections.get(payload.threadId)?.model ??
+                    context.input.modelSelection.model,
+                  route: cacheRoute,
+                };
+              }
               context.latestCacheUsage = usage;
             }
             yield* emitProviderEvent({

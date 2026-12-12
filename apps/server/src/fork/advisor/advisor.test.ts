@@ -163,14 +163,34 @@ describe("advisor cursor and context", () => {
       reuseWarmContext: true,
       lastTaskStatus: "completed",
       delta: [],
-      cacheExpiresAt: "2026-12-10T10:05:00.000Z",
+      usage: {
+        promptCacheDeadline: {
+          source: "reported" as const,
+          lifetimeMs: 300000,
+          expiresAt: "2026-12-10T10:05:00.000Z",
+        },
+      },
       nowMs: Date.parse("2026-12-10T10:00:00.000Z"),
     };
     expect(advisorContextMode(warm)).toBe("warm");
     expect(advisorContextMode({ ...warm, nowMs: Date.parse("2026-12-10T10:06:00.000Z") })).toBe(
       "cold",
     );
-    expect(advisorContextMode({ ...warm, cacheExpiresAt: undefined })).toBe("cold");
+    expect(advisorContextMode({ ...warm, usage: undefined })).toBe("cold");
+    expect(
+      advisorContextMode({
+        ...warm,
+        usage: {
+          firstCacheRequest: {
+            route: "codex:chatgpt",
+            startedAt: "2026-12-09T10:00:00.000Z",
+            inputTokens: 2000,
+            cacheReadTokens: 0,
+            model: "gpt-6",
+          },
+        },
+      }),
+    ).toBe("warm");
     expect(advisorContextMode({ ...warm, delta: undefined })).toBe("cold");
     expect(advisorContextMode({ ...warm, lastTaskStatus: "failed" })).toBe("cold");
     expect(advisorContextMode({ ...warm, reuseWarmContext: false })).toBe("cold");
