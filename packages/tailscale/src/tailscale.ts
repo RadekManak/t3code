@@ -309,7 +309,9 @@ const readTailscaleOutput = Effect.fn("tailscale.readTailscaleOutput")(function*
   );
 });
 
-export const readTailscaleStatus = readTailscaleOutput("status", ["status", "--json"]).pipe(
+export const readTailscaleStatusJson = readTailscaleOutput("status", ["status", "--json"]);
+
+export const readTailscaleStatus = readTailscaleStatusJson.pipe(
   Effect.flatMap(parseTailscaleStatus),
 );
 
@@ -360,7 +362,7 @@ const parseTailscaleExitNode = (
     }),
   );
 
-export const readTailscaleExitNode = readTailscaleOutput("status", ["status", "--json"]).pipe(
+export const readTailscaleExitNode = readTailscaleStatusJson.pipe(
   Effect.flatMap(parseTailscaleExitNode),
 );
 
