@@ -51,7 +51,6 @@ apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts                    
 apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts                        # fork: compact every provider at its threshold and before its cache expires
 apps/server/src/orchestration-v2/ProjectionStore.ts                                # fork: compact every provider at its threshold and before its cache expires
 apps/server/src/orchestration-v2/ProviderEventIngestor.ts                          # fork: compact every provider at its threshold and before its cache expires
-apps/server/src/orchestration-v2/ProviderTurnControlService.test.ts                # fork: compact every provider at its threshold and before its cache expires
 apps/server/src/provider/acp/AntigravityTurnOutcome.ts                             # fork: compact every provider at its threshold and before its cache expires
 apps/server/src/provider/Drivers/antigravityUsageReader.ts                         # fork: compact every provider at its threshold and before its cache expires
 apps/web/src/components/chat/ChatComposer.tsx                                      # fork: compact every provider at its threshold and before its cache expires

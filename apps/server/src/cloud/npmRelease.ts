@@ -17,7 +17,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Semaphore from "effect/Semaphore";
-import { FetchHttpClient, HttpClient } from "effect/http";
+import { HttpClient } from "effect/http";
 
 import * as ProcessRunner from "../processRunner.ts";
 
@@ -190,5 +190,5 @@ const makeFromForkReleases = Effect.fn("NpmRelease.makeFromForkReleases")(functi
 });
 
 export const layer = Layer.effect(NpmRelease, makeFromForkReleases()).pipe(
-  Layer.provide([ProcessRunner.layer, FetchHttpClient.layer]),
+  Layer.provide(ProcessRunner.layer),
 );
