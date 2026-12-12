@@ -1,4 +1,8 @@
-import type { OrchestrationV2TurnItem } from "@t3tools/contracts";
+import { CODEX_SUBSCRIPTION_ROUTE } from "@t3tools/shared/fork/compactionMessage";
+import type {
+  OrchestrationV2ProviderTurnTokenUsage,
+  OrchestrationV2TurnItem,
+} from "@t3tools/contracts";
 import { historicalMessage } from "@t3tools/provider-core/server/handoffBudget";
 import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
 
@@ -212,12 +216,17 @@ export function advisorContextMode(input: {
   readonly reuseWarmContext: boolean;
   readonly lastTaskStatus: string | undefined;
   readonly delta: ReadonlyArray<OrchestrationV2TurnItem> | undefined;
-  readonly cacheExpiresAt: string | undefined;
+  readonly usage:
+    | Pick<OrchestrationV2ProviderTurnTokenUsage, "firstCacheRequest" | "promptCacheDeadline">
+    | undefined;
   readonly nowMs: number;
 }): "warm" | "cold" {
   if (!input.reuseWarmContext || input.lastTaskStatus !== "completed") return "cold";
-  if (input.delta === undefined || input.cacheExpiresAt === undefined) return "cold";
-  const expiresAt = Date.parse(input.cacheExpiresAt);
+  if (input.delta === undefined) return "cold";
+  const deadline = input.usage?.promptCacheDeadline;
+  if (deadline === undefined)
+    return input.usage?.firstCacheRequest?.route === CODEX_SUBSCRIPTION_ROUTE ? "warm" : "cold";
+  const expiresAt = Date.parse(deadline.expiresAt);
   return Number.isFinite(expiresAt) && expiresAt > input.nowMs ? "warm" : "cold";
 }
 
