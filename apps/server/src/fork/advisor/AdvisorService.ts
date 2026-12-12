@@ -90,14 +90,13 @@ export const layer = Layer.effect(
         `Unable to read the thread for the advisor: ${cause instanceof Error ? cause.message : String(cause)}`,
       );
 
-    const cacheExpiresAt = (threadId: ThreadId) =>
+    const lastTokenUsage = (threadId: ThreadId) =>
       threads
         .getThreadRecords(threadId, ["providerTurns"], { latestProviderTurnUsageOnly: true })
         .pipe(
           Effect.map(
             ({ providerTurns }) =>
-              providerTurns.filter((turn) => turn.status === "completed").at(-1)?.tokenUsage
-                ?.promptCacheDeadline?.expiresAt,
+              providerTurns.filter((turn) => turn.status === "completed").at(-1)?.tokenUsage,
           ),
           Effect.orElseSucceed(() => undefined),
         );
@@ -201,8 +200,8 @@ export const layer = Layer.effect(
           reuseWarmContext: settings.reuseWarmContext,
           lastTaskStatus: latest?.status,
           delta,
-          cacheExpiresAt:
-            latest?.childThreadId == null ? undefined : yield* cacheExpiresAt(latest.childThreadId),
+          usage:
+            latest?.childThreadId == null ? undefined : yield* lastTokenUsage(latest.childThreadId),
           nowMs: yield* Clock.currentTimeMillis,
         });
 
