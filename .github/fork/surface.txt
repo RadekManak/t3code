@@ -104,3 +104,5 @@ apps/server/src/mcp/OrchestratorMcpService.ts                                   
 apps/server/src/provider/AgentContextBudget.test.ts                                # fork: let agents consult another model as an advisor
 packages/provider-core/src/server/mcpSession.ts                                    # fork: let agents consult another model as an advisor
 packages/shared/src/serverSettings.ts                                              # fork: let agents consult another model as an advisor
+apps/server/src/peer/PeerLinks.ts                                                  # fork: resolve saved Tailscale peers by MagicDNS when linking
+packages/tailscale/src/tailscale.ts                                                # fork: resolve saved Tailscale peers by MagicDNS when linking
