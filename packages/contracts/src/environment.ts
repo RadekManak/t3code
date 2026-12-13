@@ -206,9 +206,14 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
       in them. Absent on servers from before linking, which clients must not
       offer linking for. */
   peerLinks: Schema.optionalKey(Schema.Boolean),
+<<<<<<< upstream v0.1.18-nightly.20261220.6546 (4c66f86f102f) with the carries before 69cf37f2ac7c
   /** Thread shells carry `handoffBlocked`. Older servers hide held runs from the shell and never
       send it, so its absence there does not mean a move would be accepted. */
   threadHandoffBlocked: Schema.optionalKey(Schema.Boolean),
+||||||| parent of 69cf37f2ac7c
+=======
+  forkWake: Schema.optionalKey(Schema.Boolean),
+>>>>>>> 69cf37f2ac7c fork: wake sleeping machines and deliver messages to them
   /** Server has the Thread groups beta and its `threadGroupsEnabled` setting. */
   threadGroups: Schema.optionalKey(Schema.Boolean),
   /** Server's `/mcp` narrows an OAuth client's modes from `T3-Mode-Limit`, so

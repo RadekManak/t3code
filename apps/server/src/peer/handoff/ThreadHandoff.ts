@@ -34,6 +34,7 @@ import * as HttpBody from "effect/http/HttpBody";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 
+import { captureHandoffWake } from "../../fork/wake/peerWake.ts";
 import { runtimeModeRank } from "../../mcp/delegatedTaskModes.ts";
 import type * as McpInvocationContext from "../../mcp/McpInvocationContext.ts";
 import { AttachmentToolkit } from "../../mcp/toolkits/attachment/tools.ts";
@@ -230,6 +231,7 @@ const make = Effect.gen(function* () {
   const crypto = yield* Digest.Digest;
   const forwarding = yield* PeerForwarding.PeerForwarding;
   const links = yield* PeerLinks.PeerLinks;
+  const wake = yield* captureHandoffWake(links);
   const git = yield* HandoffGit.HandoffGit;
   const taskFolders = yield* TaskFolders.TaskFolders;
   const httpClient = yield* HttpClient.HttpClient;
@@ -674,6 +676,7 @@ const make = Effect.gen(function* () {
     let uncertain = handoff.confirmingImport === true;
     if (uncertain) recovering.set(threadId, recovery);
     const scope = scopeFor(thread);
+<<<<<<< upstream v0.1.18-nightly.20261220.6546 (4c66f86f102f) with the carries before 69cf37f2ac7c
     let replaceBundle = false;
     const attempt = Effect.gen(function* () {
       const projectId =
@@ -681,6 +684,24 @@ const make = Effect.gen(function* () {
           ? undefined
           : (handoff.projectId ??
             (yield* remoteProject(scope, handoff.environmentId, thread, undefined)));
+||||||| parent of 69cf37f2ac7c
+    const result = yield* Effect.gen(function* () {
+      const projectId = yield* remoteProject(
+        scope,
+        handoff.environmentId,
+        thread.projectId,
+        handoff.projectId,
+      );
+=======
+    const result = yield* Effect.gen(function* () {
+      yield* wake.beforeMove(thread, handoff.environmentId);
+      const projectId = yield* remoteProject(
+        scope,
+        handoff.environmentId,
+        thread.projectId,
+        handoff.projectId,
+      );
+>>>>>>> 69cf37f2ac7c fork: wake sleeping machines and deliver messages to them
       const project = yield* projects.getById(thread.projectId).pipe(
         Effect.map(Option.getOrUndefined),
         Effect.orElseSucceed(() => undefined),
@@ -1116,6 +1137,14 @@ const make = Effect.gen(function* () {
         (link) =>
           Effect.gen(function* () {
             const destination = { environmentId: link.environmentId, label: link.label };
+            if (
+              !notGit &&
+              link.status === "unreachable" &&
+              link.access !== "read-only" &&
+              (yield* wake.canWake(records.thread, link.environmentId))
+            ) {
+              return { ...destination, projectId: null, reason: null };
+            }
             if (link.status !== "reachable" || link.access === "read-only") {
               return {
                 ...destination,
@@ -1338,6 +1367,8 @@ const make = Effect.gen(function* () {
       const projectHint =
         input.projectId ??
         (request?.environmentId === input.environmentId ? request.projectId : undefined);
+      if (projectHint === undefined && link.status === "unreachable" && link.access !== "read-only")
+        yield* wake.beforeMove(thread, input.environmentId);
       // Resolved once and kept, so a restart mid-move lands in the same project.
       const projectId = yield* remoteProject(
         scopeFor(thread),

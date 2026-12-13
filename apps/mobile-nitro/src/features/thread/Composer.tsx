@@ -1,3 +1,4 @@
+import { wakeEnvironment, waitForWake } from "../../fork/wake/wakeState.ts";
 import { useAtomValue } from "@effect/atom-react";
 import {
   formatComposerModelMention,
@@ -1267,12 +1268,32 @@ export const Composer = memo(function Composer(props: {
       });
       return;
     }
+<<<<<<< upstream v0.1.18-nightly.20261220.6546 (4c66f86f102f) with the carries before 69cf37f2ac7c
     if (queuedEdit !== null) {
       if (!isCurrentQueuedRunEdit(props.threadRef, queuedEdit)) return;
       const failure = await saveQueuedRunEdit(props.threadRef, text, sending, records);
       if (failure !== null) setError(failure);
       return;
     }
+||||||| parent of 69cf37f2ac7c
+=======
+    if (!connected && props.onSend === undefined) {
+      const wake = appAtomRegistry.get(wakeEnvironment.choiceAtom(environmentId));
+      const needsTarget =
+        sending.length > 0 || queuedEdit !== null || sideChat !== null || approvals.length > 0;
+      if (wake.waker !== null && (needsTarget || wake.relay === null)) {
+        const draftBeforeWake = readComposerDraft(composerKey);
+        setUploading(true);
+        const ready = await waitForWake(wake.waker.environmentId, environmentId);
+        setUploading(false);
+        if (!ready) {
+          setError(m(msg("The environment is still offline. Try waking it again.")));
+          return;
+        }
+        if (readComposerDraft(composerKey) !== draftBeforeWake) return;
+      }
+    }
+>>>>>>> 69cf37f2ac7c fork: wake sleeping machines and deliver messages to them
     let references: ReadonlyArray<ChatAttachment> = [];
     if (sending.length > 0 && props.onSend === undefined) {
       setUploading(true);
@@ -1285,14 +1306,28 @@ export const Composer = memo(function Composer(props: {
       references = uploaded.references;
     }
     const release = takeDraftAttachments(draftKey, environmentId, sending);
+<<<<<<< upstream v0.1.18-nightly.20261220.6546 (4c66f86f102f) with the carries before 69cf37f2ac7c
     const settle = (failure: string | null, restoreReviewComments?: () => void) => {
+||||||| parent of 69cf37f2ac7c
+    const settle = (failure: string | null) => {
+=======
+    const settle = (failure: string | null, restoreText = true) => {
+>>>>>>> 69cf37f2ac7c fork: wake sleeping machines and deliver messages to them
       release();
       if (failure === null) {
         discardAttachmentFiles(sending);
         return;
       }
       setError(failure);
+<<<<<<< upstream v0.1.18-nightly.20261220.6546 (4c66f86f102f) with the carries before 69cf37f2ac7c
       restoreDraft(text, records, sending, restoreReviewComments);
+||||||| parent of 69cf37f2ac7c
+      restoreDraft(text, records);
+      restoreDraftAttachments(draftKey, environmentId, sending);
+=======
+      if (restoreText) restoreDraft(text, records);
+      restoreDraftAttachments(draftKey, environmentId, sending);
+>>>>>>> 69cf37f2ac7c fork: wake sleeping machines and deliver messages to them
     };
     const context: OrchestrationMessageContext | undefined =
       records.length > 0 ? { version: 1, records } : undefined;
@@ -1317,8 +1352,18 @@ export const Composer = memo(function Composer(props: {
       settle(failure);
       return;
     }
-    // A composer reopened during the upload, or text shared to this thread, may have saved a newer draft.
-    if (readComposerDraft(draftKey).text === typed) clearDraft();
+    const relayRoute = appAtomRegistry.get(wakeEnvironment.threadChoiceAtom(props.threadRef));
+    const relayDraft =
+      (relayRoute.pending || relayRoute.relay !== null) &&
+      references.length === 0 &&
+      sideChat === null &&
+      approvals.length === 0
+        ? readComposerDraft(composerKey)
+        : null;
+    if (relayDraft === null) {
+      // A composer reopened during the upload, or text shared to this thread, may have saved a newer draft.
+      if (readComposerDraft(draftKey).text === typed) clearDraft();
+    } else setHandingOff(true);
     editor.current?.blur();
     if (sideChat) {
       const reviewComments = takeReviewComments(
@@ -1402,6 +1447,10 @@ export const Composer = memo(function Composer(props: {
         : result._tag === "Failure"
           ? failureText(result.cause)
           : null;
+    if (relayDraft !== null) {
+      setHandingOff(false);
+      if (failure === null && readComposerDraft(composerKey) === relayDraft) clearDraft();
+    }
     if (failure !== null) {
       setSentOverSuggestion(composerKey, null);
     } else {
@@ -1413,7 +1462,13 @@ export const Composer = memo(function Composer(props: {
         reviewComments.text.split("\n")[0]?.slice(0, 60) ?? "",
       );
     }
+<<<<<<< upstream v0.1.18-nightly.20261220.6546 (4c66f86f102f) with the carries before 69cf37f2ac7c
     settle(failure, failure !== null ? reviewComments.restore : undefined);
+||||||| parent of 69cf37f2ac7c
+    settle(failure);
+=======
+    settle(failure, relayDraft === null);
+>>>>>>> 69cf37f2ac7c fork: wake sleeping machines and deliver messages to them
   };
   const send = async (followUp?: ActiveTurnComposerAction) => {
     if (!canSend || sendInFlightRef.current || !attachmentsCurrent()) return;

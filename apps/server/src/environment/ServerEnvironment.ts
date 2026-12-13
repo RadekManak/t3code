@@ -316,7 +316,12 @@ export const make = Effect.gen(function* () {
       ...(desktopAppUpdate ? { desktopAppUpdate: true, desktopAppChannelSwitch: true } : {}),
       serverBrowser: true,
       peerLinks: true,
+<<<<<<< upstream v0.1.18-nightly.20261220.6546 (4c66f86f102f) with the carries before 69cf37f2ac7c
       threadHandoffBlocked: true,
+||||||| parent of 69cf37f2ac7c
+=======
+      forkWake: true,
+>>>>>>> 69cf37f2ac7c fork: wake sleeping machines and deliver messages to them
       threadGroups: true,
       mcpModeLimitHeader: true,
       linkFence: true,
