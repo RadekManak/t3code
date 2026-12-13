@@ -107,6 +107,8 @@ import type { ServerProvider } from "@t3tools/contracts/server";
 import { resolveIdleCompaction } from "@t3tools/contracts/settings";
 import { feedbackBannerItem } from "./chat/ComposerFeedback";
 import { freshSessionBannerItem } from "./chat/ComposerFreshSession";
+import { WakePendingRows } from "~/fork/wake/WakeChat";
+import { useKeepAwakeWhileUsed, useWakeChoice } from "~/fork/wake/wakeState";
 import { heldComposerSendBannerItem } from "./chat/ComposerHeldSendBanner";
 import { armFreshSession, disarmFreshSession, useFreshSessionArmed } from "./chat/freshSessionArms";
 import {
@@ -191,7 +193,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { BackgroundThreadContext } from "./chat/backgroundThread";
+import { BackgroundThreadContext, HiddenThreadContext } from "./chat/backgroundThread";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
   assistantCitationFromLocation,
@@ -474,6 +476,7 @@ import { assetEnvironment } from "../state/assets";
 import {
   readEnvironmentScope,
   readPreparedConnection,
+  useEnvironmentScopeDenied,
   usePreparedConnection,
 } from "../state/session";
 import { useAtomCommand } from "../state/use-atom-command";
@@ -1489,8 +1492,18 @@ export default function ChatView(props: ChatViewProps) {
   const activeEnvironmentUnavailable =
     activeEnvironment !== null && activeEnvironment.connection.phase !== "connected";
   const activeEnvironmentUnavailableLabel = activeEnvironment?.label ?? null;
+  const wakeChoice = useWakeChoice(environmentId);
+  useKeepAwakeWhileUsed(environmentId, !use(HiddenThreadContext), view);
+  // A sleeping machine has no session to read scopes from; only a known denial blocks sending.
+  const operateDenied = useEnvironmentScopeDenied(environmentId, AuthOrchestrationOperateScope);
+  const canSendToThread = canOperateThread || (wakeChoice.waker !== null && !operateDenied);
   const activeEnvironmentUnavailableState = (() => {
-    if (!activeEnvironmentUnavailable || !activeEnvironmentUnavailableLabel || !activeEnvironment) {
+    if (
+      !activeEnvironmentUnavailable ||
+      !activeEnvironmentUnavailableLabel ||
+      !activeEnvironment ||
+      wakeChoice.waker !== null
+    ) {
       return null;
     }
 
@@ -4365,7 +4378,17 @@ export default function ChatView(props: ChatViewProps) {
                     : {})}
                   {...(onOpenWorktreeSetupTerminal ? { onOpenWorktreeSetupTerminal } : {})}
                   isPreparingWorktree={isPreparingWorktree}
-                  footer={timelineFooter}
+                  footer={
+                    <>
+                      {timelineFooter}
+                      <WakePendingRows
+                        thread={scopeThreadRef(environmentId, threadId)}
+                        targetLabel={activeEnvironment?.label ?? environmentId}
+                        draftTarget={composerDraftTarget}
+                        acknowledged={serverAcknowledgedUserMessageIds}
+                      />
+                    </>
+                  }
                   footerStatus={
                     shownThreadSyncPhase === null ? null : (
                       <ThreadSyncStatus phase={shownThreadSyncPhase} />
@@ -4525,7 +4548,7 @@ export default function ChatView(props: ChatViewProps) {
                             ) : null}
                             {!composerMounted ? null : (
                               <ChatComposer
-                                canOperateThread={canOperateThread}
+                                canOperateThread={canSendToThread}
                                 reportedModelSelection={reportedModelSelection}
                                 multipleModelSelections={multipleModelSelections}
                                 supportsMultipleModels={
@@ -4567,7 +4590,7 @@ export default function ChatView(props: ChatViewProps) {
                                 canResume={canResume && missingWorkspace === null}
                                 isRevertingCheckpoint={isRevertingCheckpoint}
                                 sendDisabledReason={
-                                  !canOperateThread
+                                  !canSendToThread
                                     ? gt`This connection cannot change threads.`
                                     : ((missingWorkspace && !queuedRunEdit.isEditing
                                         ? gt`Workspace folder missing`
