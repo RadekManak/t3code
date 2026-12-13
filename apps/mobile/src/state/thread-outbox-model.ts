@@ -15,6 +15,8 @@ import {
   ProviderInteractionMode,
   RuntimeMode,
   ThreadId,
+  WakeRelayDelivery,
+  WakeStoredRelayCommand,
   type ModelSelection as ModelSelectionType,
   type ProjectId as ProjectIdType,
   type ProviderInteractionMode as ProviderInteractionModeType,
@@ -65,6 +67,13 @@ export const QueuedThreadMessageSchema = Schema.Struct({
   messageId: MessageId,
   commandId: CommandId,
   text: Schema.String,
+  wakeRelay: Schema.optional(
+    Schema.Struct({
+      environmentId: EnvironmentId,
+      ...WakeRelayDelivery.fields,
+      command: WakeStoredRelayCommand,
+    }),
+  ),
   restoreToDraft: Schema.optional(Schema.Boolean),
   context: Schema.optional(OrchestrationMessageContext),
   attachments: Schema.Array(DraftComposerAttachmentSchema),
@@ -102,6 +111,9 @@ export interface QueuedThreadMessage {
   readonly messageId: MessageId;
   readonly commandId: CommandId;
   readonly text: string;
+  readonly wakeRelay?: WakeRelayDelivery & {
+    readonly environmentId: EnvironmentId;
+  };
   readonly restoreToDraft?: boolean;
   readonly context?: OrchestrationMessageContext;
   readonly attachments: ReadonlyArray<DraftComposerAttachment>;

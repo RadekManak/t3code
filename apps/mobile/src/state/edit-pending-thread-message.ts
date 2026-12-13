@@ -1,4 +1,5 @@
 import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts";
+import { releaseWakeRelayForEdit } from "../fork/wake/wakeOutbox";
 import { getMessages, msg } from "gt-react-native";
 
 import { scopedThreadKey } from "../lib/scopedEntities";
@@ -66,6 +67,10 @@ export async function editPendingThreadMessage(message: QueuedThreadMessage): Pr
     });
     rollback = { snapshot, merged: getComposerDraftSnapshot(draftKey) };
     await flushComposerDrafts();
+    if (message.wakeRelay !== undefined) {
+      if (!(await releaseWakeRelayForEdit(message))) return false;
+      rollback = null;
+    }
     if (!(await removeThreadOutboxMessage(message, revision))) return false;
     rollback = null;
     return true;
