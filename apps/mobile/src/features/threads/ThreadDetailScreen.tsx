@@ -1,4 +1,9 @@
+<<<<<<< upstream v0.1.18-nightly.20261225.6800 (33e961a7f2d9) with the carries before dc6e4633b650
 import { leadingBoundary } from "@t3tools/client-runtime/composer-editor/inline-context-references";
+||||||| parent of dc6e4633b650
+=======
+import { WakePendingRows, WakeThreadAction } from "../../fork/wake/WakeThread";
+>>>>>>> dc6e4633b650 fork: wake sleeping machines and deliver messages to them
 import { ChildThreadApprovals } from "./ChildThreadApprovals";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
@@ -1845,9 +1850,27 @@ function ThreadDetailBody(
       : undefined,
     pendingHandoff: props.pendingHandoff,
     statusLines,
-    footer: props.missingWorkspace ? (
-      <MissingWorkspaceCard thread={props.selectedThread} workspace={props.missingWorkspace} />
-    ) : null,
+    footer: (
+      <>
+        {props.selectedThreadDetailRef === null ? null : (
+          <WakePendingRows
+            thread={props.selectedThreadDetailRef}
+            label={props.environmentLabel ?? props.environmentId}
+            draftKey={props.composerDraftKey ?? selectedThreadKey}
+            acknowledged={
+              new Set(
+                selectedThreadFeed?.flatMap((entry) =>
+                  entry.type === "message" ? [entry.message.id] : [],
+                ) ?? [],
+              )
+            }
+          />
+        )}
+        {props.missingWorkspace ? (
+          <MissingWorkspaceCard thread={props.selectedThread} workspace={props.missingWorkspace} />
+        ) : null}
+      </>
+    ),
     worktreeSetup: props.worktreeSetup,
     preparingWorktree:
       props.creationState?.kind === "preparing" &&
@@ -2308,6 +2331,13 @@ function ThreadDetailBody(
                     </View>
                   ) : (
                     <>
+                      <WakeThreadAction
+                        key={props.environmentId}
+                        thread={{
+                          environmentId: props.environmentId,
+                          threadId: props.selectedThread.id,
+                        }}
+                      />
                       <ThreadComposer
                         isDraft={Boolean(props.draftMode)}
                         canOperateThread={props.canOperateThread}

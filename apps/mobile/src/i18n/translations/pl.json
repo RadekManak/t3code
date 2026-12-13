@@ -8885,5 +8885,20 @@
   "73ba7f879c71f3f1": "Używa czasu życia pamięci podręcznej zgłaszanego przez dostawcę lub wyuczonego przez T3 Code z Twoich wątków. Wątki bez żadnego z nich pozostają bez zmian.",
   "3e44ce0eecbffab4": "Kompaktuj po osiągnięciu od 100 000 do 1 000 000 tokenów. Pozostaw puste, aby użyć wartości ze środowiska serwera lub domyślnej wartości Antigravity.",
   "3577edc7f922cdce": "Koszt",
-  "0daa9d17b82c8db1": "Modele"
+  "0daa9d17b82c8db1": "Modele",
+  "406524b012e5efdb": "Środowisko jest nadal offline. Spróbuj wybudzić je ponownie.",
+  "4fc5025f51a397c8": ["Sygnał wybudzenia wysłano przez ", ["waker"], "."],
+  "488d1f5d485c8150": "Nie udało się wysłać sygnału wybudzenia.",
+  "cc17e398f5d89f8e": "To środowisko jest offline.",
+  "0a839ec20c1432b9": "Wybudzanie…",
+  "f4fcd5a64406c211": "Wybudź",
+  "93d09b982a05c1cd": "Dostarczono",
+  "3200f408c440fc9c": "Środowisko wybudzające nie mogło dostarczyć tej wiadomości.",
+  "4405cbf936b65de4": "Wciąż uśpione",
+  "f15406b56ac4afcf": ["Wybudzanie ", ["environment"], "… przez ", ["waker"]],
+  "5abff5a0c9ec0fc8": "Wybudź ponownie",
+  "2b8ab35a78c98dd0": "Przywróć jako szkic",
+  "a98a0a23e1aab4ff": "Ta wiadomość wygasła.",
+  "02da35530eecabd3": "Trwa jeszcze wysyłanie Twojej poprzedniej wiadomości.",
+  "1ce5ffa024fe9e79": "Ta wiadomość czeka, aż inne środowisko wybudzi swój komputer. Edytuj ją, gdy to środowisko będzie osiągalne."
 }

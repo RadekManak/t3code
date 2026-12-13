@@ -8276,5 +8276,20 @@
   "73ba7f879c71f3f1": "Utilise la durée de cache indiquée par le fournisseur, ou une durée que T3 Code apprend de vos fils. Les fils sans l'une ni l'autre restent inchangés.",
   "3e44ce0eecbffab4": "Compacter entre 100 000 et 1 000 000 de jetons. Laissez vide pour utiliser le réglage de l’environnement du serveur ou la valeur par défaut d’Antigravity.",
   "3577edc7f922cdce": "Coût",
-  "0daa9d17b82c8db1": "Modèles"
+  "0daa9d17b82c8db1": "Modèles",
+  "406524b012e5efdb": "L’environnement est toujours hors ligne. Essayez de le réveiller à nouveau.",
+  "4fc5025f51a397c8": ["Signal de réveil envoyé via ", ["waker"], "."],
+  "488d1f5d485c8150": "Le signal de réveil n’a pas pu être envoyé.",
+  "cc17e398f5d89f8e": "Cet environnement est hors ligne.",
+  "0a839ec20c1432b9": "Réveil en cours…",
+  "f4fcd5a64406c211": "Réveiller",
+  "93d09b982a05c1cd": "Remis",
+  "3200f408c440fc9c": "L’environnement de réveil n’a pas pu remettre ce message.",
+  "4405cbf936b65de4": "Toujours en veille",
+  "f15406b56ac4afcf": ["Réveil de ", ["environment"], "… via ", ["waker"]],
+  "5abff5a0c9ec0fc8": "Réessayer le réveil",
+  "2b8ab35a78c98dd0": "Restaurer comme brouillon",
+  "a98a0a23e1aab4ff": "Ce message a expiré.",
+  "02da35530eecabd3": "Envoi de votre message précédent en cours.",
+  "1ce5ffa024fe9e79": "Ce message attend qu’un autre environnement réveille sa machine. Modifiez-le lorsque cet environnement sera joignable."
 }
