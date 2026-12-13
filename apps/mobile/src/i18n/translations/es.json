@@ -8279,5 +8279,20 @@
   "73ba7f879c71f3f1": "Usa la duración de caché que informa el proveedor, o una que T3 Code aprende de tus hilos. Los hilos sin ninguna de las dos no se tocan.",
   "3e44ce0eecbffab4": "Compacta al alcanzar entre 100.000 y 1.000.000 de tokens. Déjalo vacío para usar el valor del entorno del servidor o el predeterminado de Antigravity.",
   "3577edc7f922cdce": "Coste",
-  "0daa9d17b82c8db1": "Modelos"
+  "0daa9d17b82c8db1": "Modelos",
+  "406524b012e5efdb": "El entorno sigue sin conexión. Intenta activarlo de nuevo.",
+  "4fc5025f51a397c8": ["Señal de activación enviada a través de ", ["waker"], "."],
+  "488d1f5d485c8150": "No se pudo enviar la señal de activación.",
+  "cc17e398f5d89f8e": "Este entorno está sin conexión.",
+  "0a839ec20c1432b9": "Activando…",
+  "f4fcd5a64406c211": "Activar",
+  "93d09b982a05c1cd": "Entregado",
+  "3200f408c440fc9c": "El entorno que despierta equipos no pudo entregar este mensaje.",
+  "4405cbf936b65de4": "Todavía sin activar",
+  "f15406b56ac4afcf": ["Activando ", ["environment"], "… a través de ", ["waker"]],
+  "5abff5a0c9ec0fc8": "Volver a activar",
+  "2b8ab35a78c98dd0": "Restaurar como borrador",
+  "a98a0a23e1aab4ff": "Este mensaje ha caducado.",
+  "02da35530eecabd3": "Aún se está enviando tu mensaje anterior.",
+  "1ce5ffa024fe9e79": "Este mensaje está esperando a que otro entorno despierte su equipo. Edítalo cuando ese entorno esté disponible."
 }
