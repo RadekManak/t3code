@@ -8405,5 +8405,20 @@
   "a3ba97233cdeb61c": ["Alle anderen Clients auf ", ["count"], " Umgebungen abmelden?"],
   "5effc6199cade99e": ["Verknüpfungen von anderen Rechnern funktionieren dann nicht mehr: ", ["machines"], "."],
   "3577edc7f922cdce": "Kosten",
-  "0daa9d17b82c8db1": "Modelle"
+  "0daa9d17b82c8db1": "Modelle",
+  "406524b012e5efdb": "Die Umgebung ist noch offline. Versuche erneut, sie aufzuwecken.",
+  "4fc5025f51a397c8": ["Wecksignal über ", ["waker"], " gesendet."],
+  "488d1f5d485c8150": "Das Wecksignal konnte nicht gesendet werden.",
+  "cc17e398f5d89f8e": "Diese Umgebung ist offline.",
+  "0a839ec20c1432b9": "Wird aufgeweckt…",
+  "f4fcd5a64406c211": "Aufwecken",
+  "93d09b982a05c1cd": "Zugestellt",
+  "3200f408c440fc9c": "Die Weckumgebung konnte diese Nachricht nicht zustellen.",
+  "4405cbf936b65de4": "Noch nicht wach",
+  "f15406b56ac4afcf": [["environment"], " wird über ", ["waker"], " aufgeweckt…"],
+  "5abff5a0c9ec0fc8": "Erneut aufwecken",
+  "2b8ab35a78c98dd0": "Als Entwurf wiederherstellen",
+  "a98a0a23e1aab4ff": "Diese Nachricht ist abgelaufen.",
+  "02da35530eecabd3": "Deine vorherige Nachricht wird noch gesendet.",
+  "1ce5ffa024fe9e79": "Diese Nachricht wartet darauf, dass eine andere Umgebung ihren Rechner aufweckt. Bearbeite sie, sobald diese Umgebung erreichbar ist."
 }
