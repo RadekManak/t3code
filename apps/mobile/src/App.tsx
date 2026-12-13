@@ -143,6 +143,7 @@ import { installAppUpdateChecks } from "./features/updates/app-updates";
 import { installStoreUpdateChecks } from "./features/app-store/storeUpdate";
 import { markLaunchSettled } from "./lib/launchSettled";
 import { perfProbe } from "./features/development/perf-probe-hooks";
+import { noteWakeTouch } from "./fork/wake/wakeState";
 
 import "../global.css";
 
@@ -440,12 +441,21 @@ function AppContent() {
       <ConnectDeviceApprovalCoordinator />
       <GestureHandlerRootView
         className="flex-1"
+<<<<<<< upstream v0.1.19-nightly.20261227.6885 (8f88ab7b7c49) with the carries before 8d7e6fbd6bfd
         style={
           Platform.OS === "android"
             ? { flex: 1, backgroundColor: navigationTheme.colors.background }
             : undefined
         }
         onTouchStartCapture={perfProbe?.touchStart}
+||||||| parent of 8d7e6fbd6bfd
+        onTouchStartCapture={perfProbe?.touchStart}
+=======
+        onTouchStartCapture={() => {
+          noteWakeTouch();
+          perfProbe?.touchStart();
+        }}
+>>>>>>> 8d7e6fbd6bfd fork: wake sleeping machines and deliver messages to them
         onTouchEndCapture={perfProbe?.touchEnd}
         onTouchCancelCapture={perfProbe?.touchEnd}
       >
