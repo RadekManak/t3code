@@ -322,6 +322,7 @@ export const make = Effect.gen(function* () {
       serverBrowser: true,
       peerLinks: true,
       threadHandoffBlocked: true,
+      forkWake: true,
       threadGroups: true,
       mcpModeLimitHeader: true,
       linkFence: true,
