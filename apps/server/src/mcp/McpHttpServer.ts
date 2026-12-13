@@ -133,6 +133,8 @@ import { MCP_HTTP_PATH } from "../httpCors.ts";
 import { requestUrl } from "../requestUrl.ts";
 import { routineSpan } from "@t3tools/shared/observability";
 import { advisorCallers } from "../fork/advisor/advisorAccess.ts";
+import * as EnvironmentWake from "../fork/wake/EnvironmentWake.ts";
+import { WakeHandlers, WakeToolkit } from "../fork/wake/WakeToolkit.ts";
 import * as AdvisorService from "../fork/advisor/AdvisorService.ts";
 import { AdvisorHandlers, AdvisorToolkit } from "../fork/advisor/AdvisorToolkit.ts";
 
@@ -1761,6 +1763,19 @@ export const layerTools = Layer.mergeAll(
   layerDeviceToolkit,
   layerHtmlToolkit,
   layerMessageToolkit,
+  Layer.unwrap(
+    Effect.serviceOption(EnvironmentWake.EnvironmentWake).pipe(
+      Effect.map(
+        Option.match({
+          onNone: () => Layer.empty,
+          onSome: (wake) =>
+            toolkitRegistration(WakeToolkit, WakeHandlers).pipe(
+              Layer.provide(Layer.succeed(EnvironmentWake.EnvironmentWake, wake)),
+            ),
+        }),
+      ),
+    ),
+  ),
   // fork: consult_advisor
   toolkitRegistration(AdvisorToolkit, AdvisorHandlers).pipe(
     Layer.provide(AdvisorService.layer),
