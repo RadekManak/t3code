@@ -1555,27 +1555,11 @@ function failureResetAt(
   );
 }
 
-<<<<<<< upstream
 interface ActiveCodexTurnContext extends CodexSteerState {
-||||||| common base
-type CodexSteerUpdate = Extract<
-  ProviderAdapter.ProviderAdapterV2Event,
-  { readonly type: "steer.updated" }
->;
-
-interface ActiveCodexTurnContext {
-=======
-type CodexSteerUpdate = Extract<
-  ProviderAdapter.ProviderAdapterV2Event,
-  { readonly type: "steer.updated" }
->;
-
-interface ActiveCodexTurnContext {
   firstCacheRequest?: NonNullable<
     import("@t3tools/contracts").OrchestrationV2ProviderTurnTokenUsage["firstCacheRequest"]
   >;
   latestCacheUsage?: ReturnType<typeof codexProviderTurnTokenUsage>;
->>>>>>> carry
   promptPending?: boolean;
   hookStopReason?: string;
   appliedServiceTier?: string;
