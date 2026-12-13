@@ -1,3 +1,4 @@
+import { sendWake, wakeEnvironment } from "../fork/wake/wakeState.ts";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
@@ -462,7 +463,31 @@ function drain(sending: ReadonlyArray<QueuedNewChat>) {
   }
 }
 
+<<<<<<< ff6ff93fbb623307d6f25d5781452569a12519de
 let started: Promise<boolean> | undefined;
+||||||| a69286d92f4e60ef68ce98417194c0fd47bd9d2a
+let started: Promise<void> | undefined;
+=======
+const newChatWakeRoutes = Atom.make((get) =>
+  get(threadOutboxAtom).flatMap((chat) => {
+    if (chat.failure !== undefined) return [];
+    const waker = get(wakeEnvironment.choiceAtom(chat.environmentId)).waker;
+    return waker === null ? [] : [{ waker: waker.environmentId, target: chat.environmentId }];
+  }),
+);
+
+let wakingNewChatHosts = new Map<EnvironmentId, EnvironmentId>();
+function wakeNewChatHosts(routes: Atom.Type<typeof newChatWakeRoutes>) {
+  const next = new Map<EnvironmentId, EnvironmentId>();
+  for (const { waker, target } of routes) {
+    if (!next.has(target) && wakingNewChatHosts.get(target) !== waker) void sendWake(waker, target);
+    next.set(target, waker);
+  }
+  wakingNewChatHosts = next;
+}
+
+let started: Promise<void> | undefined;
+>>>>>>> 0bbd05a83ff260f8b8f14fd528ca147e9c121700
 
 /**
  * Reads the saved outbox and sends whatever can go. Call once at app start. A failed read
@@ -471,6 +496,7 @@ let started: Promise<boolean> | undefined;
 export function startThreadOutbox(): Promise<boolean> {
   started ??= t3Platform()
     .readCacheFile(OUTBOX_FILE)
+<<<<<<< ff6ff93fbb623307d6f25d5781452569a12519de
     .then(
       (raw) => {
         const saved = raw === undefined ? Option.none() : decodeFile(raw);
@@ -490,6 +516,36 @@ export function startThreadOutbox(): Promise<boolean> {
         return false;
       },
     );
+||||||| a69286d92f4e60ef68ce98417194c0fd47bd9d2a
+    .catch(() => undefined)
+    .then((raw) => {
+      const saved = raw === undefined ? Option.none() : decodeFile(raw);
+      // One unreadable chat drops only itself.
+      const chats = Option.isSome(saved) ? saved.value.chats.filter(isQueuedNewChat) : [];
+      if (chats.length > 0) {
+        const outbox = readOutbox();
+        const ids = new Set(outbox.map((chat) => chat.messageId));
+        const restored = chats.filter((chat) => !ids.has(chat.messageId));
+        if (restored.length > 0) publishOutbox([...outbox, ...restored]);
+      }
+      appAtomRegistry.subscribe(launchingChatsAtom, drain, { immediate: true });
+    });
+=======
+    .catch(() => undefined)
+    .then((raw) => {
+      const saved = raw === undefined ? Option.none() : decodeFile(raw);
+      // One unreadable chat drops only itself.
+      const chats = Option.isSome(saved) ? saved.value.chats.filter(isQueuedNewChat) : [];
+      if (chats.length > 0) {
+        const outbox = readOutbox();
+        const ids = new Set(outbox.map((chat) => chat.messageId));
+        const restored = chats.filter((chat) => !ids.has(chat.messageId));
+        if (restored.length > 0) publishOutbox([...outbox, ...restored]);
+      }
+      appAtomRegistry.subscribe(launchingChatsAtom, drain, { immediate: true });
+      appAtomRegistry.subscribe(newChatWakeRoutes, wakeNewChatHosts, { immediate: true });
+    });
+>>>>>>> 0bbd05a83ff260f8b8f14fd528ca147e9c121700
   return started;
 }
 
