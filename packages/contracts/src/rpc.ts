@@ -1,3 +1,5 @@
+import { ForkWakeRpcGroup } from "./fork/wake.ts";
+export * from "./fork/wake.ts";
 import { ForkThreadCostRpcGroup } from "./fork/threadCost.ts";
 export * from "./fork/threadCost.ts";
 import {
@@ -3092,4 +3094,5 @@ export const WsRpcGroup = RpcGroup.make(
   WsOrchestrationV2SubscribePromptSuggestionRpc,
 )
   .merge(ForkThreadCostRpcGroup)
+  .merge(ForkWakeRpcGroup)
   .middleware(RpcScopeAuthorization);
