@@ -423,13 +423,9 @@ export function applyServerSettingsPatch(
     usagePriceOverrides: usagePriceOverridesPatch,
     usageModelAliases: usageModelAliasesPatch,
     mcpServers: mcpServersPatch,
-<<<<<<< upstream
     removeProjectMcpServer,
     setAgentMcpServerOff,
-||||||| common base
-=======
     advisor: advisorPatch,
->>>>>>> carry
     // Entry replacement: deepMerge would keep keys the client meant to clear.
     projectSettingsOverrides: projectSettingsOverridesPatch,
     projectAgentBrowserAccessOverrides: _legacyBrowserAccess,

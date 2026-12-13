@@ -1,13 +1,7 @@
 import { PromptCacheStatus } from "./fork/promptCache.ts";
-<<<<<<< upstream
-import { ReadAloudPreference } from "./readAloud.ts";
-||||||| common base
-import { ReadAloudPreference, ReadAloudSettings } from "./readAloud.ts";
-=======
 import { AdvisorSettings, AdvisorSettingsPatch } from "./fork/advisor.ts";
 export * from "./fork/advisor.ts";
-import { ReadAloudPreference, ReadAloudSettings } from "./readAloud.ts";
->>>>>>> carry
+import { ReadAloudPreference } from "./readAloud.ts";
 import { EasDeviceHostConfigs, SimlockDeviceHostConfigs, SshDeviceHostConfigs } from "./device.ts";
 import {
   AuthOrchestrationOperateScope,
