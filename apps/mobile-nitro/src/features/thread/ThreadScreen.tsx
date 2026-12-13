@@ -1,4 +1,6 @@
 import { resolveThreadRequest } from "@t3tools/client-runtime/state/thread-status";
+import { WakePendingRows, WakeThreadAction } from "../../fork/wake/WakeThread.tsx";
+import { readComposerDraft, restoreComposerDraft } from "../../state/composerDrafts.ts";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import {
   resolveThreadWorkingStartedAt,
@@ -139,7 +141,13 @@ import { settingsTargetsAtom } from "../settings/EnvironmentPicker.tsx";
 import { ThreadTerminalScreen } from "../terminal/ThreadTerminalScreen.tsx";
 import { useThreadTerminalMenu } from "../terminal/useThreadTerminalMenu.ts";
 import { ChildThreadApprovals } from "./ChildThreadApprovals.tsx";
+<<<<<<< fc53c0bec86c84ad381c79c3c62095063e41e610
 import { Composer, insertComposerCitation, useComposerQuoteLocked } from "./Composer.tsx";
+||||||| 10ac1f0bd61aa9135a22fe1a413d1048e8af313e
+import { Composer, insertComposerCitation } from "./Composer.tsx";
+=======
+import { Composer, insertComposerCitation, loadComposerDraft } from "./Composer.tsx";
+>>>>>>> b670368014de898063c0b69f330844f20fe25c2b
 import { useThreadContentInsets, useTimelineEmbedWidth } from "./embedWidth.ts";
 import { GitOverviewScreen } from "./git/GitOverviewScreen.tsx";
 import { useThreadGitMenu } from "./git/useThreadGitMenu.ts";
@@ -1799,6 +1807,20 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
                       environmentId={environmentId}
                     />
                   ) : null}
+                  <WakePendingRows
+                    thread={threadRef}
+                    acknowledged={new Set(userMessages.map(({ id }) => id))}
+                    restore={({ command, rawDraftText }) => {
+                      const key = scopedThreadKey(threadRef);
+                      const previous = readComposerDraft(key);
+                      const restored = rawDraftText ?? command.text;
+                      const text =
+                        previous.text.length === 0 ? restored : `${previous.text}\n\n${restored}`;
+                      restoreComposerDraft(key, text, command.context?.records ?? []);
+                      loadComposerDraft(threadRef, text);
+                    }}
+                  />
+                  <WakeThreadAction key={environmentId} thread={threadRef} />
                   <ChildThreadApprovals threadRef={threadRef} />
                   <ThreadGuestShareBar threadRef={threadRef} canOperateThread={canOperate} />
                   <ThreadSideChatsRow
