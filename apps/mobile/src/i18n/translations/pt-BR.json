@@ -7549,5 +7549,20 @@
   "9e2a4250338e7b0b": "Se ainda não carregar, entre no T3 Connect novamente em Configurações.",
   "69b9a667f6add019": ["Referência em ", ["source"]],
   "3577edc7f922cdce": "Custo",
-  "0daa9d17b82c8db1": "Modelos"
+  "0daa9d17b82c8db1": "Modelos",
+  "406524b012e5efdb": "O ambiente continua offline. Tente ativá-lo novamente.",
+  "4fc5025f51a397c8": ["Sinal de ativação enviado via ", ["waker"], "."],
+  "488d1f5d485c8150": "Não foi possível enviar o sinal de ativação.",
+  "cc17e398f5d89f8e": "Este ambiente está offline.",
+  "0a839ec20c1432b9": "Ativando…",
+  "f4fcd5a64406c211": "Ativar",
+  "93d09b982a05c1cd": "Entregue",
+  "3200f408c440fc9c": "O ambiente de ativação não conseguiu entregar esta mensagem.",
+  "4405cbf936b65de4": "Ainda em suspensão",
+  "f15406b56ac4afcf": ["Ativando ", ["environment"], "… via ", ["waker"]],
+  "5abff5a0c9ec0fc8": "Ativar novamente",
+  "2b8ab35a78c98dd0": "Restaurar como rascunho",
+  "a98a0a23e1aab4ff": "Esta mensagem expirou.",
+  "02da35530eecabd3": "Ainda enviando sua mensagem anterior.",
+  "1ce5ffa024fe9e79": "Esta mensagem está aguardando outro ambiente acordar a máquina dele. Edite-a quando esse ambiente estiver acessível."
 }
