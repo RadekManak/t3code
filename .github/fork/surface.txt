@@ -1,0 +1,161 @@
+# Fork surface: which upstream files fork carries may touch. Read by surface.sh.
+# Patterns are bash globs matched against repo paths; `*` also crosses `/`.
+# Guidance: .agents/skills/fork-changes/SKILL.md
+#
+# Files that are new relative to upstream need no entry: they never conflict.
+
+[protected]
+# The database upstream also opens. A fork write here survives rollback to an
+# upstream build, which may refuse to start on it. Changes need the
+# fork/rollback-breaking-approved PR label.
+apps/server/src/persistence/*
+
+[hooks]
+# Upstream files a carry edits in place. One line each, with the carry that owns it.
+README.md                                      # fork: mark README as an unadvertised personal fork
+apps/desktop/src/app/DesktopStartupRecovery.ts # fork: point CLI releases and recovery links at the fork
+packages/shared/src/cliRelease.ts              # fork: point CLI releases and recovery links at the fork
+apps/server/src/cloud/npmRelease.ts            # fork: read in-app update versions from the fork's releases
+apps/server/src/environment/ServerEnvironment.ts                                   # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/server/src/orchestration-v2/Adapters/AntigravityAdapter.ts                    # fork: compact every provider at its threshold and before its cache expires
+apps/server/src/orchestration-v2/IdleCompaction.test.ts                            # fork: compact every provider at its threshold and before its cache expires
+apps/server/src/orchestration-v2/IdleCompaction.ts                                 # fork: compact every provider at its threshold and before its cache expires
+apps/server/src/orchestration-v2/IdleCompactionService.ts                          # fork: compact every provider at its threshold and before its cache expires
+apps/server/src/orchestration-v2/Orchestrator.ts                                   # fork: compact every provider at its threshold and before its cache expires
+apps/server/src/provider/Drivers/AntigravityDriver.ts                              # fork: compact every provider at its threshold and before its cache expires
+apps/web/src/components/chat/MessagesTimeline.logic.ts                             # fork: compact every provider at its threshold and before its cache expires
+apps/web/src/components/settings/ProviderSettingsForm.tsx                          # fork: compact every provider at its threshold and before its cache expires
+apps/web/src/components/settings/SettingsPanels.tsx                                # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
+apps/web/src/i18n/translations/de.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/i18n/translations/en.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/i18n/translations/es.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/i18n/translations/fr.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/i18n/translations/ja.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/i18n/translations/ko.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/i18n/translations/pl.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/i18n/translations/pt-BR.json                                          # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/i18n/translations/ru.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/i18n/translations/sv.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/i18n/translations/zh.json                                             # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+docs/user/providers-antigravity.md                                                 # fork: compact every provider at its threshold and before its cache expires
+packages/contracts/src/environment.ts                                              # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+packages/contracts/src/orchestrationV2.ts                                          # fork: compact every provider at its threshold and before its cache expires
+packages/contracts/src/settings.ts                                                 # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
+packages/provider-acp/src/server/adapter.ts                                        # fork: compact every provider at its threshold and before its cache expires
+packages/shared/package.json                                                       # fork: compact every provider at its threshold and before its cache expires
+apps/server/src/orchestration-v2/Adapters/AntigravityAdapter.test.ts               # fork: compact every provider at its threshold and before its cache expires
+apps/mobile-nitro/src/features/thread/CompactBeforeSend.tsx                        # fork: compact every provider at its threshold and before its cache expires
+apps/mobile/src/state/use-thread-composer-state.ts                                 # fork: compact every provider at its threshold and before its cache expires
+apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts                         # fork: compact every provider at its threshold and before its cache expires
+apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts                          # fork: compact every provider at its threshold and before its cache expires
+apps/server/src/orchestration-v2/ProjectionStore.ts                                # fork: compact every provider at its threshold and before its cache expires
+apps/server/src/orchestration-v2/ProviderEventIngestor.ts                          # fork: compact every provider at its threshold and before its cache expires
+apps/server/src/provider/acp/AntigravityTurnOutcome.ts                             # fork: compact every provider at its threshold and before its cache expires
+apps/server/src/provider/Drivers/antigravityUsageReader.ts                         # fork: compact every provider at its threshold and before its cache expires
+apps/web/src/components/chat/ChatComposer.tsx                                      # fork: compact every provider at its threshold and before its cache expires; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/components/chat/ThreadDetailsPanel.tsx                                # fork: compact every provider at its threshold and before its cache expires
+apps/web/src/components/chat/ThreadDetailsUsage.tsx                                # fork: compact every provider at its threshold and before its cache expires
+apps/web/src/components/ChatView.tsx                                               # fork: compact every provider at its threshold and before its cache expires; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/components/settings/settingsSearch.ts                                 # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them
+docs/user/composer.md                                                              # fork: compact every provider at its threshold and before its cache expires
+docs/user/providers-claude.md                                                      # fork: compact every provider at its threshold and before its cache expires
+packages/client-runtime/src/state/contextWindow.ts                                 # fork: compact every provider at its threshold and before its cache expires
+packages/client-runtime/src/providerSettingsForm.ts                                # fork: compact every provider at its threshold and before its cache expires
+packages/client-runtime/src/providerSettingsForm.test.ts                           # fork: compact every provider at its threshold and before its cache expires
+packages/provider-opencode/src/server/v2/adapter.ts                                # fork: compact every provider at its threshold and before its cache expires
+apps/mobile/src/i18n/translations/de.json                                          # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile/src/i18n/translations/en.json                                          # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile/src/i18n/translations/es.json                                          # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile/src/i18n/translations/fr.json                                          # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile/src/i18n/translations/ja.json                                          # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile/src/i18n/translations/ko.json                                          # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile/src/i18n/translations/pl.json                                          # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile/src/i18n/translations/pt-BR.json                                       # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile/src/i18n/translations/ru.json                                          # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile/src/i18n/translations/sv.json                                          # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile/src/i18n/translations/zh.json                                          # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/server/src/auth/RpcAuthorization.ts                                           # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them
+apps/server/src/observability/RpcInstrumentation.ts                                # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them
+apps/server/src/usage/UsageService.ts                                              # fork: show model and API cost on turns, threads, and the sidebar
+apps/server/src/ws.ts                                                              # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them
+apps/web/src/components/chat/MessagesTimeline.tsx                                  # fork: show model and API cost on turns, threads, and the sidebar
+apps/web/src/components/chat/ThreadRelationshipsControl.tsx                        # fork: show model and API cost on turns, threads, and the sidebar
+apps/web/src/components/chat/ThreadSubagentsPanel.tsx                              # fork: show model and API cost on turns, threads, and the sidebar
+apps/web/src/components/chat/TimelineAssistantRows.tsx                             # fork: show model and API cost on turns, threads, and the sidebar
+apps/web/src/components/chat/TimelineWorkGroupRows.tsx                             # fork: show model and API cost on turns, threads, and the sidebar
+apps/web/src/components/chat/V2LifecycleRow.tsx                                    # fork: show model and API cost on turns, threads, and the sidebar
+apps/web/src/components/chat/threadDetailsItems.test.ts                            # fork: show model and API cost on turns, threads, and the sidebar
+apps/web/src/components/chat/threadDetailsItems.ts                                 # fork: show model and API cost on turns, threads, and the sidebar
+apps/web/src/components/chat/timelineRowContext.ts                                 # fork: show model and API cost on turns, threads, and the sidebar
+apps/web/src/components/settings/AppearanceSettingsPanel.tsx                       # fork: show model and API cost on turns, threads, and the sidebar
+apps/web/src/components/settings/SidebarRowLayoutRow.tsx                           # fork: show model and API cost on turns, threads, and the sidebar
+apps/web/src/components/sidebar/SidebarThreadRow.tsx                               # fork: show model and API cost on turns, threads, and the sidebar
+docs/user/usage.md                                                                 # fork: show model and API cost on turns, threads, and the sidebar
+packages/client-runtime/package.json                                               # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them
+packages/client-runtime/src/handoff.ts                                             # fork: show model and API cost on turns, threads, and the sidebar
+packages/client-runtime/src/threadRowLayout.ts                                     # fork: show model and API cost on turns, threads, and the sidebar
+packages/shared/src/sidebarRowLayout.ts                                            # fork: show model and API cost on turns, threads, and the sidebar
+packages/contracts/src/rpc.ts                                                      # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them
+apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts                     # fork: let agents consult another model as an advisor
+apps/server/src/mcp/McpHttpServer.ts                                               # fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them
+apps/server/src/mcp/McpInvocationContext.ts                                        # fork: let agents consult another model as an advisor
+apps/server/src/mcp/McpToolAccess.ts                                               # fork: let agents consult another model as an advisor
+apps/server/src/mcp/OrchestratorMcpService.ts                                      # fork: let agents consult another model as an advisor
+apps/server/src/provider/AgentContextBudget.test.ts                                # fork: let agents consult another model as an advisor
+packages/provider-core/src/server/mcpSession.ts                                    # fork: let agents consult another model as an advisor
+packages/shared/src/serverSettings.ts                                              # fork: let agents consult another model as an advisor
+apps/server/src/peer/PeerLinks.ts                                                  # fork: resolve saved Tailscale peers by MagicDNS when linking
+packages/tailscale/src/tailscale.ts                                                # fork: resolve saved Tailscale peers by MagicDNS when linking
+packages/contracts/src/clientRpcPermissions.ts                                       # fork: wake sleeping machines and deliver messages to them
+apps/server/src/server.ts                                                            # fork: wake sleeping machines and deliver messages to them
+apps/server/src/peer/PeerMcpClient.ts                                                # fork: wake sleeping machines and deliver messages to them
+apps/server/src/peer/RemoteDelegation.ts                                             # fork: wake sleeping machines and deliver messages to them
+apps/server/src/peer/handoff/ThreadHandoff.ts                                        # fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+packages/client-runtime/src/rpc/client.ts                                            # fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+packages/client-runtime/src/operations/commands.ts                                   # fork: wake sleeping machines and deliver messages to them
+apps/web/src/components/settings/LinkedEnvironmentsSettings.tsx                      # fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/components/settings/ConnectionsSettings.tsx                             # fork: wake sleeping machines and deliver messages to them
+apps/web/src/components/settings/EnvironmentsMapDetails.tsx                          # fork: wake sleeping machines and deliver messages to them
+apps/web/src/components/chat/useSystemComposerBanners.tsx                            # fork: wake sleeping machines and deliver messages to them
+apps/web/src/components/CommandPalette.tsx                                           # fork: wake sleeping machines and deliver messages to them
+apps/web/src/components/chat/useComposerSend.ts                                     # fork: wake sleeping machines and deliver messages to them; fork: hold a new thread's first message until its sleeping machine connects
+apps/web/src/components/chat/preparingComposerImages.ts                             # fork: wake sleeping machines and deliver messages to them
+apps/mobile-nitro/src/features/thread/Composer.tsx                                  # fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile-nitro/src/features/thread/ThreadScreen.tsx                              # fork: wake sleeping machines and deliver messages to them
+apps/mobile-nitro/src/state/threadOutbox.ts                                         # fork: wake sleeping machines and deliver messages to them
+apps/mobile-nitro/src/state/threads.ts                                              # fork: wake sleeping machines and deliver messages to them
+apps/mobile/src/features/threads/ThreadDetailScreen.tsx                             # fork: wake sleeping machines and deliver messages to them
+apps/mobile/src/App.tsx                                                             # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile/src/features/connection/ConnectionEnvironmentRow.tsx                    # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile-nitro/src/features/settings/EnvironmentRows.tsx                         # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile-nitro/src/features/thread/LinkedThreadScreen.tsx                        # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile/src/state/edit-pending-thread-message.ts                                # fork: wake sleeping machines and deliver messages to them
+apps/mobile/src/state/edit-pending-thread-message.test.ts                           # fork: wake sleeping machines and deliver messages to them
+apps/mobile/src/state/thread-outbox-model.ts                                        # fork: wake sleeping machines and deliver messages to them
+apps/mobile/src/state/threadOutboxDelivery.permissions.test.ts                      # fork: wake sleeping machines and deliver messages to them
+apps/mobile/src/state/threadOutboxDelivery.test.ts                                  # fork: wake sleeping machines and deliver messages to them
+apps/mobile/src/state/threadOutboxDelivery.ts                                       # fork: wake sleeping machines and deliver messages to them
+apps/web/src/components/chat/preparingComposerImages.test.ts                        # fork: wake sleeping machines and deliver messages to them
+apps/mobile-nitro/src/features/newChat/NewChatEnvironmentScreen.tsx                # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile-nitro/src/features/thread/ThreadHandoffSheet.tsx                       # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile/src/features/connection/LinkedEnvironmentsSection.tsx                  # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile/src/features/threads/LinkedThreadSheet.tsx                             # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile/src/features/threads/NewTaskContextPickerScreens.tsx                   # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/mobile/src/features/threads/ThreadHandoffSheet.tsx                            # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/server/src/background/KeepAwake.ts                                            # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/server/src/cloud/selfUpdate.ts                                                # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/server/src/desktopUpdate/DesktopAppUpdate.ts                                  # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/server/src/device/DeviceService.ts                                            # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/server/src/peer/handoff/HandoffImport.ts                                      # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/server/src/project/ProjectCloneTracker.ts                                     # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/server/src/project/WorktreeSetupTracker.ts                                    # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/server/src/terminal/Manager.ts                                                # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/server/src/workflows/workflow.ts                                              # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/components/BranchToolbarEnvironmentSelector.tsx                       # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/components/BranchToolbarEnvironmentSelector.browser.test.tsx          # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/components/BranchToolbar.tsx                                          # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/components/chat/LinkedThreadPane.tsx                                  # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/components/chat/ThreadHandoffDialog.tsx                               # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/components/settings/EnvironmentsMap.tsx                               # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/components/settings/SavedEnvironmentRows.tsx                          # fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/hooks/useLogicalProjectEnvironments.ts                                # fork: treat sleeping machines as wakeable and keep busy machines awake
