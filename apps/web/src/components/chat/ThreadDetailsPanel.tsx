@@ -1,3 +1,4 @@
+import { ThreadDetailsCost } from "../../fork/cost/ThreadDetailsCost";
 import type {
   EditorId,
   EnvironmentId,
@@ -310,6 +311,10 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 showLineage={visible.lineage}
                 showSideChats={visible.sideChats}
               />
+            ) : null,
+          cost:
+            props.isServerThread && visible.cost ? (
+              <ThreadDetailsCost environmentId={props.environmentId} threadId={props.threadId} />
             ) : null,
           tasks:
             visible.tasks && props.taskList ? (
