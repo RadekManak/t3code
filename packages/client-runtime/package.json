@@ -14,6 +14,10 @@
     "./created-pairing-links": "./src/createdPairingLinks.ts",
     "./cloud-link": "./src/cloudLink.ts",
     "./t3-connect-state": "./src/t3ConnectState.ts",
+    "./fork/wake": {
+      "types": "./src/fork/wake/runtime.ts",
+      "default": "./src/fork/wake/runtime.ts"
+    },
     "./mobile-terminal-input": "./src/mobileTerminalInput.ts",
     "./mobile-thread-title": "./src/mobileThreadTitle.ts",
     "./list-format": "./src/listFormat.ts",
