@@ -20,15 +20,7 @@ import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 import * as DesktopObservability from "./DesktopObservability.ts";
 import * as DesktopState from "./DesktopState.ts";
 
-<<<<<<< upstream
-const RELEASES_URL = "https://github.com/pingdotgg/t3code/releases";
-||||||| common base
-const RELEASES_URL = "https://github.com/pingdotgg/t3code/releases";
-const LAST_STARTED_VERSION_FILE = "desktop-last-started-version";
-=======
 const RELEASES_URL = "https://github.com/RadekManak/t3code/releases";
-const LAST_STARTED_VERSION_FILE = "desktop-last-started-version";
->>>>>>> carry
 // Buttons are plain links to this host; will-navigate cancels them and runs the action.
 const ACTION_ORIGIN = "https://startup-recovery.invalid";
 
