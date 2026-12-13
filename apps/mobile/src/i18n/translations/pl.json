@@ -8646,5 +8646,20 @@
   "bac62ec12d456c64": "Uruchamiaj z każdą sesją",
   "18865b1ff5d8d40d": "W przeciwnym razie agenci uruchamiają go przy pierwszym użyciu jednego z jego narzędzi. Włącz dla serwera, który obserwuje pliki lub otwiera port.",
   "3577edc7f922cdce": "Koszt",
-  "0daa9d17b82c8db1": "Modele"
+  "0daa9d17b82c8db1": "Modele",
+  "406524b012e5efdb": "Środowisko jest nadal offline. Spróbuj wybudzić je ponownie.",
+  "4fc5025f51a397c8": ["Sygnał wybudzenia wysłano przez ", ["waker"], "."],
+  "488d1f5d485c8150": "Nie udało się wysłać sygnału wybudzenia.",
+  "cc17e398f5d89f8e": "To środowisko jest offline.",
+  "0a839ec20c1432b9": "Wybudzanie…",
+  "f4fcd5a64406c211": "Wybudź",
+  "93d09b982a05c1cd": "Dostarczono",
+  "3200f408c440fc9c": "Środowisko wybudzające nie mogło dostarczyć tej wiadomości.",
+  "4405cbf936b65de4": "Wciąż uśpione",
+  "f15406b56ac4afcf": ["Wybudzanie ", ["environment"], "… przez ", ["waker"]],
+  "5abff5a0c9ec0fc8": "Wybudź ponownie",
+  "2b8ab35a78c98dd0": "Przywróć jako szkic",
+  "a98a0a23e1aab4ff": "Ta wiadomość wygasła.",
+  "02da35530eecabd3": "Trwa jeszcze wysyłanie Twojej poprzedniej wiadomości.",
+  "1ce5ffa024fe9e79": "Ta wiadomość czeka, aż inne środowisko wybudzi swój komputer. Edytuj ją, gdy to środowisko będzie osiągalne."
 }
