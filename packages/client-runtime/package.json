@@ -3,6 +3,10 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./fork/wake": {
+      "types": "./src/fork/wake/runtime.ts",
+      "default": "./src/fork/wake/runtime.ts"
+    },
     "./mobile-terminal-input": "./src/mobileTerminalInput.ts",
     "./mobile-thread-title": "./src/mobileThreadTitle.ts",
     "./list-format": "./src/listFormat.ts",
