@@ -1,3 +1,4 @@
+import { RemovedWakeLinks, WakeSettingsAction } from "~/fork/wake/WakeSettings";
 import { useAtomValue } from "@effect/atom-react";
 import {
   linkBackBlockLabel,
@@ -175,6 +176,7 @@ export function LinkedEnvironmentsSettings({
           />
         ))
       )}
+      {links.data ? <RemovedWakeLinks waker={environmentId} linked={links.data.links} /> : null}
     </SettingsSection>
   );
 }
@@ -220,8 +222,14 @@ function LinkedEnvironmentRow({
           </p>
           <p className="truncate text-xs text-muted-foreground/80">{link.urls.join(", ")}</p>
         </div>
-        {canUnlink ? (
-          <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
+        <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
+          <WakeSettingsAction
+            waker={environmentId}
+            target={link.environmentId}
+            label={link.label}
+            linked={link.status !== "expired"}
+          />
+          {canUnlink ? (
             <Button
               size="xs"
               variant="destructive-outline"
@@ -230,8 +238,8 @@ function LinkedEnvironmentRow({
             >
               {busy ? gt`Forgetting…` : gt`Forget`}
             </Button>
-          </div>
-        ) : null}
+          ) : null}
+        </div>
       </div>
     </div>
   );
