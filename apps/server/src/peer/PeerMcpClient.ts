@@ -15,6 +15,8 @@ import * as HttpBody from "effect/http/HttpBody";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 
+import * as EnvironmentWake from "../fork/wake/EnvironmentWake.ts";
+import { resolvePeerCall } from "../fork/wake/peerWake.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ToolFailures from "../mcp/ToolFailures.ts";
 import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
@@ -211,6 +213,7 @@ const responseJson = (contentType: string | undefined, text: string) =>
 
 const make = Effect.gen(function* () {
   const links = yield* PeerLinks.PeerLinks;
+  const wake = yield* Effect.serviceOption(EnvironmentWake.EnvironmentWake);
   const httpClient = yield* HttpClient.HttpClient;
   const environment = yield* ServerEnvironment.ServerEnvironment;
   // One MCP session per peer and address, reused across calls. The peer keeps
@@ -310,8 +313,16 @@ const make = Effect.gen(function* () {
 
   const call: PeerMcpClient["Service"]["call"] = Effect.fn("PeerMcpClient.call")(
     function* (input) {
+<<<<<<< upstream v0.1.19-nightly.20270101.7111 (fbe592ace0a7) with the carries before 7444b019bc29
       const resolved = yield* links.resolve(input.environmentId);
       const callHeaders = {
+||||||| parent of 7444b019bc29
+      const resolved = yield* links.resolve(input.environmentId);
+      const limitHeader = {
+=======
+      const resolved = yield* resolvePeerCall(links, wake, input);
+      const limitHeader = {
+>>>>>>> 7444b019bc29 fork: wake sleeping machines and deliver messages to them
         [McpInvocationContext.MODE_LIMIT_HEADER]: `${input.limits.runtimeMode}/${input.limits.interactionMode}`,
         ...((yield* KeepLinkExpiry) ? { [McpInvocationContext.KEEP_LINK_EXPIRY_HEADER]: "1" } : {}),
       };
