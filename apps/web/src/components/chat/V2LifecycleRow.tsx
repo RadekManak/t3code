@@ -558,7 +558,6 @@ function SubagentTimelineLink(props: {
           </span>
         ) : null}
       </span>
-<<<<<<< upstream
     ),
     trailing: (
       <span className="flex shrink-0 items-center gap-2 text-xs text-muted-foreground tabular-nums">
@@ -581,30 +580,9 @@ function SubagentTimelineLink(props: {
             )}
           </>
         )}
-||||||| common base
-      {detail !== null && (props.event !== undefined || status !== "completed") ? (
-        <span
-          className={cn("shrink-0 text-xs", failed ? "text-destructive" : "text-muted-foreground")}
-        >
-          {statusLabel}
-        </span>
-      ) : null}
-      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-        {props.event ? props.event.timestamp : <SubagentElapsed agent={timing} />}
-=======
-      {detail !== null && (props.event !== undefined || status !== "completed") ? (
-        <span
-          className={cn("shrink-0 text-xs", failed ? "text-destructive" : "text-muted-foreground")}
-        >
-          {statusLabel}
-        </span>
-      ) : null}
-      {threadId !== null && settled ? (
-        <DelegateCost environmentId={props.parentRef.environmentId} threadId={threadId} />
-      ) : null}
-      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-        {props.event ? props.event.timestamp : <SubagentElapsed agent={timing} />}
->>>>>>> carry
+        {threadId !== null && settled ? (
+          <DelegateCost environmentId={props.parentRef.environmentId} threadId={threadId} />
+        ) : null}
       </span>
     ),
   };
