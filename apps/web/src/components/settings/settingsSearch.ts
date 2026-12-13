@@ -1784,7 +1784,10 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Linked environments"),
     to: "/settings/connections",
     targetId: "linked-environments",
-    searchTerms: [msg("link peer another machine vps agents work there handoff pairing code")],
+    searchTerms: [
+      msg("link peer another machine vps agents work there handoff pairing code"),
+      msg("wake sleeping machine wake-on-lan magic packet"),
+    ],
   },
   {
     id: "remote-environments",
