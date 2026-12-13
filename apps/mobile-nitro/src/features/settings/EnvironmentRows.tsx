@@ -24,7 +24,22 @@ import {
   connectRelayEnvironment,
   relayEnvironmentDiscovery,
 } from "../../state/cloud.ts";
+<<<<<<< upstream v0.1.19-nightly.20261230.7005 (1017fcf747f9) with the carries before 14594dc7036e
 import { environmentCatalog } from "../../state/environments.ts";
+||||||| parent of 14594dc7036e
+import {
+  environmentCatalog,
+  environmentPresentations,
+  updateBearerConnection,
+} from "../../state/environments.ts";
+=======
+import {
+  environmentCatalog,
+  environmentPresentations,
+  updateBearerConnection,
+} from "../../state/environments.ts";
+import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread.tsx";
+>>>>>>> 14594dc7036e fork: wake sleeping machines and deliver messages to them
 import { appAtomRegistry } from "../../state/registry.ts";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
@@ -88,15 +103,464 @@ function useConnectionStatus(presentation: EnvironmentPresentation) {
   const phase = presentation.connection.phase;
   const unsupported = phase === "unsupported";
   const enabled = presentation.entry.enabled && !unsupported;
+  // A machine that can be woken is asleep, not failing.
+  const wake = useWakePresence(environmentId);
   return {
     unsupported,
     enabled,
-    diagnosis: connectionDiagnosis(presentation, state, m),
+    wake,
+    diagnosis: wake === null ? connectionDiagnosis(presentation, state, m) : null,
     canRetry: hasSavedBearerRoute(presentation.entry),
-    dotPhase: enabled || unsupported ? phase : ("available" as const),
+    dotPhase: (enabled || unsupported) && wake === null ? phase : ("available" as const),
   };
 }
 
+<<<<<<< upstream v0.1.19-nightly.20261230.7005 (1017fcf747f9) with the carries before 14594dc7036e
+||||||| parent of 14594dc7036e
+/**
+ * apps/mobile's ConnectionEnvironmentRow: status, the enable switch, and (expanded) the
+ * diagnosis, label and URL fields, Save, Reconnect and Remove. With `opensDetails` the row opens
+ * the environment's page instead of expanding.
+ */
+export function ConnectionEnvironmentRow(props: {
+  readonly presentation: EnvironmentPresentation;
+  readonly expanded: boolean;
+  readonly opensDetails?: boolean;
+  readonly onToggle: () => void;
+  readonly onRemoved?: () => void;
+}) {
+  const theme = useTheme();
+  const m = useMessages();
+  const { presentation } = props;
+  const entry = presentation.entry;
+  const environmentId = entry.target.environmentId;
+  const label = entry.target.label;
+  const displayUrl = connectionCatalogDisplayUrl(entry) ?? "";
+  const relay = hasRelayRoute(entry);
+  const [urlInput, setUrlInput] = useState(displayUrl);
+  const status = useConnectionStatus(presentation);
+  const connection = presentation.connection;
+  const statusLabel =
+    !entry.enabled && !status.unsupported
+      ? m(msg({ context: "environment is switched off" })`Off`)
+      : environmentStatusText(connection, m);
+  const traceId = status.enabled ? connection.traceId : null;
+  const failed = status.enabled && connection.error !== null;
+  const freeze = status.enabled
+    ? hostFreezeNotice(label, presentation.serverConfig?.lastEventLoopStall, m)
+    : null;
+  const machine = resolveEnvironmentMachineKind(presentation.serverConfig);
+
+  const save = async () => {
+    const result = await runAtomCommand(appAtomRegistry, updateBearerConnection, {
+      environmentId,
+      httpBaseUrl: urlInput.trim(),
+    });
+    if (result._tag === "Success") {
+      props.onToggle();
+      return;
+    }
+    const error = squashAtomCommandFailure(result);
+    void showAlert(
+      mNow(msg("Could not update environment")),
+      error instanceof Error
+        ? (errorDisplayMessage(error, mNow) ?? error.message)
+        : mNow(msg("The environment could not be updated.")),
+    );
+  };
+
+  return (
+    <View style={{ background: theme.groupedCard }}>
+      <View
+        layout={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 12,
+          paddingLeft: 16,
+          paddingRight: props.opensDetails ? 16 : 4,
+          paddingTop: 14,
+          paddingBottom: 14,
+        }}
+      >
+        <Pressable onPress={props.onToggle} layout={{ flex: 1, gap: 2 }}>
+          <View layout={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <StatusDot phase={status.dotPhase} />
+            <Icon name={MACHINE_SYMBOLS[machine]} size={14} color={theme.secondary} />
+            <Text
+              fontSize={16}
+              fontWeight="bold"
+              color={theme.foreground}
+              numberOfLines={1}
+              iosRenderer="core-text"
+              layout={{ flexShrink: 1 }}
+            >
+              {label}
+            </Text>
+          </View>
+          {!relay && displayUrl.trim() !== "" ? (
+            <Text fontSize={12} color={theme.secondary} numberOfLines={1} iosRenderer="core-text">
+              {displayUrl}
+            </Text>
+          ) : null}
+          {status.diagnosis !== null ? (
+            <>
+              <Text fontSize={12} color={theme.danger} numberOfLines={0}>
+                {status.diagnosis.headline}
+              </Text>
+              {status.diagnosis.retryAttempt !== null ? (
+                <Text fontSize={12} color={theme.secondary}>
+                  {m(msg`Retrying · attempt ${{ attempt: status.diagnosis.retryAttempt }}`)}
+                </Text>
+              ) : null}
+            </>
+          ) : statusLabel !== "" ? (
+            <Text
+              fontSize={12}
+              color={failed ? theme.danger : theme.secondary}
+              {...(props.expanded ? { numberOfLines: 0 } : { numberOfLines: 1 })}
+            >
+              {traceId === null ? statusLabel : `${statusLabel} ${m(msg("Trace ID:"))} ${traceId}`}
+            </Text>
+          ) : null}
+          {freeze === null ? null : (
+            <Text
+              fontSize={12}
+              color={theme.warningForeground}
+              {...(props.expanded ? { numberOfLines: 0 } : { numberOfLines: 1 })}
+            >
+              {`${freeze.title}. ${freeze.description}`}
+            </Text>
+          )}
+        </Pressable>
+        <Pressable
+          onPress={() => setEnvironmentPinned(environmentId, entry.pinned !== true)}
+          layout={{ minWidth: 40, minHeight: 40, alignItems: "center", justifyContent: "center" }}
+        >
+          <Icon
+            name="pin"
+            size={15}
+            color={entry.pinned === true ? theme.foreground : theme.iconMuted}
+          />
+        </Pressable>
+        {props.opensDetails ? (
+          <View
+            layout={{ width: 1, height: 24 }}
+            style={{ background: theme.iconMuted, opacity: 0.6 }}
+          />
+        ) : null}
+        <Switch
+          value={status.enabled}
+          disabled={status.unsupported && !status.canRetry}
+          accessibilityTitle={label}
+          onChange={(next) => setEnvironmentEnabled(environmentId, next)}
+        />
+        {!props.opensDetails ? (
+          <Pressable
+            onPress={props.onToggle}
+            layout={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }}
+          >
+            <Icon
+              name={props.expanded ? "chevron.up" : "chevron.down"}
+              size={12}
+              color={theme.iconMuted}
+            />
+          </Pressable>
+        ) : null}
+      </View>
+
+      {props.expanded ? (
+        <View layout={{ gap: 12, paddingLeft: 16, paddingRight: 16, paddingBottom: 16 }}>
+          {status.diagnosis === null ? null : (
+            <ConnectionDiagnosisDetails hostLabel={label} diagnosis={status.diagnosis} />
+          )}
+          {traceId === null || status.diagnosis !== null ? null : (
+            <PillButton
+              icon="doc.on.doc"
+              title={m(msg("Copy trace ID"))}
+              tone="secondary"
+              onPress={() => copyText(traceId)}
+            />
+          )}
+          {relay ? (
+            <Text fontSize={14} color={theme.secondary} numberOfLines={0}>
+              {m(
+                msg`Managed by ${{ product: "T3 Connect" }}. Tunnel details update automatically.`,
+              )}
+            </Text>
+          ) : (
+            <FormField
+              label="URL"
+              placeholder="192.168.1.100:8080"
+              defaultValue={displayUrl}
+              onChange={setUrlInput}
+            />
+          )}
+          <View layout={{ flexDirection: "row", justifyContent: "flex-end", gap: 8 }}>
+            {relay ? null : (
+              <Pressable
+                onPress={() => void save()}
+                layout={{
+                  flex: 1,
+                  minHeight: 42,
+                  flexDirection: "row",
+                  gap: 6,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+                style={{ background: theme.primary, cornerRadius: 14 }}
+              >
+                <Icon name="checkmark" size={13} color={theme.primaryForeground} />
+                <Text fontSize={12} fontWeight="bold" color={theme.primaryForeground}>
+                  {m(msg("Save")).toUpperCase()}
+                </Text>
+              </Pressable>
+            )}
+            <SquareButton
+              icon="arrow.clockwise"
+              tone="neutral"
+              disabled={!status.enabled}
+              onPress={() => reconnectEnvironment(environmentId)}
+            />
+            <SquareButton
+              icon="trash"
+              tone="danger"
+              onPress={() =>
+                void removeEnvironment(environmentId).then((removed) => {
+                  if (removed) props.onRemoved?.();
+                })
+              }
+            />
+          </View>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+=======
+/**
+ * apps/mobile's ConnectionEnvironmentRow: status, the enable switch, and (expanded) the
+ * diagnosis, label and URL fields, Save, Reconnect and Remove. With `opensDetails` the row opens
+ * the environment's page instead of expanding.
+ */
+export function ConnectionEnvironmentRow(props: {
+  readonly presentation: EnvironmentPresentation;
+  readonly expanded: boolean;
+  readonly opensDetails?: boolean;
+  readonly onToggle: () => void;
+  readonly onRemoved?: () => void;
+}) {
+  const theme = useTheme();
+  const m = useMessages();
+  const { presentation } = props;
+  const entry = presentation.entry;
+  const environmentId = entry.target.environmentId;
+  const label = entry.target.label;
+  const displayUrl = connectionCatalogDisplayUrl(entry) ?? "";
+  const relay = hasRelayRoute(entry);
+  const [urlInput, setUrlInput] = useState(displayUrl);
+  const status = useConnectionStatus(presentation);
+  const connection = presentation.connection;
+  const statusLabel =
+    !entry.enabled && !status.unsupported
+      ? m(msg({ context: "environment is switched off" })`Off`)
+      : environmentStatusText(connection, m);
+  const traceId = status.enabled ? connection.traceId : null;
+  const failed = status.enabled && connection.error !== null;
+  const freeze = status.enabled
+    ? hostFreezeNotice(label, presentation.serverConfig?.lastEventLoopStall, m)
+    : null;
+  const machine = resolveEnvironmentMachineKind(presentation.serverConfig);
+
+  const save = async () => {
+    const result = await runAtomCommand(appAtomRegistry, updateBearerConnection, {
+      environmentId,
+      httpBaseUrl: urlInput.trim(),
+    });
+    if (result._tag === "Success") {
+      props.onToggle();
+      return;
+    }
+    const error = squashAtomCommandFailure(result);
+    void showAlert(
+      mNow(msg("Could not update environment")),
+      error instanceof Error
+        ? (errorDisplayMessage(error, mNow) ?? error.message)
+        : mNow(msg("The environment could not be updated.")),
+    );
+  };
+
+  return (
+    <View style={{ background: theme.groupedCard }}>
+      <View
+        layout={{
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 12,
+          paddingLeft: 16,
+          paddingRight: props.opensDetails ? 16 : 4,
+          paddingTop: 14,
+          paddingBottom: 14,
+        }}
+      >
+        <Pressable onPress={props.onToggle} layout={{ flex: 1, gap: 2 }}>
+          <View layout={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <StatusDot phase={status.dotPhase} />
+            <Icon name={MACHINE_SYMBOLS[machine]} size={14} color={theme.secondary} />
+            <Text
+              fontSize={16}
+              fontWeight="bold"
+              color={theme.foreground}
+              numberOfLines={1}
+              iosRenderer="core-text"
+              layout={{ flexShrink: 1 }}
+            >
+              {label}
+            </Text>
+          </View>
+          {!relay && displayUrl.trim() !== "" ? (
+            <Text fontSize={12} color={theme.secondary} numberOfLines={1} iosRenderer="core-text">
+              {displayUrl}
+            </Text>
+          ) : null}
+          {status.wake !== null ? (
+            <WakePresenceLine presence={status.wake} />
+          ) : status.diagnosis !== null ? (
+            <>
+              <Text fontSize={12} color={theme.danger} numberOfLines={0}>
+                {status.diagnosis.headline}
+              </Text>
+              {status.diagnosis.retryAttempt !== null ? (
+                <Text fontSize={12} color={theme.secondary}>
+                  {m(msg`Retrying · attempt ${{ attempt: status.diagnosis.retryAttempt }}`)}
+                </Text>
+              ) : null}
+            </>
+          ) : statusLabel !== "" ? (
+            <Text
+              fontSize={12}
+              color={failed ? theme.danger : theme.secondary}
+              {...(props.expanded ? { numberOfLines: 0 } : { numberOfLines: 1 })}
+            >
+              {traceId === null ? statusLabel : `${statusLabel} ${m(msg("Trace ID:"))} ${traceId}`}
+            </Text>
+          ) : null}
+          {freeze === null ? null : (
+            <Text
+              fontSize={12}
+              color={theme.warningForeground}
+              {...(props.expanded ? { numberOfLines: 0 } : { numberOfLines: 1 })}
+            >
+              {`${freeze.title}. ${freeze.description}`}
+            </Text>
+          )}
+        </Pressable>
+        <Pressable
+          onPress={() => setEnvironmentPinned(environmentId, entry.pinned !== true)}
+          layout={{ minWidth: 40, minHeight: 40, alignItems: "center", justifyContent: "center" }}
+        >
+          <Icon
+            name="pin"
+            size={15}
+            color={entry.pinned === true ? theme.foreground : theme.iconMuted}
+          />
+        </Pressable>
+        {props.opensDetails ? (
+          <View
+            layout={{ width: 1, height: 24 }}
+            style={{ background: theme.iconMuted, opacity: 0.6 }}
+          />
+        ) : null}
+        <Switch
+          value={status.enabled}
+          disabled={status.unsupported && !status.canRetry}
+          accessibilityTitle={label}
+          onChange={(next) => setEnvironmentEnabled(environmentId, next)}
+        />
+        {!props.opensDetails ? (
+          <Pressable
+            onPress={props.onToggle}
+            layout={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }}
+          >
+            <Icon
+              name={props.expanded ? "chevron.up" : "chevron.down"}
+              size={12}
+              color={theme.iconMuted}
+            />
+          </Pressable>
+        ) : null}
+      </View>
+
+      {props.expanded ? (
+        <View layout={{ gap: 12, paddingLeft: 16, paddingRight: 16, paddingBottom: 16 }}>
+          {status.diagnosis === null ? null : (
+            <ConnectionDiagnosisDetails hostLabel={label} diagnosis={status.diagnosis} />
+          )}
+          {traceId === null || status.diagnosis !== null ? null : (
+            <PillButton
+              icon="doc.on.doc"
+              title={m(msg("Copy trace ID"))}
+              tone="secondary"
+              onPress={() => copyText(traceId)}
+            />
+          )}
+          {relay ? (
+            <Text fontSize={14} color={theme.secondary} numberOfLines={0}>
+              {m(
+                msg`Managed by ${{ product: "T3 Connect" }}. Tunnel details update automatically.`,
+              )}
+            </Text>
+          ) : (
+            <FormField
+              label="URL"
+              placeholder="192.168.1.100:8080"
+              defaultValue={displayUrl}
+              onChange={setUrlInput}
+            />
+          )}
+          <View layout={{ flexDirection: "row", justifyContent: "flex-end", gap: 8 }}>
+            {relay ? null : (
+              <Pressable
+                onPress={() => void save()}
+                layout={{
+                  flex: 1,
+                  minHeight: 42,
+                  flexDirection: "row",
+                  gap: 6,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+                style={{ background: theme.primary, cornerRadius: 14 }}
+              >
+                <Icon name="checkmark" size={13} color={theme.primaryForeground} />
+                <Text fontSize={12} fontWeight="bold" color={theme.primaryForeground}>
+                  {m(msg("Save")).toUpperCase()}
+                </Text>
+              </Pressable>
+            )}
+            <SquareButton
+              icon="arrow.clockwise"
+              tone="neutral"
+              disabled={!status.enabled}
+              onPress={() => reconnectEnvironment(environmentId)}
+            />
+            <SquareButton
+              icon="trash"
+              tone="danger"
+              onPress={() =>
+                void removeEnvironment(environmentId).then((removed) => {
+                  if (removed) props.onRemoved?.();
+                })
+              }
+            />
+          </View>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+>>>>>>> 14594dc7036e fork: wake sleeping machines and deliver messages to them
 function CloudRowShell(props: {
   readonly label: string;
   readonly machine: EnvironmentMachineKind;

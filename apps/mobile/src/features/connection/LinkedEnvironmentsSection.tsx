@@ -16,8 +16,16 @@ import { AuthAccessReadScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { PeerLinkSummary } from "@t3tools/contracts/peerLink";
 import * as DateTime from "effect/DateTime";
+<<<<<<< upstream v0.1.19-nightly.20261230.7005 (1017fcf747f9) with the carries before 14594dc7036e
 import { useCallback, useContext, useState } from "react";
 import { AppState } from "react-native";
+||||||| parent of 14594dc7036e
+import { useCallback, useContext, useState } from "react";
+import { AppState, View } from "react-native";
+=======
+import { type ReactNode, useCallback, useContext, useState } from "react";
+import { AppState, View } from "react-native";
+>>>>>>> 14594dc7036e fork: wake sleeping machines and deliver messages to them
 
 import * as Dialog from "../../components/ui/Dialog";
 import { ListActionRow } from "../../components/ui/ListActionRow";
@@ -30,7 +38,12 @@ import { useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { ProblemRow } from "../settings/components/ProblemRow";
 import { SettingsSection } from "../settings/components/SettingsSection";
+<<<<<<< upstream v0.1.19-nightly.20261230.7005 (1017fcf747f9) with the carries before 14594dc7036e
 import { accessLabel, LINK_SYMBOL } from "../threads/LinkRequestCard";
+||||||| parent of 14594dc7036e
+=======
+import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread";
+>>>>>>> 14594dc7036e fork: wake sleeping machines and deliver messages to them
 
 /** The machines `environmentId`'s agents can work on, with what each link needs. */
 export function LinkedEnvironmentsSection(props: {
@@ -159,6 +172,7 @@ export function LinkedEnvironmentsSection(props: {
           const status = peerLinkStatusText(health, m);
           const healthy = health.kind === "reachable" && health.expiresInDays === null;
           return (
+<<<<<<< upstream v0.1.19-nightly.20261230.7005 (1017fcf747f9) with the carries before 14594dc7036e
             <ListRow
               key={link.environmentId}
               icon={LINK_SYMBOL}
@@ -168,6 +182,37 @@ export function LinkedEnvironmentsSection(props: {
               {...(healthy ? { description: status } : { problem: status })}
               onPress={() => open(link, status)}
             />
+||||||| parent of 14594dc7036e
+            <View key={link.environmentId} className="gap-0.5 p-4">
+              <Text className="text-base font-t3-bold text-foreground">{link.label}</Text>
+              <Text
+                className={
+                  health.kind === "reachable" && health.expiresInDays === null
+                    ? "text-xs text-foreground-muted"
+                    : "text-xs text-danger-foreground"
+                }
+                numberOfLines={2}
+              >
+                {status}
+              </Text>
+            </View>
+=======
+            <View key={link.environmentId} className="gap-0.5 p-4">
+              <Text className="text-base font-t3-bold text-foreground">{link.label}</Text>
+              <LinkWakeStatus target={link.environmentId} reachable={health.kind !== "unreachable"}>
+                <Text
+                  className={
+                    health.kind === "reachable" && health.expiresInDays === null
+                      ? "text-xs text-foreground-muted"
+                      : "text-xs text-danger-foreground"
+                  }
+                  numberOfLines={2}
+                >
+                  {status}
+                </Text>
+              </LinkWakeStatus>
+            </View>
+>>>>>>> 14594dc7036e fork: wake sleeping machines and deliver messages to them
           );
         })
       )}
@@ -175,5 +220,19 @@ export function LinkedEnvironmentsSection(props: {
         <ListRow icon="plus" label={gt`Link an environment`} onPress={() => props.onLink(null)} />
       ) : null}
     </SettingsSection>
+  );
+}
+
+/** A sleeping machine that can be woken reads as asleep, never as an error. */
+function LinkWakeStatus(props: {
+  readonly target: EnvironmentId;
+  readonly reachable: boolean;
+  readonly children: ReactNode;
+}) {
+  const presence = useWakePresence(props.target);
+  return props.reachable || presence === null ? (
+    props.children
+  ) : (
+    <WakePresenceLine presence={presence} />
   );
 }
