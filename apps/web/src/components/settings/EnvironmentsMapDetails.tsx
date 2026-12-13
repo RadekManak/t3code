@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import { connectionStatusTitle } from "@t3tools/client-runtime/connection";
+import { WakeSettingsAction } from "~/fork/wake/WakeSettings";
 import type { PeerLinkHealth } from "@t3tools/client-runtime/state/peerLinks";
 import { AuthMcpClientAccess } from "@t3tools/contracts/auth";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -888,6 +889,12 @@ function LinkDetails({
           </button>
         </h3>
         <div className="flex items-center gap-2">
+          <WakeSettingsAction
+            waker={edge.sourceEnvironmentId}
+            target={link.environmentId}
+            label={targetLabel}
+            linked={link.status !== "expired"}
+          />
           {onLinkBack ? (
             <Button size="xs" variant="outline" onClick={onLinkBack}>
               {gt({ context: "button: also link the second machine to the first one" })`Link back…`}
