@@ -1,3 +1,4 @@
+import { wakeEnvironment, waitForWake } from "../../fork/wake/wakeState.ts";
 import { useAtomValue } from "@effect/atom-react";
 import {
   formatComposerModelMention,
@@ -122,6 +123,7 @@ import {
 } from "../../state/composerDrafts.ts";
 import { environmentPresentations } from "../../state/environments.ts";
 import { preferencesAtom, savePreferences } from "../../state/preferences.ts";
+import { appAtomRegistry } from "../../state/registry.ts";
 import { getNativeVoice } from "../../state/voice.ts";
 import { serverEnvironment, useEnvironmentScope } from "../../state/server.ts";
 import { declineForSend } from "../../state/threadRequests.ts";
@@ -1009,6 +1011,22 @@ export const Composer = memo(function Composer(props: {
       });
       return;
     }
+    if (!connected && props.onSend === undefined) {
+      const wake = appAtomRegistry.get(wakeEnvironment.choiceAtom(environmentId));
+      const needsTarget =
+        sending.length > 0 || queuedEdit !== null || sideChat !== null || approvals.length > 0;
+      if (wake.waker !== null && (needsTarget || wake.relay === null)) {
+        const draftBeforeWake = readComposerDraft(composerKey);
+        setUploading(true);
+        const ready = await waitForWake(wake.waker.environmentId, environmentId);
+        setUploading(false);
+        if (!ready) {
+          setError(m(msg("The environment is still offline. Try waking it again.")));
+          return;
+        }
+        if (readComposerDraft(composerKey) !== draftBeforeWake) return;
+      }
+    }
     let references: ReadonlyArray<ChatAttachment> = [];
     if (sending.length > 0 && props.onSend === undefined) {
       setUploading(true);
@@ -1062,7 +1080,16 @@ export const Composer = memo(function Composer(props: {
       settle(failure);
       return;
     }
-    clearDraft();
+    const relayRoute = appAtomRegistry.get(wakeEnvironment.threadChoiceAtom(props.threadRef));
+    const relayDraft =
+      (relayRoute.pending || relayRoute.relay !== null) &&
+      references.length === 0 &&
+      sideChat === null &&
+      approvals.length === 0
+        ? readComposerDraft(composerKey)
+        : null;
+    if (relayDraft === null) clearDraft();
+    else setHandingOff(true);
     editor.current?.blur();
     if (sideChat) {
       const started = await startSideChat({
@@ -1130,10 +1157,22 @@ export const Composer = memo(function Composer(props: {
         : result._tag === "Failure"
           ? failureText(result.cause)
           : null;
+<<<<<<< ed55c24a2db99da02517f77031e3f23d2386245e
     if (failure !== null) {
       reviewComments.restore();
       setSentOverSuggestionRunId(null);
     } else {
+||||||| cbb6658c4895f7b41b657cfa3ac0d0ca2ef60936
+    if (failure !== null) reviewComments.restore();
+    else {
+=======
+    if (relayDraft !== null) {
+      setHandingOff(false);
+      if (failure === null && readComposerDraft(composerKey) === relayDraft) clearDraft();
+    }
+    if (failure !== null) reviewComments.restore();
+    else {
+>>>>>>> cc57f5d5f1cafb10006fa89fc65ee73a53067109
       if (freshContext) setFreshSessionPending(composerKey, false);
       setKeepFullHistory(composerKey, false);
       armLiveActivityForThread(
@@ -1141,7 +1180,7 @@ export const Composer = memo(function Composer(props: {
         reviewComments.text.split("\n")[0]?.slice(0, 60) ?? "",
       );
     }
-    settle(failure);
+    settle(failure, relayDraft === null);
   };
 
   const queuedFollowUp = useRef<ActiveTurnComposerAction | undefined>(undefined);

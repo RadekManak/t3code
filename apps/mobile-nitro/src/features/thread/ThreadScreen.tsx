@@ -1,4 +1,6 @@
 import { resolveThreadRequest } from "@t3tools/client-runtime/state/thread-status";
+import { WakePendingRows, WakeThreadAction } from "../../fork/wake/WakeThread.tsx";
+import { readComposerDraft, restoreComposerDraft } from "../../state/composerDrafts.ts";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import {
   resolveThreadWorkingStartedAt,
@@ -140,7 +142,12 @@ import { settingsTargetsAtom } from "../settings/EnvironmentPicker.tsx";
 import { ThreadTerminalScreen } from "../terminal/ThreadTerminalScreen.tsx";
 import { useThreadTerminalMenu } from "../terminal/useThreadTerminalMenu.ts";
 import { ChildThreadApprovals } from "./ChildThreadApprovals.tsx";
-import { Composer, insertComposerCitation, useComposerQuoteLocked } from "./Composer.tsx";
+import {
+  Composer,
+  insertComposerCitation,
+  loadComposerDraft,
+  useComposerQuoteLocked,
+} from "./Composer.tsx";
 import { useThreadContentInsets, useTimelineEmbedWidth } from "./embedWidth.ts";
 import { GitOverviewScreen } from "./git/GitOverviewScreen.tsx";
 import { useThreadGitMenu } from "./git/useThreadGitMenu.ts";
@@ -1920,8 +1927,132 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
               threadRef={threadRef}
               bottomInset={insets.bottom}
               workspaceMissing={missingWorkspace !== null}
+<<<<<<< ed55c24a2db99da02517f77031e3f23d2386245e
               run={composerRun}
               accessory={composerAccessory}
+||||||| cbb6658c4895f7b41b657cfa3ac0d0ca2ef60936
+              run={{
+                controls: runControls,
+                userInput: approval === null ? userInput : null,
+                approvals: userInput === null ? (requests?.approvals ?? []) : [],
+                promptSuggestion: approval === null && userInput === null ? promptSuggestion : null,
+                onStop: stop,
+                onResume: resume,
+              }}
+              accessory={
+                <>
+                  {shell && missingWorkspace ? (
+                    <MissingWorkspaceCard thread={shell} workspace={missingWorkspace} />
+                  ) : null}
+                  {shell ? <ThreadHandoffCard thread={shell} /> : null}
+                  {shell ? (
+                    <UsageLimitRecoveryCard
+                      key={shell.latestRun?.runId}
+                      thread={shell}
+                      environmentId={environmentId}
+                    />
+                  ) : null}
+                  <ChildThreadApprovals threadRef={threadRef} />
+                  <ThreadGuestShareBar threadRef={threadRef} canOperateThread={canOperate} />
+                  <ThreadSideChatsRow
+                    sideChats={accessory === "side-chats" ? sideChats : pendingSideChats}
+                    onClose={accessory === "side-chats" ? hideAccessory : null}
+                  />
+                  <BackgroundWorkLines
+                    threadRef={threadRef}
+                    canOperate={canOperate}
+                    showBackground={accessory === "background"}
+                    onClose={accessory === "background" ? hideAccessory : null}
+                  />
+                  <ThreadInlineWorkflowCards threadRef={threadRef} />
+                  <QueuedPill target={threadRef} count={runControls.queuedCount} />
+                  <PendingReviewComments
+                    threadRef={threadRef}
+                    onOpenReview={() =>
+                      canUseInspectorColumn
+                        ? openInspectorMode("review")
+                        : navigation.push("ThreadReview", { environmentId, threadId })
+                    }
+                  />
+                  {approval ? (
+                    <PendingApprovalCard
+                      key={approval.requestId}
+                      threadRef={threadRef}
+                      approval={approval}
+                      canOperate={canOperate}
+                    />
+                  ) : null}
+                </>
+              }
+=======
+              run={{
+                controls: runControls,
+                userInput: approval === null ? userInput : null,
+                approvals: userInput === null ? (requests?.approvals ?? []) : [],
+                promptSuggestion: approval === null && userInput === null ? promptSuggestion : null,
+                onStop: stop,
+                onResume: resume,
+              }}
+              accessory={
+                <>
+                  {shell && missingWorkspace ? (
+                    <MissingWorkspaceCard thread={shell} workspace={missingWorkspace} />
+                  ) : null}
+                  {shell ? <ThreadHandoffCard thread={shell} /> : null}
+                  {shell ? (
+                    <UsageLimitRecoveryCard
+                      key={shell.latestRun?.runId}
+                      thread={shell}
+                      environmentId={environmentId}
+                    />
+                  ) : null}
+                  <WakePendingRows
+                    thread={threadRef}
+                    acknowledged={new Set(userMessages.map(({ id }) => id))}
+                    restore={({ command, rawDraftText }) => {
+                      const key = scopedThreadKey(threadRef);
+                      const previous = readComposerDraft(key);
+                      const restored = rawDraftText ?? command.text;
+                      const text =
+                        previous.text.length === 0 ? restored : `${previous.text}\n\n${restored}`;
+                      restoreComposerDraft(key, text, command.context?.records ?? []);
+                      loadComposerDraft(threadRef, text);
+                    }}
+                  />
+                  <WakeThreadAction key={environmentId} thread={threadRef} />
+                  <ChildThreadApprovals threadRef={threadRef} />
+                  <ThreadGuestShareBar threadRef={threadRef} canOperateThread={canOperate} />
+                  <ThreadSideChatsRow
+                    sideChats={accessory === "side-chats" ? sideChats : pendingSideChats}
+                    onClose={accessory === "side-chats" ? hideAccessory : null}
+                  />
+                  <BackgroundWorkLines
+                    threadRef={threadRef}
+                    canOperate={canOperate}
+                    showBackground={accessory === "background"}
+                    onClose={accessory === "background" ? hideAccessory : null}
+                  />
+                  <ThreadInlineWorkflowCards threadRef={threadRef} />
+                  <QueuedPill target={threadRef} count={runControls.queuedCount} />
+                  <PendingReviewComments
+                    threadRef={threadRef}
+                    onOpenReview={() =>
+                      canUseInspectorColumn
+                        ? openInspectorMode("review")
+                        : navigation.push("ThreadReview", { environmentId, threadId })
+                    }
+                  />
+                  {approval ? (
+                    <PendingApprovalCard
+                      key={approval.requestId}
+                      threadRef={threadRef}
+                      approval={approval}
+                      canOperate={canOperate}
+                    />
+                  ) : null}
+                </>
+              }
+>>>>>>> cc57f5d5f1cafb10006fa89fc65ee73a53067109
             />
           )}
         </KeyboardInset>
