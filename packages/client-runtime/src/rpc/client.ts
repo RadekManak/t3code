@@ -9,6 +9,13 @@ import {
 } from "../errors/translatable.ts";
 import {
   EnvironmentAuthorizationError,
+<<<<<<< upstream v0.1.18-nightly.20261224.6720 (283517ffbe88) with the carries before c6ca8a807fc3
+||||||| parent of c6ca8a807fc3
+  clientRpcRequiredScopes,
+=======
+  FORK_WAKE_METHODS,
+  clientRpcRequiredScopes,
+>>>>>>> c6ca8a807fc3 fork: wake sleeping machines and deliver messages to them
   authScopeRequiredResponse,
   type AuthEnvironmentScope,
 } from "@t3tools/contracts/auth";
@@ -63,6 +70,7 @@ export type EnvironmentRpcTag = keyof WsRpcProtocolClient & string;
 type RpcMethod<TTag extends EnvironmentRpcTag> = WsRpcProtocolClient[TTag];
 
 export type EnvironmentSubscriptionRpcTag =
+  | typeof FORK_WAKE_METHODS.subscribe
   | typeof WS_METHODS.providerAuthSubscribe
   | typeof WS_METHODS.providerInstallSubscribe
   | typeof ORCHESTRATION_V2_WS_METHODS.subscribeShell

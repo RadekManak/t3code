@@ -21,6 +21,18 @@ import {
   DEFAULT_PROVIDER_INTERACTION_MODE,
   ProviderInteractionMode,
   RuntimeMode,
+<<<<<<< upstream v0.1.18-nightly.20261224.6720 (283517ffbe88) with the carries before c6ca8a807fc3
+||||||| parent of c6ca8a807fc3
+  ThreadId,
+  type ModelSelection as ModelSelectionType,
+  type ProjectId as ProjectIdType,
+=======
+  ThreadId,
+  WakeRelayDelivery,
+  WakeStoredRelayCommand,
+  type ModelSelection as ModelSelectionType,
+  type ProjectId as ProjectIdType,
+>>>>>>> c6ca8a807fc3 fork: wake sleeping machines and deliver messages to them
   type ProviderInteractionMode as ProviderInteractionModeType,
   type RuntimeMode as RuntimeModeType,
 } from "@t3tools/contracts/providerPolicy";
@@ -68,6 +80,13 @@ export const QueuedThreadMessageSchema = Schema.Struct({
   messageId: MessageId,
   commandId: CommandId,
   text: Schema.String,
+  wakeRelay: Schema.optional(
+    Schema.Struct({
+      environmentId: EnvironmentId,
+      ...WakeRelayDelivery.fields,
+      command: WakeStoredRelayCommand,
+    }),
+  ),
   restoreToDraft: Schema.optional(Schema.Boolean),
   context: Schema.optional(OrchestrationMessageContext),
   attachments: Schema.Array(DraftComposerAttachmentSchema),
@@ -105,6 +124,9 @@ export interface QueuedThreadMessage {
   readonly messageId: MessageId;
   readonly commandId: CommandId;
   readonly text: string;
+  readonly wakeRelay?: WakeRelayDelivery & {
+    readonly environmentId: EnvironmentId;
+  };
   readonly restoreToDraft?: boolean;
   readonly context?: OrchestrationMessageContext;
   readonly attachments: ReadonlyArray<DraftComposerAttachment>;

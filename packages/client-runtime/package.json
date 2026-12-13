@@ -3,7 +3,15 @@
   "private": true,
   "type": "module",
   "exports": {
+<<<<<<< upstream v0.1.18-nightly.20261224.6720 (283517ffbe88) with the carries before c6ca8a807fc3
     "./access-matrix": "./src/accessMatrix.ts",
+||||||| parent of c6ca8a807fc3
+=======
+    "./fork/wake": {
+      "types": "./src/fork/wake/runtime.ts",
+      "default": "./src/fork/wake/runtime.ts"
+    },
+>>>>>>> c6ca8a807fc3 fork: wake sleeping machines and deliver messages to them
     "./mobile-terminal-input": "./src/mobileTerminalInput.ts",
     "./mobile-thread-title": "./src/mobileThreadTitle.ts",
     "./list-format": "./src/listFormat.ts",
