@@ -1,3 +1,4 @@
+import { wakeEnvironment, waitForWake } from "../../fork/wake/wakeState.ts";
 import { useAtomValue } from "@effect/atom-react";
 import {
   formatComposerModelMention,
@@ -1111,6 +1112,22 @@ export const Composer = memo(function Composer(props: {
       });
       return;
     }
+    if (!connected && props.onSend === undefined) {
+      const wake = appAtomRegistry.get(wakeEnvironment.choiceAtom(environmentId));
+      const needsTarget =
+        sending.length > 0 || queuedEdit !== null || sideChat !== null || approvals.length > 0;
+      if (wake.waker !== null && (needsTarget || wake.relay === null)) {
+        const draftBeforeWake = readComposerDraft(composerKey);
+        setUploading(true);
+        const ready = await waitForWake(wake.waker.environmentId, environmentId);
+        setUploading(false);
+        if (!ready) {
+          setError(m(msg("The environment is still offline. Try waking it again.")));
+          return;
+        }
+        if (readComposerDraft(composerKey) !== draftBeforeWake) return;
+      }
+    }
     let references: ReadonlyArray<ChatAttachment> = [];
     if (sending.length > 0 && props.onSend === undefined) {
       setUploading(true);
@@ -1132,14 +1149,14 @@ export const Composer = memo(function Composer(props: {
       return;
     }
     const release = takeDraftAttachments(draftKey, environmentId, sending);
-    const settle = (failure: string | null) => {
+    const settle = (failure: string | null, restoreText = true) => {
       release();
       if (failure === null) {
         discardAttachmentFiles(sending);
         return;
       }
       setError(failure);
-      restoreDraft(text, records);
+      if (restoreText) restoreDraft(text, records);
       restoreDraftAttachments(draftKey, environmentId, sending);
     };
     const context: OrchestrationMessageContext | undefined =
@@ -1165,8 +1182,23 @@ export const Composer = memo(function Composer(props: {
       settle(failure);
       return;
     }
+<<<<<<< upstream v0.1.17-nightly.20261217.6386 (180b54c5c5e6) with the carries before 9fa8c2c70fc9
     // A composer reopened during the upload, or text shared to this thread, may have saved a newer draft.
     if (readComposerDraft(draftKey).text === typed) clearDraft();
+||||||| parent of 9fa8c2c70fc9
+    clearDraft();
+=======
+    const relayRoute = appAtomRegistry.get(wakeEnvironment.threadChoiceAtom(props.threadRef));
+    const relayDraft =
+      (relayRoute.pending || relayRoute.relay !== null) &&
+      references.length === 0 &&
+      sideChat === null &&
+      approvals.length === 0
+        ? readComposerDraft(composerKey)
+        : null;
+    if (relayDraft === null) clearDraft();
+    else setHandingOff(true);
+>>>>>>> 9fa8c2c70fc9 fork: wake sleeping machines and deliver messages to them
     editor.current?.blur();
     if (sideChat) {
       const started = await startSideChat({
@@ -1234,6 +1266,10 @@ export const Composer = memo(function Composer(props: {
         : result._tag === "Failure"
           ? failureText(result.cause)
           : null;
+    if (relayDraft !== null) {
+      setHandingOff(false);
+      if (failure === null && readComposerDraft(composerKey) === relayDraft) clearDraft();
+    }
     if (failure !== null) {
       reviewComments.restore();
       setSentOverSuggestion(composerKey, null);
@@ -1245,7 +1281,7 @@ export const Composer = memo(function Composer(props: {
         reviewComments.text.split("\n")[0]?.slice(0, 60) ?? "",
       );
     }
-    settle(failure);
+    settle(failure, relayDraft === null);
   };
 
   const queuedFollowUp = useRef<ActiveTurnComposerAction | undefined>(undefined);
