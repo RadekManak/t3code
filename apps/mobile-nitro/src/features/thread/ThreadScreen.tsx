@@ -1,4 +1,6 @@
 import { resolveThreadRequest } from "@t3tools/client-runtime/state/thread-status";
+import { WakePendingRows, WakeThreadAction } from "../../fork/wake/WakeThread.tsx";
+import { readComposerDraft, restoreComposerDraft } from "../../state/composerDrafts.ts";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import {
   resolveThreadWorkingStartedAt,
@@ -137,7 +139,7 @@ import { settingsTargetsAtom } from "../settings/EnvironmentPicker.tsx";
 import { ThreadTerminalScreen } from "../terminal/ThreadTerminalScreen.tsx";
 import { useThreadTerminalMenu } from "../terminal/useThreadTerminalMenu.ts";
 import { ChildThreadApprovals } from "./ChildThreadApprovals.tsx";
-import { Composer, insertComposerCitation } from "./Composer.tsx";
+import { Composer, insertComposerCitation, loadComposerDraft } from "./Composer.tsx";
 import { useThreadContentInsets, useTimelineEmbedWidth } from "./embedWidth.ts";
 import { GitOverviewScreen } from "./git/GitOverviewScreen.tsx";
 import { useThreadGitMenu } from "./git/useThreadGitMenu.ts";
@@ -1792,6 +1794,20 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
                       environmentId={environmentId}
                     />
                   ) : null}
+                  <WakePendingRows
+                    thread={threadRef}
+                    acknowledged={new Set(userMessages.map(({ id }) => id))}
+                    restore={({ command, rawDraftText }) => {
+                      const key = scopedThreadKey(threadRef);
+                      const previous = readComposerDraft(key);
+                      const restored = rawDraftText ?? command.text;
+                      const text =
+                        previous.text.length === 0 ? restored : `${previous.text}\n\n${restored}`;
+                      restoreComposerDraft(key, text, command.context?.records ?? []);
+                      loadComposerDraft(threadRef, text);
+                    }}
+                  />
+                  <WakeThreadAction key={environmentId} thread={threadRef} />
                   <ChildThreadApprovals threadRef={threadRef} />
                   <ThreadGuestShareBar threadRef={threadRef} canOperateThread={canOperate} />
                   <ThreadSideChatsRow
