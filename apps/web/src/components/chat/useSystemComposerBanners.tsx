@@ -3,7 +3,14 @@ import { T, msg, useGT, useMessages } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { useStableCallback } from "../../hooks/useStableCallback";
+<<<<<<< upstream v0.1.18-nightly.20261224.6746 (75f4e27f75b6) with the carries before c6ca8a807fc3
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+||||||| parent of c6ca8a807fc3
+import { type EnvironmentId } from "@t3tools/contracts";
+=======
+import { type EnvironmentId } from "@t3tools/contracts";
+import { WakeBannerAction } from "~/fork/wake/WakeChat";
+>>>>>>> c6ca8a807fc3 fork: wake sleeping machines and deliver messages to them
 import { type EnvironmentConnectionPresentation } from "@t3tools/client-runtime/connection";
 import { useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
@@ -234,6 +241,10 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
         // appearing later or an attempt starting must never slide Disconnect under the cursor.
         actions: (
           <>
+            <WakeBannerAction
+              key={activeEnvironmentUnavailableState.environmentId}
+              target={activeEnvironmentUnavailableState.environmentId}
+            />
             {disconnectAction}
             <Button
               size="xs"

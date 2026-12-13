@@ -7747,5 +7747,20 @@
   "a3ba97233cdeb61c": ["Sign out all other clients on ", ["count"], " environments?"],
   "5effc6199cade99e": ["Links from other machines stop working: ", ["machines"], "."],
   "3577edc7f922cdce": "Cost",
-  "0daa9d17b82c8db1": "Models"
+  "0daa9d17b82c8db1": "Models",
+  "406524b012e5efdb": "The environment is still offline. Try waking it again.",
+  "4fc5025f51a397c8": ["Wake signal sent via ", ["waker"], "."],
+  "488d1f5d485c8150": "The wake signal could not be sent.",
+  "cc17e398f5d89f8e": "This environment is offline.",
+  "0a839ec20c1432b9": "Waking…",
+  "f4fcd5a64406c211": "Wake",
+  "93d09b982a05c1cd": "Delivered",
+  "3200f408c440fc9c": "The waker could not deliver this message.",
+  "4405cbf936b65de4": "Not awake yet",
+  "f15406b56ac4afcf": ["Waking ", ["environment"], "… via ", ["waker"]],
+  "5abff5a0c9ec0fc8": "Wake again",
+  "2b8ab35a78c98dd0": "Restore to draft",
+  "a98a0a23e1aab4ff": "This message expired.",
+  "02da35530eecabd3": "Still sending your previous message.",
+  "1ce5ffa024fe9e79": "This message is waiting on another environment to wake its machine. Edit it once that environment is reachable."
 }

@@ -9,7 +9,13 @@ import { errorDisplayMessage, thrownErrorMessage } from "@t3tools/client-runtime
 
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
 import { SessionPermissions } from "./SessionPermissions";
+<<<<<<< upstream v0.1.18-nightly.20261224.6746 (75f4e27f75b6) with the carries before c6ca8a807fc3
 import { Navigate, useLocation, useNavigate } from "@tanstack/react-router";
+||||||| parent of c6ca8a807fc3
+import { useSearch } from "@tanstack/react-router";
+=======
+import { useLocation, useSearch } from "@tanstack/react-router";
+>>>>>>> c6ca8a807fc3 fork: wake sleeping machines and deliver messages to them
 import { ChevronRightIcon, EllipsisIcon, PencilIcon, PinIcon, PinOffIcon } from "lucide-react";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { Fragment, type ReactNode, useState } from "react";
@@ -419,7 +425,10 @@ function ConnectionsSettingsContent({
   // The map is the page's main view where there is room; the list is its equivalent everywhere.
   const roomForMap = useMediaQuery("md");
   const [pickedEnvironmentsView, setPickedEnvironmentsView] = useState<"map" | "list" | null>(null);
-  const environmentsView = roomForMap ? (pickedEnvironmentsView ?? "map") : "list";
+  const wakeTarget = useLocation({ select: (location) => location.hash.startsWith("wake-") });
+  const environmentsView = roomForMap
+    ? (pickedEnvironmentsView ?? (wakeTarget ? "list" : "map"))
+    : "list";
   const [removingSavedEnvironmentId, setRemovingSavedEnvironmentId] =
     useState<EnvironmentId | null>(null);
   const [isUpdatingDesktopServerExposure, setIsUpdatingDesktopServerExposure] = useState(false);
