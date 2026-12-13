@@ -1,3 +1,4 @@
+import { wakeEnvironment, waitForWake } from "../../fork/wake/wakeState.ts";
 import { useAtomValue } from "@effect/atom-react";
 import { formatComposerModelMention } from "@t3tools/client-runtime/composer-model-mentions";
 import {
@@ -870,6 +871,22 @@ export function Composer(props: {
       });
       return;
     }
+    if (!connected && props.onSend === undefined) {
+      const wake = appAtomRegistry.get(wakeEnvironment.choiceAtom(environmentId));
+      const needsTarget =
+        sending.length > 0 || queuedEdit !== null || sideChat !== null || approvals.length > 0;
+      if (wake.waker !== null && (needsTarget || wake.relay === null)) {
+        const draftBeforeWake = readComposerDraft(composerKey);
+        setUploading(true);
+        const ready = await waitForWake(wake.waker.environmentId, environmentId);
+        setUploading(false);
+        if (!ready) {
+          setError(m(msg("The environment is still offline. Try waking it again.")));
+          return;
+        }
+        if (readComposerDraft(composerKey) !== draftBeforeWake) return;
+      }
+    }
     let references: ReadonlyArray<ChatAttachment> = [];
     if (sending.length > 0 && props.onSend === undefined) {
       setUploading(true);
@@ -923,7 +940,16 @@ export function Composer(props: {
       settle(failure);
       return;
     }
-    clearDraft();
+    const relayRoute = appAtomRegistry.get(wakeEnvironment.threadChoiceAtom(props.threadRef));
+    const relayDraft =
+      (relayRoute.pending || relayRoute.relay !== null) &&
+      references.length === 0 &&
+      sideChat === null &&
+      approvals.length === 0
+        ? readComposerDraft(composerKey)
+        : null;
+    if (relayDraft === null) clearDraft();
+    else setHandingOff(true);
     editor.current?.blur();
     if (sideChat) {
       const started = await startSideChat({
@@ -989,6 +1015,10 @@ export function Composer(props: {
         : result._tag === "Failure"
           ? failureText(result.cause)
           : null;
+    if (relayDraft !== null) {
+      setHandingOff(false);
+      if (failure === null && readComposerDraft(composerKey) === relayDraft) clearDraft();
+    }
     if (failure !== null) reviewComments.restore();
     else {
       if (freshContext) setFreshSessionPending(composerKey, false);
@@ -1009,7 +1039,7 @@ export function Composer(props: {
         projectTitle: project?.title ?? "",
       });
     }
-    settle(failure);
+    settle(failure, relayDraft === null);
   };
 
   const queuedFollowUp = useRef<ActiveTurnComposerAction | undefined>(undefined);

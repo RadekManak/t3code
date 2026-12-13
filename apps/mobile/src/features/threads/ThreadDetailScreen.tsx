@@ -1,3 +1,4 @@
+import { WakePendingRows, WakeThreadAction } from "../../fork/wake/WakeThread";
 import { ChildThreadApprovals } from "./ChildThreadApprovals";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { useOpenThreadInspector } from "./thread-inspector-navigation";
@@ -1709,12 +1710,28 @@ function ThreadDetailBody(
                     pendingHandoff={props.pendingHandoff}
                     statusLines={statusLines}
                     footer={
-                      props.missingWorkspace ? (
-                        <MissingWorkspaceCard
-                          thread={props.selectedThread}
-                          workspace={props.missingWorkspace}
-                        />
-                      ) : null
+                      <>
+                        {props.selectedThreadDetailRef === null ? null : (
+                          <WakePendingRows
+                            thread={props.selectedThreadDetailRef}
+                            label={props.environmentLabel ?? props.environmentId}
+                            draftKey={props.composerDraftKey ?? selectedThreadKey}
+                            acknowledged={
+                              new Set(
+                                selectedThreadFeed.flatMap((entry) =>
+                                  entry.type === "message" ? [entry.message.id] : [],
+                                ),
+                              )
+                            }
+                          />
+                        )}
+                        {props.missingWorkspace ? (
+                          <MissingWorkspaceCard
+                            thread={props.selectedThread}
+                            workspace={props.missingWorkspace}
+                          />
+                        ) : null}
+                      </>
                     }
                     worktreeSetup={props.worktreeSetup}
                     preparingWorktree={
@@ -2109,6 +2126,13 @@ function ThreadDetailBody(
                     </View>
                   ) : (
                     <>
+                      <WakeThreadAction
+                        key={props.environmentId}
+                        thread={{
+                          environmentId: props.environmentId,
+                          threadId: props.selectedThread.id,
+                        }}
+                      />
                       <ThreadComposer
                         isDraft={Boolean(props.draftMode)}
                         canOperateThread={props.canOperateThread}
