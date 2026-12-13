@@ -36,6 +36,7 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { ProblemRow } from "../settings/components/ProblemRow";
 import { accessLabel, LINK_SYMBOL } from "../threads/LinkRequestCard";
+import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread";
 
 type ListItem =
   | { readonly kind: "add" | "loading" }
@@ -174,8 +175,61 @@ export function LinkedEnvironmentsList(props: {
         borderBottomRightRadius: index === items.length - 1 ? LIST_SECTION_RADIUS : 0,
       }}
     >
+<<<<<<< upstream v0.1.19-nightly.20261230.7032 (d40a5e9ebeee) with the carries before 0149617caee7:apps/mobile/src/features/connection/LinkedEnvironmentsList.tsx
       {index > 0 ? (
         <View className="ml-4 bg-border-subtle" style={{ height: StyleSheet.hairlineWidth }} />
+||||||| parent of 0149617caee7:apps/mobile/src/features/connection/LinkedEnvironmentsSection.tsx
+      {links.error ? (
+        <ProblemRow title={gt`Could not load linked environments`} reason={links.error} />
+      ) : links.data === null ? (
+        <ListActionRow label={gt`Loading linked environments…`} loading onPress={() => undefined} />
+      ) : (
+        links.data.links.map((link) => {
+          const health = peerLinkHealth(link, now);
+          const status = peerLinkStatusText(health, m);
+          const healthy = health.kind === "reachable" && health.expiresInDays === null;
+          return (
+            <ListRow
+              key={link.environmentId}
+              icon={LINK_SYMBOL}
+              label={link.label}
+              oneLine
+              disabled={forgetting.has(link.environmentId)}
+              {...(healthy ? { description: status } : { problem: status })}
+              onPress={() => open(link, status)}
+            />
+          );
+        })
+      )}
+      {canLink ? (
+        <ListRow icon="plus" label={gt`Link an environment`} onPress={() => props.onLink(null)} />
+=======
+      {links.error ? (
+        <ProblemRow title={gt`Could not load linked environments`} reason={links.error} />
+      ) : links.data === null ? (
+        <ListActionRow label={gt`Loading linked environments…`} loading onPress={() => undefined} />
+      ) : (
+        links.data.links.map((link) => {
+          const health = peerLinkHealth(link, now);
+          const status = peerLinkStatusText(health, m);
+          const healthy = health.kind === "reachable" && health.expiresInDays === null;
+          return (
+            <LinkedEnvironmentRow
+              key={link.environmentId}
+              target={link.environmentId}
+              label={link.label}
+              unreachable={health.kind === "unreachable"}
+              healthy={healthy}
+              status={status}
+              disabled={forgetting.has(link.environmentId)}
+              onPress={() => open(link, status)}
+            />
+          );
+        })
+      )}
+      {canLink ? (
+        <ListRow icon="plus" label={gt`Link an environment`} onPress={() => props.onLink(null)} />
+>>>>>>> 0149617caee7 fork: wake sleeping machines and deliver messages to them:apps/mobile/src/features/connection/LinkedEnvironmentsSection.tsx
       ) : null}
       {row(item)}
     </View>
@@ -238,6 +292,34 @@ export function LinkedEnvironmentsList(props: {
           {gt`Agents on ${{ environment: props.environmentLabel }} can work with threads there.`}
         </Text>
       }
+    />
+  );
+}
+
+/** A sleeping machine that can be woken reads as asleep, never as an error. */
+function LinkedEnvironmentRow(props: {
+  readonly target: EnvironmentId;
+  readonly label: string;
+  readonly unreachable: boolean;
+  readonly healthy: boolean;
+  readonly status: string;
+  readonly disabled: boolean;
+  readonly onPress: () => void;
+}) {
+  const presence = useWakePresence(props.target);
+  const asleep = props.unreachable && presence !== null;
+  return (
+    <ListRow
+      icon={LINK_SYMBOL}
+      label={props.label}
+      oneLine
+      disabled={props.disabled}
+      {...(asleep
+        ? { meta: <WakePresenceLine presence={presence} /> }
+        : props.healthy
+          ? { description: props.status }
+          : { problem: props.status })}
+      onPress={props.onPress}
     />
   );
 }
