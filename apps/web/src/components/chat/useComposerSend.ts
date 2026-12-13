@@ -1,5 +1,18 @@
 import * as Equal from "effect/Equal";
+<<<<<<< db4c3331bc1b55c16544b3d7e6d8808728bfb882
 import { type M, useMessages, msg } from "gt-react";
+||||||| 10ac1f0bd61aa9135a22fe1a413d1048e8af313e
+import { msg } from "gt-react";
+=======
+import { msg } from "gt-react";
+import {
+  readThreadWakeChoice,
+  readWakeChoice,
+  relayWebSend,
+  waitForWakeRelay,
+  waitForWakingEnvironment,
+} from "~/fork/wake/wakeSend";
+>>>>>>> b670368014de898063c0b69f330844f20fe25c2b
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { isClearComposerCommand, parseSideChatCommand } from "@t3tools/shared/composerTrigger";
@@ -525,8 +538,19 @@ export function useComposerSend(input: ComposerSendInput) {
         }),
       );
     };
+    const wakeThread =
+      isServerThread && activeThread ? scopeThreadRef(environmentId, activeThread.id) : null;
+    const wakeChoice =
+      wakeThread === null
+        ? activeEnvironmentUnavailable
+          ? { ...readWakeChoice(environmentId), pending: false }
+          : null
+        : readThreadWakeChoice(wakeThread);
+    const waker = wakeChoice?.waker ?? null;
     if (
-      !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope) ||
+      (waker === null &&
+        !wakeChoice?.relay &&
+        !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)) ||
       !activeThread ||
       // Saving a queued edit is fine; steering or restarting with it starts a turn.
       (input.workspaceMissing &&
@@ -573,7 +597,22 @@ export function useComposerSend(input: ComposerSendInput) {
       });
       return;
     }
-    if (activeEnvironmentUnavailable) {
+    const relay =
+      isServerThread &&
+      sendCtx &&
+      !directAnnotation &&
+      !sideChatCommand &&
+      !queuedRunEdit.isEditing &&
+      pendingApprovals.length === 0 &&
+      resumeCompactionTokens === null &&
+      sendCtx.multipleModelSelections === null &&
+      sendCtx.images.length === 0 &&
+      sendCtx.files.length === 0 &&
+      countPreparingComposerImages(composerTargetKey(composerDraftTarget)) === 0 &&
+      (sendEnvMode !== "worktree" || Boolean(activeThread.worktreePath))
+        ? (wakeChoice?.relay ?? null)
+        : null;
+    if (activeEnvironmentUnavailable && waker === null && !wakeChoice?.pending && relay === null) {
       const toastSlot = environmentUnavailableSendToastSlotRef.current;
       environmentUnavailableSendToastSlotRef.current =
         (toastSlot + 1) % ENVIRONMENT_UNAVAILABLE_SEND_TOAST_TRAIL_SIZE;
@@ -598,7 +637,18 @@ export function useComposerSend(input: ComposerSendInput) {
       );
       return;
     }
-    const heldForImages = directAnnotation ? null : holdComposerSend(composerDraftTarget);
+    const wakeGate =
+      relay !== null
+        ? undefined
+        : wakeThread !== null && wakeChoice?.pending
+          ? waitForWakeRelay(wakeThread)
+          : waker !== null
+            ? waitForWakingEnvironment(waker.environmentId, environmentId)
+            : undefined;
+    const heldForImages =
+      directAnnotation && wakeGate === undefined
+        ? null
+        : holdComposerSend(composerDraftTarget, wakeGate);
     if (heldForImages) {
       if ((await heldForImages).status === "cancelled") return;
       const draftAfterHold = useComposerDraftStore.getState().getComposerDraft(composerDraftTarget);
@@ -1193,6 +1243,44 @@ export function useComposerSend(input: ComposerSendInput) {
       isCurrentRouteThread() &&
       composerRef.current?.validateProviderInput(outgoingMessageText) === false
     ) {
+      return;
+    }
+
+    if (relay !== null) {
+      sendInFlightRef.current = true;
+      const queued = await relayWebSend(
+        relay.environmentId,
+        environmentId,
+        {
+          threadId: threadIdForSend,
+          message: {
+            messageId: messageIdForSend,
+            role: "user",
+            attachments: [],
+            ...withMessageContext({ text: outgoingMessageText, context: outgoingMessageContext }),
+          },
+          modelSelection: ctxSelectedModelSelection,
+          titleSeed: deriveComposerSendTitle(sendSnapshot),
+          runtimeMode,
+          interactionMode: DEFAULT_INTERACTION_MODE,
+          dispatchMode: turnDispatchMode,
+          ...(freshArm === undefined ? {} : { freshContext: true }),
+          createdAt: messageCreatedAt,
+        },
+        composerDraftTarget,
+        promptAtSend,
+      ).finally(() => {
+        sendInFlightRef.current = false;
+      });
+      if (queued === "failed") {
+        setThreadError(threadIdForSend, m(msg("The waker could not queue this message.")));
+        return;
+      }
+      if (freshArm !== undefined) disarmFreshSession(routeThreadKey, freshArm);
+      if (queued === "cleared" && isCurrentRouteThread()) {
+        promptRef.current = "";
+        composerRef.current?.resetCursorState();
+      }
       return;
     }
 
@@ -2010,7 +2098,10 @@ export function useComposerSend(input: ComposerSendInput) {
   };
   const sendWithEnvironmentRefresh = async (...args: Parameters<typeof onSend>) => {
     const refresh =
-      args[3] || sendInFlightRef.current || readPendingEnvironmentChange() !== null
+      args[3] ||
+      sendInFlightRef.current ||
+      readPendingEnvironmentChange() !== null ||
+      (activeEnvironmentUnavailable && readWakeChoice(environmentId).waker !== null)
         ? null
         : refreshBeforeSend();
     if (refresh === null) return onSend(...args);
