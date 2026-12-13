@@ -1,4 +1,5 @@
 import { leadingBoundary } from "@t3tools/client-runtime/composer-editor/inline-context-references";
+import { WakePendingRows, WakeThreadAction } from "../../fork/wake/WakeThread";
 import { ChildThreadApprovals } from "./ChildThreadApprovals";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import {
@@ -1973,9 +1974,27 @@ function ThreadDetailBody(
         }
       : undefined,
     statusLines,
-    footer: props.missingWorkspace ? (
-      <MissingWorkspaceCard thread={props.selectedThread} workspace={props.missingWorkspace} />
-    ) : null,
+    footer: (
+      <>
+        {props.selectedThreadDetailRef === null ? null : (
+          <WakePendingRows
+            thread={props.selectedThreadDetailRef}
+            label={props.environmentLabel ?? props.environmentId}
+            draftKey={props.composerDraftKey ?? selectedThreadKey}
+            acknowledged={
+              new Set(
+                selectedThreadFeed?.flatMap((entry) =>
+                  entry.type === "message" ? [entry.message.id] : [],
+                ) ?? [],
+              )
+            }
+          />
+        )}
+        {props.missingWorkspace ? (
+          <MissingWorkspaceCard thread={props.selectedThread} workspace={props.missingWorkspace} />
+        ) : null}
+      </>
+    ),
     worktreeSetup: props.worktreeSetup,
     preparingWorktree:
       props.creationState?.kind === "preparing" &&
@@ -2449,6 +2468,7 @@ function ThreadDetailBody(
                     </View>
                   ) : (
                     <>
+<<<<<<< upstream v0.1.19-nightly.20270101.7146 (afed833cbc84) with the carries before ca248ff86a9f
                       {runningCaptain !== null ? (
                         <View
                           className="self-center"
@@ -2476,6 +2496,16 @@ function ThreadDetailBody(
                           />
                         </View>
                       ) : null}
+||||||| parent of ca248ff86a9f
+=======
+                      <WakeThreadAction
+                        key={props.environmentId}
+                        thread={{
+                          environmentId: props.environmentId,
+                          threadId: props.selectedThread.id,
+                        }}
+                      />
+>>>>>>> ca248ff86a9f fork: wake sleeping machines and deliver messages to them
                       <ThreadComposer
                         isDraft={Boolean(props.draftMode)}
                         canOperateThread={props.canOperateThread}

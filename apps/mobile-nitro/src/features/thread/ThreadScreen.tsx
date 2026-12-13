@@ -11,6 +11,8 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell
 import { resolveThreadRequest } from "@t3tools/client-runtime/state/thread-status";
 import { cutOffRun } from "@t3tools/client-runtime/state/thread-history-merge";
 import { hasPendingMergeBack } from "@t3tools/client-runtime/state/thread-workflows";
+import { WakePendingRows, WakeThreadAction } from "../../fork/wake/WakeThread.tsx";
+import { readComposerDraft, restoreComposerDraft } from "../../state/composerDrafts.ts";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import {
   resolveThreadWorkingStartedAt,
@@ -189,6 +191,7 @@ import {
   appendComposerTemplate,
   Composer,
   insertComposerCitation,
+  queueComposerDraft,
   useComposerQuoteLocked,
 } from "./Composer.tsx";
 import { useThreadContentInsets, useTimelineEmbedWidth } from "./embedWidth.ts";
@@ -1372,6 +1375,7 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
             environmentId={environmentId}
           />
         ) : null}
+<<<<<<< upstream v0.1.19-nightly.20270101.7146 (afed833cbc84) with the carries before ca248ff86a9f
         {isCaptain ? (
           // The captain's own question takes the composer's place, so its threads' wait.
           userInput === null ? (
@@ -1380,6 +1384,23 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
         ) : (
           <ChildThreadApprovals threadRef={threadRef} />
         )}
+||||||| parent of ca248ff86a9f
+        <ChildThreadApprovals threadRef={threadRef} />
+=======
+        <WakePendingRows
+          thread={threadRef}
+          restore={({ command, rawDraftText }) => {
+            const key = scopedThreadKey(threadRef);
+            const previous = readComposerDraft(key);
+            const restored = rawDraftText ?? command.text;
+            const text = previous.text.length === 0 ? restored : `${previous.text}\n\n${restored}`;
+            restoreComposerDraft(key, text, command.context?.records ?? []);
+            queueComposerDraft(threadRef, text);
+          }}
+        />
+        <WakeThreadAction key={environmentId} thread={threadRef} />
+        <ChildThreadApprovals threadRef={threadRef} />
+>>>>>>> ca248ff86a9f fork: wake sleeping machines and deliver messages to them
         {guestShare !== null ? (
           <ThreadGuestShareBar threadRef={threadRef} canOperateThread={canOperate} />
         ) : null}
