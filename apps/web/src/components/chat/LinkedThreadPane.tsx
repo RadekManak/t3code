@@ -1,13 +1,13 @@
 import { isLinkedThreadWorking, linkedThreadFailure } from "@t3tools/client-runtime/linked-thread";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { T, useGT, useMessages, Var } from "gt-react";
-import { EyeIcon, PlugIcon } from "lucide-react";
+import { EyeIcon, MoonIcon, PlugIcon } from "lucide-react";
 import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { SubagentPaneHeader } from "./SideThreadPane";
 
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { type LinkedThreadSurface, linkedThreadTitle } from "../../linkedThreadSurface";
-import { useEnvironmentLabel } from "../../state/environments";
+import { useEnvironment, useEnvironmentLabel } from "../../state/environments";
 import {
   linkedThreadItemSource,
   useConnectLinkedEnvironment,
@@ -26,6 +26,8 @@ import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
 import type { MessagesTimelineHistoryControls } from "./MessagesTimeline";
 import { ReadOnlyThreadTimeline } from "./ReadOnlyThreadTimeline";
+import { useWakeHandoffTarget } from "~/fork/wake/WakeHandoff";
+import { useWakePresence } from "~/fork/wake/WakePresence";
 
 /**
  * Stands where a composer would: the thread takes no messages from here. `action` is the one way
@@ -101,7 +103,12 @@ export function LinkedThread(props: {
   const projection = view?.thread.projection ?? null;
   const connection = useConnectLinkedEnvironment(panelRef, surface);
   const connectState = connection.state;
-  const connecting = connectState.phase === "connecting";
+  // Only a machine saved here can show as awake again, so only it reads as asleep.
+  const savedHere = useEnvironment(surface.environmentId) !== null;
+  const presence = useWakePresence(surface.environmentId);
+  const wakePresence = savedHere ? presence : null;
+  const wakeMachine = useWakeHandoffTarget();
+  const connecting = connectState.phase === "connecting" || wakePresence?.state === "waking";
   const autoConnect = useEffectEvent(() => {
     if (props.autoConnect !== true || autoConnectTried.has(surface.environmentId)) return;
     autoConnectTried.add(surface.environmentId);
@@ -110,6 +117,10 @@ export function LinkedThread(props: {
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pairing starts a network exchange with another machine, once when a moved thread opens
   useEffect(() => autoConnect(), []);
   const connect = async () => {
+    if (wakePresence !== null) {
+      wakeMachine(surface.environmentId);
+      return;
+    }
     const outcome = await connection.connect();
     if (outcome.type === "connected") {
       toastManager.add({
@@ -120,48 +131,62 @@ export function LinkedThread(props: {
     }
   };
   const connectNotice: ComposerBannerStackItem | null =
-    connectState.phase === "connecting"
+    wakePresence !== null
       ? {
-          id: "connecting",
+          id: "asleep",
           variant: "info",
-          icon: <Spinner size="sm" />,
-          title: gt`Connecting to ${{ label }}…`,
+          icon: <MoonIcon />,
+          title:
+            wakePresence.state === "asleep"
+              ? gt`${{ label }} is asleep`
+              : wakePresence.state === "waking"
+                ? gt`Waking ${{ label }}…`
+                : gt`${{ label }} didn't wake up`,
         }
-      : connectState.phase === "unreachable"
+      : connectState.phase === "connecting"
         ? {
-            id: "unreachable",
-            variant: "warning",
-            icon: <PlugIcon />,
-            title: gt`${{ label: connectState.label }} is not reachable from this device`,
-            description: gt`Join a network it is on, such as its Tailscale network, and try again. You can keep reading here.`,
+            id: "connecting",
+            variant: "info",
+            icon: <Spinner size="sm" />,
+            title: gt`Connecting to ${{ label }}…`,
           }
-        : connectState.phase === "manual"
+        : connectState.phase === "unreachable"
           ? {
-              id: "manual",
-              variant: "info",
+              id: "unreachable",
+              variant: "warning",
               icon: <PlugIcon />,
-              title: gt`${{ label: connectState.prefill.label }} needs a pairing code`,
-              description: gt`Create one on it, then add it to this device as an environment.`,
-              actions: (
-                <Button
-                  size="xs"
-                  variant="ghost"
-                  onClick={() => connection.addWithCode(connectState.prefill)}
-                >
-                  <T>Enter code</T>
-                </Button>
-              ),
+              title: gt`${{ label: connectState.label }} is not reachable from this device`,
+              description: gt`Join a network it is on, such as its Tailscale network, and try again. You can keep reading here.`,
             }
-          : null;
+          : connectState.phase === "manual"
+            ? {
+                id: "manual",
+                variant: "info",
+                icon: <PlugIcon />,
+                title: gt`${{ label: connectState.prefill.label }} needs a pairing code`,
+                description: gt`Create one on it, then add it to this device as an environment.`,
+                actions: (
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    onClick={() => connection.addWithCode(connectState.prefill)}
+                  >
+                    <T>Enter code</T>
+                  </Button>
+                ),
+              }
+            : null;
   const connectAction = (
     <Button size="sm" variant="outline" disabled={connecting} onClick={() => void connect()}>
       <PlugIcon aria-hidden />
       <span className="@max-[320px]/composer-surface:sr-only">
-        <T>Connect to interact</T>
+        {wakePresence === null ? <T>Connect to interact</T> : <T>Wake to interact</T>}
       </span>
     </Button>
   );
-  const failure = error === null ? null : linkedThreadFailure(error, { via, label }, m);
+  // A sleeping machine can't be read; the notice below says so instead of an error.
+  const failure =
+    error === null || wakePresence !== null ? null : linkedThreadFailure(error, { via, label }, m);
   const retryAction = failure?.retryable ? (
     <AlertAction>
       <Button size="sm" variant="outline" onClick={retry}>
@@ -201,7 +226,7 @@ export function LinkedThread(props: {
         <>
           <div className="chat-composer-lane min-h-0 flex-1 overflow-y-auto py-3">
             <div className="chat-content-lane">
-              {failure === null ? (
+              {wakePresence !== null ? null : failure === null ? (
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                   <Spinner size="sm" />
                   <T>

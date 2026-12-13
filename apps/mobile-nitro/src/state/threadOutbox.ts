@@ -1,4 +1,5 @@
 import { setBackgroundUse } from "@t3tools/client-runtime/connection";
+import { sendWake, wakeEnvironment } from "../fork/wake/wakeState.ts";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { threadHasCaughtUpTo, visibleThreadRefs } from "@t3tools/client-runtime/state/threads";
@@ -734,6 +735,7 @@ function drain(sending: ReadonlyArray<QueuedNewChat>) {
   }
 }
 
+<<<<<<< upstream v0.1.19-nightly.20270102.7185 (7a63e5940f72) with the carries before 606336b816ab
 /** Messages the server took but whose thread, as this device knows it, does not show them yet. */
 type DeliveredReply = DeliveredChat & { readonly sequence: number | undefined };
 const deliveredRepliesAtom = Atom.make<ReadonlyArray<DeliveredReply>>([]).pipe(
@@ -1080,6 +1082,27 @@ const unsentAtom = Atom.make((get): ReadonlyArray<QueuedNewChat | QueuedReply> =
   ...get(queuedRepliesAtom),
 ]);
 
+||||||| parent of 606336b816ab
+=======
+const newChatWakeRoutes = Atom.make((get) =>
+  get(threadOutboxAtom).flatMap((chat) => {
+    if (chat.failure !== undefined) return [];
+    const waker = get(wakeEnvironment.choiceAtom(chat.environmentId)).waker;
+    return waker === null ? [] : [{ waker: waker.environmentId, target: chat.environmentId }];
+  }),
+);
+
+let wakingNewChatHosts = new Map<EnvironmentId, EnvironmentId>();
+function wakeNewChatHosts(routes: Atom.Type<typeof newChatWakeRoutes>) {
+  const next = new Map<EnvironmentId, EnvironmentId>();
+  for (const { waker, target } of routes) {
+    if (!next.has(target) && wakingNewChatHosts.get(target) !== waker) void sendWake(waker, target);
+    next.set(target, waker);
+  }
+  wakingNewChatHosts = next;
+}
+
+>>>>>>> 606336b816ab fork: wake sleeping machines and deliver messages to them
 let started: Promise<boolean> | undefined;
 
 function readPairings() {
@@ -1158,7 +1181,12 @@ export function startThreadOutbox(): Promise<boolean> {
       );
       appAtomRegistry.subscribe(operableUnsentAtom, endBackoffsOnReconnect, { immediate: true });
       appAtomRegistry.subscribe(dispatchableChatsAtom, drain, { immediate: true });
+<<<<<<< upstream v0.1.19-nightly.20270102.7185 (7a63e5940f72) with the carries before 606336b816ab
       appAtomRegistry.subscribe(dispatchableRepliesAtom, drainReplies, { immediate: true });
+||||||| parent of 606336b816ab
+=======
+      appAtomRegistry.subscribe(newChatWakeRoutes, wakeNewChatHosts, { immediate: true });
+>>>>>>> 606336b816ab fork: wake sleeping machines and deliver messages to them
       return true;
     },
     () => {
