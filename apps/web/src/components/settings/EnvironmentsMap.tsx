@@ -137,6 +137,7 @@ import { LinkSeveralEnvironmentsDialog } from "./LinkSeveralEnvironments";
 import { savedBackendStatus } from "./SavedEnvironmentRows";
 import { SettingsSearchTarget } from "./settingsLayout";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { WakeNodeBadge, WakeNodeDot, WakeNodeStatus } from "~/fork/wake/WakePresence";
 
 type GT = ReturnType<typeof useGT>;
 type Messages = ReturnType<typeof useMessages>;
@@ -2214,14 +2215,13 @@ const FleetScene = memo(function FleetScene({
                 )}
               >
                 <EnvironmentMachineIcon kind={node.machine ?? "server"} className="size-3.5" />
-                <span
-                  aria-hidden
-                  className={cn(
-                    "absolute -right-1 -bottom-1 size-2.5 rounded-full border-2 border-card",
+                <WakeNodeDot
+                  target={node.environmentId}
+                  className={
                     node.enabled
                       ? connectionPhaseDotClassName(node.phase)
-                      : "bg-muted-foreground/40",
-                  )}
+                      : "bg-muted-foreground/40"
+                  }
                 />
               </span>
               <span className={cn("min-w-0 flex-1 pr-1.5", dimmed && "opacity-70")}>
@@ -2239,10 +2239,16 @@ const FleetScene = memo(function FleetScene({
                       : "text-muted-foreground",
                   )}
                 >
-                  {status}
+                  <WakeNodeStatus target={node.environmentId}>{status}</WakeNodeStatus>
                 </span>
               </span>
             </button>
+            <WakeNodeBadge
+              target={node.environmentId}
+              label={node.label}
+              left={rect.x + rect.width - 14}
+              top={rect.y - 10}
+            />
             {handle !== undefined && node.linking === "ready" ? (
               <button
                 type="button"
