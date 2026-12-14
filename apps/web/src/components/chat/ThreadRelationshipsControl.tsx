@@ -966,6 +966,14 @@ export function ThreadRelationshipsPanel(props: {
     ) : (
       <LineageTooltipContent title={threadTitle} hint={hint} />
     );
+    const elapsed =
+      agent && !failed && (deriveSubagentElapsedMs(agent, 0) !== null || canStopWorkflow) ? (
+        <span
+          className={`shrink-0 text-2xs font-normal tabular-nums text-muted-foreground ${canStopWorkflow ? "min-w-6 text-end" : ""} ${trailingVisibilityClass}`}
+        >
+          <AgentElapsed agent={agent} compact />
+        </span>
+      ) : null;
     const relationshipContent = (
       <>
         <ThreadRelationshipIcon
@@ -983,18 +991,23 @@ export function ThreadRelationshipsPanel(props: {
             {threadTitle}
           </span>
         </span>
-        {isSubagent && !isParent ? (
+        {isSubagent && !isParent && elapsed === null ? (
           <DelegateCost environmentId={props.environmentId} threadId={threadId} />
         ) : null}
         {agent ? null : (
           <ArrowRightIcon className="size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
         )}
-        {agent && !failed && (deriveSubagentElapsedMs(agent, 0) !== null || canStopWorkflow) ? (
-          <span
-            className={`shrink-0 text-2xs font-normal tabular-nums text-muted-foreground ${canStopWorkflow ? "min-w-6 text-end" : ""} ${trailingVisibilityClass}`}
-          >
-            <AgentElapsed agent={agent} compact />
-          </span>
+        {elapsed !== null ? (
+          isSubagent && !isParent ? (
+            <DelegateCost
+              environmentId={props.environmentId}
+              threadId={threadId}
+              className={trailingVisibilityClass}
+              fallback={elapsed}
+            />
+          ) : (
+            elapsed
+          )
         ) : !isMergeTarget ? (
           <span
             className={
