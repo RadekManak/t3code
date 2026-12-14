@@ -189,6 +189,7 @@
     "./threadFindText": "./src/threadFindText.ts",
     "./threadSearch": "./src/threadSearch.ts",
     "./markdownClipboard": "./src/markdownClipboard.ts",
+    "./fork/threadSnapshot": "./src/fork/threadSnapshot.ts",
     "./markdownLinks": "./src/markdownLinks.ts",
     "./markdownNativeAutolinks": "./src/markdownNativeAutolinks.ts",
     "./markdownProseFileLinks": "./src/markdownProseFileLinks.ts",
