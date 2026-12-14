@@ -46,11 +46,18 @@ import {
 import { bootServiceProgramOf, bootServiceUnitPath } from "./bootService.ts";
 import { runStagedServicePreflight } from "./servicePreflight.ts";
 import * as ServiceLauncherClient from "./serviceLauncherClient.ts";
+<<<<<<< 3356c4275d9e3ee1ab3a0fa8d02067a42a82e203
 import {
   compareExactServiceVersions,
   decodeServiceUnit,
   isExactServiceVersion,
 } from "./serviceProtocol.ts";
+||||||| b670368014de898063c0b69f330844f20fe25c2b
+import { decodeServiceUnit, isExactServiceVersion } from "./serviceProtocol.ts";
+=======
+import { decodeServiceUnit, isExactServiceVersion } from "./serviceProtocol.ts";
+import { holdingAwake } from "../fork/keepAwake/KeepAwakeHolds.ts";
+>>>>>>> b76a466d079545c455ae9c3f5695a764b76017b3
 
 export function resolveServerSelfUpdateCapability(input: {
   readonly desktopManaged: boolean;
@@ -301,8 +308,16 @@ export const make = Effect.fn("cloud.server_self_update.make")(function* () {
         runtimePath: paths.entryPath,
       });
       return { targetVersion, method: "boot-service" as const, updateId };
+<<<<<<< 3356c4275d9e3ee1ab3a0fa8d02067a42a82e203
     }).pipe(Effect.onError(() => (stageOnly ? Effect.void : Ref.set(installing, false))));
   });
+||||||| b670368014de898063c0b69f330844f20fe25c2b
+    }).pipe(Effect.onError(() => Ref.set(inFlight, false)));
+  });
+=======
+    }).pipe(Effect.onError(() => Ref.set(inFlight, false)));
+  }, holdingAwake("server-update"));
+>>>>>>> b76a466d079545c455ae9c3f5695a764b76017b3
 
   const channel = cliReleaseChannelOf(packageJson.version);
   if (
