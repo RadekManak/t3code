@@ -842,6 +842,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     canMoveEditingQueuedMessageToStash,
     onMoveEditingQueuedMessageToStash,
   } = props;
+  // canOperateThread stays true for a sleeping machine that wakes on send; these act on it live.
+  const canOperateLive =
+    useEnvironmentScope(environmentId, AuthOrchestrationOperateScope) && canOperateThread;
   const {
     activePendingProgress: incomingPendingProgress,
     activePendingResolvedAnswers,
@@ -1043,7 +1046,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       if (queuedFile && isQueuedFileAttachment(queuedFile)) onFileOpen(queuedFile);
     },
     // Without it a failed file's name keeps opening its preview, as it did before the retry.
-    ...(canOperateThread
+    ...(canOperateLive
       ? {
           retryFileUpload: (fileId: string) => {
             const file = composerFiles.find((candidate) => candidate.id === fileId);
@@ -2361,7 +2364,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const readComposerSnapshotStable = useStableCallback(readComposerSnapshot);
 
   const dictationDisabled =
-    !canOperateThread ||
+    !canOperateLive ||
     environmentUnavailable !== null ||
     projectSelectionRequired ||
     isComposerApprovalState ||
@@ -3051,7 +3054,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (
       (activePendingProgress?.isLastQuestion && otherQuestionVoiceActive) ||
       submissionBlocked ||
-      !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)
+      // canOperateThread also covers a sleeping machine that wakes when you send.
+      (!canOperateThread && !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope))
     ) {
       event?.preventDefault();
       return false;
@@ -4437,7 +4441,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (records.length === 0) return;
     if (questionAttachmentTarget !== null) {
       const canAnswer =
-        canOperateThread &&
+        canOperateLive &&
         !activePendingIsResponding &&
         activePendingProgress?.activeQuestion?.allowCustomAnswer !== false;
       const text = `${records
@@ -5070,6 +5074,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             <ComposerBanner.Attachment>
               <ComposerBanner.Root data-chat-composer-top-drawer="true" variant="info">
                 {pendingUserInputs.length > 0 ? (
+<<<<<<< upstream v0.1.18-nightly.20261223.6670 (5af8b66ed9da) with the carries before 5268f0dc3faf
                   <FileLinkOpenerContext value={openFileLinkFromChat}>
                     <ComposerPendingUserInputPanel
                       pendingUserInputs={pendingUserInputs}
@@ -5088,6 +5093,41 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       onDismiss={onDismissActivePendingUserInput}
                     />
                   </FileLinkOpenerContext>
+||||||| parent of 5268f0dc3faf
+                  <ComposerPendingUserInputPanel
+                    pendingUserInputs={pendingUserInputs}
+                    cwd={gitCwd ?? undefined}
+                    threadRef={routeThreadRef}
+                    disabled={!canOperateThread}
+                    respondingRequestIds={
+                      activePendingIsResponding && activePendingUserInput
+                        ? [...respondingRequestIds, activePendingUserInput.requestId]
+                        : respondingRequestIds
+                    }
+                    answers={activePendingDraftAnswers}
+                    questionIndex={activePendingQuestionIndex}
+                    onToggleOption={onSelectActivePendingUserInputOption}
+                    onAdvance={onAdvanceActivePendingUserInput}
+                    onDismiss={onDismissActivePendingUserInput}
+                  />
+=======
+                  <ComposerPendingUserInputPanel
+                    pendingUserInputs={pendingUserInputs}
+                    cwd={gitCwd ?? undefined}
+                    threadRef={routeThreadRef}
+                    disabled={!canOperateLive}
+                    respondingRequestIds={
+                      activePendingIsResponding && activePendingUserInput
+                        ? [...respondingRequestIds, activePendingUserInput.requestId]
+                        : respondingRequestIds
+                    }
+                    answers={activePendingDraftAnswers}
+                    questionIndex={activePendingQuestionIndex}
+                    onToggleOption={onSelectActivePendingUserInputOption}
+                    onAdvance={onAdvanceActivePendingUserInput}
+                    onDismiss={onDismissActivePendingUserInput}
+                  />
+>>>>>>> 5268f0dc3faf fork: treat sleeping machines as wakeable and keep busy machines awake
                 ) : null}
               </ComposerBanner.Root>
             </ComposerBanner.Attachment>
