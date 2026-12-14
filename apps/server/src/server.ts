@@ -218,6 +218,8 @@ import * as GuestHttp from "./guest/http.ts";
 import * as EnvironmentWake from "./fork/wake/EnvironmentWake.ts";
 import * as WakeRelay from "./fork/wake/WakeRelay.ts";
 import * as WakeHttp from "./fork/wake/wakeHttp.ts";
+import * as ThreadSnapshotHttp from "./fork/snapshot/ThreadSnapshotHttp.ts";
+import * as ThreadSnapshots from "./fork/snapshot/ThreadSnapshots.ts";
 import * as LinkThreadHttp from "./peer/linkThreadHttp.ts";
 import * as CloudLink from "./cloud/CloudLink.ts";
 import * as HostEnrollment from "./cloud/HostEnrollment.ts";
@@ -998,6 +1000,7 @@ const layerMakeRoutes = Layer.mergeAll(
     ServerHttp.layerAssetRoute,
     ServerHttp.layerAttachmentUploadRoute,
     GuestHttp.layer,
+    ThreadSnapshotHttp.layer,
     LinkThreadHttp.layer,
     WakeHttp.layer,
     DeviceHubProxy.layer,
@@ -1442,6 +1445,7 @@ const layerMakeServer = Layer.unwrap(
 
     return layerServerApplication.pipe(
       Layer.provide(CloudLink.layer.pipe(Layer.provideMerge(ConnectReachability.layer))),
+      Layer.provideMerge(ThreadSnapshots.layerLive),
       Layer.provideMerge(layerRuntimeServices),
       // One gateway for the sessions that route through it and the /mcp/up route that serves them.
       Layer.provideMerge(
