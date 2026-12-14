@@ -14,6 +14,8 @@ If one of your T3 Code environments stays online, it can wake another linked mac
 
 Wake-on-LAN broadcasts normally stay on the local network. If the online machine is not on the target's network, use a custom command that reaches it.
 
+A link remembers the machine's port. On Windows with the WSL backend on, the desktop app always runs its Windows server on port `3773` and its WSL server on `3774` (or `T3CODE_PORT` and the port after it), so links keep working after a restart. If another program holds one of those ports, T3 Code says so instead of moving to another port.
+
 ## Send while a machine is asleep
 
 A sleeping machine that can be woken shows a moon and **Asleep**. Picking it never wakes it; sending does. In an existing thread, the message shows **Pending**, and the machine shows **Waking…** on every device until it connects. A connected environment with a full-access link holds the message and delivers it once, for up to 24 hours.
