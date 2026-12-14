@@ -34,6 +34,7 @@ import {
   environmentPresentations,
   updateBearerConnection,
 } from "../../state/environments.ts";
+import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread.tsx";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
@@ -302,12 +303,15 @@ function useConnectionStatus(presentation: EnvironmentPresentation) {
   const phase = presentation.connection.phase;
   const unsupported = phase === "unsupported";
   const enabled = presentation.entry.enabled && !unsupported;
+  // A machine that can be woken is asleep, not failing.
+  const wake = useWakePresence(environmentId);
   return {
     unsupported,
     enabled,
-    diagnosis: connectionDiagnosis(presentation, state, m),
+    wake,
+    diagnosis: wake === null ? connectionDiagnosis(presentation, state, m) : null,
     canRetry: hasSavedBearerRoute(presentation.entry),
-    dotPhase: enabled || unsupported ? phase : ("available" as const),
+    dotPhase: (enabled || unsupported) && wake === null ? phase : ("available" as const),
   };
 }
 
@@ -396,7 +400,9 @@ export function ConnectionEnvironmentRow(props: {
               {displayUrl}
             </Text>
           ) : null}
-          {status.diagnosis !== null ? (
+          {status.wake !== null ? (
+            <WakePresenceLine presence={status.wake} />
+          ) : status.diagnosis !== null ? (
             <>
               <Text fontSize={12} color={theme.danger} numberOfLines={0}>
                 {status.diagnosis.headline}

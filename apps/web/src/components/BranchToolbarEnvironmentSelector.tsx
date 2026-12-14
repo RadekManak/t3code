@@ -16,6 +16,7 @@ import {
 import { useOrderWhileOpen } from "../hooks/useOrderWhileOpen";
 import { ADD_TO_MACHINE_LABEL_CLASS, type EnvironmentOption } from "./BranchToolbar.logic";
 import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
+import { AsleepHint, AsleepMoon } from "~/fork/wake/WakePresence";
 import { ProjectPinButton } from "./ProjectPinButton";
 import { useComposerMenuProps } from "./chat/composerEventScope";
 import {
@@ -97,6 +98,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
             {activeEnvironment?.label ?? gt`Run on`}
           </span>
         </ComposerContextLabel>
+        <AsleepMoon target={environmentId} chip />
       </span>
     );
     return (
@@ -136,6 +138,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
           <>
             {autoEnvironmentLabel ?? activeEnvironment?.label ?? gt`Run on`}
             {shortcutLabel ? ` · ${shortcutLabel}` : null}
+            {autoEnvironmentLabel ? null : <AsleepHint target={environmentId} />}
           </>
         }
       >
@@ -152,6 +155,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
             <SelectValue />
           </span>
         </ComposerContextLabel>
+        {autoEnvironmentLabel ? null : <AsleepMoon target={environmentId} chip />}
       </SharedTooltipTrigger>
       <SelectPopup
         alignItemWithTrigger={false}
@@ -204,6 +208,7 @@ export const BranchToolbarEnvironmentSelector = memo(function BranchToolbarEnvir
                     <span className="min-w-0 flex-1 truncate" dir={textDirection(env.label)}>
                       {env.label}
                     </span>
+                    <AsleepMoon target={env.environmentId} />
                     <ProjectPinButton
                       name={env.label}
                       pinned={env.pinned === true}
