@@ -34,6 +34,11 @@ vi.mock(
     }) as never,
 );
 
+vi.mock(
+  import("~/fork/wake/WakePresence"),
+  () => ({ AsleepMoon: () => null, AsleepHint: () => null }) as never,
+);
+
 vi.mock(import("~/state/use-atom-command"), () => ({
   useAtomCommand: (() => async (input: { environmentId: EnvironmentId; pinned: boolean }) => {
     mocks.setPinnedSpy(input);

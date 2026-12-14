@@ -219,7 +219,13 @@ it.effect("recovers a claimed message and keeps an expired draft for seven days"
       });
       expect((yield* reloaded.read).items).toEqual(expired.items);
       yield* TestClock.adjust("7 days");
-      yield* waitFor(relay, (snapshot) => snapshot.items.length === 0);
+      const pruned = yield* waitFor(relay, (snapshot) => snapshot.items.length === 0);
+      expect(pruned.closed).toContainEqual(
+        expect.objectContaining({ commandId: input.command.commandId, outcome: "expired" }),
+      );
+      // A client's stale copy can't bring the dropped message back.
+      yield* relay.enqueue(input);
+      expect((yield* waitFor(relay, () => true)).items).toEqual([]);
     }).pipe(
       Effect.provide(
         WakeRelay.layer.pipe(

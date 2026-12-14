@@ -17,6 +17,7 @@ import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 
 import * as OrchestrationEventStore from "../persistence/OrchestrationEventStore.ts";
 import { windowsPowerShellPath } from "@t3tools/shared/windowsSystem";
+import { forkKeepAwakeWanted } from "../fork/keepAwake/KeepAwakeHolds.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as Settings from "../serverSettings.ts";
 
@@ -309,9 +310,14 @@ export const layer = Layer.effectDiscard(
       Effect.ignore,
     );
 
+    const forkWanted = yield* forkKeepAwakeWanted;
     yield* forkParked(
       holdWhileWanted(
-        Stream.zipLatestWith(enabled, active, (on, busy) => on && busy),
+        Stream.zipLatestWith(
+          enabled,
+          Stream.zipLatestWith(active, forkWanted, (busy, held) => busy || held),
+          (on, busy) => on && busy,
+        ),
         hold,
       ).pipe(Effect.catchCause((cause) => Effect.logWarning("keep-awake stopped", { cause }))),
     );

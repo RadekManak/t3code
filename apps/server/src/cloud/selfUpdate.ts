@@ -44,6 +44,7 @@ import { bootServiceProgramOf, bootServiceUnitPath } from "./bootService.ts";
 import { runStagedServicePreflight } from "./servicePreflight.ts";
 import * as ServiceLauncherClient from "./serviceLauncherClient.ts";
 import { decodeServiceUnit, isExactServiceVersion } from "./serviceProtocol.ts";
+import { holdingAwake } from "../fork/keepAwake/KeepAwakeHolds.ts";
 
 export function resolveServerSelfUpdateCapability(input: {
   readonly desktopManaged: boolean;
@@ -290,7 +291,7 @@ export const make = Effect.fn("cloud.server_self_update.make")(function* () {
       });
       return { targetVersion, method: "boot-service" as const, updateId };
     }).pipe(Effect.onError(() => Ref.set(inFlight, false)));
-  });
+  }, holdingAwake("server-update"));
 
   return ServerSelfUpdate.of({
     update,
