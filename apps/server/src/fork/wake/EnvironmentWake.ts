@@ -9,6 +9,9 @@ import {
   WakeStoredTarget,
   type WakeTarget,
   type WakeTargets,
+  type WakeStatus,
+  WakeStatusSnapshot,
+  type WakeTry,
 } from "@t3tools/contracts/rpc";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
@@ -21,6 +24,8 @@ import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
+import * as Stream from "effect/Stream";
+import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpClient from "effect/http/HttpClient";
@@ -29,11 +34,20 @@ import * as HttpClientResponse from "effect/http/HttpClientResponse";
 
 import * as ServerEnvironment from "../../environment/ServerEnvironment.ts";
 import * as PeerLinks from "../../peer/PeerLinks.ts";
+import { forkParked } from "../../serverActivation.ts";
+import { holdingAwake } from "../keepAwake/KeepAwakeHolds.ts";
 import { boundWakeAdapters } from "./wakeAdapters.ts";
 import { openWakeFile } from "./wakeFile.ts";
 import { sendWakeMethod } from "./wakeMethod.ts";
 
-export const WAKE_WINDOW = Duration.minutes(5);
+/** How long a woken machine has to answer before the wake counts as failed. */
+export const WAKE_WINDOW = Duration.minutes(3);
+/** How often the waker checks whether a machine it woke answers yet. */
+const WAKE_PROBE_INTERVAL = Duration.seconds(3);
+const FAILURE_RETENTION = Duration.hours(1);
+/** A link that answered a call this recently is awake, so asking it for adapters wakes nothing. */
+const RECENTLY_REACHED = Duration.minutes(2);
+const ADAPTER_CHECK = Duration.minutes(1);
 
 const WakeConfig = Schema.Struct({
   targets: Schema.Array(WakeStoredTarget),
@@ -46,7 +60,13 @@ export class EnvironmentWake extends Context.Service<
     readonly list: Effect.Effect<WakeTargets, WakeError>;
     readonly save: (target: WakeTarget) => Effect.Effect<void, WakeError>;
     readonly remove: (environmentId: EnvironmentId) => Effect.Effect<void, WakeError>;
-    readonly info: (environmentId: EnvironmentId) => Effect.Effect<WakeInfo, WakeError>;
+    readonly info: (
+      environmentId: EnvironmentId,
+      options?: { readonly live?: boolean },
+    ) => Effect.Effect<WakeInfo, WakeError>;
+    /** Runs a draft method now, bypassing the repeat guard, and reports what happened. */
+    readonly test: (target: WakeTarget) => Effect.Effect<WakeTry, WakeError>;
+    readonly status: Stream.Stream<WakeStatusSnapshot>;
     readonly canWake: (environmentId: EnvironmentId) => Effect.Effect<boolean, WakeError>;
     readonly wake: (environmentId: EnvironmentId) => Effect.Effect<WakeReceipt, WakeError>;
     readonly wakeAndWait: (
@@ -69,6 +89,23 @@ const linkUnavailable = () => new WakeError({ reason: "link-unavailable" });
 const wakeRateWindowMs = Duration.toMillis(Duration.hours(1));
 const maxWakesPerHour = 10;
 
+interface WakeProgress {
+  readonly status: WakeStatus;
+  /** Members that have not answered yet; each leaves the status as it answers. */
+  readonly pending: ReadonlySet<EnvironmentId>;
+}
+
+const wakeTry = (error: WakeError, at: DateTime.Utc): WakeTry => ({
+  at,
+  ok: false,
+  failure: error.failure ?? (error.reason === "send-failed" ? "send-failed" : "spawn"),
+  ...(error.exitCode === undefined ? {} : { exitCode: error.exitCode }),
+  ...(error.detail === undefined ? {} : { detail: error.detail }),
+  ...(error.stderrTail === undefined || error.stderrTail === ""
+    ? {}
+    : { output: error.stderrTail }),
+});
+
 interface WakeAttempt {
   completedAt: number | null;
   readonly receipt: Deferred.Deferred<WakeReceipt, WakeError>;
@@ -85,6 +122,17 @@ const make = Effect.gen(function* () {
   const wakeLock = yield* Semaphore.make(1);
   const attempts = new Map<EnvironmentId, WakeAttempt>();
   const wakeHistory = new Map<EnvironmentId, readonly number[]>();
+  const progress = new Map<EnvironmentId, WakeProgress>();
+  const tries = new Map<EnvironmentId, WakeTry>();
+  const adaptersFetchedAt = new Map<EnvironmentId, number>();
+  const statusRef = yield* SubscriptionRef.make<WakeStatusSnapshot>({ statuses: [], tries: [] });
+
+  const publish = Effect.suspend(() =>
+    SubscriptionRef.set(statusRef, {
+      statuses: [...progress.values()].map((entry) => entry.status),
+      tries: [...tries].map(([environmentId, last]) => ({ environmentId, last })),
+    }),
+  );
 
   const activeLink = Effect.fn("EnvironmentWake.activeLink")(function* (id: EnvironmentId) {
     if (links.disabled !== undefined) return null;
@@ -114,13 +162,20 @@ const make = Effect.gen(function* () {
       .flat()
       .filter((link) => link !== null);
     const named = yield* links.names.pipe(Effect.option);
+    const known = links.disabled === undefined ? Option.getOrElse(named, () => []) : [];
     return {
+      adapters: Object.fromEntries(
+        known.flatMap((link) => {
+          const adapters = boundWakeAdapters(config.adapters[link.environmentId]);
+          return adapters.length > 0 ? [[link.environmentId, adapters]] : [];
+        }),
+      ),
       targets,
       wakeable: wakeableLinks.map((link) => link.environmentId),
       relayable: wakeableLinks.flatMap((link) =>
         link.access === "full-access" ? [link.environmentId] : [],
       ),
-      links: links.disabled === undefined ? Option.getOrElse(named, () => []) : [],
+      links: known,
     };
   });
 
@@ -143,6 +198,21 @@ const make = Effect.gen(function* () {
         return [{ ...current, targets: [...otherTargets, target] }, undefined];
       }),
     );
+    const previous = progress.get(target.environmentId);
+    if (previous === undefined) return;
+    // A failure describes the old setup; a wake under way keeps watching the new group's members.
+    const members = affected(target).filter((id) => previous.pending.has(id));
+    if (previous.status.state === "failed" || members.length === 0) {
+      progress.delete(target.environmentId);
+    } else {
+      const entry: WakeProgress = {
+        status: { ...previous.status, members },
+        pending: new Set(members),
+      };
+      progress.set(target.environmentId, entry);
+      yield* watch(target.environmentId, entry).pipe(Effect.forkIn(serverScope));
+    }
+    yield* publish;
   });
 
   const remove = Effect.fn("EnvironmentWake.remove")(function* (id: EnvironmentId) {
@@ -153,12 +223,30 @@ const make = Effect.gen(function* () {
         undefined,
       ]);
     });
+    const hadProgress = progress.delete(id);
+    if (tries.delete(id) || hadProgress) yield* publish;
   });
 
-  const info = Effect.fn("EnvironmentWake.info")(function* (id: EnvironmentId) {
-    if ((yield* activeLink(id)) === null) {
-      return boundWakeAdapters((yield* file.read).adapters[id]);
-    }
+  const cached = (id: EnvironmentId) =>
+    file.read.pipe(Effect.map((config) => boundWakeAdapters(config.adapters[id])));
+
+  /** Whether the link answered a call lately and has not been asked for adapters since. */
+  const reachedSinceFetch = Effect.fn("EnvironmentWake.reachedSinceFetch")(function* (
+    id: EnvironmentId,
+  ) {
+    const link = yield* activeLink(id);
+    if (link === null || link.lastError !== null) return false;
+    const reached = DateTime.toEpochMillis(link.lastReachedAt ?? link.linkedAt);
+    const now = yield* Clock.currentTimeMillis;
+    return (
+      now - reached < Duration.toMillis(RECENTLY_REACHED) &&
+      reached > (adaptersFetchedAt.get(id) ?? 0)
+    );
+  });
+
+  // Asks the machine itself, so only for one known to be awake: traffic wakes some network cards.
+  const fetchAdapters = Effect.fn("EnvironmentWake.fetchAdapters")(function* (id: EnvironmentId) {
+    adaptersFetchedAt.set(id, yield* Clock.currentTimeMillis);
     const refreshed = yield* Effect.gen(function* () {
       const peer = yield* links.resolve(id);
       if (peer.capabilities.forkWake !== true)
@@ -173,14 +261,26 @@ const make = Effect.gen(function* () {
       if (response.status !== 200) return yield* new WakeError({ reason: "link-unavailable" });
       return yield* readInfo(response);
     }).pipe(Effect.timeout(Duration.seconds(25)), Effect.option);
-    if (Option.isNone(refreshed)) return boundWakeAdapters((yield* file.read).adapters[id]);
+    if (Option.isNone(refreshed)) return yield* cached(id);
     yield* file.change((current) =>
       Effect.succeed([
-        { ...current, adapters: { ...current.adapters, [id]: refreshed.value } },
+        JSON.stringify(current.adapters[id]) === JSON.stringify(refreshed.value)
+          ? current
+          : { ...current, adapters: { ...current.adapters, [id]: refreshed.value } },
         undefined,
       ]),
     );
     return refreshed.value;
+  });
+
+  const info = Effect.fn("EnvironmentWake.info")(function* (
+    id: EnvironmentId,
+    options?: { readonly live?: boolean },
+  ) {
+    if ((yield* activeLink(id)) === null) return yield* cached(id);
+    return options?.live === true || (yield* reachedSinceFetch(id))
+      ? yield* fetchAdapters(id)
+      : yield* cached(id);
   });
 
   const canWake = Effect.fn("EnvironmentWake.canWake")(function* (id: EnvironmentId) {
@@ -190,6 +290,146 @@ const make = Effect.gen(function* () {
       (yield* activeLink(target.environmentId)) !== null &&
       (id === target.environmentId || (yield* activeLink(id)) !== null)
     );
+  });
+
+  const answers = (id: EnvironmentId) =>
+    links
+      .resolve(id)
+      .pipe(Effect.timeout(Duration.seconds(15)), Effect.option, Effect.map(Option.isSome));
+
+  // Not probed: traffic can wake some sleeping network cards. Clients hide it once the machine answers.
+  const expireFailure = Effect.fn("EnvironmentWake.expireFailure")(function* (
+    root: EnvironmentId,
+    failed: WakeProgress,
+  ) {
+    yield* Effect.sleep(FAILURE_RETENTION);
+    if (progress.get(root) !== failed) return;
+    progress.delete(root);
+    yield* publish;
+  });
+
+  const watch = Effect.fn("EnvironmentWake.watch")(
+    function* (root: EnvironmentId, started: WakeProgress) {
+      const deadline = DateTime.toEpochMillis(started.status.deadline);
+      let entry = started;
+      while (progress.get(root) === entry) {
+        const waiting = [...entry.pending];
+        const answered = yield* Effect.forEach(waiting, answers, { concurrency: "unbounded" });
+        if (progress.get(root) !== entry) return;
+        const woke = waiting.filter((_, index) => answered[index]);
+        if (woke.length > 0) {
+          const pending = new Set(waiting.filter((_, index) => !answered[index]));
+          if (pending.size === 0) progress.delete(root);
+          else {
+            entry = {
+              pending,
+              status: {
+                ...entry.status,
+                members: entry.status.members.filter((id) => pending.has(id)),
+              },
+            };
+            progress.set(root, entry);
+          }
+          yield* publish;
+          yield* Effect.forEach(
+            woke,
+            (id) => fetchAdapters(id).pipe(Effect.ignore, Effect.forkIn(serverScope)),
+            { discard: true },
+          );
+          if (pending.size === 0) return;
+          continue;
+        }
+        const now = yield* DateTime.now;
+        if (DateTime.toEpochMillis(now) >= deadline) {
+          const failed: WakeProgress = {
+            ...entry,
+            status: { ...entry.status, state: "failed", failedAt: now },
+          };
+          progress.set(root, failed);
+          yield* publish;
+          yield* expireFailure(root, failed).pipe(Effect.forkIn(serverScope));
+          return;
+        }
+        yield* Effect.sleep(WAKE_PROBE_INTERVAL);
+      }
+    },
+    (effect, root) => holdingAwake(`wake:${root}`)(effect),
+  );
+
+  const startWaking = Effect.fn("EnvironmentWake.startWaking")(function* (target: WakeTarget) {
+    if (progress.get(target.environmentId)?.status.state === "waking") return;
+    // A member with no link could never answer, so it would hold the whole group to failure.
+    const members = yield* Effect.filter(affected(target), (id) =>
+      id === target.environmentId
+        ? Effect.succeed(true)
+        : activeLink(id).pipe(Effect.map((link) => link !== null)),
+    );
+    const now = yield* DateTime.now;
+    const entry: WakeProgress = {
+      pending: new Set(members),
+      status: {
+        environmentId: target.environmentId,
+        members,
+        state: "waking",
+        startedAt: now,
+        deadline: DateTime.add(now, { milliseconds: Duration.toMillis(WAKE_WINDOW) }),
+      },
+    };
+    progress.set(target.environmentId, entry);
+    yield* publish;
+    yield* watch(target.environmentId, entry).pipe(Effect.forkIn(serverScope));
+  });
+
+  const markFailed = Effect.fn("EnvironmentWake.markFailed")(function* (
+    target: WakeTarget,
+    failure: WakeTry,
+  ) {
+    const members = affected(target);
+    const failed: WakeProgress = {
+      pending: new Set(members),
+      status: {
+        environmentId: target.environmentId,
+        members,
+        state: "failed",
+        startedAt: failure.at,
+        deadline: failure.at,
+        failedAt: failure.at,
+        failure,
+      },
+    };
+    progress.set(target.environmentId, failed);
+    yield* publish;
+    yield* expireFailure(target.environmentId, failed).pipe(Effect.forkIn(serverScope));
+  });
+
+  /** Runs the method once and records the try, which both Test and a real wake report. */
+  const runTarget = (target: WakeTarget) =>
+    runMethod(target.method).pipe(
+      Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
+      Effect.result,
+      Effect.flatMap((result) =>
+        Effect.gen(function* () {
+          const at = yield* DateTime.now;
+          const last: WakeTry =
+            result._tag === "Failure"
+              ? wakeTry(result.failure, at)
+              : {
+                  at,
+                  ok: true,
+                  ...(result.success.output === undefined ? {} : { output: result.success.output }),
+                };
+          tries.set(target.environmentId, last);
+          yield* publish;
+          return { last, failure: result._tag === "Failure" ? result.failure : undefined };
+        }),
+      ),
+    );
+
+  const test = Effect.fn("EnvironmentWake.test")(function* (target: WakeTarget) {
+    if ((yield* activeLink(target.environmentId)) === null) return yield* linkUnavailable();
+    const { last } = yield* runTarget(target);
+    if (last.ok) yield* startWaking(target);
+    return last;
   });
 
   const wake = Effect.fn("EnvironmentWake.wake")(function* (id: EnvironmentId) {
@@ -209,6 +449,7 @@ const make = Effect.gen(function* () {
           if (attempt.completedAt !== null && now - attempt.completedAt >= 30_000)
             attempts.delete(key);
         }
+        // A repeat within the guard shares the first send and its wake window.
         const previous = attempts.get(target.environmentId);
         if (previous !== undefined) return previous.receipt;
         const cutoff = now - wakeRateWindowMs;
@@ -225,10 +466,12 @@ const make = Effect.gen(function* () {
         const receipt = yield* Deferred.make<WakeReceipt, WakeError>();
         const attempt: WakeAttempt = { completedAt: null, receipt };
         attempts.set(target.environmentId, attempt);
-        const send = runMethod(target.method).pipe(
-          Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, spawner),
-          Effect.andThen(DateTime.now),
-          Effect.map((sentAt) => ({ sentAt, via })),
+        const send = runTarget(target).pipe(
+          Effect.flatMap(({ last, failure }) =>
+            failure === undefined
+              ? startWaking(target).pipe(Effect.as({ sentAt: last.at, via }))
+              : markFailed(target, last).pipe(Effect.andThen(Effect.fail(failure))),
+          ),
           Effect.ensuring(
             Clock.currentTimeMillis.pipe(
               Effect.map((time) => {
@@ -269,7 +512,36 @@ const make = Effect.gen(function* () {
     );
   });
 
-  return EnvironmentWake.of({ list: list(), save, remove, info, canWake, wake, wakeAndWait });
+  // Learns adapters while a machine is awake: after a call to it succeeds, or once it is linked.
+  const refreshReached = Effect.gen(function* () {
+    const named = yield* links.names.pipe(Effect.orElseSucceed(() => []));
+    yield* Effect.forEach(
+      named,
+      ({ environmentId }) =>
+        reachedSinceFetch(environmentId).pipe(
+          Effect.flatMap((reached) => (reached ? fetchAdapters(environmentId) : Effect.void)),
+          Effect.ignore,
+        ),
+      { discard: true },
+    );
+  });
+  if (links.disabled === undefined) {
+    yield* forkParked(
+      refreshReached.pipe(Effect.andThen(Effect.sleep(ADAPTER_CHECK)), Effect.forever),
+    );
+  }
+
+  return EnvironmentWake.of({
+    list: list(),
+    save,
+    remove,
+    info,
+    test,
+    status: SubscriptionRef.changes(statusRef),
+    canWake,
+    wake,
+    wakeAndWait,
+  });
 });
 
 export const layer = Layer.effect(EnvironmentWake, make);
