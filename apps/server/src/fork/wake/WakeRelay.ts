@@ -23,6 +23,7 @@ import { API_MAX_BODY_BYTES } from "../../http.ts";
 import { LINK_EXPIRES_AT_HEADER } from "../../mcp/McpInvocationContext.ts";
 import * as PeerLinks from "../../peer/PeerLinks.ts";
 import { forkParked } from "../../serverActivation.ts";
+import { holdingAwake } from "../keepAwake/KeepAwakeHolds.ts";
 import * as EnvironmentWake from "./EnvironmentWake.ts";
 import { openWakeFile } from "./wakeFile.ts";
 
@@ -35,14 +36,20 @@ const MAX_CLOSED_ITEMS = 500;
 const encodeCommand = Schema.encodeEffect(
   Schema.fromJsonString(Schema.toCodecJson(Schema.Union([WakeRelayDelivery, WakeRelayCommand]))),
 );
-const encodeDelivery = ({ command, runtimeMode, interactionMode }: WakeRelayDelivery) =>
+const encodeDelivery = ({
+  command,
+  runtimeMode,
+  interactionMode,
+  launch,
+}: Omit<WakeRelayDelivery, "command"> & { readonly command: WakeRelayCommand }) =>
   encodeCommand(
-    runtimeMode === undefined && interactionMode === undefined
+    runtimeMode === undefined && interactionMode === undefined && launch === undefined
       ? command
       : {
           command,
           ...(runtimeMode === undefined ? {} : { runtimeMode }),
           ...(interactionMode === undefined ? {} : { interactionMode }),
+          ...(launch === undefined ? {} : { launch }),
         },
   );
 type FailureReason = Extract<WakeRelayItem["state"], { type: "failed" }>["reason"];
@@ -147,7 +154,9 @@ const make = Effect.gen(function* () {
       const item = current.items.find((item) => item.command.commandId === id);
       if (item === undefined) {
         const closed = current.closed.find((item) => item.commandId === id);
-        if (closed?.outcome === "cancelled") return Effect.succeed([current, undefined]);
+        if (closed?.outcome === "cancelled" || closed?.outcome === "expired") {
+          return Effect.succeed([current, undefined]);
+        }
         return Effect.fail(
           new WakeError({ reason: closed === undefined ? "not-found" : "delivering" }),
         );
@@ -331,13 +340,13 @@ const make = Effect.gen(function* () {
         yield* fail(ids, "rejected");
         return;
       }
-      let complete = true;
-      for (const id of ids) {
-        if (!(yield* deliver(peer.success, id))) {
-          complete = false;
-          break;
+      const resolved = peer.success;
+      const complete = yield* Effect.gen(function* () {
+        for (const id of ids) {
+          if (!(yield* deliver(resolved, id))) return false;
         }
-      }
+        return true;
+      }).pipe(holdingAwake(`wake-relay:${target}`));
       if (complete) return;
     } else if (peer.failure.reason === "unreachable" && fresh.size > 0) {
       const receipt = yield* wake.wake(target).pipe(Effect.option);
@@ -389,18 +398,24 @@ const make = Effect.gen(function* () {
   const tick = Effect.fn("WakeRelay.tick")(function* () {
     const now = yield* DateTime.now;
     const snapshot = yield* file.change((current) => {
-      const closed = pruneClosures(current.closed, now);
+      const pruned: WakeRelaySnapshot["closed"][number][] = [];
       const items = current.items.flatMap((item) => {
         if (item.state.type !== "failed") {
           return [isExpired(now, item.enqueuedAt) ? failedItem(item, "expired", now) : item];
         }
         const failedAt = item.state.failedAt;
         if (failedAt === undefined) return [failedItem(item, item.state.reason, now)];
-        return DateTime.toEpochMillis(now) - DateTime.toEpochMillis(failedAt) >=
+        if (
+          DateTime.toEpochMillis(now) - DateTime.toEpochMillis(failedAt) <
           Duration.toMillis(FAILURE_RETENTION)
-          ? []
-          : [item];
+        )
+          return [item];
+        // A closure keeps a client's stale copy from enqueueing the dropped item again.
+        pruned.push({ commandId: item.command.commandId, at: now, outcome: "expired" });
+        return [];
       });
+      const kept = pruneClosures(current.closed, now);
+      const closed = pruned.length === 0 ? kept : [...kept, ...pruned].slice(-MAX_CLOSED_ITEMS);
       const next =
         closed.length === current.closed.length &&
         items.length === current.items.length &&
