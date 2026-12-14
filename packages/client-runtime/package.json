@@ -47,9 +47,16 @@
       "types": "./src/workspaceBasenameLookup.ts",
       "default": "./src/workspaceBasenameLookup.ts"
     },
+<<<<<<< upstream
     "./weekday-label": {
       "types": "./src/weekdayLabel.ts",
       "default": "./src/weekdayLabel.ts"
+||||||| common base
+=======
+    "./fork/*": {
+      "types": "./src/fork/*.ts",
+      "default": "./src/fork/*.ts"
+>>>>>>> carry
     },
     "./thread-row-layout": {
       "types": "./src/threadRowLayout.ts",
