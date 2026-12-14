@@ -262,11 +262,14 @@ it.effect("recovers a claimed message and keeps an expired draft for seven days"
   ),
 );
 
-it.effect("bounds the queue before accepting ownership of another draft", () =>
+it.effect("refuses an older client's new-thread send and bounds the queue", () =>
   Effect.gen(function* () {
     const now = yield* DateTime.now;
     yield* Effect.gen(function* () {
       const relay = yield* WakeRelay.WakeRelay;
+      expect(
+        yield* relay.enqueue({ ...send("new-thread"), launch: {} }).pipe(Effect.flip),
+      ).toMatchObject({ reason: "invalid-message" });
       for (let index = 0; index < 50; index++) {
         yield* relay.enqueue(send(`message:${index}`));
       }
