@@ -1,4 +1,4 @@
-import { relayableMessageDispatch } from "@t3tools/client-runtime/fork/wake";
+import type { relayableSend } from "@t3tools/client-runtime/fork/wake";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import { CommandId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { type ScopedThreadRef } from "@t3tools/contracts/environment";
@@ -83,15 +83,17 @@ export function waitForWakeRelay(thread: ScopedThreadRef) {
 export async function relayWebSend(
   waker: EnvironmentId,
   target: EnvironmentId,
-  input: Parameters<typeof relayableMessageDispatch>[0],
+  input: Parameters<typeof relayableSend>[0],
   draftTarget: ComposerThreadTarget,
   rawDraftText: string,
 ) {
-  const command = relayableMessageDispatch(
+  const relayed = wakeEnvironment.relayableVia(
+    appAtomRegistry,
+    waker,
     input,
     CommandId.make(`composer:${input.message.messageId}`),
   );
-  if (command === null) return "failed";
+  if (relayed === null) return "failed";
   const drafts = useComposerDraftStore.getState();
   const original = drafts.getComposerDraft(draftTarget);
   const result = await runAtomCommand(
@@ -101,7 +103,7 @@ export async function relayWebSend(
       environmentId: waker,
       input: {
         targetEnvironmentId: target,
-        command,
+        ...relayed,
         runtimeMode: input.runtimeMode,
         interactionMode: input.interactionMode,
         rawDraftText,
