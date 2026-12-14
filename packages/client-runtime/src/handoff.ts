@@ -136,7 +136,7 @@ export function resolveModelSwitchChange(
 }
 
 /** The composer's reasoning control for the model; stated values only when the catalog lacks it. */
-function resolveEffort(
+export function resolveEffort(
   selection: ModelSelection,
   models: ReadonlyArray<ServerProviderModel> | undefined,
 ): { readonly value: string; readonly label: string } | undefined {
