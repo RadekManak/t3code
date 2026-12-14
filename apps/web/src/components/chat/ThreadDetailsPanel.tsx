@@ -14,6 +14,7 @@ import type {
 } from "@t3tools/contracts";
 =======
 import { ThreadDetailsCost } from "../../fork/cost/ThreadDetailsCost";
+import { ThreadDetailsSnapshots } from "../../fork/snapshot/ThreadDetailsSnapshots";
 import type {
   EditorId,
   EnvironmentId,
@@ -363,6 +364,13 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           cost:
             props.isServerThread && visible.cost ? (
               <ThreadDetailsCost environmentId={props.environmentId} threadId={props.threadId} />
+            ) : null,
+          shared:
+            props.isServerThread && visible.shared ? (
+              <ThreadDetailsSnapshots
+                environmentId={props.environmentId}
+                threadId={props.threadId}
+              />
             ) : null,
           tasks:
             visible.tasks && props.taskList ? (
