@@ -2,6 +2,13 @@ import {
   OrchestrationV2ShellStreamItemBase,
   OrchestrationV2ThreadShell,
   ORCHESTRATION_V2_WS_METHODS,
+<<<<<<< upstream v0.1.18-nightly.20261224.6746 (75f4e27f75b6) with the carries before 34574126ea2d
+||||||| parent of 34574126ea2d
+  RpcScopeAuthorization,
+=======
+  RpcScopeAuthorization,
+  ThreadSnapshotRpcGroup,
+>>>>>>> 34574126ea2d fork: share threads as read-only snapshots
   withCompactShellStreamItemWire,
 } from "@t3tools/contracts/orchestrationV2";
 import {
@@ -75,4 +82,5 @@ export const WsRpcClientGroup = WsRpcGroup.omit(ORCHESTRATION_V2_WS_METHODS.subs
       RpcSchema.Stream(ShellStreamItem, WsOrchestrationV2SubscribeShellRpc.successSchema.error),
     ),
   )
-  .middleware(RpcScopeAuthorization);
+  .middleware(RpcScopeAuthorization)
+  .merge(ThreadSnapshotRpcGroup);

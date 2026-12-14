@@ -528,7 +528,8 @@ export default defineConfig(({ command, mode }) => {
         ? {
             // Share prefixes with the backend catch-all so the proxy and 404 lists cannot drift.
             proxy: Object.fromEntries(
-              DEV_PROXIED_PATH_PREFIXES.map((prefix) => [
+              // A bare "/s" would also catch /settings and /src; the regex key matches only /s/<code>.
+              [...DEV_PROXIED_PATH_PREFIXES, "^/s/"].map((prefix) => [
                 prefix,
                 {
                   target: devProxyTarget,
