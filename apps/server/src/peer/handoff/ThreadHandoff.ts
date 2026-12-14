@@ -38,6 +38,7 @@ import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 
 import { captureHandoffWake } from "../../fork/wake/peerWake.ts";
+import { holdingAwake } from "../../fork/keepAwake/KeepAwakeHolds.ts";
 import { runtimeModeRank } from "../../mcp/delegatedTaskModes.ts";
 import type * as McpInvocationContext from "../../mcp/McpInvocationContext.ts";
 import { AttachmentToolkit } from "../../mcp/toolkits/attachment/tools.ts";
@@ -1089,6 +1090,7 @@ const make = Effect.gen(function* () {
     departing.add(handoffId);
     return yield* departOnce(thread, handoff).pipe(
       Effect.ensuring(Effect.sync(() => departing.delete(handoffId))),
+      holdingAwake(`handoff:${handoffId}`),
     );
   });
 
