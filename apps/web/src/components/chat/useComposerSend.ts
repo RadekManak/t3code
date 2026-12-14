@@ -582,7 +582,7 @@ export function useComposerSend(input: ComposerSendInput) {
       return;
     }
     const relay =
-      (isServerThread || (isLocalDraftThread && activeEnvironmentUnavailable)) &&
+      isServerThread &&
       sendCtx &&
       !directAnnotation &&
       !sideChatCommand &&
@@ -1231,9 +1231,6 @@ export function useComposerSend(input: ComposerSendInput) {
 
     if (relay !== null) {
       sendInFlightRef.current = true;
-      const relayGroup = isLocalDraftThread
-        ? draftSendGroup(draftThread?.group, environmentId)
-        : undefined;
       const queued = await relayWebSend(
         relay.environmentId,
         environmentId,
@@ -1251,23 +1248,6 @@ export function useComposerSend(input: ComposerSendInput) {
           interactionMode: DEFAULT_INTERACTION_MODE,
           dispatchMode: turnDispatchMode,
           ...(freshArm === undefined ? {} : { freshContext: true }),
-          ...(isLocalDraftThread
-            ? {
-                bootstrap: {
-                  createThread: {
-                    projectId: activeProject.id,
-                    title: deriveComposerSendTitle(sendSnapshot),
-                    modelSelection: ctxSelectedModelSelection,
-                    runtimeMode,
-                    interactionMode: DEFAULT_INTERACTION_MODE,
-                    branch: activeThreadBranch,
-                    worktreePath: activeThread.worktreePath,
-                    createdAt: activeThread.createdAt,
-                    ...(relayGroup ? { group: relayGroup } : {}),
-                  },
-                },
-              }
-            : {}),
           createdAt: messageCreatedAt,
         },
         composerDraftTarget,
