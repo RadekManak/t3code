@@ -240,6 +240,7 @@ import * as ServerSelfUpdate from "./cloud/selfUpdate.ts";
 import * as DesktopAppUpdate from "./desktopUpdate/DesktopAppUpdate.ts";
 import * as ServiceLauncherClient from "./cloud/serviceLauncherClient.ts";
 import * as ProcessDiagnostics from "./diagnostics/ProcessDiagnostics.ts";
+import * as HistoryReads from "./diagnostics/HistoryReads.ts";
 import * as HostResources from "./resourceTelemetry/HostResources.ts";
 import * as ProcessResourceMonitor from "./diagnostics/ProcessResourceMonitor.ts";
 import * as TraceDiagnostics from "./diagnostics/TraceDiagnostics.ts";
@@ -264,6 +265,7 @@ import * as ThreadSearch from "./orchestration-v2/ThreadSearch.ts";
 import * as PendingSettleScripts from "./orchestration-v2/PendingSettleScripts.ts";
 import * as ThreadSettlementService from "./orchestration-v2/ThreadSettlementService.ts";
 import * as IdleCompactionService from "./orchestration-v2/IdleCompactionService.ts";
+import { OrchestratorV2 } from "./orchestration-v2/Orchestrator.ts";
 import * as BackgroundCompactionService from "./orchestration-v2/BackgroundCompactionService.ts";
 import * as ThreadPullRequestService from "./orchestration-v2/ThreadPullRequestService.ts";
 import * as ThreadIssueService from "./orchestration-v2/ThreadIssueService.ts";
@@ -724,7 +726,11 @@ const layerIdleCompactionWorker = Layer.effectDiscard(
 ).pipe(Layer.provide(ProjectionStoreV2.layer));
 
 const layerBackgroundCompactionWorker = Layer.effectDiscard(
-  BackgroundCompactionService.make.pipe(Effect.flatMap((service) => service.start())),
+  Effect.gen(function* () {
+    const orchestrator = yield* OrchestratorV2;
+    const service = yield* BackgroundCompactionService.make;
+    yield* service.start(orchestrator.streamDomainEvents);
+  }),
 ).pipe(Layer.provide(ProjectionStoreV2.layer));
 
 const layerThreadPullRequestWorker = Layer.effectDiscard(
@@ -871,7 +877,7 @@ const layerRuntimeCoreDependenciesBase = Layer.mergeAll(
   Layer.provideMerge(layerGit),
   Layer.provideMerge(layerVcs),
   Layer.provideMerge(Layer.mergeAll(layerTerminal, layerPreview, layerDevice)),
-  Layer.provideMerge(layerPersistence),
+  Layer.provideMerge(HistoryReads.layer.pipe(Layer.provideMerge(layerPersistence))),
   Layer.provideMerge(Layer.mergeAll(Keybindings.layer, UsageLimitSources.layer)),
   Layer.provideMerge(ProviderRegistry.layer),
   Layer.provideMerge(
