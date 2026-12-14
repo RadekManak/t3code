@@ -32,7 +32,14 @@ import * as Stream from "effect/Stream";
 
 import * as SourceControlRepositoryService from "../sourceControl/SourceControlRepositoryService.ts";
 import type { ProjectConflictError } from "./ProjectService.ts";
+<<<<<<< upstream v0.1.18-nightly.20261222.6640 (dae274ea78fb) with the carries before 39904f14aa7d
 import { graphemePrefix } from "@t3tools/shared/graphemes";
+||||||| parent of 39904f14aa7d
+import { cutGraphemes } from "./WorktreeSetupTracker.ts";
+=======
+import { cutGraphemes } from "./WorktreeSetupTracker.ts";
+import { holdingAwake } from "../fork/keepAwake/KeepAwakeHolds.ts";
+>>>>>>> 39904f14aa7d fork: treat sleeping machines as wakeable and keep busy machines awake
 
 export class ProjectCloneTracker extends Context.Service<
   ProjectCloneTracker,
@@ -217,25 +224,26 @@ export const make = Effect.gen(function* () {
     if (phase === "done") yield* scheduleRemoval(projectId);
   });
 
-  const cloneWatchingForStall = Effect.fn("ProjectCloneTracker.cloneWatchingForStall")(function* (
-    projectId: ProjectId,
-    tracked: TrackedClone,
-  ) {
-    const pulses = yield* Queue.sliding<void>(1);
-    yield* watchForStall(projectId, pulses).pipe(Effect.forkScoped);
-    return yield* repositories.cloneRepository(
-      {
-        remoteUrl: tracked.input.cloneUrl,
-        destinationPath: tracked.input.destinationPath,
-        protocol: tracked.input.protocol,
-      },
-      {
-        onProgress: (update) =>
-          Queue.offer(pulses, undefined).pipe(Effect.andThen(progress(projectId, update))),
-        timeoutMs: null,
-      },
-    );
-  }, Effect.scoped);
+  const cloneWatchingForStall = Effect.fn("ProjectCloneTracker.cloneWatchingForStall")(
+    function* (projectId: ProjectId, tracked: TrackedClone) {
+      const pulses = yield* Queue.sliding<void>(1);
+      yield* watchForStall(projectId, pulses).pipe(Effect.forkScoped);
+      return yield* repositories.cloneRepository(
+        {
+          remoteUrl: tracked.input.cloneUrl,
+          destinationPath: tracked.input.destinationPath,
+          protocol: tracked.input.protocol,
+        },
+        {
+          onProgress: (update) =>
+            Queue.offer(pulses, undefined).pipe(Effect.andThen(progress(projectId, update))),
+          timeoutMs: null,
+        },
+      );
+    },
+    Effect.scoped,
+    (effect, projectId) => holdingAwake(`clone:${projectId}`)(effect),
+  );
 
   /**
    * `onExit` records outcomes even on interruption; `matchCause` would be skipped.
