@@ -1583,7 +1583,6 @@ export function ChatSettingsPanel() {
         />
       </SettingsSection>
 
-<<<<<<< upstream
       <SettingsSection id="opening-threads" title={gt`Opening threads`}>
         <SettingsRow
           {...setting("open-threads-at-last-user-message")}
@@ -1613,10 +1612,7 @@ export function ChatSettingsPanel() {
           }
         />
       </SettingsSection>
-||||||| common base
-=======
       <AdvisorSettingsSection />
->>>>>>> carry
 
       <SettingsSection id="activity" title={gt`Activity`}>
         <ToolCallVisibilityRow />
