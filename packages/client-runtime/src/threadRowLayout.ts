@@ -44,47 +44,7 @@ export const SIDEBAR_ROW_ITEMS = [
   { id: "cost", label: msg({ context: "a thread's estimated API cost in dollars" })`Cost` },
   { id: "models", label: msg({ context: "the AI models a thread used" })`Models` },
   { id: "spacer", label: msg({ context: "flexible empty space in a layout" })`Spacer` },
-<<<<<<< upstream
 ] as const satisfies ReadonlyArray<{ readonly id: SidebarRowItemId; readonly label: unknown }>;
-||||||| common base
-] as const;
-
-export type SidebarRowItemId = (typeof SIDEBAR_ROW_ITEMS)[number]["id"];
-export type SidebarRowItemForm = "wide" | "compact" | "truncate" | "wrap";
-
-/**
- * Items with more than one look; the first form is the default. Environment and branch show as
- * icon and name ("wide") or icon only ("compact"); the title stays on one line ("truncate") or
- * wraps onto a second ("wrap").
- */
-const SIDEBAR_ROW_ITEM_FORMS: Partial<Record<SidebarRowItemId, ReadonlyArray<SidebarRowItemForm>>> =
-  {
-    environment: ["wide", "compact"],
-    branch: ["wide", "compact"],
-    title: ["truncate", "wrap"],
-  };
-=======
-] as const;
-
-export type SidebarRowItemId = (typeof SIDEBAR_ROW_ITEMS)[number]["id"];
-export type SidebarRowItemForm = "wide" | "compact" | "truncate" | "wrap";
-
-/**
- * Items with more than one look; the first form is the default. Environment and branch show as
- * icon and name ("wide") or icon only ("compact"); the title stays on one line ("truncate") or
- * wraps onto a second ("wrap").
- */
-const SIDEBAR_ROW_ITEM_FORMS: Partial<Record<SidebarRowItemId, ReadonlyArray<SidebarRowItemForm>>> =
-  {
-    environment: ["wide", "compact"],
-    branch: ["wide", "compact"],
-    title: ["truncate", "wrap"],
-    // Cost: total ("compact") or own plus delegates ("wide"). Models: a mix bar ("compact") or
-    // the main model and a count of the others ("wide").
-    cost: ["compact", "wide"],
-    models: ["compact", "wide"],
-  };
->>>>>>> carry
 
 /** The forms an item can take, in their default-first order; empty for items with one look. */
 export function sidebarRowItemForms(id: SidebarRowItemId): ReadonlyArray<SidebarRowItemForm> {
@@ -107,56 +67,6 @@ type MutableLayout = Record<SidebarRowLine, SidebarRowToken[]> & {
   keepLines: ReadonlyArray<SidebarRowCollapsibleLine>;
 };
 
-<<<<<<< upstream
-||||||| common base
-export type StoredSidebarRowLayout = Readonly<Record<string, ReadonlyArray<string>>>;
-type DefaultStoredLayout = Readonly<Record<SidebarRowLine, ReadonlyArray<string>>> & {
-  readonly keep?: ReadonlyArray<SidebarRowCollapsibleLine>;
-};
-
-// Stored as "id" or "id:form". Spacers may repeat; every other item appears once.
-// The card as it looked before rows could be arranged, so nobody's sidebar changes until they edit
-// it. Running subagents is new; it only shows while a thread runs some.
-const DEFAULT_STORED_LAYOUT: DefaultStoredLayout = {
-  top: ["projectIcon", "projectName", "spacer", "time"],
-  middle: ["title"],
-  bottom: [
-    "environment:wide",
-    "spacer",
-    "terminals",
-    "subagents",
-    "pullRequest",
-    "issues",
-    "agents",
-  ],
-  hidden: ["branch:wide"],
-};
-
-=======
-export type StoredSidebarRowLayout = Readonly<Record<string, ReadonlyArray<string>>>;
-type DefaultStoredLayout = Readonly<Record<SidebarRowLine, ReadonlyArray<string>>> & {
-  readonly keep?: ReadonlyArray<SidebarRowCollapsibleLine>;
-};
-
-// Stored as "id" or "id:form". Spacers may repeat; every other item appears once.
-// The card as it looked before rows could be arranged, so nobody's sidebar changes until they edit
-// it. Running subagents is new; it only shows while a thread runs some.
-const DEFAULT_STORED_LAYOUT: DefaultStoredLayout = {
-  top: ["projectIcon", "projectName", "spacer", "time"],
-  middle: ["title"],
-  bottom: [
-    "environment:wide",
-    "spacer",
-    "terminals",
-    "subagents",
-    "pullRequest",
-    "issues",
-    "agents",
-  ],
-  hidden: ["branch:wide", "cost", "models"],
-};
-
->>>>>>> carry
 const ITEM_IDS = new Set<string>(SIDEBAR_ROW_ITEMS.map((item) => item.id));
 
 function parseToken(stored: string): Omit<SidebarRowToken, "key"> | null {
