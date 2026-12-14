@@ -13018,7 +13018,6 @@
   "cafa73502ce09dbd": [["count", "plural", { "one": [["count"], " tour"], "other": [["count"], " tours"] }]],
   "c6e68d3fa13a6d6f": [["count", "plural", { "one": [["count"], " délégué"], "other": [["count"], " délégués"] }]],
   "120eb06b162f0b8e": "Ce fil",
-  "97a47910b6954d6b": "Délégués",
   "a12dff6e23361c9e": ["Exécuté sur ", ["executed"], " (sélectionné : ", ["selected"], ")"],
   "b3618b55c27242c9": "Propre + délégués",
   "e050f4aa371e7fb9": "Total",
