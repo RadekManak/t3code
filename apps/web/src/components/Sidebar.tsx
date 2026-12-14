@@ -179,6 +179,8 @@ import {
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { canShareWithGuestAtom } from "./chat/guestShareAvailability";
 import { openGuestShareDialog } from "./chat/guestShareDialogState";
+import { openThreadSnapshotDialog } from "../fork/snapshot/threadSnapshotDialogState";
+import { canShareSnapshotAtom } from "../fork/snapshot/threadSnapshots";
 import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
 import { canMoveThreadWorkspace, openThreadWorkspaceDialog } from "../state/threadWorkspace";
 import { openThreadHandoffDialog, readCanMoveThreads } from "../state/threadHandoff";
@@ -3256,6 +3258,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         const wasPoppedOut = isThreadPoppedOut(threadRef);
         const clicked = await settlePromise(() =>
           api.contextMenu.show(
+<<<<<<< 801471540bcf83151d174c7a2d349a5bf0d0b4ff
             buildSidebarThreadMenuItems(
               {
                 canOperate: readEnvironmentScope(
@@ -3297,6 +3300,84 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 },
                 snoozePresets,
                 confirmsDelete: confirmThreadDelete,
+||||||| 4e756ed8864502964591e6f0a2c4dfc8620fe2d4
+            buildSidebarThreadMenuItems({
+              canOperate: readEnvironmentScope(
+                threadRef.environmentId,
+                AuthOrchestrationOperateScope,
+              ),
+              canTriage: threadTriagePermitted(threadRef.environmentId),
+              ...(readEnvironmentThreadGroupsEnabled(thread.environmentId)
+                ? { grouped: !!thread.group }
+                : {}),
+              branch: thread.branch ?? null,
+              isPinned,
+              isSettled,
+              isSnoozed,
+              canSnoozeNow: canSnooze(thread, { now: new Date().toISOString() }),
+              isRegeneratingTitle,
+              isRunning: !threadRuntimeCanArchive(thread.runtime),
+              hasCompletedRun: canMarkLatestRunUnread(thread.latestRun),
+              canShareWithGuest: appAtomRegistry.get(
+                canShareWithGuestAtom(threadRef.environmentId),
+              ),
+              canMoveWorkspace: canMoveThreadWorkspace(thread),
+              canContinueElsewhere:
+                threadCanStartHandoff(thread.handoff) &&
+                readCanMoveThreads(threadRef.environmentId),
+              canTurnIntoProject: canTurnThreadIntoProject(threadRef),
+              canRename: !fromSearch,
+              // With Labs off, an open window still offers its way back.
+              canPopout: threadPopoutsSupported && (threadPopoutWindowsEnabled || wasPoppedOut),
+              isPoppedOut: wasPoppedOut,
+              ...(threadKey === routeThreadKey
+                ? { shortcutLabel: (command) => shortcutLabelForCommand(keybindings, command) }
+                : {}),
+              supports: {
+                settlement: configLoaded,
+                snooze: configLoaded,
+                pinning: configLoaded,
+                titleRegeneration: configLoaded,
+=======
+            buildSidebarThreadMenuItems({
+              canOperate: readEnvironmentScope(
+                threadRef.environmentId,
+                AuthOrchestrationOperateScope,
+              ),
+              canTriage: threadTriagePermitted(threadRef.environmentId),
+              ...(readEnvironmentThreadGroupsEnabled(thread.environmentId)
+                ? { grouped: !!thread.group }
+                : {}),
+              branch: thread.branch ?? null,
+              isPinned,
+              isSettled,
+              isSnoozed,
+              canSnoozeNow: canSnooze(thread, { now: new Date().toISOString() }),
+              isRegeneratingTitle,
+              isRunning: !threadRuntimeCanArchive(thread.runtime),
+              hasCompletedRun: canMarkLatestRunUnread(thread.latestRun),
+              canShareWithGuest: appAtomRegistry.get(
+                canShareWithGuestAtom(threadRef.environmentId),
+              ),
+              canShareSnapshot: appAtomRegistry.get(canShareSnapshotAtom(threadRef.environmentId)),
+              canMoveWorkspace: canMoveThreadWorkspace(thread),
+              canContinueElsewhere:
+                threadCanStartHandoff(thread.handoff) &&
+                readCanMoveThreads(threadRef.environmentId),
+              canTurnIntoProject: canTurnThreadIntoProject(threadRef),
+              canRename: !fromSearch,
+              // With Labs off, an open window still offers its way back.
+              canPopout: threadPopoutsSupported && (threadPopoutWindowsEnabled || wasPoppedOut),
+              isPoppedOut: wasPoppedOut,
+              ...(threadKey === routeThreadKey
+                ? { shortcutLabel: (command) => shortcutLabelForCommand(keybindings, command) }
+                : {}),
+              supports: {
+                settlement: configLoaded,
+                snooze: configLoaded,
+                pinning: configLoaded,
+                titleRegeneration: configLoaded,
+>>>>>>> e557fcd8a9c0fc4dade0a4d715a141ee9791633d
               },
               messages,
             ),
@@ -3375,6 +3456,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             return;
           case "share-guest":
             openGuestShareDialog(threadRef);
+            return;
+          case "share-snapshot":
+            openThreadSnapshotDialog(threadRef);
             return;
           case "move-workspace":
             openThreadWorkspaceDialog(threadRef, "project");
