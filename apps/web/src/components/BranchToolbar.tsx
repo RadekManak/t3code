@@ -38,6 +38,7 @@ import { useOrderWhileOpen } from "../hooks/useOrderWhileOpen";
 import { shortcutLabelForCommand } from "../keybindings";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
+import { AsleepMoon } from "~/fork/wake/WakePresence";
 import { ProjectPinButton } from "./ProjectPinButton";
 import { useProject, useThreadShellsForProjectRefs } from "../state/entities";
 import {
@@ -326,6 +327,9 @@ const RunContextSelector = memo(function RunContextSelector({
           workspaceLabel
         )}
       </ComposerContextLabel>
+      {showEnvironmentIndicator && !autoEnvironmentLabel ? (
+        <AsleepMoon target={environmentId} chip />
+      ) : null}
       {mode === "machine" && !offersWorkspaceModes ? workspaceIcon : null}
     </>
   );
@@ -443,6 +447,7 @@ const RunContextSelector = memo(function RunContextSelector({
                           <span className="min-w-0 flex-1 truncate" dir={textDirection(env.label)}>
                             {env.label}
                           </span>
+                          <AsleepMoon target={env.environmentId} />
                           <ProjectPinButton
                             name={env.label}
                             pinned={env.pinned === true}
