@@ -143,6 +143,7 @@ import { installAppUpdateChecks } from "./features/updates/app-updates";
 import { installStoreUpdateChecks } from "./features/app-store/storeUpdate";
 import { markLaunchSettled } from "./lib/launchSettled";
 import { perfProbe } from "./features/development/perf-probe-hooks";
+import { noteWakeTouch } from "./fork/wake/wakeState";
 
 import "../global.css";
 
@@ -432,7 +433,10 @@ function AppContent() {
       <ConnectDeviceApprovalCoordinator />
       <GestureHandlerRootView
         className="flex-1"
-        onTouchStartCapture={perfProbe?.touchStart}
+        onTouchStartCapture={() => {
+          noteWakeTouch();
+          perfProbe?.touchStart();
+        }}
         onTouchEndCapture={perfProbe?.touchEnd}
         onTouchCancelCapture={perfProbe?.touchEnd}
       >
