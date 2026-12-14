@@ -207,6 +207,7 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
       offer linking for. */
   peerLinks: Schema.optionalKey(Schema.Boolean),
   forkWake: Schema.optionalKey(Schema.Boolean),
+  forkWakeLifecycle: Schema.optionalKey(Schema.Boolean),
   /** Server has the Thread groups beta and its `threadGroupsEnabled` setting. */
   threadGroups: Schema.optionalKey(Schema.Boolean),
   /** Server's `/mcp` narrows an OAuth client's modes from `T3-Mode-Limit`, so
