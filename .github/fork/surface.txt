@@ -14,6 +14,20 @@ apps/server/src/persistence/*
 # Upstream files a carry edits in place. One line each, with the carry that owns it.
 README.md                                      # fork: mark README as an unadvertised personal fork
 apps/desktop/src/app/DesktopStartupRecovery.ts # fork: point CLI releases and recovery links at the fork
+apps/desktop/src/app/DesktopApp.ts                                                 # fork: keep the Windows and WSL servers on fixed ports
+apps/desktop/src/wsl/DesktopWslBackend.ts                                          # fork: keep the Windows and WSL servers on fixed ports
+apps/desktop/src/wsl/DesktopWslBackend.test.ts                                     # fork: keep the Windows and WSL servers on fixed ports
+apps/desktop/src/i18n/translations/de.json                                         # fork: keep the Windows and WSL servers on fixed ports
+apps/desktop/src/i18n/translations/en.json                                         # fork: keep the Windows and WSL servers on fixed ports
+apps/desktop/src/i18n/translations/es.json                                         # fork: keep the Windows and WSL servers on fixed ports
+apps/desktop/src/i18n/translations/fr.json                                         # fork: keep the Windows and WSL servers on fixed ports
+apps/desktop/src/i18n/translations/ja.json                                         # fork: keep the Windows and WSL servers on fixed ports
+apps/desktop/src/i18n/translations/ko.json                                         # fork: keep the Windows and WSL servers on fixed ports
+apps/desktop/src/i18n/translations/pl.json                                         # fork: keep the Windows and WSL servers on fixed ports
+apps/desktop/src/i18n/translations/pt-BR.json                                      # fork: keep the Windows and WSL servers on fixed ports
+apps/desktop/src/i18n/translations/ru.json                                         # fork: keep the Windows and WSL servers on fixed ports
+apps/desktop/src/i18n/translations/sv.json                                         # fork: keep the Windows and WSL servers on fixed ports
+apps/desktop/src/i18n/translations/zh.json                                         # fork: keep the Windows and WSL servers on fixed ports
 packages/shared/src/cliRelease.ts              # fork: point CLI releases and recovery links at the fork
 apps/server/src/cloud/npmRelease.ts            # fork: read in-app update versions from the fork's releases
 apps/server/src/environment/ServerEnvironment.ts                                   # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
