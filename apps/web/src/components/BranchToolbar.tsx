@@ -38,7 +38,6 @@ import { useOrderWhileOpen } from "../hooks/useOrderWhileOpen";
 import { shortcutLabelForCommand } from "../keybindings";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
-import { AsleepMoon } from "~/fork/wake/WakePresence";
 import { ProjectPinButton } from "./ProjectPinButton";
 import { useProject, useThreadShellsForProjectRefs } from "../state/entities";
 import {
@@ -104,7 +103,11 @@ export interface BranchToolbarHandle {
 
 interface BranchToolbarProps {
   layout?: "composer" | "panel";
-  panelSection?: "all" | "workspace" | "branch";
+  panelSection?: "all" | "machine" | "workspace" | "branch";
+  /** Marks the machine row's icon with local checkout or worktree, for when no workspace row shows. */
+  badgeWorkspaceMode?: boolean;
+  /** The machine row is hidden, so the workspace row shows even for a folder with no worktrees. */
+  machineRowHidden?: boolean;
   forceNewWorktree?: boolean;
   ref?: Ref<BranchToolbarHandle>;
   environmentId: EnvironmentId;
@@ -171,6 +174,7 @@ function showWorkspaceContextMenu(event: ReactMouseEvent, workspacePath: string)
 
 interface RunContextSelectorProps {
   mode?: "toolbar" | "machine" | "workspace";
+  badgeWorkspaceMode?: boolean;
   workspaceRoot?: string;
   forceNewWorktree: boolean;
   /** False when the folder has no repository a worktree could come from. */
@@ -196,6 +200,7 @@ interface RunContextSelectorProps {
 
 const RunContextSelector = memo(function RunContextSelector({
   mode = "toolbar",
+  badgeWorkspaceMode = false,
   workspaceRoot,
   forceNewWorktree: requestedForceNewWorktree,
   offersWorkspaceModes,
@@ -281,7 +286,10 @@ const RunContextSelector = memo(function RunContextSelector({
     </SharedTooltipTrigger>
   );
   const environmentIcon = (
-    <SharedTooltipTrigger render={<span className="inline-flex shrink-0" />} label={machineLabel}>
+    <SharedTooltipTrigger
+      render={<span className="relative inline-flex shrink-0" />}
+      label={badgeWorkspaceMode ? `${machineLabel} · ${workspaceLabel}` : machineLabel}
+    >
       {autoEnvironmentLabel ? (
         <ScaleIcon
           className={isPanel ? THREAD_DETAILS_PANEL_ICON_CLASS : "size-3 shrink-0"}
@@ -296,6 +304,13 @@ const RunContextSelector = memo(function RunContextSelector({
           }
         />
       )}
+      {badgeWorkspaceMode ? (
+        <WorkspaceIcon
+          className="absolute -end-1 -bottom-1 size-2.5 rounded-xs bg-popover text-muted-foreground"
+          strokeWidth={2.5}
+          aria-hidden="true"
+        />
+      ) : null}
     </SharedTooltipTrigger>
   );
   const icon = showEnvironmentIndicator ? environmentIcon : workspaceIcon;
@@ -311,9 +326,6 @@ const RunContextSelector = memo(function RunContextSelector({
           workspaceLabel
         )}
       </ComposerContextLabel>
-      {showEnvironmentIndicator && !autoEnvironmentLabel ? (
-        <AsleepMoon target={environmentId} chip />
-      ) : null}
       {mode === "machine" && !offersWorkspaceModes ? workspaceIcon : null}
     </>
   );
@@ -431,7 +443,6 @@ const RunContextSelector = memo(function RunContextSelector({
                           <span className="min-w-0 flex-1 truncate" dir={textDirection(env.label)}>
                             {env.label}
                           </span>
-                          <AsleepMoon target={env.environmentId} />
                           <ProjectPinButton
                             name={env.label}
                             pinned={env.pinned === true}
@@ -687,6 +698,8 @@ function useLabelsOverflow(): readonly [
 export const BranchToolbar = memo(function BranchToolbar({
   layout = "composer",
   panelSection = "all",
+  badgeWorkspaceMode = false,
+  machineRowHidden = false,
   forceNewWorktree = false,
   ref,
   environmentId,
@@ -820,17 +833,24 @@ export const BranchToolbar = memo(function BranchToolbar({
       !!autoEnvironmentLabel ||
       showEnvironmentPicker ||
       (!envLocked && addTargets.length > 0);
+    const showMachineRow = showMachine && (panelSection === "all" || panelSection === "machine");
+    const showWorkspaceRow =
+      (showGitControls || !showMachine || machineRowHidden) &&
+      (panelSection === "all" || panelSection === "workspace");
+    const showBranchRow = panelSection === "all" || panelSection === "branch";
+    // Thread details hides a block only when it is `:empty`, so skip the wrapper too.
+    if (!showMachineRow && !showWorkspaceRow && !showBranchRow) return null;
     return (
       <div className="flex w-full flex-col" data-thread-panel-run-context>
-        {panelSection !== "branch" ? (
-          <>
-            {showMachine ? <RunContextSelector {...runContextProps} mode="machine" /> : null}
-            {showGitControls || !showMachine ? (
-              <RunContextSelector {...runContextProps} mode="workspace" />
-            ) : null}
-          </>
+        {showMachineRow ? (
+          <RunContextSelector
+            {...runContextProps}
+            mode="machine"
+            badgeWorkspaceMode={badgeWorkspaceMode && showGitControls}
+          />
         ) : null}
-        {panelSection !== "workspace" ? (
+        {showWorkspaceRow ? <RunContextSelector {...runContextProps} mode="workspace" /> : null}
+        {showBranchRow ? (
           <BranchToolbarBranchSelector
             displayMode="panel"
             forceNewWorktree={forceNewWorktree}

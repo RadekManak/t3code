@@ -3,7 +3,6 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./fork/compactionMessage": "./src/fork/compactionMessage.ts",
     "./read-aloud": "./src/readAloud.ts",
     "./formatBytes": {
       "types": "./src/formatBytes.ts",
@@ -52,6 +51,10 @@
     "./themePalettes": {
       "types": "./src/themePalettes.ts",
       "import": "./src/themePalettes.ts"
+    },
+    "./sidebarRowLayout": {
+      "types": "./src/sidebarRowLayout.ts",
+      "import": "./src/sidebarRowLayout.ts"
     },
     "./themeCss": {
       "types": "./src/themeCss.ts",
@@ -488,10 +491,6 @@
     "./usageFormat": {
       "types": "./src/usageFormat.ts",
       "import": "./src/usageFormat.ts"
-    },
-    "./usageLimitLedger": {
-      "types": "./src/usageLimitLedger.ts",
-      "import": "./src/usageLimitLedger.ts"
     },
     "./usageLimits": {
       "types": "./src/usageLimits.ts",

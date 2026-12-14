@@ -17,7 +17,6 @@ import * as Stream from "effect/Stream";
 
 import * as ServerConfig from "../config.ts";
 import * as DesktopTelemetryReceiver from "../resourceTelemetry/DesktopTelemetryReceiver.ts";
-import { holdingAwake } from "../fork/keepAwake/KeepAwakeHolds.ts";
 
 const DESKTOP_UPDATE_TIMEOUT = Duration.minutes(20);
 const DESKTOP_INSTALL_TIMEOUT = Duration.minutes(2);
@@ -198,7 +197,6 @@ export const make = Effect.fn("desktopUpdate.desktopAppUpdate.make")(function* (
         Effect.onError(() => Ref.set(inFlight, false)),
       );
     },
-    holdingAwake("desktop-update"),
   );
 
   const commit: DesktopAppUpdate["Service"]["commit"] = Effect.fn(
@@ -239,7 +237,7 @@ export const make = Effect.fn("desktopUpdate.desktopAppUpdate.make")(function* (
         terminal.value.state.message ??
         "The desktop app failed to install the update.",
     );
-  }, holdingAwake("desktop-update-commit"));
+  });
 
   return DesktopAppUpdate.of({ available, run, commit });
 });

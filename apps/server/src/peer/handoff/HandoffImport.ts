@@ -18,7 +18,6 @@ import {
   resolveAttachmentPathById,
 } from "../../attachmentStore.ts";
 import * as ServerConfig from "../../config.ts";
-import { holdingAwake } from "../../fork/keepAwake/KeepAwakeHolds.ts";
 import type * as ThreadImportService from "../../orchestration-v2/ThreadImportService.ts";
 import * as ServerSettings from "../../serverSettings.ts";
 import { resolveWorktreesDirectory } from "../../worktreesDirectory.ts";
@@ -151,7 +150,7 @@ const make = Effect.gen(function* () {
         undo: applied.undo,
       } satisfies ThreadImportService.ImportedWorkspace;
     }).pipe(Effect.ensuring(cleanupPendingUpload));
-  }, holdingAwake("handoff-import"));
+  });
 
   return HandoffImport.of({ applyBundle });
 });
