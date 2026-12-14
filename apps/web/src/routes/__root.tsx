@@ -26,7 +26,12 @@ import { ThreadHandoffDialogHost } from "../components/chat/ThreadHandoffDialog"
 import { ThreadGroupDialogHost } from "../components/ThreadGroupDialog";
 import { ThreadPopoutHost } from "../components/ThreadPopoutHost";
 import { GuestShareDialogHost } from "../components/chat/GuestShareControls";
+<<<<<<< upstream v0.1.19-nightly.20270102.7157 (03895970524b) with the carries before c0f148559e91
 import { CaptainLinkDialogHost } from "../components/CaptainLinkDialog";
+||||||| parent of c0f148559e91
+=======
+import { ThreadSnapshotDialogHost } from "../fork/snapshot/ThreadSnapshotDialog";
+>>>>>>> c0f148559e91 fork: share threads as read-only snapshots
 import { ThreadWorkspaceDialogHost } from "../components/chat/ThreadWorkspaceDialog";
 import { ConfirmDialogHost } from "../components/ConfirmDialogHost";
 import { WorktreeLayoutApprovalDialogHost } from "../components/WorktreeLayoutApprovalDialogHost";
@@ -220,6 +225,7 @@ function RootRouteBranch() {
       <CustomSnoozeDialogHost />
       <ThreadGroupDialogHost />
       <GuestShareDialogHost />
+      <ThreadSnapshotDialogHost />
       <ThreadHandoffDialogHost />
       <ThreadWorkspaceDialogHost />
       <CaptainLinkDialogHost />

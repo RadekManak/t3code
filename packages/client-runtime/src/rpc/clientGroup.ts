@@ -11,7 +11,12 @@ import {
   WsRpcGroup,
   WsSubscribeServerConfigRpc,
 } from "@t3tools/contracts/rpc";
+<<<<<<< upstream v0.1.19-nightly.20270102.7157 (03895970524b) with the carries before c0f148559e91
 import { ServerConfigStreamEvent } from "@t3tools/contracts/server";
+||||||| parent of c0f148559e91
+=======
+import { ThreadSnapshotRpcGroup } from "@t3tools/contracts/threadSnapshotRpc";
+>>>>>>> c0f148559e91 fork: share threads as read-only snapshots
 import * as Effect from "effect/Effect";
 import * as Predicate from "effect/Predicate";
 import * as RpcSchema from "effect/rpc/RpcSchema";
@@ -114,6 +119,7 @@ export const WsRpcClientGroup = WsRpcGroup.omit(
       RpcSchema.Stream(ShellStreamItem, WsOrchestrationV2SubscribeShellRpc.successSchema.error),
     ),
   )
+<<<<<<< upstream v0.1.19-nightly.20270102.7157 (03895970524b) with the carries before c0f148559e91
   .add(
     WsSubscribeServerConfigRpc.setSuccess(
       RpcSchema.Stream(
@@ -123,3 +129,9 @@ export const WsRpcClientGroup = WsRpcGroup.omit(
     ),
   )
   .middleware(RpcScopeAuthorization);
+||||||| parent of c0f148559e91
+  .middleware(RpcScopeAuthorization);
+=======
+  .middleware(RpcScopeAuthorization)
+  .merge(ThreadSnapshotRpcGroup);
+>>>>>>> c0f148559e91 fork: share threads as read-only snapshots
