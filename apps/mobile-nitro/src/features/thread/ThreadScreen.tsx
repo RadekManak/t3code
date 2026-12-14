@@ -1,10 +1,6 @@
-<<<<<<< upstream
 import { resolveThreadRequest } from "@t3tools/client-runtime/state/thread-status";
-||||||| common base
-=======
 import { WakePendingRows, WakeThreadAction } from "../../fork/wake/WakeThread.tsx";
 import { readComposerDraft, restoreComposerDraft } from "../../state/composerDrafts.ts";
->>>>>>> carry
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import {
   resolveThreadWorkingStartedAt,
