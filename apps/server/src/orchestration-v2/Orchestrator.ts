@@ -572,24 +572,18 @@ export interface OrchestratorV2Shape {
   readonly hasUnsettledCheckpointCapture: (
     threadId: ThreadId,
   ) => Effect.Effect<boolean, OrchestratorProjectionError>;
-<<<<<<< upstream
   readonly hasUnreadSteer: (
     threadId: ThreadId,
     messageId: MessageId,
+  ) => Effect.Effect<boolean, OrchestratorProjectionError>;
+  readonly awaitRunCheckpointCapture: (
+    run: OrchestrationV2Run,
   ) => Effect.Effect<boolean, OrchestratorProjectionError>;
   /** Wait for all in-flight steers, or one message and the checkpoint blocking its requeue. */
   readonly awaitActiveSteerDelivery: (
     threadId: ThreadId,
     delivery?: { readonly messageId: MessageId; readonly runId: RunId },
   ) => Effect.Effect<void>;
-||||||| common base
-  readonly awaitActiveSteerDelivery: (threadId: ThreadId) => Effect.Effect<void>;
-=======
-  readonly awaitRunCheckpointCapture: (
-    run: OrchestrationV2Run,
-  ) => Effect.Effect<boolean, OrchestratorProjectionError>;
-  readonly awaitActiveSteerDelivery: (threadId: ThreadId) => Effect.Effect<void>;
->>>>>>> carry
   readonly listAppOwnedChildThreadIds: (
     threadId: ThreadId,
   ) => Effect.Effect<ReadonlyArray<ThreadId>, OrchestratorV2Error>;
@@ -18821,16 +18815,12 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               organization,
             });
           }
-<<<<<<< upstream
           // The steer was already accepted. Its pending message drives recovery until
           // a follow-up commits, so a failed plan must not consume its command ID.
           if (command.type === "message.dispatch" && command.steerFollowUpOfRunId !== undefined) {
             return yield* cause;
           }
-||||||| common base
-=======
           if (forkCompaction) return yield* cause;
->>>>>>> carry
           const rejectedAt = yield* DateTime.now;
           const receipt = yield* eventSink
             .commitRejectedCommand({
@@ -19968,7 +19958,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     ),
     getWorkspaceMoveBlocker,
     hasUnsettledCheckpointCapture,
-<<<<<<< upstream
     hasUnreadSteer: Effect.fn("Orchestrator.hasUnreadSteer")(
       function* (threadId: ThreadId, messageId: MessageId) {
         // The item starts completed. A provider that buffers the steer marks it pending during delivery.
@@ -19986,10 +19975,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })),
         ),
     ),
-||||||| common base
-=======
     awaitRunCheckpointCapture,
->>>>>>> carry
     awaitActiveSteerDelivery,
     listAppOwnedChildThreadIds: Effect.fn("OrchestratorV2.listAppOwnedChildThreadIds")(
       function (threadId) {

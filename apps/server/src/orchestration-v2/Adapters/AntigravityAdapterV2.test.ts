@@ -375,6 +375,8 @@ interface OpenAgyOptions {
   readonly flavorOverrides?: Partial<AcpAdapterV2Flavor>;
   readonly enableContinuation?: boolean;
   readonly ensureThread?: boolean;
+  readonly autoCompactWindow?: string;
+  readonly advertisedCommands?: ReadonlyArray<string>;
   readonly runtime?:
     | FakeAcpRuntimeOptions
     | ((index: number, input: FakeAcpRuntimeAttachment) => FakeAcpRuntimeOptions);
@@ -401,6 +403,9 @@ const openAgyHarness = Effect.fn("openAgyHarness")(function* (options: OpenAgyOp
     ...(options.profileDirectory ? { profileDirectory: options.profileDirectory } : {}),
     ...(options.supportsNativeGoals ? { supportsNativeGoals: options.supportsNativeGoals } : {}),
     ...(options.onSessionEvent ? { onSessionEvent: options.onSessionEvent } : {}),
+    ...(options.autoCompactWindow === undefined
+      ? {}
+      : { autoCompactWindow: options.autoCompactWindow }),
     ...(options.enableContinuation === false
       ? {}
       : {
@@ -419,6 +424,7 @@ const openAgyHarness = Effect.fn("openAgyHarness")(function* (options: OpenAgyOp
           typeof options.runtime === "function"
             ? options.runtime(index, runtimeInput)
             : (options.runtime ?? {});
+        const advertised = options.advertisedCommands;
         const fake = yield* makeFakeAcpRuntime({
           sessionId: SESSION_ID,
           initializeResult: agyInit(options.agentVersion),
@@ -426,6 +432,18 @@ const openAgyHarness = Effect.fn("openAgyHarness")(function* (options: OpenAgyOp
           modes: agyModes(),
           models: agyModels(),
           onPrompt: () => Effect.succeed(END_TURN),
+          ...(advertised === undefined
+            ? {}
+            : {
+                onStart: Effect.fn("agy.advertisedCommands")(function* (
+                  ctrl: FakeAcpRuntimeController,
+                ) {
+                  yield* ctrl.emitAvailableCommands(
+                    advertised.map((name) => ({ name, description: `${name} command` })),
+                  );
+                  return agyStartResult();
+                }),
+              }),
           ...overrides,
         });
         controllers.push(fake.controller);
@@ -517,6 +535,8 @@ const openRunningCommand = Effect.fn("openRunningCommand")(function* (
     readonly skipInitialReply?: boolean;
     readonly skipInitialUsage?: boolean;
     readonly hasPendingReply?: () => Effect.Effect<boolean>;
+    readonly autoCompactWindow?: string;
+    readonly advertisedCommands?: ReadonlyArray<string>;
     readonly onFollowUpPrompt?: (input: {
       readonly attempt: number;
       readonly prompt: ReadonlyArray<EffectAcpSchema.ContentBlock>;
@@ -542,6 +562,12 @@ const openRunningCommand = Effect.fn("openRunningCommand")(function* (
   const agy = yield* openAgyHarness({
     ...(options.profileDirectory ? { profileDirectory: options.profileDirectory } : {}),
     ...(options.agentVersion ? { agentVersion: options.agentVersion } : {}),
+    ...(options.autoCompactWindow === undefined
+      ? {}
+      : { autoCompactWindow: options.autoCompactWindow }),
+    ...(options.advertisedCommands === undefined
+      ? {}
+      : { advertisedCommands: options.advertisedCommands }),
     ...(options.hasPendingReply
       ? { flavorOverrides: { hasPendingReply: () => options.hasPendingReply!() } }
       : {}),
@@ -715,6 +741,83 @@ describe("AntigravityAdapterV2 compaction", () => {
           nativeGoals ? [{ objective: "Count to 3", status: "active" }, null] : [],
         );
       }).pipe(Effect.provide(layerSession)),
+  );
+});
+
+describe("AntigravityAdapterV2 compaction usage", () => {
+  it.effect("publishes the threshold and root session command support with the turn", () =>
+    Effect.gen(function* () {
+      const agy = yield* openRunningCommand(
+        {},
+        { initialToolCalls: [], autoCompactWindow: "267000", advertisedCommands: ["compact"] },
+      );
+      yield* agy.thread.turn("chart");
+      const snapshot = agy.harness.eventsOf("provider_thread.updated").at(-1)?.providerThread;
+      assert.equal(snapshot?.contextUsage?.autoCompactThreshold, 267_000);
+      const compaction = snapshot?.nativeMetadata?.antigravityCompaction;
+      assert.equal(compaction?.advertised, true);
+      assert.equal(compaction?.reportedUsage, true);
+    }).pipe(Effect.provide(layerSession)),
+  );
+
+  it.effect("rearms on any usage dip after the last successful compaction", () =>
+    Effect.gen(function* () {
+      const completed = {
+        sessionUpdate: "compaction_update",
+        compactionId: "native-compact",
+        status: "completed",
+      } as const;
+      const failed = { ...completed, compactionId: "failed-compact", status: "failed" } as const;
+      const usage = (used: number, size = 1_048_576) => ({
+        sessionUpdate: "usage_update" as const,
+        used,
+        size,
+      });
+      const agy = yield* openRunningCommand(
+        {},
+        {
+          initialToolCalls: [usage(100_000), completed],
+          skipInitialUsage: true,
+          autoCompactWindow: "267000",
+          advertisedCommands: ["compact"],
+          onFollowUpPrompt: ({ attempt, send }) =>
+            Effect.gen(function* () {
+              if (attempt === 1) yield* send(failed);
+              if (attempt === 2) yield* send(usage(240_000));
+              if (attempt === 3) {
+                yield* send({ ...completed, compactionId: "next-compact" });
+                yield* send(usage(290_000, 250_000));
+              } else {
+                yield* send(usage(300_000));
+              }
+              return { stopReason: "end_turn" as const };
+            }),
+        },
+      );
+      const latest = () => agy.harness.eventsOf("provider_thread.updated").at(-1)?.providerThread;
+
+      yield* agy.thread.turn("turn 1");
+      const first = latest()?.nativeMetadata?.antigravityCompaction;
+      assert.equal(first?.minimumSinceCompaction, null, "pre-compaction usage cannot rearm");
+      assert.equal(first?.reportedUsage, false);
+
+      yield* agy.send(usage(285_000));
+      yield* agy.thread.turn("turn 2");
+      assert.equal(
+        latest()?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction,
+        285_000,
+      );
+
+      yield* agy.thread.turn("turn 3");
+      const third = latest();
+      assert.equal(third?.contextUsage?.usedTokens, 300_000);
+      assert.equal(third?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 240_000);
+
+      yield* agy.thread.turn("turn 4");
+      const fourth = latest();
+      assert.equal(fourth?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 290_000);
+      assert.isUndefined(fourth?.contextUsage?.autoCompactThreshold);
+    }).pipe(Effect.provide(layerSession)),
   );
 });
 
@@ -1519,842 +1622,6 @@ describe("AntigravityAdapterV2 html_render pages", () => {
   );
 });
 
-<<<<<<< upstream
-||||||| common base
-/**
- * A session whose prompt reports one running command and returns end_turn, as agy 1.5.11 does
- * for `run_command` once `WaitMsBeforeAsync` passes. The test sends every later frame.
- */
-const openSessionWithRunningCommand = Effect.fn("openSessionWithRunningCommand")(function* (
-  commandInput: Record<string, unknown>,
-  /** The prompt launches one agy 1.5 subagent instead; its records live below this profile. */
-  detachedChildProfile?: string,
-  /** agy 1.5.11 answers a steered prompt once the next one arrives, which runs to `releaseSteer`. */
-  steering?: { readonly agentVersion: string; readonly holdsFirstPrompt: boolean },
-  options?: {
-    readonly profileDirectory?: string;
-    readonly initialToolCalls?: ReadonlyArray<EffectAcpSchema.SessionUpdate>;
-    readonly skipInitialReply?: boolean;
-    readonly skipInitialUsage?: boolean;
-    readonly runtimeMode?: "full-access" | "approval-required";
-    readonly hasPendingReply?: () => Effect.Effect<boolean>;
-    readonly onSteerPrompt?: (input: {
-      readonly attempt: number;
-      readonly prompt: ReadonlyArray<EffectAcpSchema.ContentBlock>;
-      readonly send: (
-        update: EffectAcpSchema.SessionUpdate,
-      ) => Effect.Effect<void, EffectAcpErrors.AcpError>;
-    }) => Effect.Effect<EffectAcpSchema.PromptResponse | undefined, EffectAcpErrors.AcpError>;
-    readonly steerDispatchGate?: {
-      readonly reached: Deferred.Deferred<void>;
-      readonly release: Deferred.Deferred<void>;
-    };
-    /** Finalization pauses here between marking the turn finalized and clearing it. */
-    readonly finalizeGate?: {
-      readonly reached: Deferred.Deferred<void>;
-      readonly release: Deferred.Deferred<void>;
-    };
-    /** Trailing transcript reads pause here while holding transcriptDrainPermit. */
-    readonly trailingTranscriptGate?: {
-      readonly armed: Ref.Ref<boolean>;
-      readonly reached: Deferred.Deferred<void>;
-      readonly release: Deferred.Deferred<void>;
-      readonly reconcileChecked: Deferred.Deferred<void>;
-    };
-  },
-) {
-  const childProcessSpawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const path = yield* Path.Path;
-  const crypto = yield* SecureRandom.SecureRandom;
-  const mockAgentPath = yield* path.fromFileUrl(
-    new URL("../../../scripts/acp-mock-agent.ts", import.meta.url),
-  );
-  type RuntimeService = AcpSessionRuntime.AcpSessionRuntime["Service"];
-  let sessionUpdate: Parameters<RuntimeService["handleSessionUpdate"]>[0] | undefined;
-  let requestPermission: Parameters<RuntimeService["handleRequestPermission"]>[0] | undefined;
-  const send = (update: EffectAcpSchema.SessionUpdate) =>
-    sessionUpdate === undefined
-      ? Effect.die("the adapter must handle session updates")
-      : sessionUpdate(normalizeAntigravitySessionUpdate({ sessionId: "mock-session-1", update }));
-  const command = {
-    toolCallId: "call_fetch",
-    kind: "execute",
-    title: "node fetch_throughput.mjs",
-    rawInput: { CommandLine: "node fetch_throughput.mjs", ...commandInput },
-  } as const;
-  let cancels = 0;
-  const prompts: Array<{
-    readonly prompt: ReadonlyArray<EffectAcpSchema.ContentBlock>;
-    readonly released: Deferred.Deferred<void> | undefined;
-  }> = [];
-  const steered = yield* Deferred.make<void>();
-  const releaseSteer = yield* Deferred.make<void>();
-  let terminate: AntigravityAdapterV2RuntimeInput["onTermination"];
-  const usage = { sessionUpdate: "usage_update", used: 9000, size: 1048576 } as const;
-  const offers: Array<ProviderContinuationRequests.ProviderContinuationRequest> = [];
-  const scheduledFinalizes = yield* Queue.unbounded<Duration.Input>();
-  const promptSettledWithBackgroundWork = yield* Queue.unbounded<void>();
-  const promptCallbacks = yield* Queue.unbounded<void>();
-  const inactivityChecks = yield* Queue.unbounded<"done" | "rearm" | "retired">();
-  const instanceId = ProviderInstanceId.make("antigravity-wake-test");
-  const threadId = ThreadId.make("thread-antigravity-wake");
-  const selfInvocation = yield* resolveSelfInvocation();
-  const profileDirectory = options?.profileDirectory ?? detachedChildProfile;
-  const adapterOptions: AntigravityAdapterV2Options = {
-    instanceId,
-    selfInvocation,
-    continuationRequests: { offer: (request) => Effect.sync(() => void offers.push(request)) },
-    makeRuntime: (input) => {
-      terminate = input.onTermination;
-      return makeAntigravityAcpRuntime({
-        ...input,
-        childProcessSpawner,
-        spawn: {
-          command: process.execPath,
-          args: [mockAgentPath],
-          cwd: input.cwd,
-          env: {
-            T3_ACP_ANTIGRAVITY: "1",
-            ...(steering === undefined ? {} : { T3_ACP_AGENT_VERSION: steering.agentVersion }),
-          },
-        },
-      }).pipe(
-        Effect.provideService(SecureRandom.SecureRandom, crypto),
-        Effect.map((runtime): RuntimeService => ({
-          ...runtime,
-          cancel: Effect.sync(() => {
-            cancels += 1;
-          }),
-          handleSessionUpdate: (handler) =>
-            Effect.sync(() => {
-              sessionUpdate = handler;
-            }).pipe(Effect.andThen(runtime.handleSessionUpdate(handler))),
-          handleRequestPermission: (handler) =>
-            Effect.sync(() => {
-              requestPermission = handler;
-            }).pipe(Effect.andThen(runtime.handleRequestPermission(handler))),
-          prompt: (payload, promptOptions) =>
-            Effect.gen(function* () {
-              prompts.push({ prompt: payload.prompt, released: promptOptions?.released });
-              if (prompts.length > 1 && options?.steerDispatchGate !== undefined) {
-                yield* Deferred.succeed(options.steerDispatchGate.reached, undefined);
-                yield* Deferred.await(options.steerDispatchGate.release);
-              }
-              if (promptOptions?.dispatched !== undefined) {
-                yield* Deferred.succeed(promptOptions.dispatched, undefined);
-              }
-              if (prompts.length > 1) {
-                yield* Deferred.succeed(steered, undefined);
-                if (options?.onSteerPrompt !== undefined) {
-                  const handled = yield* options.onSteerPrompt({
-                    attempt: prompts.length - 1,
-                    prompt: payload.prompt,
-                    send,
-                  });
-                  if (handled !== undefined) return handled;
-                }
-                yield* Deferred.await(releaseSteer);
-                return { stopReason: "end_turn" as const };
-              }
-              if (options?.initialToolCalls !== undefined) {
-                for (const toolUpdate of options.initialToolCalls) {
-                  yield* send(toolUpdate);
-                }
-              } else {
-                yield* send(
-                  detachedChildProfile === undefined
-                    ? { sessionUpdate: "tool_call", ...command, status: "in_progress" }
-                    : {
-                        sessionUpdate: "tool_call",
-                        toolCallId: "call_research",
-                        kind: "other",
-                        title: "Run invoke_subagent",
-                        status: "completed",
-                        rawInput: { TypeName: "research", Role: "Researcher", Prompt: "Read it" },
-                      },
-                );
-              }
-              if (options?.skipInitialReply !== true) {
-                yield* send({
-                  sessionUpdate: "agent_message_chunk",
-                  content: { type: "text", text: "I'll render once the fetch finishes." },
-                });
-              }
-              if (options?.skipInitialUsage !== true) yield* send(usage);
-              if (steering?.holdsFirstPrompt === true) yield* Deferred.await(steered);
-              return { stopReason: "end_turn" as const };
-            }),
-        })),
-      );
-    },
-    withProcess: (_stop, task) => task,
-    defaultModel: Effect.undefined,
-    ...(profileDirectory === undefined ? {} : { profileDirectory }),
-  };
-  const finalizeGate = options?.finalizeGate;
-  const trailingTranscriptGate = options?.trailingTranscriptGate;
-  const baseFlavor =
-    options === undefined
-      ? undefined
-      : makeAntigravityAcpAdapterFlavor({
-          ...adapterOptions,
-          random: crypto,
-          fileSystem: yield* FileSystem.FileSystem,
-          path,
-          host: yield* ProviderHost.ProviderHost,
-        });
-  const adapter =
-    baseFlavor === undefined
-      ? yield* makeAntigravityAdapterV2(adapterOptions)
-      : yield* makeAcpAdapterV2({
-          instanceId,
-          flavor: {
-            ...baseFlavor,
-            ...(options?.hasPendingReply === undefined
-              ? {}
-              : { hasPendingReply: () => options.hasPendingReply!() }),
-            ...(finalizeGate === undefined
-              ? {}
-              : {
-                  executedModel: () =>
-                    Deferred.succeed(finalizeGate.reached, undefined).pipe(
-                      Effect.andThen(Deferred.await(finalizeGate.release)),
-                      Effect.as(undefined),
-                    ),
-                }),
-            ...(trailingTranscriptGate === undefined
-              ? {}
-              : {
-                  ...(baseFlavor.readSubagentTranscript === undefined
-                    ? {}
-                    : {
-                        readSubagentTranscript: (readInput) =>
-                          Effect.gen(function* () {
-                            if (
-                              readInput.finalize &&
-                              (yield* Ref.get(trailingTranscriptGate.armed))
-                            ) {
-                              yield* Ref.set(trailingTranscriptGate.armed, false);
-                              yield* Deferred.succeed(trailingTranscriptGate.reached, undefined);
-                              yield* Deferred.await(trailingTranscriptGate.release);
-                            }
-                            return yield* baseFlavor.readSubagentTranscript!(readInput);
-                          }),
-                      }),
-                  ...(baseFlavor.subagentsOutlivingPrompt === undefined
-                    ? {}
-                    : {
-                        subagentsOutlivingPrompt: (queryInput) =>
-                          baseFlavor.subagentsOutlivingPrompt!(queryInput).pipe(
-                            Effect.tap((working) =>
-                              Effect.gen(function* () {
-                                if (
-                                  working.length > 0 &&
-                                  (yield* Deferred.isDone(trailingTranscriptGate.reached))
-                                ) {
-                                  yield* Deferred.succeed(
-                                    trailingTranscriptGate.reconcileChecked,
-                                    undefined,
-                                  );
-                                }
-                              }),
-                            ),
-                          ),
-                      }),
-                }),
-          },
-          selfInvocation,
-          ...(adapterOptions.continuationRequests === undefined
-            ? {}
-            : { continuationRequests: adapterOptions.continuationRequests }),
-          testHooks: {
-            afterPromptCallback: () => Queue.offer(promptCallbacks, undefined),
-            onDeferredFinalizeScheduled: (debounce) => Queue.offer(scheduledFinalizes, debounce),
-            afterPromptSettledWithBackgroundWork: () =>
-              Queue.offer(promptSettledWithBackgroundWork, undefined),
-            onPromptInactivityCheck: (outcome) => Queue.offer(inactivityChecks, outcome),
-          },
-        });
-  const runtimePolicy = ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
-    runtimeMode: options?.runtimeMode ?? "full-access",
-    interactionMode: "default",
-    cwd: process.cwd(),
-  });
-  const modelSelection = { instanceId, model: "gemini-test-low" } as const;
-  const session = yield* adapter.openSession({
-    threadId,
-    providerSessionId: ProviderSessionId.make("provider-session-antigravity-wake"),
-    modelSelection,
-    runtimePolicy,
-  });
-  const events = yield* Queue.unbounded<ProviderAdapter.ProviderAdapterV2Event>();
-  yield* session.events.pipe(
-    Stream.runForEach((event) => Queue.offer(events, event)),
-    Effect.forkScoped,
-  );
-  const until = (done: (event: ProviderAdapter.ProviderAdapterV2Event) => boolean) =>
-    Effect.gen(function* () {
-      const seen: Array<ProviderAdapter.ProviderAdapterV2Event> = [];
-      while (true) {
-        const event = yield* Queue.take(events);
-        seen.push(event);
-        if (done(event)) return seen;
-      }
-    });
-  const providerThread = yield* session.ensureThread({
-    threadId,
-    modelSelection,
-    runtimePolicy,
-  });
-  const now = yield* DateTime.now;
-  const startTurn = (ordinal: number, continuation: boolean) =>
-    session.startTurn({
-      appThread: {
-        createdBy: "user",
-        creationSource: "web",
-        id: threadId,
-        projectId: ProjectId.make("project-antigravity-wake"),
-        title: "Antigravity wake",
-        providerInstanceId: instanceId,
-        modelSelection,
-        runtimeMode: "full-access",
-        interactionMode: "default",
-        branch: null,
-        worktreePath: process.cwd(),
-        activeProviderThreadId: providerThread.id,
-        lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: threadId },
-        forkedFrom: null,
-        createdAt: now,
-        updatedAt: now,
-        archivedAt: null,
-        settledOverride: null,
-        settledAt: null,
-        lastVisitedAt: null,
-        deletedAt: null,
-      },
-      threadId,
-      runId: RunId.make(`run-antigravity-wake-${ordinal}`),
-      runOrdinal: ordinal,
-      providerTurnOrdinal: ordinal,
-      attemptId: RunAttemptId.make(`attempt-antigravity-wake-${ordinal}`),
-      rootNodeId: NodeId.make(`node-antigravity-wake-${ordinal}`),
-      providerThread,
-      message: {
-        ...(continuation
-          ? { createdBy: "agent" as const, creationSource: "provider" as const }
-          : { createdBy: "user" as const, creationSource: "web" as const }),
-        messageId: MessageId.make(`message-antigravity-wake-${ordinal}`),
-        text: "chart the throughput",
-        attachments: [],
-      },
-      modelSelection,
-      runtimePolicy,
-    });
-
-  return {
-    session,
-    providerThread,
-    threadId,
-    command,
-    usage,
-    offers,
-    scheduledFinalizes,
-    promptSettledWithBackgroundWork,
-    promptCallbacks,
-    inactivityChecks,
-    send,
-    events,
-    startTurn,
-    until,
-    throughTerminal: until((event) => event.type === "turn.terminal"),
-    // The reply before end_turn closes when the prompt settles, held open or not.
-    throughPromptSettled: until(
-      (event) =>
-        event.type === "turn_item.updated" &&
-        event.turnItem.type === "assistant_message" &&
-        event.turnItem.status === "completed",
-    ),
-    requestPermission: (...args: Parameters<NonNullable<typeof requestPermission>>) =>
-      requestPermission === undefined
-        ? Effect.die("the adapter must handle permission requests")
-        : requestPermission(...args),
-    cancels: () => cancels,
-    prompts,
-    releaseSteer: Deferred.succeed(releaseSteer, undefined),
-    runtimeDies: Effect.suspend(
-      () =>
-        terminate?.(
-          new EffectAcpErrors.AcpTransportError({ detail: "agent exited", cause: "exit" }),
-        ) ?? Effect.die("the adapter must watch its runtime"),
-    ),
-  };
-});
-
-=======
-/**
- * A session whose prompt reports one running command and returns end_turn, as agy 1.5.11 does
- * for `run_command` once `WaitMsBeforeAsync` passes. The test sends every later frame.
- */
-const openSessionWithRunningCommand = Effect.fn("openSessionWithRunningCommand")(function* (
-  commandInput: Record<string, unknown>,
-  /** The prompt launches one agy 1.5 subagent instead; its records live below this profile. */
-  detachedChildProfile?: string,
-  /** agy 1.5.11 answers a steered prompt once the next one arrives, which runs to `releaseSteer`. */
-  steering?: { readonly agentVersion: string; readonly holdsFirstPrompt: boolean },
-  options?: {
-    readonly profileDirectory?: string;
-    readonly autoCompactWindow?: string;
-    readonly availableCommands?: string;
-    readonly initialToolCalls?: ReadonlyArray<EffectAcpSchema.SessionUpdate>;
-    readonly skipInitialReply?: boolean;
-    readonly skipInitialUsage?: boolean;
-    readonly runtimeMode?: "full-access" | "approval-required";
-    readonly hasPendingReply?: () => Effect.Effect<boolean>;
-    readonly onSteerPrompt?: (input: {
-      readonly attempt: number;
-      readonly prompt: ReadonlyArray<EffectAcpSchema.ContentBlock>;
-      readonly send: (
-        update: EffectAcpSchema.SessionUpdate,
-      ) => Effect.Effect<void, EffectAcpErrors.AcpError>;
-    }) => Effect.Effect<EffectAcpSchema.PromptResponse | undefined, EffectAcpErrors.AcpError>;
-    readonly steerDispatchGate?: {
-      readonly reached: Deferred.Deferred<void>;
-      readonly release: Deferred.Deferred<void>;
-    };
-    /** Finalization pauses here between marking the turn finalized and clearing it. */
-    readonly finalizeGate?: {
-      readonly reached: Deferred.Deferred<void>;
-      readonly release: Deferred.Deferred<void>;
-    };
-    /** Trailing transcript reads pause here while holding transcriptDrainPermit. */
-    readonly trailingTranscriptGate?: {
-      readonly armed: Ref.Ref<boolean>;
-      readonly reached: Deferred.Deferred<void>;
-      readonly release: Deferred.Deferred<void>;
-      readonly reconcileChecked: Deferred.Deferred<void>;
-    };
-  },
-) {
-  const childProcessSpawner = yield* ChildProcessSpawner.ChildProcessSpawner;
-  const path = yield* Path.Path;
-  const crypto = yield* SecureRandom.SecureRandom;
-  const mockAgentPath = yield* path.fromFileUrl(
-    new URL("../../../scripts/acp-mock-agent.ts", import.meta.url),
-  );
-  type RuntimeService = AcpSessionRuntime.AcpSessionRuntime["Service"];
-  let sessionUpdate: Parameters<RuntimeService["handleSessionUpdate"]>[0] | undefined;
-  let requestPermission: Parameters<RuntimeService["handleRequestPermission"]>[0] | undefined;
-  const send = (update: EffectAcpSchema.SessionUpdate) =>
-    sessionUpdate === undefined
-      ? Effect.die("the adapter must handle session updates")
-      : sessionUpdate(normalizeAntigravitySessionUpdate({ sessionId: "mock-session-1", update }));
-  const command = {
-    toolCallId: "call_fetch",
-    kind: "execute",
-    title: "node fetch_throughput.mjs",
-    rawInput: { CommandLine: "node fetch_throughput.mjs", ...commandInput },
-  } as const;
-  let cancels = 0;
-  const prompts: Array<{
-    readonly prompt: ReadonlyArray<EffectAcpSchema.ContentBlock>;
-    readonly released: Deferred.Deferred<void> | undefined;
-  }> = [];
-  const steered = yield* Deferred.make<void>();
-  const releaseSteer = yield* Deferred.make<void>();
-  let terminate: AntigravityAdapterV2RuntimeInput["onTermination"];
-  const usage = { sessionUpdate: "usage_update", used: 9000, size: 1048576 } as const;
-  const offers: Array<ProviderContinuationRequests.ProviderContinuationRequest> = [];
-  const scheduledFinalizes = yield* Queue.unbounded<Duration.Input>();
-  const promptSettledWithBackgroundWork = yield* Queue.unbounded<void>();
-  const promptCallbacks = yield* Queue.unbounded<void>();
-  const inactivityChecks = yield* Queue.unbounded<"done" | "rearm" | "retired">();
-  const instanceId = ProviderInstanceId.make("antigravity-wake-test");
-  const threadId = ThreadId.make("thread-antigravity-wake");
-  const selfInvocation = yield* resolveSelfInvocation();
-  const profileDirectory = options?.profileDirectory ?? detachedChildProfile;
-  const adapterOptions: AntigravityAdapterV2Options = {
-    instanceId,
-    selfInvocation,
-    autoCompactWindow: options?.autoCompactWindow,
-    continuationRequests: { offer: (request) => Effect.sync(() => void offers.push(request)) },
-    makeRuntime: (input) => {
-      terminate = input.onTermination;
-      return makeAntigravityAcpRuntime({
-        ...input,
-        childProcessSpawner,
-        spawn: {
-          command: process.execPath,
-          args: [mockAgentPath],
-          cwd: input.cwd,
-          env: {
-            T3_ACP_ANTIGRAVITY: "1",
-            ...(options?.availableCommands === undefined
-              ? {}
-              : { T3_ACP_AVAILABLE_COMMANDS: options.availableCommands }),
-            ...(steering === undefined ? {} : { T3_ACP_AGENT_VERSION: steering.agentVersion }),
-          },
-        },
-      }).pipe(
-        Effect.provideService(SecureRandom.SecureRandom, crypto),
-        Effect.map((runtime): RuntimeService => ({
-          ...runtime,
-          cancel: Effect.sync(() => {
-            cancels += 1;
-          }),
-          handleSessionUpdate: (handler) =>
-            Effect.sync(() => {
-              sessionUpdate = handler;
-            }).pipe(Effect.andThen(runtime.handleSessionUpdate(handler))),
-          handleRequestPermission: (handler) =>
-            Effect.sync(() => {
-              requestPermission = handler;
-            }).pipe(Effect.andThen(runtime.handleRequestPermission(handler))),
-          prompt: (payload, promptOptions) =>
-            Effect.gen(function* () {
-              prompts.push({ prompt: payload.prompt, released: promptOptions?.released });
-              if (prompts.length > 1 && options?.steerDispatchGate !== undefined) {
-                yield* Deferred.succeed(options.steerDispatchGate.reached, undefined);
-                yield* Deferred.await(options.steerDispatchGate.release);
-              }
-              if (promptOptions?.dispatched !== undefined) {
-                yield* Deferred.succeed(promptOptions.dispatched, undefined);
-              }
-              if (prompts.length > 1) {
-                yield* Deferred.succeed(steered, undefined);
-                if (options?.onSteerPrompt !== undefined) {
-                  const handled = yield* options.onSteerPrompt({
-                    attempt: prompts.length - 1,
-                    prompt: payload.prompt,
-                    send,
-                  });
-                  if (handled !== undefined) return handled;
-                }
-                yield* Deferred.await(releaseSteer);
-                return { stopReason: "end_turn" as const };
-              }
-              if (options?.initialToolCalls !== undefined) {
-                for (const toolUpdate of options.initialToolCalls) {
-                  yield* send(toolUpdate);
-                }
-              } else {
-                yield* send(
-                  detachedChildProfile === undefined
-                    ? { sessionUpdate: "tool_call", ...command, status: "in_progress" }
-                    : {
-                        sessionUpdate: "tool_call",
-                        toolCallId: "call_research",
-                        kind: "other",
-                        title: "Run invoke_subagent",
-                        status: "completed",
-                        rawInput: { TypeName: "research", Role: "Researcher", Prompt: "Read it" },
-                      },
-                );
-              }
-              if (options?.skipInitialReply !== true) {
-                yield* send({
-                  sessionUpdate: "agent_message_chunk",
-                  content: { type: "text", text: "I'll render once the fetch finishes." },
-                });
-              }
-              if (options?.skipInitialUsage !== true) yield* send(usage);
-              if (steering?.holdsFirstPrompt === true) yield* Deferred.await(steered);
-              return { stopReason: "end_turn" as const };
-            }),
-        })),
-      );
-    },
-    withProcess: (_stop, task) => task,
-    defaultModel: Effect.undefined,
-    ...(profileDirectory === undefined ? {} : { profileDirectory }),
-  };
-  const finalizeGate = options?.finalizeGate;
-  const trailingTranscriptGate = options?.trailingTranscriptGate;
-  const baseFlavor =
-    options === undefined
-      ? undefined
-      : makeAntigravityAcpAdapterFlavor({
-          ...adapterOptions,
-          random: crypto,
-          fileSystem: yield* FileSystem.FileSystem,
-          path,
-          host: yield* ProviderHost.ProviderHost,
-        });
-  const adapter =
-    baseFlavor === undefined
-      ? yield* makeAntigravityAdapterV2(adapterOptions)
-      : yield* makeAcpAdapterV2({
-          instanceId,
-          flavor: {
-            ...baseFlavor,
-            ...(options?.hasPendingReply === undefined
-              ? {}
-              : { hasPendingReply: () => options.hasPendingReply!() }),
-            ...(finalizeGate === undefined
-              ? {}
-              : {
-                  executedModel: () =>
-                    Deferred.succeed(finalizeGate.reached, undefined).pipe(
-                      Effect.andThen(Deferred.await(finalizeGate.release)),
-                      Effect.as(undefined),
-                    ),
-                }),
-            ...(trailingTranscriptGate === undefined
-              ? {}
-              : {
-                  ...(baseFlavor.readSubagentTranscript === undefined
-                    ? {}
-                    : {
-                        readSubagentTranscript: (readInput) =>
-                          Effect.gen(function* () {
-                            if (
-                              readInput.finalize &&
-                              (yield* Ref.get(trailingTranscriptGate.armed))
-                            ) {
-                              yield* Ref.set(trailingTranscriptGate.armed, false);
-                              yield* Deferred.succeed(trailingTranscriptGate.reached, undefined);
-                              yield* Deferred.await(trailingTranscriptGate.release);
-                            }
-                            return yield* baseFlavor.readSubagentTranscript!(readInput);
-                          }),
-                      }),
-                  ...(baseFlavor.subagentsOutlivingPrompt === undefined
-                    ? {}
-                    : {
-                        subagentsOutlivingPrompt: (queryInput) =>
-                          baseFlavor.subagentsOutlivingPrompt!(queryInput).pipe(
-                            Effect.tap((working) =>
-                              Effect.gen(function* () {
-                                if (
-                                  working.length > 0 &&
-                                  (yield* Deferred.isDone(trailingTranscriptGate.reached))
-                                ) {
-                                  yield* Deferred.succeed(
-                                    trailingTranscriptGate.reconcileChecked,
-                                    undefined,
-                                  );
-                                }
-                              }),
-                            ),
-                          ),
-                      }),
-                }),
-          },
-          selfInvocation,
-          ...(adapterOptions.continuationRequests === undefined
-            ? {}
-            : { continuationRequests: adapterOptions.continuationRequests }),
-          testHooks: {
-            afterPromptCallback: () => Queue.offer(promptCallbacks, undefined),
-            onDeferredFinalizeScheduled: (debounce) => Queue.offer(scheduledFinalizes, debounce),
-            afterPromptSettledWithBackgroundWork: () =>
-              Queue.offer(promptSettledWithBackgroundWork, undefined),
-            onPromptInactivityCheck: (outcome) => Queue.offer(inactivityChecks, outcome),
-          },
-        });
-  const runtimePolicy = ProviderAdapter.ProviderAdapterV2RuntimePolicy.make({
-    runtimeMode: options?.runtimeMode ?? "full-access",
-    interactionMode: "default",
-    cwd: process.cwd(),
-  });
-  const modelSelection = { instanceId, model: "gemini-test-low" } as const;
-  const session = yield* adapter.openSession({
-    threadId,
-    providerSessionId: ProviderSessionId.make("provider-session-antigravity-wake"),
-    modelSelection,
-    runtimePolicy,
-  });
-  const events = yield* Queue.unbounded<ProviderAdapter.ProviderAdapterV2Event>();
-  yield* session.events.pipe(
-    Stream.runForEach((event) => Queue.offer(events, event)),
-    Effect.forkScoped,
-  );
-  const until = (done: (event: ProviderAdapter.ProviderAdapterV2Event) => boolean) =>
-    Effect.gen(function* () {
-      const seen: Array<ProviderAdapter.ProviderAdapterV2Event> = [];
-      while (true) {
-        const event = yield* Queue.take(events);
-        seen.push(event);
-        if (done(event)) return seen;
-      }
-    });
-  const providerThread = yield* session.ensureThread({
-    threadId,
-    modelSelection,
-    runtimePolicy,
-  });
-  const now = yield* DateTime.now;
-  const startTurn = (ordinal: number, continuation: boolean) =>
-    session.startTurn({
-      appThread: {
-        createdBy: "user",
-        creationSource: "web",
-        id: threadId,
-        projectId: ProjectId.make("project-antigravity-wake"),
-        title: "Antigravity wake",
-        providerInstanceId: instanceId,
-        modelSelection,
-        runtimeMode: "full-access",
-        interactionMode: "default",
-        branch: null,
-        worktreePath: process.cwd(),
-        activeProviderThreadId: providerThread.id,
-        lineage: { parentThreadId: null, relationshipToParent: null, rootThreadId: threadId },
-        forkedFrom: null,
-        createdAt: now,
-        updatedAt: now,
-        archivedAt: null,
-        settledOverride: null,
-        settledAt: null,
-        lastVisitedAt: null,
-        deletedAt: null,
-      },
-      threadId,
-      runId: RunId.make(`run-antigravity-wake-${ordinal}`),
-      runOrdinal: ordinal,
-      providerTurnOrdinal: ordinal,
-      attemptId: RunAttemptId.make(`attempt-antigravity-wake-${ordinal}`),
-      rootNodeId: NodeId.make(`node-antigravity-wake-${ordinal}`),
-      providerThread,
-      message: {
-        ...(continuation
-          ? { createdBy: "agent" as const, creationSource: "provider" as const }
-          : { createdBy: "user" as const, creationSource: "web" as const }),
-        messageId: MessageId.make(`message-antigravity-wake-${ordinal}`),
-        text: "chart the throughput",
-        attachments: [],
-      },
-      modelSelection,
-      runtimePolicy,
-    });
-
-  return {
-    session,
-    providerThread,
-    threadId,
-    command,
-    usage,
-    offers,
-    scheduledFinalizes,
-    promptSettledWithBackgroundWork,
-    promptCallbacks,
-    inactivityChecks,
-    send,
-    events,
-    startTurn,
-    until,
-    throughTerminal: until((event) => event.type === "turn.terminal"),
-    // The reply before end_turn closes when the prompt settles, held open or not.
-    throughPromptSettled: until(
-      (event) =>
-        event.type === "turn_item.updated" &&
-        event.turnItem.type === "assistant_message" &&
-        event.turnItem.status === "completed",
-    ),
-    requestPermission: (...args: Parameters<NonNullable<typeof requestPermission>>) =>
-      requestPermission === undefined
-        ? Effect.die("the adapter must handle permission requests")
-        : requestPermission(...args),
-    cancels: () => cancels,
-    prompts,
-    releaseSteer: Deferred.succeed(releaseSteer, undefined),
-    runtimeDies: Effect.suspend(
-      () =>
-        terminate?.(
-          new EffectAcpErrors.AcpTransportError({ detail: "agent exited", cause: "exit" }),
-        ) ?? Effect.die("the adapter must watch its runtime"),
-    ),
-  };
-});
-
-describe("AntigravityAdapterV2 compaction usage", () => {
-  it.effect(
-    "publishes the threshold and root session command support before the terminal event",
-    () =>
-      Effect.gen(function* () {
-        const { startTurn, throughTerminal } = yield* openSessionWithRunningCommand(
-          {},
-          undefined,
-          undefined,
-          { initialToolCalls: [], autoCompactWindow: "267000", availableCommands: "compact" },
-        );
-        yield* startTurn(1, false);
-        const events = yield* throughTerminal;
-        const snapshot = events.findLast((event) => event.type === "provider_thread.updated");
-        assert.equal(snapshot?.providerThread.contextUsage?.autoCompactThreshold, 267_000);
-        assert.deepEqual(snapshot?.providerThread.nativeMetadata?.antigravityCompaction, {
-          runId: RunId.make("run-antigravity-wake-1"),
-          advertised: true,
-          reportedUsage: true,
-        });
-      }).pipe(Effect.provide(layerSession)),
-  );
-
-  it.effect("rearms on any usage dip after the last successful compaction", () =>
-    Effect.gen(function* () {
-      const completed = {
-        sessionUpdate: "compaction_update",
-        compactionId: "native-compact",
-        status: "completed",
-      } as const;
-      const failed = {
-        ...completed,
-        compactionId: "failed-compact",
-        status: "failed",
-      } as const;
-      const usage = (used: number, size = 1_048_576) => ({
-        sessionUpdate: "usage_update" as const,
-        used,
-        size,
-      });
-      const { send, startTurn, throughTerminal } = yield* openSessionWithRunningCommand(
-        {},
-        undefined,
-        undefined,
-        {
-          initialToolCalls: [usage(100_000), completed],
-          skipInitialUsage: true,
-          autoCompactWindow: "267000",
-          availableCommands: "compact",
-          onSteerPrompt: ({ attempt, send }) =>
-            Effect.gen(function* () {
-              if (attempt === 1) yield* send(failed);
-              if (attempt === 2) yield* send(usage(240_000));
-              if (attempt === 3) {
-                yield* send({ ...completed, compactionId: "next-compact" });
-                yield* send(usage(290_000, 250_000));
-              } else {
-                yield* send(usage(300_000));
-              }
-              return { stopReason: "end_turn" as const };
-            }),
-        },
-      );
-      const snapshotAfter = (ordinal: number) =>
-        Effect.gen(function* () {
-          yield* startTurn(ordinal, false);
-          const events = yield* throughTerminal;
-          return events.findLast((event) => event.type === "provider_thread.updated")
-            ?.providerThread;
-        });
-      const first = yield* snapshotAfter(1);
-      const state = first?.nativeMetadata?.antigravityCompaction;
-      assert.equal(state?.minimumSinceCompaction, null, "pre-compaction usage cannot rearm");
-      assert.equal(state?.reportedUsage, false);
-
-      yield* send(usage(285_000));
-      const second = yield* snapshotAfter(2);
-      assert.equal(second?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 285_000);
-      const third = yield* snapshotAfter(3);
-      assert.equal(third?.contextUsage?.usedTokens, 300_000);
-      assert.equal(third?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 240_000);
-      const fourth = yield* snapshotAfter(4);
-      assert.equal(fourth?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 290_000);
-      assert.isUndefined(fourth?.contextUsage?.autoCompactThreshold);
-    }).pipe(Effect.provide(layerSession)),
-  );
-});
-
->>>>>>> carry
 describe("AntigravityAdapterV2 work after the prompt ends", () => {
   it.effect("continues in one run when a finished daemon wakes the agent", () =>
     Effect.gen(function* () {
