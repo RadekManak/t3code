@@ -304,6 +304,7 @@ import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import { requiredScopeForDeviceList, rpcAuthorizationError } from "./auth/RpcAuthorization.ts";
 import * as RpcAuthorization from "./auth/RpcAuthorization.ts";
 import * as RpcInstrumentation from "./observability/RpcInstrumentation.ts";
+import * as ThreadSnapshotRpc from "./fork/snapshot/ThreadSnapshotRpc.ts";
 import * as ProcessDiagnostics from "./diagnostics/ProcessDiagnostics.ts";
 import * as ProcessResourceMonitor from "./diagnostics/ProcessResourceMonitor.ts";
 import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
@@ -8769,6 +8770,7 @@ export const layer = Layer.unwrap(
     const peerClientPairing = yield* PeerClientPairing.PeerClientPairing;
     const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
     const sql = yield* SqlClient.SqlClient;
+<<<<<<< 164201edabe1e2cf794f32a998f0ac476278ac0f
     return makeWsRoute((connection) =>
       RpcServer.make(ServerWsRpcGroup, WS_RPC_SERVER_OPTIONS).pipe(
         Effect.provide(
@@ -8784,6 +8786,148 @@ export const layer = Layer.unwrap(
                   connection.settingsClient,
                   connection.directFileAttachments,
                 ),
+||||||| 4e756ed8864502964591e6f0a2c4dfc8620fe2d4
+    return HttpRouter.add(
+      "GET",
+      "/ws",
+      Effect.gen(function* () {
+        const request = yield* HttpServerRequest.HttpServerRequest;
+        const url = requestUrl(request);
+        if (Option.isNone(url) || !hasCompatibleOrchestrationProtocol(url.value)) {
+          return HttpServerResponse.jsonUnsafe(
+            {
+              code: "orchestration_protocol_incompatible",
+              message: `Update this client to one that supports orchestration protocol ${ORCHESTRATION_PROTOCOL_VERSION}.`,
+              orchestrationProtocolVersion: ORCHESTRATION_PROTOCOL_VERSION,
+            },
+            { status: 426 },
+          );
+        }
+        const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
+        const sessions = yield* SessionStore.SessionStore;
+        const analytics = yield* AnalyticsService.AnalyticsService;
+        const session = yield* serverAuth.authenticateWebSocketUpgrade(request, "rpc").pipe(
+          Effect.catchIf(EnvironmentAuth.isServerAuthCredentialError, (error) =>
+            failEnvironmentAuthInvalid(
+              EnvironmentAuth.serverAuthCredentialReason(error),
+              EnvironmentAuth.serverAuthDpopFailureReason(error),
+              EnvironmentAuth.serverAuthCredentialFailureReason(error),
+            ),
+          ),
+          Effect.catchIf(EnvironmentAuth.isServerAuthInternalError, (error) =>
+            failEnvironmentInternal("internal_error", error),
+          ),
+        );
+        // Desktop bootstrap sessions connect to their own backend, including same-machine WSL.
+        if (session.subject === "desktop-bootstrap") {
+          delete NodeHttpServerRequest.toIncomingMessage(request).headers[
+            "sec-websocket-extensions"
+          ];
+        }
+        const clientAnalyticsProps = readClientAnalyticsProps(request);
+        yield* analytics.recordOwners(readClientOwners(request), "client");
+        const reportProfiles = yield* serverBrowser.profileReporter;
+        const ackWindow = parseSocketAckWindow(
+          url.value.searchParams.get(SOCKET_ACK_WINDOW_QUERY_PARAM),
+        );
+        const rpcWebSocketHttpEffect = yield* Effect.gen(function* () {
+          const { protocol, httpEffect } = yield* RpcServer.makeProtocolWithHttpEffectWebsocket;
+          yield* RpcServer.make(ServerWsRpcGroup, WS_RPC_SERVER_OPTIONS).pipe(
+            Effect.provideService(RpcServer.Protocol, withOutputWindow(protocol, { ackWindow })),
+            Effect.provide(
+              Layer.merge(
+                RpcAuthorization.layer(session.scopes, (method, payload) => {
+                  // Anonymous product signal: the feature and its enum variant,
+                  // credited to the connecting client's surface only.
+                  const usage = featureUsage(method, payload);
+                  return usage === undefined
+                    ? Effect.void
+                    : analytics
+                        .record("feature.used", {
+                          ...usage,
+                          ...(clientAnalyticsProps.surface === undefined
+                            ? {}
+                            : { surface: clientAnalyticsProps.surface }),
+                        })
+                        .pipe(Effect.ignore);
+                }),
+                RpcInstrumentation.makeRpcInstrumentationLayer({
+                  userAgent: request.headers["user-agent"],
+                  surface: clientAnalyticsProps.surface,
+                }),
+=======
+    return HttpRouter.add(
+      "GET",
+      "/ws",
+      Effect.gen(function* () {
+        const request = yield* HttpServerRequest.HttpServerRequest;
+        const url = requestUrl(request);
+        if (Option.isNone(url) || !hasCompatibleOrchestrationProtocol(url.value)) {
+          return HttpServerResponse.jsonUnsafe(
+            {
+              code: "orchestration_protocol_incompatible",
+              message: `Update this client to one that supports orchestration protocol ${ORCHESTRATION_PROTOCOL_VERSION}.`,
+              orchestrationProtocolVersion: ORCHESTRATION_PROTOCOL_VERSION,
+            },
+            { status: 426 },
+          );
+        }
+        const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
+        const sessions = yield* SessionStore.SessionStore;
+        const analytics = yield* AnalyticsService.AnalyticsService;
+        const session = yield* serverAuth.authenticateWebSocketUpgrade(request, "rpc").pipe(
+          Effect.catchIf(EnvironmentAuth.isServerAuthCredentialError, (error) =>
+            failEnvironmentAuthInvalid(
+              EnvironmentAuth.serverAuthCredentialReason(error),
+              EnvironmentAuth.serverAuthDpopFailureReason(error),
+              EnvironmentAuth.serverAuthCredentialFailureReason(error),
+            ),
+          ),
+          Effect.catchIf(EnvironmentAuth.isServerAuthInternalError, (error) =>
+            failEnvironmentInternal("internal_error", error),
+          ),
+        );
+        // Desktop bootstrap sessions connect to their own backend, including same-machine WSL.
+        if (session.subject === "desktop-bootstrap") {
+          delete NodeHttpServerRequest.toIncomingMessage(request).headers[
+            "sec-websocket-extensions"
+          ];
+        }
+        const clientAnalyticsProps = readClientAnalyticsProps(request);
+        yield* analytics.recordOwners(readClientOwners(request), "client");
+        const reportProfiles = yield* serverBrowser.profileReporter;
+        const ackWindow = parseSocketAckWindow(
+          url.value.searchParams.get(SOCKET_ACK_WINDOW_QUERY_PARAM),
+        );
+        const rpcWebSocketHttpEffect = yield* Effect.gen(function* () {
+          const { protocol, httpEffect } = yield* RpcServer.makeProtocolWithHttpEffectWebsocket;
+          yield* RpcServer.make(
+            ServerWsRpcGroup.merge(ThreadSnapshotRpc.ForkWsRpcGroup),
+            WS_RPC_SERVER_OPTIONS,
+          ).pipe(
+            Effect.provideService(RpcServer.Protocol, withOutputWindow(protocol, { ackWindow })),
+            Effect.provide(
+              Layer.merge(
+                RpcAuthorization.layer(session.scopes, (method, payload) => {
+                  // Anonymous product signal: the feature and its enum variant,
+                  // credited to the connecting client's surface only.
+                  const usage = featureUsage(method, payload);
+                  return usage === undefined
+                    ? Effect.void
+                    : analytics
+                        .record("feature.used", {
+                          ...usage,
+                          ...(clientAnalyticsProps.surface === undefined
+                            ? {}
+                            : { surface: clientAnalyticsProps.surface }),
+                        })
+                        .pipe(Effect.ignore);
+                }),
+                RpcInstrumentation.makeRpcInstrumentationLayer({
+                  userAgent: request.headers["user-agent"],
+                  surface: clientAnalyticsProps.surface,
+                }),
+>>>>>>> e557fcd8a9c0fc4dade0a4d715a141ee9791633d
               ),
 <<<<<<< fc53c0bec86c84ad381c79c3c62095063e41e610
 ||||||| 10ac1f0bd61aa9135a22fe1a413d1048e8af313e
@@ -8827,6 +8971,13 @@ export const layer = Layer.unwrap(
               forkWake,
 >>>>>>> b670368014de898063c0b69f330844f20fe25c2b
             ).pipe(
+<<<<<<< 164201edabe1e2cf794f32a998f0ac476278ac0f
+||||||| 4e756ed8864502964591e6f0a2c4dfc8620fe2d4
+              Layer.provideMerge(RpcSerialization.layerJson),
+=======
+              Layer.provideMerge(RpcSerialization.layerJson),
+              Layer.provideMerge(ThreadSnapshotRpc.layerHandlers),
+>>>>>>> e557fcd8a9c0fc4dade0a4d715a141ee9791633d
               // Handler-context reporters see only request defects, not server-wide defects.
               Layer.provide(DefectReporter.layer),
               Layer.provide(AcpRegistrySessions.layer),
