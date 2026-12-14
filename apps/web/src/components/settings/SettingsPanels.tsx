@@ -1,4 +1,5 @@
 import { PromptCacheStatusSelect } from "../../fork/compaction/PromptCacheStatus";
+import { AdvisorSettingsSection } from "../../fork/advisor/AdvisorSettingsSection";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m as resolveMessage } from "~/i18n/messages";
 import { useAtomValue } from "@effect/atom-react";
@@ -1582,6 +1583,7 @@ export function ChatSettingsPanel() {
         />
       </SettingsSection>
 
+<<<<<<< upstream
       <SettingsSection id="opening-threads" title={gt`Opening threads`}>
         <SettingsRow
           {...setting("open-threads-at-last-user-message")}
@@ -1611,6 +1613,10 @@ export function ChatSettingsPanel() {
           }
         />
       </SettingsSection>
+||||||| common base
+=======
+      <AdvisorSettingsSection />
+>>>>>>> carry
 
       <SettingsSection id="activity" title={gt`Activity`}>
         <ToolCallVisibilityRow />
