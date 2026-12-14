@@ -193,5 +193,12 @@
   "4188ef53a7b02ef1": "Imagens",
   "c38ec1ad5100c82e": "Atualização manual necessária",
   "50423d47fe8e463f": "Esta cópia não pode instalar atualizações. Execute o AppImage diretamente ou instale o pacote .deb no Ubuntu ou Debian.",
-  "9836bb67559ddebc": "Abrir página de downloads"
+  "9836bb67559ddebc": "Abrir página de downloads",
+  "b753bdf0d79a837f": "Porta em uso",
+  "ec76acf57685f31b": [
+    "Outro programa está usando a porta ",
+    ["port"],
+    ". O T3 Code mantém o servidor do Windows nesta porta e o servidor do WSL na seguinte para que os dispositivos vinculados sempre consigam acessá-los. Feche esse programa e abra o T3 Code novamente, ou defina T3CODE_PORT para escolher outra porta."
+  ],
+  "77c4a5331855b995": ["Outro programa está usando a porta ", ["port"], ", que o T3 Code reserva para o servidor do WSL para que os dispositivos vinculados sempre consigam acessá-lo. Feche esse programa e abra o T3 Code novamente."]
 }
