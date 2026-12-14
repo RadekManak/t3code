@@ -13,11 +13,11 @@ import * as DesktopBackendConfiguration from "../backend/DesktopBackendConfigura
 import * as DesktopBackendPool from "../backend/DesktopBackendPool.ts";
 import * as DesktopServerExposure from "../backend/DesktopServerExposure.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
+import * as FixedPorts from "../fork/FixedPorts.ts";
 import * as DesktopWslEnvironment from "./DesktopWslEnvironment.ts";
 
 export const WSL_INSTANCE_ID_PREFIX = "wsl:";
 const WSL_DEFAULT_DISTRO_ID = `${WSL_INSTANCE_ID_PREFIX}default`;
-const MAX_TCP_PORT = 65_535;
 
 export class DesktopWslBackend extends Context.Service<
   DesktopWslBackend,
@@ -40,21 +40,6 @@ const isWslInstanceId = (id: DesktopBackendPool.BackendInstanceId): boolean =>
 
 const buildLabel = (distro: string | null): string =>
   distro === null ? "WSL (default distro)" : `WSL (${distro})`;
-
-// WSL auto-forwards loopback ports, so only IPv4 loopback availability matters.
-const scanForWslPort = Effect.fn("desktop.wslBackend.scanForWslPort")(function* (
-  startPort: number,
-): Effect.fn.Return<number, NetService.NetError, NetService.NetService> {
-  const net = yield* NetService.NetService;
-  for (let port = startPort; port <= MAX_TCP_PORT; port += 1) {
-    if (yield* net.canListenOnHost(port, "127.0.0.1")) {
-      return port;
-    }
-  }
-  return yield* new NetService.NetError({
-    message: `No loopback port available for WSL backend between ${startPort} and ${MAX_TCP_PORT}.`,
-  });
-});
 
 export const layer = Layer.effect(
   DesktopWslBackend,
@@ -91,20 +76,16 @@ export const layer = Layer.effect(
       readonly distro: string | null;
     }) {
       const primaryConfig = yield* serverExposure.backendConfig;
-      const port = yield* scanForWslPort(primaryConfig.port + 1).pipe(
-        Effect.provideService(NetService.NetService, net),
-        Effect.asSome,
-        Effect.catch((error) =>
-          logWslBackendWarning("could not allocate port for WSL backend", {
-            error: error.message,
-          }).pipe(Effect.as(Option.none<number>())),
-        ),
-      );
-
-      if (Option.isNone(port)) {
+      const allocatedPort = FixedPorts.wslCompanionPort(primaryConfig.port);
+      // WSL auto-forwards loopback ports, so only IPv4 loopback availability matters.
+      if (!(yield* net.canListenOnHost(allocatedPort, "127.0.0.1"))) {
+        yield* logWslBackendWarning("WSL backend port is in use", { port: allocatedPort });
+        yield* Ref.set(
+          preflightErrorRef,
+          Option.some(FixedPorts.wslPortTakenMessage(allocatedPort)),
+        );
         return;
       }
-      const allocatedPort = port.value;
 
       const targetId = resolveTargetInstanceId(input.distro);
       yield* logWslBackendInfo("registering WSL backend with pool", {
