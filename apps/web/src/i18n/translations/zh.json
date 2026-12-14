@@ -12193,7 +12193,6 @@
   "cafa73502ce09dbd": [["count", "plural", { "other": [["count"], " 轮"] }]],
   "c6e68d3fa13a6d6f": [["count", "plural", { "other": [["count"], " 个委派"] }]],
   "120eb06b162f0b8e": "此线程",
-  "97a47910b6954d6b": "委派",
   "a12dff6e23361c9e": ["实际运行于 ", ["executed"], "（所选：", ["selected"], "）"],
   "b3618b55c27242c9": "自身 + 委派",
   "e050f4aa371e7fb9": "总计",
