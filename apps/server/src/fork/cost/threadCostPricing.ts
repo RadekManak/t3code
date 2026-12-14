@@ -174,6 +174,7 @@ export type CostRecords = Pick<
 
 export interface RunOwnCost {
   readonly runId: RunId;
+  readonly requestedAtMs: number;
   readonly tally: CostTally;
   readonly model: string | null;
 }
@@ -188,10 +189,13 @@ export interface ThreadOwnCost {
   readonly runs: ReadonlyArray<RunOwnCost>;
   readonly tally: CostTally;
   readonly byModel: ReadonlyMap<string, ModelCost>;
-  /** App-owned children this thread delegated to, with the run that started each. */
+  /**
+   * App-owned children, one per child thread. A follow-up to a child adds another send from the
+   * run that sent it, so the child's later runs can be charged to that run.
+   */
   readonly delegates: ReadonlyArray<{
     readonly threadId: ThreadId;
-    readonly runId: RunId | null;
+    readonly sends: ReadonlyArray<{ readonly runId: RunId | null; readonly atMs: number }>;
     readonly title: string | null;
     readonly model: string | null;
   }>;
@@ -369,21 +373,38 @@ export function priceThreadOwn(
     addModels(runModels);
     addTally(total, tally);
     // Local commands and runs with no provider turn yet have nothing to price.
-    if (tally.pricedAny || tally.missingAny) runs.push({ runId: run.id, tally, model: runModel });
+    if (tally.pricedAny || tally.missingAny) {
+      runs.push({
+        runId: run.id,
+        requestedAtMs: epochMs(run.requestedAt) ?? 0,
+        tally,
+        model: runModel,
+      });
+    }
   }
 
-  const delegates = records.subagents.flatMap((subagent) =>
-    subagent.origin === "app_owned" && subagent.childThreadId !== null
-      ? [
-          {
-            threadId: subagent.childThreadId,
-            runId: subagent.runId,
-            title: subagent.title,
-            model: subagent.executedModel ?? subagent.model,
-          },
-        ]
-      : [],
-  );
+  const delegatesByThread = new Map<
+    ThreadId,
+    Omit<ThreadOwnCost["delegates"][number], "sends"> & {
+      sends: Array<ThreadOwnCost["delegates"][number]["sends"][number]>;
+    }
+  >();
+  for (const subagent of records.subagents) {
+    if (subagent.origin !== "app_owned" || subagent.childThreadId === null) continue;
+    const delegate = delegatesByThread.get(subagent.childThreadId) ?? {
+      threadId: subagent.childThreadId,
+      sends: [],
+      title: subagent.title,
+      model: subagent.executedModel ?? subagent.model,
+    };
+    delegate.sends.push({
+      runId: subagent.runId,
+      atMs: epochMs(subagent.startedAt) ?? epochMs(subagent.updatedAt) ?? 0,
+    });
+    delegatesByThread.set(subagent.childThreadId, delegate);
+  }
+  const delegates = [...delegatesByThread.values()];
+  for (const delegate of delegates) delegate.sends.sort((a, b) => a.atMs - b.atMs);
   const sessions = [
     ...new Set(records.attempts.flatMap((attempt) => attempt.nativeThreadId ?? [])),
   ];
