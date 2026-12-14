@@ -679,10 +679,15 @@
       "types": "./src/threadSearch.ts",
       "import": "./src/threadSearch.ts"
     },
+<<<<<<< upstream v0.1.18-nightly.20261220.6546 (4c66f86f102f) with the carries before b70edb4ec1ef
     "./markdownClipboard": {
       "types": "./src/markdownClipboard.ts",
       "import": "./src/markdownClipboard.ts"
     },
+||||||| parent of b70edb4ec1ef
+=======
+    "./fork/threadSnapshot": "./src/fork/threadSnapshot.ts",
+>>>>>>> b70edb4ec1ef fork: share threads as read-only snapshots
     "./markdownLinks": {
       "types": "./src/markdownLinks.ts",
       "import": "./src/markdownLinks.ts"
