@@ -12255,7 +12255,6 @@
   "cafa73502ce09dbd": [["count", "plural", { "other": [["count"], "턴"] }]],
   "c6e68d3fa13a6d6f": [["count", "plural", { "other": [["count"], "개 위임"] }]],
   "120eb06b162f0b8e": "이 스레드",
-  "97a47910b6954d6b": "위임",
   "a12dff6e23361c9e": [["executed"], "에서 실행됨 (선택: ", ["selected"], ")"],
   "b3618b55c27242c9": "자체 + 위임",
   "e050f4aa371e7fb9": "합계",
