@@ -1,9 +1,15 @@
+<<<<<<< upstream v0.1.18-nightly.20261225.6803 (5c6524073417) with the carries before 133dfe1d9a08
 <<<<<<< upstream v0.1.18-nightly.20261225.6803 (5c6524073417) with the carries before 4997a5ae392d
 import { leadingBoundary } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 ||||||| parent of 4997a5ae392d
 =======
 import { wakeEnvironment, waitForWake } from "../../fork/wake/wakeState.ts";
 >>>>>>> 4997a5ae392d fork: wake sleeping machines and deliver messages to them
+||||||| parent of 133dfe1d9a08
+import { wakeEnvironment, waitForWake } from "../../fork/wake/wakeState.ts";
+=======
+import { noteWakeUse, wakeEnvironment, waitForWake } from "../../fork/wake/wakeState.ts";
+>>>>>>> 133dfe1d9a08 fork: treat sleeping machines as wakeable and keep busy machines awake
 import { useAtomValue } from "@effect/atom-react";
 import {
   formatComposerModelMention,
@@ -2146,6 +2152,7 @@ export const Composer = memo(function Composer(props: {
                   };
                 }}
                 onChange={(state) => {
+                  noteWakeUse();
                   // Mobile has no Tab key; a leading space has no other use in an empty draft.
                   if (
                     offeredPromptSuggestion !== null &&
