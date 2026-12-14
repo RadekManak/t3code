@@ -214,4 +214,57 @@ describe("DesktopWslBackend", () => {
       ),
     );
   });
+
+  it.effect("reports a taken WSL port instead of moving to another one", () => {
+    const primary = makeStubInstance({
+      id: DesktopBackendPool.PRIMARY_INSTANCE_ID,
+      label: "Windows",
+      snapshot: primarySnapshot,
+    });
+    const probedPorts: Array<number> = [];
+    return Effect.gen(function* () {
+      const backend = yield* DesktopWslBackend.DesktopWslBackend;
+      yield* backend.reconcile;
+      assert.deepEqual(probedPorts, [3774]);
+      assert.include(Option.getOrThrow(yield* backend.lastPreflightError), "port 3774");
+    }).pipe(
+      Effect.provide(
+        DesktopWslBackend.layer.pipe(
+          Layer.provideMerge(
+            Layer.succeed(DesktopBackendPool.DesktopBackendPool, {
+              get: () => Effect.succeed(Option.none<DesktopBackendPool.DesktopBackendInstance>()),
+              list: Effect.succeed([primary]),
+              primary: Effect.succeed(primary),
+              register: () => Effect.die("unexpected register"),
+              unregister: () => Effect.void,
+            } satisfies DesktopBackendPool.DesktopBackendPool["Service"]),
+          ),
+          Layer.provideMerge(layerBackendConfiguration),
+          Layer.provideMerge(layerServerExposure),
+          Layer.provideMerge(
+            Layer.succeed(NetService.NetService, {
+              canListenOnHost: (port) =>
+                Effect.sync(() => {
+                  probedPorts.push(port);
+                  return false;
+                }),
+              probeListenOnHost: () => Effect.succeed(false),
+              isPortAvailableOnLoopback: () => Effect.succeed(false),
+              hasListenerOnHost: () => Effect.succeed(true),
+              reserveLoopbackPort: () => Effect.succeed(41773),
+              findAvailablePort: (preferred) => Effect.succeed(preferred),
+            } satisfies NetService.NetService["Service"]),
+          ),
+          Layer.provideMerge(
+            DesktopAppSettings.layerTest({
+              ...DesktopAppSettings.DEFAULT_DESKTOP_SETTINGS,
+              wslBackendEnabled: true,
+              wslOnly: false,
+            }),
+          ),
+          Layer.provideMerge(DesktopWslEnvironment.layerTest({ isAvailable: true })),
+        ),
+      ),
+    );
+  });
 });
