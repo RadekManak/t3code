@@ -213,7 +213,12 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
 ||||||| parent of 69cf37f2ac7c
 =======
   forkWake: Schema.optionalKey(Schema.Boolean),
+<<<<<<< upstream v0.1.18-nightly.20261220.6546 (4c66f86f102f) with the carries before 402766df9990
 >>>>>>> 69cf37f2ac7c fork: wake sleeping machines and deliver messages to them
+||||||| parent of 402766df9990
+=======
+  forkWakeLifecycle: Schema.optionalKey(Schema.Boolean),
+>>>>>>> 402766df9990 fork: treat sleeping machines as wakeable and keep busy machines awake
   /** Server has the Thread groups beta and its `threadGroupsEnabled` setting. */
   threadGroups: Schema.optionalKey(Schema.Boolean),
   /** Server's `/mcp` narrows an OAuth client's modes from `T3-Mode-Limit`, so

@@ -321,7 +321,12 @@ export const make = Effect.gen(function* () {
 ||||||| parent of 69cf37f2ac7c
 =======
       forkWake: true,
+<<<<<<< upstream v0.1.18-nightly.20261220.6546 (4c66f86f102f) with the carries before 402766df9990
 >>>>>>> 69cf37f2ac7c fork: wake sleeping machines and deliver messages to them
+||||||| parent of 402766df9990
+=======
+      forkWakeLifecycle: true,
+>>>>>>> 402766df9990 fork: treat sleeping machines as wakeable and keep busy machines awake
       threadGroups: true,
       mcpModeLimitHeader: true,
       linkFence: true,

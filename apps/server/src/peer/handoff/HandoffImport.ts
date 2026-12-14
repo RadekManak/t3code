@@ -20,6 +20,7 @@ import {
   resolveAttachmentPathById,
 } from "../../attachmentStore.ts";
 import * as ServerConfig from "../../config.ts";
+import { holdingAwake } from "../../fork/keepAwake/KeepAwakeHolds.ts";
 import type * as ThreadImportService from "../../orchestration-v2/ThreadImportService.ts";
 import * as ManagedProjectFolders from "../../project/ManagedProjectFolders.ts";
 import * as ServerSettings from "../../serverSettings.ts";
@@ -231,8 +232,16 @@ const make = Effect.gen(function* () {
         undo: applied.undo,
         commit: cleanupPendingUpload,
       } satisfies ThreadImportService.ImportedWorkspace;
+<<<<<<< upstream v0.1.18-nightly.20261220.6546 (4c66f86f102f) with the carries before 402766df9990
     }).pipe(Effect.tapError(() => cleanupPendingUpload));
   });
+||||||| parent of 402766df9990
+    }).pipe(Effect.ensuring(cleanupPendingUpload));
+  });
+=======
+    }).pipe(Effect.ensuring(cleanupPendingUpload));
+  }, holdingAwake("handoff-import"));
+>>>>>>> 402766df9990 fork: treat sleeping machines as wakeable and keep busy machines awake
 
   return HandoffImport.of({ applyBundle, destination });
 });
