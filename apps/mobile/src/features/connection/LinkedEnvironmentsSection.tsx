@@ -5,7 +5,7 @@ import { peerLinkHealth } from "@t3tools/client-runtime/state/peerLinks";
 import { useFocusEffect } from "@react-navigation/native";
 import { AuthAccessReadScope, type EnvironmentId } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
-import { useCallback, useContext, useState } from "react";
+import { type ReactNode, useCallback, useContext, useState } from "react";
 import { AppState, View } from "react-native";
 
 import { AppText as Text } from "../../components/ui/AppText";
@@ -14,6 +14,7 @@ import { peerLinkEnvironment } from "../../state/peerLinks";
 import { useEnvironmentQuery } from "../../state/query";
 import { useEnvironmentScope } from "../../state/session";
 import { SettingsSection } from "../settings/components/SettingsSection";
+import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread";
 
 export function LinkedEnvironmentsSection(props: {
   readonly environmentId: EnvironmentId;
@@ -86,20 +87,36 @@ export function LinkedEnvironmentsSection(props: {
           return (
             <View key={link.environmentId} className="gap-0.5 p-4">
               <Text className="text-base font-t3-bold text-foreground">{link.label}</Text>
-              <Text
-                className={
-                  health.kind === "reachable" && health.expiresInDays === null
-                    ? "text-xs text-foreground-muted"
-                    : "text-xs text-danger-foreground"
-                }
-                numberOfLines={2}
-              >
-                {status}
-              </Text>
+              <LinkWakeStatus target={link.environmentId} reachable={health.kind !== "unreachable"}>
+                <Text
+                  className={
+                    health.kind === "reachable" && health.expiresInDays === null
+                      ? "text-xs text-foreground-muted"
+                      : "text-xs text-danger-foreground"
+                  }
+                  numberOfLines={2}
+                >
+                  {status}
+                </Text>
+              </LinkWakeStatus>
             </View>
           );
         })}
       </SettingsSection>
     </View>
+  );
+}
+
+/** A sleeping machine that can be woken reads as asleep, never as an error. */
+function LinkWakeStatus(props: {
+  readonly target: EnvironmentId;
+  readonly reachable: boolean;
+  readonly children: ReactNode;
+}) {
+  const presence = useWakePresence(props.target);
+  return props.reachable || presence === null ? (
+    props.children
+  ) : (
+    <WakePresenceLine presence={presence} />
   );
 }
