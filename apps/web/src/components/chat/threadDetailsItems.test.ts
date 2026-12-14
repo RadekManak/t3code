@@ -59,6 +59,7 @@ describe("thread details items", () => {
     ).toEqual([
       "relationships",
       "cost",
+      "shared",
       "tasks",
       "usage",
       "context",
