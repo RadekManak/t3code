@@ -15,12 +15,10 @@ import {
 } from "./auth.ts";
 import { PeerLinkLinkPairingInput } from "./peerLink.ts";
 import { ORCHESTRATION_V2_WS_METHODS } from "./orchestrationV2.ts";
-import { FORK_WAKE_RPC_SCOPES, wakeRpcRequiredScopes } from "./fork/wake.ts";
 import { WS_METHODS } from "./rpc.ts";
 
 /** Incremental client enforcement; the server still authorizes every request. */
 export const CLIENT_GUARDED_RPC_SCOPES = {
-  ...FORK_WAKE_RPC_SCOPES,
   [WS_METHODS.providerAuthRemoveMethod]: AuthProvidersManageScope,
   // An MCP sign-in stores a credential for the agent, as an account sign-in does.
   [WS_METHODS.providerMcpSignInStart]: AuthProvidersManageScope,
@@ -151,10 +149,7 @@ export function clientRpcRequiredScopes(
   if (method === WS_METHODS.serverCheckSecretSource) {
     return [AuthSettingsWriteScope, AuthProvidersManageScope];
   }
-  return (
-    wakeRpcRequiredScopes(method) ??
-    (Object.hasOwn(CLIENT_GUARDED_RPC_SCOPES, method)
-      ? [CLIENT_GUARDED_RPC_SCOPES[method as ClientGuardedRpcTag]]
-      : [])
-  );
+  return Object.hasOwn(CLIENT_GUARDED_RPC_SCOPES, method)
+    ? [CLIENT_GUARDED_RPC_SCOPES[method as ClientGuardedRpcTag]]
+    : [];
 }

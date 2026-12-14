@@ -9,7 +9,6 @@ import {
 } from "../errors/translatable.ts";
 import {
   EnvironmentAuthorizationError,
-  FORK_WAKE_METHODS,
   clientRpcRequiredScopes,
   authScopeRequiredResponse,
   type AuthEnvironmentScope,
@@ -41,13 +40,13 @@ export class EnvironmentRpcUnavailableError extends Schema.TaggedError<Environme
   },
 ) {}
 
-export interface EnvironmentRpcRequestObservation {
+interface EnvironmentRpcRequestObservation {
   readonly environmentId: string;
   readonly environmentLabel: string;
   readonly method: string;
 }
 
-export class EnvironmentRpcRequestObserver extends Context.Reference<{
+class EnvironmentRpcRequestObserver extends Context.Reference<{
   readonly observe: (
     request: EnvironmentRpcRequestObservation,
   ) => Effect.Effect<Effect.Effect<void>>;
@@ -61,8 +60,6 @@ export type EnvironmentRpcTag = keyof WsRpcProtocolClient & string;
 type RpcMethod<TTag extends EnvironmentRpcTag> = WsRpcProtocolClient[TTag];
 
 export type EnvironmentSubscriptionRpcTag =
-  | typeof FORK_WAKE_METHODS.subscribe
-  | typeof FORK_WAKE_METHODS.status
   | typeof WS_METHODS.providerAuthSubscribe
   | typeof WS_METHODS.providerInstallSubscribe
   | typeof ORCHESTRATION_V2_WS_METHODS.subscribeShell

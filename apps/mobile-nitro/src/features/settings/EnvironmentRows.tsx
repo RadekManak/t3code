@@ -36,7 +36,6 @@ import {
   environmentPresentations,
   updateBearerConnection,
 } from "../../state/environments.ts";
-import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread.tsx";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
@@ -299,16 +298,13 @@ function useConnectionStatus(presentation: EnvironmentPresentation) {
   const phase = presentation.connection.phase;
   const unsupported = phase === "unsupported";
   const enabled = presentation.entry.enabled && !unsupported;
-  // A machine that can be woken is asleep, not failing.
-  const wake = useWakePresence(environmentId);
   return {
     state,
     unsupported,
     enabled,
-    wake,
-    diagnosis: wake === null ? connectionDiagnosis(presentation, state, m) : null,
+    diagnosis: connectionDiagnosis(presentation, state, m),
     canRetry: hasSavedBearerRoute(presentation.entry),
-    dotPhase: (enabled || unsupported) && wake === null ? phase : ("available" as const),
+    dotPhase: enabled || unsupported ? phase : ("available" as const),
   };
 }
 
@@ -397,9 +393,7 @@ export function ConnectionEnvironmentRow(props: {
               {displayUrl}
             </Text>
           ) : null}
-          {status.wake !== null ? (
-            <WakePresenceLine presence={status.wake} />
-          ) : status.diagnosis !== null ? (
+          {status.diagnosis !== null ? (
             <>
               <Text fontSize={12} color={theme.danger} numberOfLines={0}>
                 {status.diagnosis.headline}
@@ -437,11 +431,13 @@ export function ConnectionEnvironmentRow(props: {
             name="pin"
             size={15}
             color={entry.pinned === true ? theme.foreground : theme.iconMuted}
-            opacity={entry.pinned === true ? 1 : 0.45}
           />
         </Pressable>
         {props.opensDetails ? (
-          <View layout={{ width: 1, height: 24 }} style={{ background: theme.borderSubtle }} />
+          <View
+            layout={{ width: 1, height: 24 }}
+            style={{ background: theme.iconMuted, opacity: 0.6 }}
+          />
         ) : null}
         <Switch
           value={status.enabled}
@@ -600,12 +596,14 @@ function CloudRowShell(props: {
             name="pin"
             size={15}
             color={props.pinned === true ? theme.foreground : theme.iconMuted}
-            opacity={props.pinned === true ? 1 : 0.45}
           />
         </Pressable>
       )}
       {props.opensDetails ? (
-        <View layout={{ width: 1, height: 24 }} style={{ background: theme.borderSubtle }} />
+        <View
+          layout={{ width: 1, height: 24 }}
+          style={{ background: theme.iconMuted, opacity: 0.6 }}
+        />
       ) : null}
       <Switch value={props.value} disabled={props.disabled} onChange={props.onValueChange} />
     </View>

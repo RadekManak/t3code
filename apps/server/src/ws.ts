@@ -1,6 +1,4 @@
-import * as ForkThreadCost from "./fork/cost/ForkThreadCost.ts";
 import {
-  FORK_THREAD_COST_METHODS,
   AgentToolsListError,
   GitCommandError,
   OrchestrationDispatchCommandError,
@@ -22,7 +20,6 @@ import { listAgentTools } from "./mcp/resolveAgentTools.ts";
 import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import * as PeerClientPairing from "./peer/PeerClientPairing.ts";
 import * as PeerLinkRequests from "./peer/PeerLinkRequests.ts";
-import { captureWakeRpcHandlers, wakeRpcHandlers } from "./fork/wake/wakeRpc.ts";
 import * as PeerLinks from "./peer/PeerLinks.ts";
 import * as PeerThreadRelay from "./peer/PeerThreadRelay.ts";
 import * as ThreadHandoff from "./peer/handoff/ThreadHandoff.ts";
@@ -299,7 +296,7 @@ import * as BackgroundPolicy from "./background/BackgroundPolicy.ts";
 import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import { requiredScopeForDeviceList, rpcAuthorizationError } from "./auth/RpcAuthorization.ts";
 import * as RpcAuthorization from "./auth/RpcAuthorization.ts";
-import { RpcInstrumentation, rpcInstrumentationLayer } from "./observability/RpcInstrumentation.ts";
+import * as RpcInstrumentation from "./observability/RpcInstrumentation.ts";
 import * as ProcessDiagnostics from "./diagnostics/ProcessDiagnostics.ts";
 import * as ProcessResourceMonitor from "./diagnostics/ProcessResourceMonitor.ts";
 import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
@@ -1206,7 +1203,7 @@ function projectFileFailureContext(
 const PROVIDER_STATUS_DEBOUNCE_MS = 200;
 
 // Middleware added later wraps middleware added earlier, so instrumentation wraps authorization.
-const ServerWsRpcGroup = WsRpcGroup.middleware(RpcInstrumentation);
+const ServerWsRpcGroup = WsRpcGroup.middleware(RpcInstrumentation.RpcInstrumentation);
 
 // RpcGroup.toLayer derives each handler's requirements by scanning every RPC in
 // the group, so its type cost grows with handlers × RPCs. Near 200 methods that
@@ -1415,6 +1412,7 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
     readonly acceptTextDeltas?: boolean;
     readonly acceptCompactItemBodies?: boolean;
     readonly acceptPrunedOffWindowMessages?: boolean;
+    readonly acceptHistoryGap?: boolean;
   }) {
     const threadManagement = yield* ThreadManagementService.ThreadManagementService;
     const dedupeBodies = input.acceptDedupedBodies === true;
@@ -1520,6 +1518,7 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
                     : true
                   : false,
               pruneOffWindowMessages,
+              detachPrompt: input.acceptHistoryGap === true,
               userTurnLimit: THREAD_HISTORY_PAGE_POLICY.maxUserTurns,
             })
           : threadManagement.getThreadSnapshot(input.threadId)
@@ -1662,6 +1661,24 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
   },
 );
 
+// Subscribers receive the same committed object. Share the compact identity, so
+// neither slow consumers nor reads waiting on SQLite keep transcript bodies alive.
+const liveShellEvents = new WeakMap<ApplicationStoredEvent, ShellApplicationEvent>();
+const projectLiveShellEvent = (stored: ApplicationStoredEvent) => {
+  const existing = liveShellEvents.get(stored);
+  if (existing) return existing;
+  const compact = toShellApplicationEvent(stored);
+  liveShellEvents.set(stored, compact);
+  return compact;
+};
+type ShellRead = ReturnType<
+  ThreadManagementService.ThreadManagementService["Service"]["getThreadShell"]
+>;
+const shellReads = new WeakMap<
+  Extract<ShellApplicationEvent, { event: unknown }>["event"],
+  ShellRead
+>();
+
 export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subscribeShell")(
   function* (input: {
     readonly afterSequence?: number;
@@ -1755,24 +1772,42 @@ export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subsc
       events: ReadonlyArray<ShellApplicationEvent>,
     ) {
       const coalesced = coalesceShellApplicationEvents(events);
-      const threadIds = coalesced.flatMap((stored) =>
-        "aggregateKind" in stored ? [] : [stored.event.threadId],
+      const missing = coalesced.flatMap((stored) =>
+        "event" in stored && !shellReads.has(stored.event) ? [stored.event] : [],
       );
-      // A failed batch can't name its thread, so the scalar reads below report which one is bad.
-      const batch =
-        threadIds.length > 1
-          ? yield* threadManagement
-              .getShellSnapshot({ threadIds })
-              .pipe(Effect.orElseSucceed(() => null))
-          : null;
-      const batchedShells =
-        batch === null
-          ? null
-          : new Map(
-              [...batch.threads, ...batch.archivedThreads].map(
-                (shell) => [shell.id, shell] as const,
+      // Share work only for this exact commit. Each socket still filters and
+      // coalesces independently, and a new commit gets its own read immediately.
+      if (missing.length > 0) {
+        const threadIds = missing.map(({ threadId }) => threadId);
+        const readBatch = yield* Effect.cached(
+          threadIds.length > 1
+            ? threadManagement.getShellSnapshot({ threadIds }).pipe(
+                Effect.map(
+                  (batch) =>
+                    new Map(
+                      [...batch.threads, ...batch.archivedThreads].map(
+                        (shell) => [shell.id, shell] as const,
+                      ),
+                    ),
+                ),
+                Effect.orElseSucceed(() => null),
+              )
+            : Effect.succeed(null),
+        );
+        for (const key of missing) {
+          if (shellReads.has(key)) continue;
+          const read = yield* Effect.cached(
+            readBatch.pipe(
+              Effect.flatMap((batch) =>
+                batch === null
+                  ? threadManagement.getThreadShell(key.threadId)
+                  : Effect.succeed(batch.get(key.threadId) ?? null),
               ),
-            );
+            ),
+          );
+          shellReads.set(key, read);
+        }
+      }
       return yield* Effect.forEach(
         coalesced,
         (stored) =>
@@ -1780,11 +1815,7 @@ export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subsc
             if ("aggregateKind" in stored) {
               return yield* projectItem(stored);
             }
-            const threadId = stored.event.threadId;
-            const shell =
-              batchedShells === null
-                ? yield* threadManagement.getThreadShell(threadId)
-                : (batchedShells.get(threadId) ?? null);
+            const shell = yield* shellReads.get(stored.event)!;
             return shellStreamItemFromThreadShell({ stored, shell });
           }),
         { concurrency: 8 },
@@ -1803,7 +1834,7 @@ export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subsc
         toShellStream(
           applicationEvents.streamProjectedApplicationEvents({
             afterSequence,
-            project: toShellApplicationEvent,
+            project: projectLiveShellEvent,
             filter: filterSubagentTranscript,
           }),
         ),
@@ -2021,7 +2052,6 @@ export const layerWsRpc = (
   settingsClient: ServerSettings.SettingsClient,
   /** Set for a socket from this machine or over Tailscale: its uploads may pass the usual cap. */
   directFileAttachments?: ExecutionEnvironmentCapabilities["fileAttachments"],
-  forkWake = wakeRpcHandlers(),
 ) =>
   Layer.effectContext(
     Effect.gen(function* () {
@@ -2126,7 +2156,6 @@ export const layerWsRpc = (
               Effect.orElseSucceed(() => null),
             );
       const usage = yield* UsageService.UsageService;
-      const forkThreadCost = yield* ForkThreadCost.make;
       const usageLimitSources = yield* UsageLimitSources.UsageLimitSources;
       const worktreeSetupTracker = yield* WorktreeSetupTracker.WorktreeSetupTracker;
       const projectCloneTracker = yield* ProjectCloneTracker.ProjectCloneTracker;
@@ -2702,7 +2731,6 @@ export const layerWsRpc = (
       );
 
       const handlers = ServerWsRpcGroup.of({
-        ...forkWake,
         [WS_METHODS.issuesList]: (input) => issues.list(input),
         [WS_METHODS.issuesSummaries]: (input) => issues.summaries(input),
         [WS_METHODS.issuesDetail]: (input) => issues.detail(input),
@@ -3774,8 +3802,6 @@ export const layerWsRpc = (
           resourceTelemetry.readHistory(input),
         [WS_METHODS.serverGetUsageSummary]: (input) => usage.readSummary(input),
         [WS_METHODS.serverRefreshUsageRates]: (_input) => usage.refreshRates,
-        [FORK_THREAD_COST_METHODS.summaries]: (input) => forkThreadCost.summaries(input.threadIds),
-        [FORK_THREAD_COST_METHODS.detail]: (input) => forkThreadCost.detail(input.threadId),
         [WS_METHODS.serverRetryResourceTelemetry]: (_input) => resourceTelemetry.retry,
         [WS_METHODS.serverCheckOtlpEndpoint]: (input) => otlpEndpointCheck.check(input),
         [WS_METHODS.serverListTextGeneratorModels]: (input) => textGenerators.listModels(input),
@@ -4779,7 +4805,6 @@ export const WS_RPC_SERVER_OPTIONS = {
 
 export const layer = Layer.unwrap(
   Effect.gen(function* () {
-    const forkWake = yield* captureWakeRpcHandlers;
     const serverBrowser = yield* ServerBrowser.ServerBrowser;
     const serverSelfUpdate = yield* ServerSelfUpdate.ServerSelfUpdate;
     const providerMaintenanceRunner = yield* ProviderMaintenanceRunner.ProviderMaintenanceRunner;
@@ -4859,7 +4884,10 @@ export const layer = Layer.unwrap(
                         })
                         .pipe(Effect.ignore);
                 }),
-                rpcInstrumentationLayer,
+                RpcInstrumentation.makeRpcInstrumentationLayer({
+                  userAgent: request.headers["user-agent"],
+                  surface: clientAnalyticsProps.surface,
+                }),
               ),
             ),
             Effect.forkScoped,
@@ -4879,7 +4907,6 @@ export const layer = Layer.unwrap(
                     ...(isTailscalePeerRequest(request) ? { tailscalePeer: true as const } : {}),
                   }
                 : undefined,
-              forkWake,
             ).pipe(
               Layer.provideMerge(RpcSerialization.layerJson),
               // Handler-context reporters see only request defects, not server-wide defects.

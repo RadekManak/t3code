@@ -1,4 +1,9 @@
 {
+  "a412efdadf33bfca": "Ce modèle accepte les fichiers audio. Vous pouvez activer l’audio brut dans les paramètres vocaux.",
+  "86e2b95d33827ca8": "Paramètres vocaux",
+  "fb3692e31c480e22": "Enregistrer un son",
+  "e5b62c3f63ffccc9": "Joignez un enregistrement sans le transcrire si le modèle accepte les fichiers audio.",
+  "50b334d6f70f8d11": "Audio brut",
   "58340a699c9ec941": "Discussion annexe",
   "80b5e637e4e2b99b": "Les commentaires doivent être rattachés à une ligne du diff.",
   "ee478f4526b4ca8f": "Fil",
@@ -222,6 +227,12 @@
   "883d489d2c10e9c0": ["Accepté pour ", ["machine"]],
   "9438f05ee269d191": "Refusé",
   "d507ee6caf81d7fd": "Fermé",
+  "127f416f5b8ac336": "macOS peut inclure la mémoire des agents locaux et de leurs outils dans le total de T3 Code.",
+  "0720c6a62e83b5b4": [
+    "Les agents locaux et leurs outils utilisent environ ",
+    ["usage"],
+    ". macOS peut inclure cette mémoire dans le total de T3 Code."
+  ],
   "cd1f04ec5213bc69": ["a fermé ce ticket comme ", ["reason"]],
   "37e7b53aa3d58048": "a fermé ce ticket",
   "1dde5015333c008e": "a rouvert ce ticket",
@@ -478,6 +489,8 @@
     " a besoin d’un chemin sous body, headers ou query, et d’une valeur."
   ],
   "56bee13ecd65205d": "Stocké de façon sécurisée, jamais montré à l’agent",
+  "ae5217891f33d8de": "Accès agent 24 h",
+  "e2e8254c030c566c": "Masqué pour l’agent",
   "8e204ff0a93b163a": "Hors de la discussion, dans un fichier privé que les commandes de cet agent peuvent lire pendant 24 heures",
   "a378af4be3c2c500": "Hors de la discussion, dans des fichiers privés que les commandes de cet agent peuvent lire pendant 24 heures",
   "a5d0450a81e31cfa": "Collez le secret",
@@ -3541,6 +3554,7 @@
       }
     ]
   ],
+  "cb0cedce492117a7": "En cache",
   "37c2334897cd002b": ["Phase ", ["number"]],
   "9549028c19657d3b": "Workflow",
   "8d8b53f61fcb4f53": [
@@ -3624,6 +3638,9 @@
   "d6e16bc660376879": ["En cours · ", ["label"]],
   "82aeb2358dc16045": ["En attente de ", ["groups"]],
   "1bd9dfcadea4c554": ["Exécution de ", ["groups"]],
+  "4b4347a583a51a97": "Attend ton action",
+  "2b33fbdee40824e8": "Attend ton action",
+  "94d9357656f20c22": ["En attente de toi · ", ["tasks"]],
   "d0a56145cb89b208": "En attente d’un sous-agent",
   "b20c254fc4f4c948": "Exécution d’un sous-agent",
   "70e182db5b885c48": "En attente d’une commande",
@@ -7989,29 +8006,6 @@
   "6392f9e0f61ae70c": "Pas encore de projet",
   "19df05d390e2c3ae": "Afficher tous les projets",
   "84fa7d3765db7e84": "Aucun fil pour l’instant",
-  "57f6a7a84e965183": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " requête attend"],
-        "other": [["count"], " requêtes attendent"]
-      }
-    ],
-    " depuis plus de ",
-    ["thresholdSeconds"],
-    " s."
-  ],
-  "f9bc0acb1ca61d7a": "Masquer les requêtes",
-  "6e31427d97fded16": "Afficher les requêtes",
-  "c53fad41bd81565b": "Certaines requêtes sont lentes",
-  "66a2c5194e53910c": [
-    "Démarré ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "5a1318ba39deca58": [
     {
       "i": 1,
@@ -8421,8 +8415,33 @@
     },
     " de plus dans Éléments associés"
   ],
-  "56f37ff8ca568059": "pile",
-  "6831e9a46cbd8939": "chaîne",
+  "4d6f7abb7c73b034": "Pile",
+  "0c48e9d021669ff5": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            { "cr": "demande de modification", "mr": "merge request", "other": "pull request" }
+          ]
+        ],
+        "other": [
+          ["count"],
+          " ",
+          [
+            "term",
+            "select",
+            { "cr": "demandes de modification", "mr": "merge requests", "other": "pull requests" }
+          ]
+        ]
+      }
+    ]
+  ],
   "3326a14ee3ac5341": "Ajouter à la discussion",
   "54346cbaeca965aa": "Copier",
   "e210444d674a40d1": "Coller",
@@ -10155,8 +10174,6 @@
   "06eaa31e4413f4f0": "Ouvrir le fil parent",
   "54667f9a590bed16": "Charger les tours précédents",
   "95e434270986b514": "Chargement des tours précédents…",
-  "d4f75b155683fe16": "Chargement des tours ignorés…",
-  "d97ed11658559960": "Charger les tours ignorés",
   "c8b554791f39f200": [["title"], " ", ["before"], " → ", ["after"], " jetons"],
   "be8f34b3eb795bd9": "Impossible de charger le travail. Cliquez pour réessayer.",
   "af6bc7ae73374c91": "Chargement de l’historique du travail",
@@ -10482,6 +10499,7 @@
   "aae1e87a3919b642": "Il manque peut-être de mémoire. Forcer l’arrêt tue ses processus.",
   "e9d48e7c2bae2f68": "Arrêt forcé...",
   "b9a547b1936fb658": "Forcer l’arrêt",
+  "b1ce6149856a7fd3": "En attente de toi",
   "3ec95125ff90f5aa": [
     "En attente · ",
     {
@@ -13305,6 +13323,7 @@
   ],
   "e91952ce5869d80c": "maintenant",
   "216ab7514aea1d61": "Commencer sans agent",
+  "3ea437f214bc0c1d": "Retour",
   "b089e0792d542bed": [
     "T3 Code collecte des données d’utilisation du produit pseudonymisées pour améliorer l’app. Pour vous désinscrire, consultez la",
     " ",
@@ -13645,7 +13664,7 @@
   "ec4bf0bce12d6b9c": "Association...",
   "3e42814d5a07cf27": "Associer",
   "2fa87a620c5db1e0": "Associer une pull request",
-  "49c4ec00e1d9271b": "Rattachez une pull request à ce fil par son URL, ou par son numéro pour le dépôt de ce fil.",
+  "d623762e04508b76": [{ "i": 1, "v": "v" }, " veut fusionner dans ", { "i": 2, "v": "v" }],
   "0c29d9cc83d6b7a4": "Impossible d’enregistrer l’accès des mainteneurs",
   "0132728080519974": [
     "Impossible de copier le lien de la ",
@@ -15297,6 +15316,7 @@
   "90084d8fffa782d8": "Associée par vous",
   "d7ed527e069220cf": "Créée depuis ce fil",
   "8f6d43742110dd63": "Associée par l’agent",
+  "a3d03da7c8b9912e": ["associée", " ", { "i": 1, "v": "v" }],
   "3b86a20ad2f01d95": "Trouvée dans la pile",
   "edd5611a96a67013": "Écartée",
   "3d6039f3e56f6448": "En attente de l’état de l’hôte",
@@ -15328,24 +15348,11 @@
   "4b45e056cfaefaf6": "Écarter du fil",
   "5f029a6440de2840": "Éléments associés indisponibles",
   "f4c3f09d10b451b3": "L’environnement du fil n’est pas disponible.",
-  "7079fde621bea037": [
-    [
-      "openCount",
-      "plural",
-      {
-        "one": [["openCount"], " ouverte"],
-        "other": [["openCount"], " ouvertes"]
-      }
-    ],
-    " · ",
-    [
-      "linkCount",
-      "plural",
-      {
-        "one": [["linkCount"], " associée"],
-        "other": [["linkCount"], " associées"]
-      }
-    ]
+  "d2645d42c8609ac7": [
+    ["count", "plural", { "one": [["count"], " associée"], "other": [["count"], " associées"] }]
+  ],
+  "5b244ccb8a5d771e": [
+    ["count", "plural", { "one": [["count"], " ouverte"], "other": [["count"], " ouvertes"] }]
   ],
   "106c1bf3308a8c33": "Surveillance : l’agent se réveille quand les checks se terminent, que quelqu’un commente ou que la branche entre en conflit",
   "15a560968264b0ed": "Ouvrir",
@@ -15459,6 +15466,12 @@
   "573791b020560b33": "Tous les checks sont passés",
   "0e5132973ebc16b0": "Certains checks ont échoué",
   "9aac6b5a4c32e535": "Certains checks ne sont pas encore terminés",
+  "f123603fdca4349c": "Vérifications en échec",
+  "f73f0112ae73e143": "Votre revue",
+  "a96d64f451f486ff": "Vérifications en cours",
+  "c4da46c1c7f9360f": "Revue requise",
+  "8bab2d861adc005b": "Prête à fusionner",
+  "6b283ade3bc91978": "Vérifications réussies",
   "444097f14feb63c5": "Approuvée",
   "1c995f89461b6918": "Approbation de modifications antérieures",
   "359dba03e38fe003": "Modifications demandées sur des changements antérieurs",
@@ -16026,16 +16039,7 @@
   "e05df18a60c4310e": "Politique partagée",
   "1a242d5421628927": "Détermine si le travail en arrière-plan peut s’exécuter après le déclenchement d’un intervalle abonné.",
   "77fdf9a4e5c0285d": "Actualiser l’état des branches distantes en arrière-plan.",
-  "f611fca39aa67e8f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "seconde",
-        "other": "secondes"
-      }
-    ]
-  ],
+  "f611fca39aa67e8f": [["count", "plural", { "one": "seconde", "other": "secondes" }]],
   "ec045fc4902f8611": "Intervalle de santé des fournisseurs",
   "bae66b38e31db722": "Actualise la disponibilité, les versions et l’état d’authentification des fournisseurs. Les mises à jour du catalogue de modèles suivent les vérifications de mise à jour des fournisseurs.",
   "4105164e21ea3baf": "Moniteur d’alimentation de l’hôte",
@@ -17567,10 +17571,12 @@
   "f3bab99c3035d8e4": "Les agents signalent aussi spontanément les problèmes qu'ils rencontrent dans T3 Code, comme un outil T3 qui échoue.",
   "9d32746c0e493ffb": "Bêta",
   "305873990baf4738": "Regroupe les fils de la barre latérale dans des dossiers de projet. Les fils épinglés restent en haut, les fils reportés et clos restent sous les dossiers.",
+  "36cb362e5532a52c": "Désactiver la barre latérale classique",
+  "2538540e3b2f58ed": "Activer la barre latérale classique",
   "ccc1e5c173b087a2": "Barre latérale classique (regrouper par projet)",
-  "450a2adc716f74ab": "Garde ensemble dans la barre latérale les fils liés de cette machine, avec des fils d'autres projets et machines. Ses agents peuvent lire et modifier les groupes. Activez-le pour chaque machine. Tant qu'il est désactivé, ses fils gardent leurs groupes, mais rien ne les affiche.",
+  "163de303cac06994": "Dans la barre latérale, choisissez « Ajouter à un groupe… » ou « Déplacer vers un groupe… » (sous « Organiser » si présent). Les forks et les fils lancés par l’agent rejoignent automatiquement le groupe. Les sous-agents restent à part.",
   "2f50aa20dc2b1bf0": "Groupes de fils",
-  "cb6e8342b756a092": "bêta groupe fils liés barre latérale machines",
+  "5e44213d3518a6cd": "bêta groupe fils liés barre latérale machines ajouter à un groupe déplacer vers un groupe organiser par sujet projets forks sous-agents",
   "d15c3375b72fa1de": "Afficher les fils des dossiers sur deux lignes : le titre, puis les éléments que vous placez sur la carte de fil de la barre latérale dans Apparence.",
   "6601877529f4e924": "Lignes de dossier sur deux lignes",
   "53d1365efb943e75": "Partagez un fil avec un invité qui le suit en direct dans un navigateur et envoie des messages que vous approuvez. Connectez-vous à T3 Connect pour utiliser les liens invités.",
@@ -17582,7 +17588,7 @@
   "a8db80235fa5f820": "Rétablir la valeur par défaut des exécutions ignorées conservées",
   "b02798098387a77e": "Exécutions ignorées conservées",
   "bb45f1f3e73b1a88": "Mixte",
-  "1fdf38562bbcf86e": "Affiche un prochain message suggéré dans la zone de saisie vide après un tour Claude ou Codex. Tab l’utilise. Chaque suggestion est une requête en cache supplémentaire sur votre forfait. Nécessite Codex 0.165+. Les fils Claude se mettent à jour au redémarrage.",
+  "8c876bf61f962449": "Affiche un prochain message suggéré dans la zone de saisie vide après un tour, pour les fournisseurs qui le prennent en charge. Tab l’utilise sur le web et le bureau, Espace sur mobile. Chaque suggestion est une requête en cache supplémentaire sur votre forfait. Les fils ouverts peuvent nécessiter un redémarrage pour appliquer un changement.",
   "ab8c13ed56c1c28b": "Suggérer le prochain prompt",
   "bfe8496c33b2169d": "Compactage en arrière-plan",
   "4674823505f89562": "Les agents accèdent aux serveurs MCP HTTP via T3 Code, qui s'y connecte et garde la connexion hors de la configuration de l'agent. Les serveurs connectés ailleurs se reconnectent ici. Les fils ouverts basculent au redémarrage de leur agent.",
@@ -18377,6 +18383,7 @@
   "e466d65f3252de93": ["Impossible de mettre à jour ", ["provider"]],
   "f3d22b20bb1626fd": "La commande de mise à jour du fournisseur n’a pas pu démarrer.",
   "bf8dc75bfb03ff52": "Impossible de mettre à jour l’instance du fournisseur",
+  "16cd2351d95d9dbc": "Ce paramètre n'existe plus dans la version de T3 Code de cet environnement.",
   "1e152e52e1854268": "Cet environnement ne prend pas en charge ce paramètre. Mettez-y T3 Code à jour.",
   "169deb753849aaea": ["Supprimer l’instance du fournisseur ", ["provider"], " ?"],
   "c7cbf68c5346e288": "Impossible de supprimer l’instance du fournisseur",
@@ -21629,7 +21636,6 @@
       }
     ]
   ],
-  "4eee0e126aaba815": "Ignorer la notification Réveillé",
   "2e39e8c8279662d7": "Réveiller le fil maintenant",
   "a8f30f631e2b010e": "En attente de synchronisation avec son environnement",
   "374dac09151d4578": "En attente",
@@ -21651,7 +21657,6 @@
   "b0b811c800c8af57": "Désépingler le fil",
   "4851fe12e61ec84b": "Ignorer la notification Réveillé",
   "4fca00950ff1db87": "Régénération du titre",
-  "6bf3499c98fc67f2": "Réveillé",
   "467c8192b9726ba6": "Rouvrir le fil",
   "9e8470dfcf1004d6": "Clore le fil",
   "a50ebf873ed7e8af": [
@@ -22182,41 +22187,40 @@
   "82f94ffdb2c10992": "Utiliser un crédit de réinitialisation ?",
   "2ddc8e12899a5f25": "Utiliser le crédit",
   "41f3328940bf1211": ["Compte ", ["initials"]],
-  "21fbd82ecb2862c7": "Forfait",
-  "542b6cc324265cb6": "Via",
   "b542cf2e60ab1a0a": "Restant",
-  "d842db45f35ec58e": "Réinitialisation",
-  "e686e0ac1986b577": "Rythme régulier",
-  "9915572f1f5d2fac": [["timeLeft"], " % restant à ce stade"],
-  "1c882890d60a10ff": "Restaure",
-  "978ddc74c8ebe025": ["+", ["percent"], " % du quota"],
-  "1d276746d73a51bd": "Utilisation du crédit de réinitialisation…",
-  "06ec0d8964fa64d8": [["name"], " : ", ["remaining"], " % restant"],
-  "a8a79aa2f38c0d46": "Segment",
+  "b6ce3d3b43671157": "Compte",
+  "b3f11f03195b5d6b": "Par semaine",
+  "9cdef6d684681d39": "Par mois",
+  "bc16681dd895f297": [["ready"], " sur ", ["total"], " disponibles"],
+  "1d3c43da6f19c73b": "Actualisation requise",
+  "e3850871b1b234e2": "Données incomplètes",
+  "fc18083961f52b71": "Certains modèles disponibles",
+  "2b6ecc8373491465": ["Limite de ", ["limit"], " atteinte"],
+  "9977241166f6d901": "Disponible",
+  "8d5e528dbc9f8bd6": [["percent"], " % bloqués"],
+  "6fbe3421e2527dd8": "Heure de réinitialisation inconnue",
+  "c869bd16674a6906": [["ready"], " disponibles · ", ["blocked"], " bloqués"],
+  "c56ece1ac6850be6": [["current"], " sur ", ["accounts"], " avec données"],
+  "ee67c737bd70c2ea": [["ready"], "/", ["accounts"], " disponibles"],
+  "c89b3fb569acc63f": [["current"], " sur ", ["accounts"], " à jour"],
+  "d6139ba34dc6f626": [["percent"], " % disponibles"],
+  "ccef55b7b4072319": [["amount"], " sur ", ["capacity"], " équivalents ", ["plan"]],
+  "de16fd676666f667": [["amount"], "× le quota d’un compte"],
+  "306dd5e42c1a131d": "Pondéré par forfait",
+  "3072c40642c7d8b0": [["current"], "/", ["accounts"], " à jour"],
+  "97c571f70aed6998": "Dernier relevé",
+  "0f0acb687c7477c6": ["Déblocage ", ["time"]],
+  "5fa0a44d11531c75": "Heure de déblocage inconnue",
+  "4bf6211e5871f29b": ["Recharge ", ["time"]],
+  "bb6aa9672acc773d": "Réinitialisation plus tardive que prévu",
+  "864a3c4e018e6a72": "Faible",
+  "ee52e0a89639448b": "Rythme trop élevé",
+  "5cbeab7bc06cd98b": "Déblocage",
+  "8f9fffc1bb483d73": [["count"], " machines"],
+  "194095a54a185d97": ["Dernier relevé de ", ["machine"]],
+  "70fa821e7d835c51": "Crédits de réinitialisation",
   "6bbf019322d4310a": "Plafond de 0 $",
   "809a44f7d19a7a67": "Gérer l’utilisation",
-  "a00e74aaa421c524": "restant",
-  "79dc57b3b1a40f91": [
-    {
-      "t": "span",
-      "i": 1,
-      "c": [
-        "↻ +",
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "dans ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
-  "8bd6f07136317c8f": "Aucun fournisseur des environnements sélectionnés ne signale de limites d’abonnement.",
   "2bebb2c9c65ced7b": "T3 Code ne peut pas afficher les limites des connexions ChatGPT. Consultez votre utilisation dans ChatGPT ou utilisez une connexion par abonnement Codex CLI pour voir les limites ici.",
   "d57eef71f53204b9": "Coût",
   "794c799ae95f95cd": "Sans prix",
@@ -22259,7 +22263,6 @@
   "956bbf714c7aa12a": "Actualiser l’utilisation",
   "d2da9b34a4ad54f6": "Connectez un environnement pour voir les limites.",
   "7c77c69eb7aa0d05": "Connectez un environnement pour voir l’utilisation.",
-  "748868c96e771b99": "Sélectionnez un environnement pour voir les limites.",
   "9f69134e21a5865e": "Sélectionnez un environnement pour voir l’utilisation.",
   "451292eabe8e5d5a": [["environment"], " : ", ["error"]],
   "fb8d1b27c581abb5": [
@@ -22407,6 +22410,7 @@
   "28b61d66af6934a2": "Lecture du cache",
   "8a51da6d48b38844": "Écriture du cache",
   "0d0ebe731397aaf5": "Sortie",
+  "df402692553d8fd4": "Autre sortie",
   "d1d1a52cef61e4ec": "Standard",
   "713e62905a105d79": "Rapide",
   "b451c62a2d45932a": "Ultrarapide",
@@ -23403,6 +23407,7 @@
   "37369a29116b293b": "Retour aux sous-agents",
   "8d085c9ed0273724": "Arrêter tout le flux de travail",
   "e7f34f4a3a1ad8ad": "Arrêter le sous-agent",
+  "dff03ea9a1e7f90c": "Fermer le panneau de droite",
   "06dea1c0b1c820eb": "Ouvrir les sous-agents dans le panneau",
   "ab3eb29c2afd79f9": "Réponse requise",
   "bb587c71ad619254": "Impossible de charger les sous-agents",
@@ -23413,7 +23418,6 @@
   "c3a48b9bbe9004ae": "Afficher la consommation",
   "3c6389b97a0c96f7": "Remplir les barres de limites de 0 % à 100 % utilisés au lieu de vider le quota restant.",
   "c63e9a5eafa16acb": "utilisation limites barres sens utilisé restant quota pourcentage",
-  "8df7cab528d61531": "utilisés",
   "e0baa87d79ec7ed5": [["label"], " : ", ["used"], " % utilisé, ", ["resetsIn"]],
   "ce5c14971ba74aae": [["label"], " : ", ["used"], " % utilisé"],
   "cdf3d054142d3cdc": [
@@ -23434,11 +23438,9 @@
     " % de la fenêtre restant"
   ],
   "1ce8ed8a85af072d": [["used"], " % utilisé · ", ["timeLeft"], " % de la fenêtre restant"],
-  "aaece382549a115a": [["name"], " : ", ["used"], " % utilisé"],
   "ca834f7ebabb9f37": [["label"], " : ", ["used"], " % utilisé sur ", ["accounts"], " comptes"],
   "39b83a62239554fc": "Réinitialiser le sens des barres de limite d’utilisation à la valeur par défaut",
   "1d28859f957f9a4b": "Utilisé",
-  "4817dcff4ca87b3a": [["elapsed"], " % utilisé à ce stade"],
   "291741e84bb0c0fd": "Redimensionner les images jointes",
   "0385e3e3daecde0e": "Redimensionne les images jointes à 2000px maximum sur le côté le plus long. Désactivez pour conserver les dimensions d’origine jusqu’à 10 Mo ; certains fournisseurs refusent les images trop grandes dans les longs fils. Enregistré sur cet appareil.",
   "1665f300c7036112": "Réinitialiser le redimensionnement des images jointes par défaut",
@@ -23491,6 +23493,12 @@
   "a045b52b2f442f74": "SHA du commit copié",
   "04e228d8ab05eeb2": "Impossible de copier le SHA du commit",
   "10f133661b6c6ca9": "Copier le lien : Panneau droit ou fil",
+  "cb6e80b32c4159b4": "File d’attente",
+  "a49146194dd37d55": "Attend la fin du tour en cours, puis démarre un nouveau tour.",
+  "db00c929f2ff47c0": "Réorienter ou démarrer",
+  "8f978068b714399f": "Réoriente le tour en cours lorsqu’il peut recevoir de nouvelles instructions. Sinon, fonctionne comme « File d’attente », qui démarre un nouveau tour lorsque le fil est inactif.",
+  "7434809c62781474": "En file d’attente",
+  "bbf04c5214fca9bb": "Envoi",
   "0f383e3376d7de0b": ["Vérification de l’accès sur ", ["target"], "…"],
   "375a5129f8602c27": [["target"], " est désactivé dans cette app."],
   "99cddd640ca89e9f": "Activez-le pour associer sans code d’appairage.",
@@ -23564,187 +23572,24 @@
   "454bb336dd9f898e": "Retour",
   "0cba1f5dd57f69fe": "J’ai compris",
   "7fb7ec3e37bcad13": "Impossible d’enregistrer. Réessayez.",
-  "73ba7f879c71f3f1": "Utilise la durée de cache indiquée par le fournisseur, ou une durée que T3 Code apprend de vos fils. Les fils sans l'une ni l'autre restent inchangés.",
-  "3e44ce0eecbffab4": "Compacter entre 100 000 et 1 000 000 de jetons. Laissez vide pour utiliser le réglage de l’environnement du serveur ou la valeur par défaut d’Antigravity.",
-  "af0d1dc134c4dc04": "Afficher l'état du cache de prompt",
-  "f5c70b1eff7dc1e4": ["Cache expiré à ", ["time"]],
-  "2ce4c04f99cb001e": ["Cache actif jusqu'à ", ["time"]],
-  "06f6732c50af1de4": ["appris de ", ["count"], " retours"],
-  "5a6b5f5deeb38884": ["Le cache expire à ", ["time"]],
-  "793c4122c835b2ae": "Désactivé",
-  "8b33b813df2db7b6": "Au survol",
-  "2166043a58759f7e": "Avant expiration",
-  "a33b7ce130c2a55d": "Compacté automatiquement à la limite du contexte",
-  "03cd94573611a4bd": ["Compacté automatiquement à ", ["tokens"], " jetons"],
-  "b91f3fde78b7b738": "Compactage à la limite du contexte…",
-  "96d6f66f3359c5f3": "Indique quand le cache de prompt d'un fil expire : dans l'infobulle de la fenêtre de contexte, ou dans la zone de message pendant ses 10 dernières minutes.",
-  "3577edc7f922cdce": "Coût",
-  "0daa9d17b82c8db1": "Modèles",
-  "caf693888d24ef86": "Afficher le coût du tour",
-  "e103d7e31843b928": "prix coût dollars usd api dépense jetons tour puce modèle",
-  "02ddd2fe0645119f": [["delegates"], " pour les fils délégués."],
-  "0e90f584c276e027": "Affiche le coût API estimé de chaque tour terminé à côté de son modèle.",
-  "e9b3841bd5e32f1e": "Rétablir le coût du tour par défaut",
-  "5cb4e75378c50a0d": [
-    "Modèle principal : ",
-    ["model"],
-    ". ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " modèle au total"],
-        "other": [["count"], " modèles au total"]
-      }
-    ]
+  "a1cf50ddc345b7f3": "Rechercher dans les fils archivés",
+  "7396d44bd1e6a2d7": "Effacer la recherche",
+  "17465962a6b31078": "Aucun fil archivé correspondant",
+  "bf48d23c0e9359d6": "Essayez un autre titre, projet ou environnement.",
+  "50423d47fe8e463f": "Cette copie ne peut pas installer les mises à jour. Lancez directement l’AppImage ou installez le paquet .deb sous Ubuntu ou Debian.",
+  "c38ec1ad5100c82e": "Mise à jour manuelle requise",
+  "bfd4ecb7c3b3287e": "Voir les téléchargements",
+  "f463760dbdf1e4fa": [
+    "Sur cette machine, mettez T3 Code à jour manuellement vers la version ",
+    ["version"],
+    "."
   ],
-  "f63e58455ef47d01": "dernier tour",
-  "6c9aa89730dc32f3": "Par modèle",
-  "cafa73502ce09dbd": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " tour"],
-        "other": [["count"], " tours"]
-      }
-    ]
-  ],
-  "c6e68d3fa13a6d6f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " délégué"],
-        "other": [["count"], " délégués"]
-      }
-    ]
-  ],
-  "120eb06b162f0b8e": "Ce fil",
-  "a12dff6e23361c9e": ["Exécuté sur ", ["executed"], " (sélectionné : ", ["selected"], ")"],
-  "b3618b55c27242c9": "Propre + délégués",
-  "e050f4aa371e7fb9": "Total",
-  "6ec6db21fecad4aa": "Principal +N",
-  "c15379a16136134f": "Barre de répartition",
-  "c795fc8d513ff584": "Modèle non enregistré",
-  "78cbc6651b51b23d": "Ce que l'on dit au conseiller sur son rôle. Vide utilise le prompt intégré affiché ici.",
-  "185b7a62b80ad835": "Rétablir le prompt intégré du conseiller",
-  "24910dc71769381f": "Conseiller",
-  "6c748c3c2ce0370a": "Les agents peuvent demander conseil à un autre modèle avec consult_advisor. Il lit une copie réduite du fil et répond dans un fil de sous-agent.",
-  "a1344b16e77eff04": "Le modèle qui conseille. Un agent peut en désigner un autre en posant sa question.",
-  "1450609bdeeacdb7": "Un modèle moins coûteux auquel le conseiller confie les tâches annexes, comme résumer des journaux ou écrire du code de test.",
-  "9b3cb407909aeead": "Nombre maximal de tokens de l'historique du fil que lit le conseiller, les plus récents d'abord. Un message en contient environ 28 000.",
-  "9dce89107a21a465": "Caractères conservés à la fin de la sortie de chaque commande dans cet historique.",
-  "4871c46fe1a25628": "Un conseiller ne consulte jamais un conseiller.",
-  "49558d93a210ec5a": "Sous-agents aussi",
-  "9dfbfa27618776f9": "Fils de premier niveau",
-  "d8bc07a8e2a742b0": "Tant que le cache de prompt du conseiller est chaud, n'envoyer que ce qui a changé depuis son dernier conseil.",
-  "7a6f7e2b2481ea9e": "Fils de premier niveau",
-  "28095f007ec6f5ff": "Sous-agents aussi",
-  "106bd6dc9b6dcb46": "Consulter un modèle conseiller",
-  "b84b13a797b268e7": "conseiller second avis consult_advisor demander à un autre modèle",
-  "11b0d1e7634733fb": "Modèle conseiller",
-  "e6d0a51ee45644f7": "Modèle d'assistance du conseiller",
-  "d9b0853ba5bfabae": "Prompt du conseiller",
-  "c53e8fb0ab16fdf7": "Historique du fil lu par le conseiller",
-  "7f39b6205ae8cf81": "Sortie par commande",
-  "56d7ea70680a13a7": "Qui peut consulter le conseiller",
-  "c8430e295324e474": "Réutiliser le contexte chaud du conseiller",
-  "3b30fcb6610643ff": "Aucun prix pour ce modèle. Ajoutez-en un dans Utilisation → Prix des modèles.",
-  "6dd0d8d6c4ea43e6": "Au moins ce montant. Une partie de l'utilisation n'a pas de prix ou a été signalée sans ses sous-agents.",
-  "fb62f6fb5d948833": [
-    "Au moins ce montant. ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " tour sur ", ["total"], " a"],
-        "other": [["count"], " tours sur ", ["total"], " ont"]
-      }
-    ],
-    " une utilisation sans prix ou signalée sans ses sous-agents."
-  ],
-  "841f0afa07f16d0a": "L’environnement de réveil n’a pas pu mettre ce message en attente.",
-  "bfced1b6cf8b75e4": "réveiller machine Wake-on-LAN paquet magique",
-  "488d1f5d485c8150": "Le signal de réveil n’a pas pu être envoyé.",
-  "e342e67a81075ec5": "Le message n’a pas pu être restauré.",
-  "82676733703fca87": "Signal de réveil envoyé.",
-  "0a839ec20c1432b9": "Réveil en cours…",
-  "5abff5a0c9ec0fc8": "Réessayer le réveil",
-  "f4fcd5a64406c211": "Réveiller",
-  "0c5c10c196f711a3": "Lien expiré. Rétablissez le lien.",
-  "7131b45a71f29bee": "Configurer le réveil…",
-  "32471b0914163985": "Un environnement ne peut appartenir qu’à une seule cible de réveil.",
-  "084cb362e58a99f4": "Impossible d’enregistrer les paramètres de réveil.",
-  "9b6f725027f6a45a": "Impossible de supprimer les paramètres de réveil.",
-  "756cbd11aa92383b": ["Réveiller ", ["label"]],
-  "583c4228826ef3fb": "Lien expiré. Rétablissez le lien.",
-  "f9862534d61115f1": "Adresse MAC",
-  "a1c41bb1289d01aa": "Adresse de diffusion",
-  "d6df8390b27402ad": "Port UDP",
-  "a98a0a23e1aab4ff": "Ce message a expiré.",
-  "cee4461c02a95a72": [["label"], " est en veille"],
-  "1a4c185243d4f328": ["Réveil de ", ["label"], "…"],
-  "6b3d94ec9d3ee148": [["label"], " ne s'est pas réveillé"],
-  "41c902a6c4bf22a0": "Réveiller pour interagir",
-  "a2195e7a986c1341": "En attente",
-  "575f3232cc20825b": ["En attente de ", ["targetLabel"]],
-  "b2fe86d79b0e296a": [["targetLabel"], " n'a pas accepté ce message."],
-  "941f76aded433734": [["targetLabel"], " ne s'est pas réveillé"],
-  "2b6addc0ac259c1c": "Elle se réveille et recevra ce message dès qu'elle sera prête.",
-  "96a6eae064901604": ["Continuer sur ", ["machine"]],
-  "385c680d57e9ed5e": [["machine"], " est réveillée."],
-  "5666d2228e208a95": [["machine"], " ne s'est pas réveillé"],
-  "1d11d7a433cfee14": ["Réveil de ", ["machine"]],
-  "635b4a716d8c0804": "En veille",
-  "395f6fd733013970": "Elle n'a pas répondu en 3 minutes.",
-  "9420078b8e7c1826": "Ses projets s'afficheront ici dès qu'elle sera prête. Vous pouvez fermer ceci ; le réveil continue.",
-  "97b6cb3bd23d96e1": "Réveiller ensemble · commande",
-  "2f5878d2f21550d1": "Réveiller ensemble · Wake-on-LAN",
-  "e7c358fa76939b8c": ["Réveil… ", ["elapsed"]],
-  "f72efcbae632d563": ["Réveil de ", ["label"]],
-  "55f00e6ab2f14e8f": ["Réglages de réveil de ", ["label"]],
-  "4cc2ee2ae60ad0e3": "Réglages de réveil",
-  "ec27f2092c13889a": ["Aucune machine liée ne peut réveiller ", ["label"]],
-  "aa1e798abc8cc7a3": "En veille",
-  "e09656ed2c791bbe": "Ne s'est pas réveillée. L'envoi réessaie.",
-  "850e8595c5fcd824": "Réveil en cours.",
-  "dac42f8ded3363fd": "En veille, se réveille à l'envoi.",
-  "5dca87ca3e13a92f": "En veille. Se réveille à l'envoi.",
-  "abec03aca362087d": "Ne s'est pas réveillée",
-  "a6e3d7f6fc24a3af": "L'API du presse-papiers est indisponible pour copier l'adresse MAC.",
-  "cf49d649935194cd": "Impossible de copier l'adresse MAC dans le presse-papiers.",
-  "a97906abf6ddf4a5": "Le test n'a pas pu s'exécuter.",
-  "dfcb3c61087f8f3d": "envoyé",
-  "23bf5c11f29d9982": "programme introuvable",
-  "8c19fd3179c52435": "exécution non autorisée",
-  "24ca7830358630d4": "échec",
-  "c48b5eb731ac28e3": ["terminé avec le code ", ["code"]],
-  "954bc3145fa06faa": "n'a pas terminé",
-  "332143e6a8271087": "le signal n'a pas pu être envoyé",
-  "2c75659f37ef1e08": "impossible de le lancer",
-  "ae4d824f797bb1a7": ["Dernier essai · ", ["time"], " · ", ["outcome"]],
-  "1f84cbf8a90906cb": ["Copier ", ["mac"]],
-  "25c89f5f52fefe82": "Machine qui envoie le réveil",
-  "caeadaea3b3a6557": "Wake-on-LAN",
-  "c3265a5a8c5e342b": "Envoyer un signal à sa carte réseau",
-  "486e58ae71be4f2d": "Commande personnalisée",
-  "6de69d5d1fe18985": "Pour téléphones, prises connectées, scripts",
-  "a31b35e010c8c097": "réveil désactivé",
-  "73ae7763d1c29d9c": "Une commande que cette machine exécute, comme ssh host wake",
-  "6f35ce6463235127": "Essayer",
-  "52d71f48437e437b": "Tester le réveil",
-  "7b73f00a26375b95": "Éveillée",
-  "ae24d986319e1a35": "Configurer sur",
-  "f3425672b5461d2a": "Comment la réveiller",
-  "deb3d2edb81bfe41": "Carte réseau",
-  "49ee6115345d0e2c": "Trouvé sur la machine pendant qu'elle était éveillée",
-  "5b3220589ba2fbe7": "Aucune carte réseau connue pour l'instant. Elles apparaissent après une première connexion de la machine.",
-  "f91d61ec295c9a2a": "Avancé : adresse de diffusion, port",
-  "530527a9aa205fd7": "Ses cartes réseau :",
-  "d848b9f841d3daa7": "Se réveillent ensemble",
-  "d983bf31beb03160": "Réveil en cours",
-  "e04d912dbca32734": "Ne s'est pas réveillée",
-  "3e1ebcbb36ab077c": [["machine"], " est réveillé, mais ne peut pas reprendre ce fil"],
-  "775f1e381c1238db": "Impossible de charger les paramètres de réveil."
+  "280f5129804c69ed": [["label"], " (facultatif)"],
+  "025dcc42eb22e58a": "Ouvrir les fils à votre dernier message",
+  "3b2d9ef9d4799c03": "Ouverture des fils",
+  "a4b4399b75cd2179": "Affiche votre dernier message en haut avec la réponse en dessous, au lieu d’aller directement à la fin.",
+  "1b8cfc667adcf52e": "Réinitialiser l’ouverture des fils à votre dernier message",
+  "e49e4b1059a2797c": "défilement position ancre sauter bas fin dernier message réponse début lire",
+  "f2e105ed82b1ed6f": "Chargement des éléments ignorés…",
+  "6b499328e2821246": "Charger les éléments ignorés"
 }

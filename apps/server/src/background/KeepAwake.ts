@@ -17,7 +17,6 @@ import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 
 import * as OrchestrationEventStore from "../persistence/OrchestrationEventStore.ts";
 import { windowsPowerShellPath } from "@t3tools/shared/windowsSystem";
-import { forkKeepAwakeWanted } from "../fork/keepAwake/KeepAwakeHolds.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as Settings from "../serverSettings.ts";
 
@@ -167,7 +166,10 @@ export const hasActiveWork = Effect.gen(function* () {
     SELECT (
       EXISTS (
         SELECT 1 FROM orchestration_v2_projection_runs
-        WHERE status IN ('preparing', 'starting', 'running')
+          INDEXED BY orchestration_v2_projection_runs_recovery_idx
+        -- SQLite needs the index's own WHERE term to pick a partial index; the narrower IN does not count.
+        WHERE status IN ('queued', 'preparing', 'starting', 'running', 'waiting')
+          AND status IN ('preparing', 'starting', 'running')
       )
       OR EXISTS (
         SELECT 1 FROM orchestration_v2_projection_provider_threads AS provider_thread
@@ -192,6 +194,7 @@ export const hasActiveWork = Effect.gen(function* () {
       )
       OR EXISTS (
         SELECT 1 FROM orchestration_v2_projection_threads AS thread
+          INDEXED BY orchestration_v2_projection_threads_pull_requests_idx
         WHERE thread.deleted_at IS NULL
           AND thread.archived_at IS NULL
           AND (CASE WHEN json_valid(thread.payload_json)
@@ -310,14 +313,9 @@ export const layer = Layer.effectDiscard(
       Effect.ignore,
     );
 
-    const forkWanted = yield* forkKeepAwakeWanted;
     yield* forkParked(
       holdWhileWanted(
-        Stream.zipLatestWith(
-          enabled,
-          Stream.zipLatestWith(active, forkWanted, (busy, held) => busy || held),
-          (on, busy) => on && busy,
-        ),
+        Stream.zipLatestWith(enabled, active, (on, busy) => on && busy),
         hold,
       ).pipe(Effect.catchCause((cause) => Effect.logWarning("keep-awake stopped", { cause }))),
     );

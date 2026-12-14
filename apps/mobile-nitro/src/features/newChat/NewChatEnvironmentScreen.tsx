@@ -31,7 +31,6 @@ import {
   phaseColor,
 } from "../settings/environmentStatus.ts";
 import { useNewChatContext } from "./newChatContext.ts";
-import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread.tsx";
 
 function EnvironmentRow(props: {
   readonly environmentId: EnvironmentId;
@@ -47,9 +46,7 @@ function EnvironmentRow(props: {
   const state = connectionState(useAtomValue(environmentCatalog.stateAtom(props.environmentId)));
   const diagnosis = connectionDiagnosis(presentation, state, m);
   const connection = presentation?.connection;
-  const wakePresence = useWakePresence(props.environmentId);
   const status =
-    (wakePresence?.state === "asleep" ? m(msg("Asleep, wakes when you send.")) : null) ??
     diagnosis?.headline ??
     (connection === undefined
       ? m(msg("Offline"))
@@ -94,27 +91,18 @@ function EnvironmentRow(props: {
             >
               {props.title}
             </Text>
-            {wakePresence === null ? (
-              <View layout={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <View
-                  layout={{ width: 6, height: 6 }}
-                  style={{
-                    background: phaseColor(theme, connection?.phase ?? "offline"),
-                    cornerRadius: 3,
-                  }}
-                />
-                <Text
-                  fontSize={12}
-                  color={theme.muted}
-                  numberOfLines={2}
-                  layout={{ flexShrink: 1 }}
-                >
-                  {status}
-                </Text>
-              </View>
-            ) : (
-              <WakePresenceLine presence={wakePresence} />
-            )}
+            <View layout={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <View
+                layout={{ width: 6, height: 6 }}
+                style={{
+                  background: phaseColor(theme, connection?.phase ?? "offline"),
+                  cornerRadius: 3,
+                }}
+              />
+              <Text fontSize={12} color={theme.muted} numberOfLines={2} layout={{ flexShrink: 1 }}>
+                {status}
+              </Text>
+            </View>
           </View>
           {props.selected ? <Icon name="checkmark" size={16} color={theme.foreground} /> : null}
         </Pressable>
@@ -122,12 +110,7 @@ function EnvironmentRow(props: {
           onPress={() => setEnvironmentPinned(props.environmentId, !props.pinned)}
           layout={{ width: 40, minHeight: 44, alignItems: "center", justifyContent: "center" }}
         >
-          <Icon
-            name="pin"
-            size={14}
-            color={props.pinned ? theme.foreground : theme.iconMuted}
-            opacity={props.pinned ? 1 : 0.45}
-          />
+          <Icon name="pin" size={14} color={props.pinned ? theme.foreground : theme.iconMuted} />
         </Pressable>
         <Pressable
           onPress={() => setExpanded(!expanded)}

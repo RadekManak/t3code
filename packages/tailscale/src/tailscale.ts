@@ -306,9 +306,7 @@ const readTailscaleOutput = Effect.fn("tailscale.readTailscaleOutput")(function*
   );
 });
 
-export const readTailscaleStatusJson = readTailscaleOutput("status", ["status", "--json"]);
-
-export const readTailscaleStatus = readTailscaleStatusJson.pipe(
+export const readTailscaleStatus = readTailscaleOutput("status", ["status", "--json"]).pipe(
   Effect.flatMap(parseTailscaleStatus),
 );
 
@@ -359,7 +357,7 @@ const parseTailscaleExitNode = (
     }),
   );
 
-export const readTailscaleExitNode = readTailscaleStatusJson.pipe(
+export const readTailscaleExitNode = readTailscaleOutput("status", ["status", "--json"]).pipe(
   Effect.flatMap(parseTailscaleExitNode),
 );
 
@@ -817,6 +815,11 @@ export const manageTailscaleServe = Effect.fn("tailscale.manageTailscaleServe")(
           }),
         ),
         Effect.catch((cause) => {
+          // A route an earlier run left on this port already reaches this server. Setting it
+          // again can fail, e.g. without a Tailscale operator, while the route still serves.
+          if (holder === "ours") {
+            return Effect.succeed({ route, published: true });
+          }
           // Only an install that cannot proxy to this host fails the same way every time.
           const permanent =
             cause._tag === "TailscaleCommandExitError" &&
