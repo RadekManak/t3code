@@ -1,7 +1,7 @@
-import type { AcpAdapterV2Flavor } from "@t3tools/provider-acp/server/adapter";
+import type { AcpAdapterFlavor } from "@t3tools/provider-acp/server/adapter";
 
 export const antigravityCompactionMetadata: NonNullable<
-  AcpAdapterV2Flavor["updateNativeMetadata"]
+  AcpAdapterFlavor["updateNativeMetadata"]
 > = (previous, update) => {
   const state = previous?.antigravityCompaction;
   switch (update.type) {

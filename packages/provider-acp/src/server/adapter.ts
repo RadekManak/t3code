@@ -478,11 +478,6 @@ export interface AcpApprovalPresentation {
   readonly prompt?: string;
 }
 
-<<<<<<< upstream
-export interface AcpAdapterFlavor {
-||||||| common base
-export interface AcpAdapterV2Flavor {
-=======
 type AcpNativeMetadataUpdate =
   | { readonly type: "usage"; readonly usedTokens: number }
   | { readonly type: "commands"; readonly names: ReadonlySet<string> }
@@ -495,8 +490,7 @@ type AcpNativeMetadataUpdate =
       readonly compactedByCommand: boolean;
     };
 
-export interface AcpAdapterV2Flavor {
->>>>>>> carry
+export interface AcpAdapterFlavor {
   readonly buildAttachmentPrompt?: (input: {
     readonly text: string;
     readonly attachments: ReadonlyArray<ChatAttachment>;
@@ -1262,20 +1256,6 @@ function isCompactionMessage(message: ProviderAdapter.ProviderAdapterTurnMessage
   return message.text.trim() === "/compact" && message.attachments.length === 0;
 }
 
-<<<<<<< upstream
-/** `/compact`, optionally followed by preservation instructions that some agents accept. */
-function isCompactCommand(message: ProviderAdapter.ProviderAdapterTurnMessage): boolean {
-  return /^\/compact(?:\s|$)/.test(message.text.trim()) && message.attachments.length === 0;
-}
-
-||||||| common base
-/** `/compact`, optionally followed by preservation instructions that some agents accept. */
-function isCompactCommand(message: ProviderAdapter.ProviderAdapterV2TurnMessage): boolean {
-  return /^\/compact(?:\s|$)/.test(message.text.trim()) && message.attachments.length === 0;
-}
-
-=======
->>>>>>> carry
 function negotiatedCapabilities(
   base: OrchestrationV2ProviderCapabilities,
   started: AcpSessionRuntime.AcpSessionRuntimeStartResult,

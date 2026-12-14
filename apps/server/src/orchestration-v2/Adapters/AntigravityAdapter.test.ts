@@ -744,12 +744,7 @@ describe("AntigravityAdapter compaction", () => {
   );
 });
 
-<<<<<<< 9a5643ce9eb7a7c73f2418657fe7bd2211c1765b^:apps/server/src/orchestration-v2/Adapters/AntigravityAdapter.test.ts
-describe("AntigravityAdapter profile MCP wait", () => {
-||||||| 3f4a7db3a37acdfa514a7619159a972dfae357c2^:apps/server/src/orchestration-v2/Adapters/AntigravityAdapterV2.test.ts
-describe("AntigravityAdapterV2 profile MCP wait", () => {
-=======
-describe("AntigravityAdapterV2 compaction usage", () => {
+describe("AntigravityAdapter compaction usage", () => {
   it.effect("publishes the threshold and root session command support with the turn", () =>
     Effect.gen(function* () {
       const agy = yield* openRunningCommand(
@@ -826,8 +821,7 @@ describe("AntigravityAdapterV2 compaction usage", () => {
   );
 });
 
-describe("AntigravityAdapterV2 profile MCP wait", () => {
->>>>>>> 3f4a7db3a37acdfa514a7619159a972dfae357c2:apps/server/src/orchestration-v2/Adapters/AntigravityAdapterV2.test.ts
+describe("AntigravityAdapter profile MCP wait", () => {
   it.live.each(["ready", "stopped"] as const)(
     "keeps another process's cache from releasing a prompt that is $0",
     (outcome) =>

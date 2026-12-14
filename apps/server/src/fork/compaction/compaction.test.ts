@@ -16,7 +16,7 @@ import {
   RunId,
   ThreadId,
 } from "@t3tools/contracts";
-import { AcpProviderCapabilitiesV2 } from "@t3tools/provider-acp/server/adapter";
+import { AcpProviderCapabilities } from "@t3tools/provider-acp/server/adapter";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
@@ -365,10 +365,10 @@ const testLayer = Layer.mergeAll(
       {
         instanceId: antigravityInstance,
         driver: antigravity,
-        getCapabilities: () => Effect.succeed(AcpProviderCapabilitiesV2),
+        getCapabilities: () => Effect.succeed(AcpProviderCapabilities),
         planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" as const }),
         openSession: () => Effect.die("Compaction dispatch does not start the effect worker"),
-      } satisfies ProviderAdapter.ProviderAdapterV2["Service"],
+      } satisfies ProviderAdapter.ProviderAdapter["Service"],
     ]),
     { databaseLayer: database, runEffectWorker: false },
   ),
