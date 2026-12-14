@@ -32,9 +32,7 @@ import {
   runAtomCommand,
 } from "../../state/runtime.ts";
 
-import { relayableSend } from "./messageDispatch.ts";
-
-export { relayableMessageDispatch, relayableSend } from "./messageDispatch.ts";
+export { relayableMessageDispatch } from "./messageDispatch.ts";
 
 interface Waker {
   readonly environmentId: EnvironmentId;
@@ -624,20 +622,6 @@ export function createWakeEnvironmentAtoms<R, E>(
     }
   };
 
-  /** A send `waker` can hold. An older waker drops a launch it can't decode, stranding the message. */
-  const relayableVia = (
-    registry: AtomRegistry.AtomRegistry,
-    waker: EnvironmentId,
-    ...send: Parameters<typeof relayableSend>
-  ) => {
-    const relayed = relayableSend(...send);
-    if (relayed?.launch === undefined) return relayed;
-    return registry.get(presentations).get(waker)?.serverConfig?.environment.capabilities
-      .forkWakeLifecycle === true
-      ? relayed
-      : null;
-  };
-
   return {
     settingsAtom,
     hostsAtom: supportedHostsAtom,
@@ -657,7 +641,6 @@ export function createWakeEnvironmentAtoms<R, E>(
     lease,
     leasableAtom,
     leaseAll,
-    relayableVia,
     lastTryAtom: (waker: EnvironmentId, target: EnvironmentId) =>
       lastTryAtom(JSON.stringify([waker, target])),
     presenceAtom,

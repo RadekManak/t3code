@@ -40,16 +40,14 @@ const encodeDelivery = ({
   command,
   runtimeMode,
   interactionMode,
-  launch,
 }: Omit<WakeRelayDelivery, "command"> & { readonly command: WakeRelayCommand }) =>
   encodeCommand(
-    runtimeMode === undefined && interactionMode === undefined && launch === undefined
+    runtimeMode === undefined && interactionMode === undefined
       ? command
       : {
           command,
           ...(runtimeMode === undefined ? {} : { runtimeMode }),
           ...(interactionMode === undefined ? {} : { interactionMode }),
-          ...(launch === undefined ? {} : { launch }),
         },
   );
 type FailureReason = Extract<WakeRelayItem["state"], { type: "failed" }>["reason"];
@@ -98,7 +96,12 @@ const make = Effect.gen(function* () {
     );
   });
 
-  const enqueue = Effect.fn("WakeRelay.enqueue")(function* (input: WakeRelayEnqueue) {
+  const enqueue = Effect.fn("WakeRelay.enqueue")(function* ({
+    launch,
+    ...input
+  }: WakeRelayEnqueue) {
+    // Older clients relay a new thread's first message, which the target has no thread for.
+    if (launch !== undefined) return yield* new WakeError({ reason: "invalid-message" });
     const id = input.command.commandId;
     yield* file.change((current) =>
       Effect.gen(function* () {
