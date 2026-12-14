@@ -194,5 +194,8 @@
   "4188ef53a7b02ef1": "Bilder",
   "c38ec1ad5100c82e": "Manuell uppdatering krävs",
   "50423d47fe8e463f": "Den här kopian kan inte installera uppdateringar. Kör AppImage-filen direkt eller installera .deb-paketet på Ubuntu eller Debian.",
-  "9836bb67559ddebc": "Öppna nedladdningssidan"
+  "9836bb67559ddebc": "Öppna nedladdningssidan",
+  "b753bdf0d79a837f": "Porten används",
+  "ec76acf57685f31b": ["Ett annat program använder port ", ["port"], ". T3 Code håller sin Windows-server på den här porten och sin WSL-server på nästa så att länkade enheter alltid når dem. Stäng programmet och öppna T3 Code igen, eller ange en annan port med T3CODE_PORT."],
+  "77c4a5331855b995": ["Ett annat program använder port ", ["port"], ", som T3 Code reserverar för sin WSL-server så att länkade enheter alltid når den. Stäng programmet och öppna T3 Code igen."]
 }
