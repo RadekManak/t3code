@@ -3,7 +3,6 @@ import {
   OrchestrationV2ThreadShell,
   ORCHESTRATION_V2_WS_METHODS,
   RpcScopeAuthorization,
-  ThreadSnapshotRpcGroup,
   withCompactShellStreamItemWire,
   WsOrchestrationV2SubscribeShellRpc,
   WsRpcGroup,
@@ -70,5 +69,4 @@ export const WsRpcClientGroup = WsRpcGroup.omit(ORCHESTRATION_V2_WS_METHODS.subs
       RpcSchema.Stream(ShellStreamItem, WsOrchestrationV2SubscribeShellRpc.successSchema.error),
     ),
   )
-  .middleware(RpcScopeAuthorization)
-  .merge(ThreadSnapshotRpcGroup);
+  .middleware(RpcScopeAuthorization);
