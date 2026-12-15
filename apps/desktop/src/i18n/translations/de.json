@@ -28,16 +28,8 @@
     " ist verfügbar. Sie enthält möglicherweise eine Korrektur."
   ],
   "72dea87608e4858d": ["Auf ", ["version"], " aktualisieren"],
-  "f5d6ce2d99bfd656": [
-    ["version"],
-    " wird heruntergeladen. T3 Code startet neu, wenn der Download fertig ist."
-  ],
-  "0bd4046617777107": [
-    ["version"],
-    " wird heruntergeladen (",
-    ["percent"],
-    " %). T3 Code startet neu, wenn der Download fertig ist."
-  ],
+  "6c20f0e321c37953": [["version"], " wird heruntergeladen."],
+  "c94fd55a1205c79a": [["version"], " wird heruntergeladen (", ["percent"], " %)."],
   "542df728e6d87def": "Auf der Releases-Seite findest du Updates.",
   "c53bda742e62e95f": "Releases öffnen",
   "d9798df2bfdb7606": "Die verwaltete Richtlinie deiner Organisation hat den Start von T3 Code verhindert. Sende die folgenden Details an deinen IT-Administrator.",
@@ -89,17 +81,6 @@
     ", Port ",
     ["port"],
     "). Wenn eine T3-Code-App auf einem anderen Rechner ihn über SSH gestartet hat, startet diese App ihn neu: Entferne oder trenne dort diese SSH-Umgebung oder beende diese App. Stoppe dann den Server und öffne T3 Code erneut. Du kannst auch ein separates T3CODE_HOME setzen und mit dem laufenden Server koppeln."
-  ],
-  "b753bdf0d79a837f": "Port belegt",
-  "ec76acf57685f31b": [
-    "Ein anderes Programm verwendet Port ",
-    ["port"],
-    ". T3 Code hält seinen Windows-Server auf diesem Port und seinen WSL-Server auf dem nächsten, damit verknüpfte Geräte sie immer erreichen. Schließe dieses Programm und öffne T3 Code erneut, oder lege mit T3CODE_PORT einen anderen Port fest."
-  ],
-  "77c4a5331855b995": [
-    "Ein anderes Programm verwendet Port ",
-    ["port"],
-    ", den T3 Code für seinen WSL-Server reserviert, damit verknüpfte Geräte ihn immer erreichen. Schließe dieses Programm und öffne T3 Code erneut."
   ],
   "8d0e24a49eef1cd1": "Prüfe den Entwicklungsserver und versuche es erneut.",
   "84da4a267b180590": "Baue die Web-App in diesen Ordner. Das Fenster lädt neu, sobald index.html erscheint.",
