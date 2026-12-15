@@ -28,18 +28,8 @@
     " está disponible. Puede incluir una corrección."
   ],
   "72dea87608e4858d": ["Actualizar a ", ["version"]],
-  "f5d6ce2d99bfd656": [
-    "Descargando ",
-    ["version"],
-    ". T3 Code se reiniciará cuando termine la descarga."
-  ],
-  "0bd4046617777107": [
-    "Descargando ",
-    ["version"],
-    " (",
-    ["percent"],
-    " %). T3 Code se reiniciará cuando termine la descarga."
-  ],
+  "6c20f0e321c37953": ["Descargando ", ["version"], "."],
+  "c94fd55a1205c79a": ["Descargando ", ["version"], " (", ["percent"], " %)."],
   "542df728e6d87def": "Busca actualizaciones en la página de versiones.",
   "c53bda742e62e95f": "Abrir versiones",
   "d9798df2bfdb7606": "La política gestionada de tu organización impidió que T3 Code se iniciara. Envía los detalles de abajo a tu administrador de TI.",
@@ -91,17 +81,6 @@
     ", puerto ",
     ["port"],
     "). Si lo inició por SSH una app de T3 Code en otra máquina, esa app lo reinicia: quita o desconecta allí ese entorno SSH, o cierra esa app. Después detén el servidor y vuelve a abrir T3 Code. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
-  ],
-  "b753bdf0d79a837f": "Puerto en uso",
-  "ec76acf57685f31b": [
-    "Otro programa está usando el puerto ",
-    ["port"],
-    ". T3 Code mantiene su servidor de Windows en este puerto y su servidor de WSL en el siguiente para que los dispositivos vinculados siempre puedan acceder a ellos. Cierra ese programa y vuelve a abrir T3 Code, o define T3CODE_PORT para elegir otro puerto."
-  ],
-  "77c4a5331855b995": [
-    "Otro programa está usando el puerto ",
-    ["port"],
-    ", que T3 Code reserva para su servidor de WSL para que los dispositivos vinculados siempre puedan acceder a él. Cierra ese programa y vuelve a abrir T3 Code."
   ],
   "8d0e24a49eef1cd1": "Comprueba el servidor de desarrollo y vuelve a intentarlo.",
   "84da4a267b180590": "Compila la app web en esta carpeta. La ventana se recarga cuando aparece index.html.",
