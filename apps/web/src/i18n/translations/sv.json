@@ -23857,5 +23857,6 @@
   "a61658b28e8d94b6": "Den här ögonblicksbilden kan inte öppnas",
   "81946a95029f859a": "Ladda ned",
   "a45aa8dbcaf28629": "Länken använder serverns egen adress, så bara de som når servern kan öppna den. Länka servern till T3 Connect för en offentlig adress.",
-  "dd310e2af5439ecc": [["kept"], " av ", ["total"]]
+  "dd310e2af5439ecc": [["kept"], " av ", ["total"]],
+  "1c435c8990386a76": ["Miljöer: ", ["shown"], " av ", ["total"], " visas"]
 }
