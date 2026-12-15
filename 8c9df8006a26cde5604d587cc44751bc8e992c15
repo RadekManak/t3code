@@ -1,0 +1,11 @@
+rebasebot: Pending cce332f0403e · fork: wake sleeping machines and deliver messages to them
+session 527d53e37ba6 onto 490be6eb81b2
+conflict: apps/mobile-nitro/src/features/thread/ThreadScreen.tsx (CONFLICT (contents))
+conflict: apps/mobile/src/state/edit-pending-thread-message.ts (CONFLICT (contents))
+conflict: apps/server/src/ws.ts (CONFLICT (contents))
+conflict: apps/web/src/components/chat/useComposerSend.ts (CONFLICT (contents))
+fail no-new-markers f16eaf35a6b apps/mobile-nitro/src/features/thread/ThreadScreen.tsx
+fail no-new-markers f24d0051609 apps/mobile/src/state/edit-pending-thread-message.ts
+fail no-new-markers f36b69bcba4 apps/server/src/ws.ts
+fail no-new-markers f2e2c95cfc1 apps/web/src/components/chat/useComposerSend.ts
+flag dependencies-resolved f84ff2b5b2e 
