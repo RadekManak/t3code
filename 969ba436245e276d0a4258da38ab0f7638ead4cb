@@ -1,0 +1,10 @@
+rebasebot: Pending 7c8229f44440 · fork: keep retrying Codex Flex turns when capacity runs out
+session 9ac892466533 onto 4e413bb4839c
+conflict: apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts (CONFLICT (contents))
+fail no-new-markers fc43c732dd6 apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts
+flag intent-preserved f8f73a5418e apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.test.ts
+flag intent-preserved f8003ec8ee9 apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts
+flag intent-preserved f955e818242 apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts
+flag intent-preserved f89bb409a85 apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts
+flag upstream-preserved f95d64e21ec apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts
+flag dependencies-resolved f16eeeb6e33 

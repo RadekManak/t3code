@@ -1,0 +1,31 @@
+rebasebot: Pending 3f4a7db3a37a · fork: compact every provider at its threshold and before its cache expires
+session 9ac892466533 onto 4e413bb4839c
+evidence: .rebasebot.yaml rules settled 11 conflicted paths (driver apps/web/src/i18n/translations/de.json, line 7; driver apps/web/src/i18n/translations/en.json, line 7; driver apps/web/src/i18n/translations/es.json, line 7; driver apps/web/src/i18n/translations/fr.json, line 7; driver apps/web/src/i18n/translations/ja.json, line 7; driver apps/web/src/i18n/translations/ko.json, line 7; driver apps/web/src/i18n/translations/pl.json, line 7; driver apps/web/src/i18n/translations/pt-BR.json, line 7; driver apps/web/src/i18n/translations/ru.json, line 7; driver apps/web/src/i18n/translations/sv.json, line 7; driver apps/web/src/i18n/translations/zh.json, line 7); 4 conflicted paths still need a resolver, and git_tree 30da49cc61e6 is Git's own merge
+conflict: apps/server/src/orchestration-v2/Adapters/AntigravityAdapter.test.ts (CONFLICT (contents))
+conflict: apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts (CONFLICT (contents))
+conflict: apps/web/src/components/settings/ProviderSettingsForm.tsx (CONFLICT (contents))
+conflict: packages/provider-acp/src/server/adapter.ts (CONFLICT (contents))
+rule: driver on apps/web/src/i18n/translations/de.json, applied true
+rule: driver on apps/web/src/i18n/translations/en.json, applied true
+rule: driver on apps/web/src/i18n/translations/es.json, applied true
+rule: driver on apps/web/src/i18n/translations/fr.json, applied true
+rule: driver on apps/web/src/i18n/translations/ja.json, applied true
+rule: driver on apps/web/src/i18n/translations/ko.json, applied true
+rule: driver on apps/web/src/i18n/translations/pl.json, applied true
+rule: driver on apps/web/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/web/src/i18n/translations/ru.json, applied true
+rule: driver on apps/web/src/i18n/translations/sv.json, applied true
+rule: driver on apps/web/src/i18n/translations/zh.json, applied true
+fail no-new-markers f21f1a3143b apps/server/src/orchestration-v2/Adapters/AntigravityAdapter.test.ts
+fail no-new-markers fd93800029d apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts
+fail no-new-markers f30df465b80 apps/web/src/components/settings/ProviderSettingsForm.tsx
+fail no-new-markers f7712fc0709 packages/provider-acp/src/server/adapter.ts
+flag intent-preserved f81a7012240 apps/server/src/orchestration-v2/Adapters/AntigravityAdapterV2.test.ts
+flag intent-preserved fd834b209ba apps/server/src/orchestration-v2/Adapters/AntigravityAdapterV2.ts
+flag intent-preserved fed326aab43 apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts
+flag intent-preserved f2f5c33a6be apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts
+flag intent-preserved fc8e491e5ea apps/server/src/orchestration-v2/Adapters/AntigravityAdapter.test.ts
+flag intent-preserved fed42586e12 apps/server/src/orchestration-v2/Adapters/AntigravityAdapter.ts
+flag intent-preserved f0ca913d99d apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts
+flag intent-preserved f091e54d912 apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts
+flag upstream-preserved fb62bf4c150 apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts
