@@ -24124,5 +24124,6 @@
   "a61658b28e8d94b6": "Impossible d'ouvrir cet instantané",
   "81946a95029f859a": "Télécharger",
   "a45aa8dbcaf28629": "Ce lien utilise l'adresse propre de ce serveur : seules les personnes pouvant joindre ce serveur peuvent l'ouvrir. Associez le serveur à T3 Connect pour obtenir une adresse publique.",
-  "dd310e2af5439ecc": [["kept"], " sur ", ["total"]]
+  "dd310e2af5439ecc": [["kept"], " sur ", ["total"]],
+  "1c435c8990386a76": ["Environnements : ", ["shown"], " sur ", ["total"], " affichés"]
 }
