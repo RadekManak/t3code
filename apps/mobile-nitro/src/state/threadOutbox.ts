@@ -1,4 +1,3 @@
-import { sendWake, wakeEnvironment } from "../fork/wake/wakeState.ts";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
@@ -12,6 +11,7 @@ import {
 } from "@t3tools/client-runtime/state/thread-outbox";
 import {
   AuthOrchestrationOperateScope,
+  type ChatAttachment,
   CommandId,
   EnvironmentId,
   MessageId,
@@ -242,8 +242,10 @@ const inFlight = new Set<MessageId>();
  */
 type DeliveredChat = Pick<
   QueuedNewChat,
-  "environmentId" | "threadId" | "messageId" | "text" | "createdAt" | "attachments"
->;
+  "environmentId" | "threadId" | "messageId" | "text" | "createdAt" | "failure"
+> & {
+  readonly attachments: QueuedNewChat["attachments"] | ReadonlyArray<ChatAttachment>;
+};
 const deliveredChatsAtom = Atom.make<ReadonlyArray<DeliveredChat>>([]).pipe(
   Atom.keepAlive,
   Atom.withLabel("nitro:thread-outbox:delivered"),
@@ -285,11 +287,11 @@ function pruneDelivered() {
   }
 }
 
-function finish(chat: QueuedNewChat) {
+function finish(chat: QueuedNewChat, attachments: DeliveredChat["attachments"] = chat.attachments) {
   attempts.delete(chat.messageId);
   discardAttachmentFiles(chat.attachments);
   releaseSavedModelPick(chat, chat.modelSelection);
-  const { environmentId, threadId, messageId, text, createdAt, attachments } = chat;
+  const { environmentId, threadId, messageId, text, createdAt } = chat;
   appAtomRegistry.set(deliveredChatsAtom, [
     ...appAtomRegistry.get(deliveredChatsAtom),
     { environmentId, threadId, messageId, text, createdAt, attachments },
@@ -390,7 +392,7 @@ async function deliver(chat: QueuedNewChat) {
       { reportFailure: false },
     );
     if (result._tag === "Success") {
-      await finish(chat);
+      await finish(chat, uploaded.references);
       return;
     }
     await retryOrFail(chat, result.cause, mNow(msg("The thread could not be started.")));
@@ -460,24 +462,6 @@ function drain(sending: ReadonlyArray<QueuedNewChat>) {
   }
 }
 
-const newChatWakeRoutes = Atom.make((get) =>
-  get(threadOutboxAtom).flatMap((chat) => {
-    if (chat.failure !== undefined) return [];
-    const waker = get(wakeEnvironment.choiceAtom(chat.environmentId)).waker;
-    return waker === null ? [] : [{ waker: waker.environmentId, target: chat.environmentId }];
-  }),
-);
-
-let wakingNewChatHosts = new Map<EnvironmentId, EnvironmentId>();
-function wakeNewChatHosts(routes: Atom.Type<typeof newChatWakeRoutes>) {
-  const next = new Map<EnvironmentId, EnvironmentId>();
-  for (const { waker, target } of routes) {
-    if (!next.has(target) && wakingNewChatHosts.get(target) !== waker) void sendWake(waker, target);
-    next.set(target, waker);
-  }
-  wakingNewChatHosts = next;
-}
-
 let started: Promise<void> | undefined;
 
 /** Reads the saved outbox and sends whatever can go. Call once at app start. */
@@ -496,7 +480,6 @@ export function startThreadOutbox(): Promise<void> {
         if (restored.length > 0) publishOutbox([...outbox, ...restored]);
       }
       appAtomRegistry.subscribe(launchingChatsAtom, drain, { immediate: true });
-      appAtomRegistry.subscribe(newChatWakeRoutes, wakeNewChatHosts, { immediate: true });
     });
   return started;
 }
