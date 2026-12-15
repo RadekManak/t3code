@@ -17,9 +17,11 @@ die() { printf 'xref-guard: %s\n' "$*" >&2; exit 1; }
 
 matches() { grep -niE -- "$XREF" || true; }
 
+# PR text may link the fork's own PRs and issues: rebasebot's sync PR body names
+# its resume URL, and such a link notifies nobody upstream. Commits stay strict.
 check_text() {
   local hits
-  hits="$(cat "$@" | matches)"
+  hits="$(cat "$@" | sed -E 's#github\.com/RadekManak/t3code/(issues|pull)/[0-9]+##Ig' | matches)"
   [[ -z "$hits" ]] && return 0
   printf 'xref-guard: GitHub cross-reference found in fork text:\n%s\n' "$hits" >&2
   printf 'Refer to upstream work in plain words, such as "upstream PR 11459".\n' >&2
