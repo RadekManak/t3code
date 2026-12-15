@@ -7,7 +7,6 @@
 #   xref-guard.sh text [file...]           check text (stdin when no file)
 #   xref-guard.sh commits <rev-list args>  check each listed commit's message
 #   xref-guard.sh pre-push <remote> <url>  git pre-push hook (refs on stdin)
-#   xref-guard.sh rebasebot                rebasebot pre-push hook
 set -euo pipefail
 
 UPSTREAM_URL="https://github.com/pingdotgg/t3code.git"
@@ -80,17 +79,9 @@ pre_push() {
   check_commits "${ranges[@]}" "${exclude[@]}"
 }
 
-rebasebot_hook() {
-  local source_ref="refs/remotes/source/${REBASEBOT_SOURCE:?}"
-  check_commits HEAD --not "$source_ref"
-  # The PR title rebasebot sends is built from the source ref name.
-  printf 'Merge https://github.com/pingdotgg/t3code/tree/%s into main\n' "$REBASEBOT_SOURCE" | check_text
-}
-
 case "${1:-}" in
   text) shift; check_text "$@" ;;
   commits) shift; check_commits "$@" ;;
   pre-push) shift; pre_push "$@" ;;
-  rebasebot) rebasebot_hook ;;
-  *) die "usage: xref-guard.sh text|commits|pre-push|rebasebot" ;;
+  *) die "usage: xref-guard.sh text|commits|pre-push" ;;
 esac
