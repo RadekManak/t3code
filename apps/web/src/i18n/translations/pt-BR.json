@@ -24029,5 +24029,6 @@
   "a61658b28e8d94b6": "Não é possível abrir este snapshot",
   "81946a95029f859a": "Baixar",
   "a45aa8dbcaf28629": "Este link usa o endereço do próprio servidor, então só quem alcança este servidor pode abri-lo. Vincule o servidor ao T3 Connect para ter um endereço público.",
-  "dd310e2af5439ecc": [["kept"], " de ", ["total"]]
+  "dd310e2af5439ecc": [["kept"], " de ", ["total"]],
+  "1c435c8990386a76": ["Ambientes: ", ["shown"], " de ", ["total"], " exibidos"]
 }
