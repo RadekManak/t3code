@@ -1,0 +1,5 @@
+rebasebot: Pending c3eb3f6b4ce8 · fork: treat sleeping machines as wakeable and keep busy machines awake
+session 624e441eb045 onto 490be6eb81b2
+conflict: apps/server/src/cloud/selfUpdate.ts (CONFLICT (contents))
+fail no-new-markers f5a15d31f15 apps/server/src/cloud/selfUpdate.ts
+flag dependencies-resolved fd741318b98 
