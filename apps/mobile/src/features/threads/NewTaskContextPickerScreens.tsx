@@ -20,7 +20,7 @@ import {
 import * as Haptics from "expo-haptics";
 import { useNavigation } from "@react-navigation/native";
 import { T, useGT, useMessages, Var } from "gt-react-native";
-import { m } from "../../i18n/messages";
+
 import { useRef, useState, type ReactNode } from "react";
 import { sanitizeNewRefName } from "@t3tools/shared/git";
 import { Platform, Pressable, ScrollView, View } from "react-native";
@@ -53,7 +53,6 @@ import {
   useConnectionDiagnosis,
 } from "../connection/ConnectionDiagnosisDetails";
 import { environmentStatusText } from "../connection/environmentStatusText";
-import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread";
 
 const BRANCH_SEARCH_DEBOUNCE_MS = 150;
 
@@ -74,9 +73,7 @@ function EnvironmentPickerRow(props: {
   const { diagnosis, state } = useConnectionDiagnosis(props.environmentId, presentation);
   const { onReconnectEnvironment } = useRemoteConnections();
   const connection = presentation?.connection;
-  const wakePresence = useWakePresence(props.environmentId);
   const status =
-    (wakePresence?.state === "asleep" ? gt`Asleep, wakes when you send.` : null) ??
     diagnosis?.headline ??
     (connection ? environmentStatusText({ ...connection, error: null }, messages) : gt`Offline`);
   return (
@@ -99,20 +96,12 @@ function EnvironmentPickerRow(props: {
             <Text className="text-base font-t3-medium text-foreground" numberOfLines={1}>
               {props.title}
             </Text>
-            {wakePresence === null ? (
-              <View className="flex-row items-center gap-1.5">
-                <ConnectionStatusDot
-                  state={connection?.phase ?? "offline"}
-                  pulse={false}
-                  size={6}
-                />
-                <Text className="shrink text-xs text-foreground-muted" numberOfLines={2}>
-                  {status}
-                </Text>
-              </View>
-            ) : (
-              <WakePresenceLine presence={wakePresence} />
-            )}
+            <View className="flex-row items-center gap-1.5">
+              <ConnectionStatusDot state={connection?.phase ?? "offline"} pulse={false} size={6} />
+              <Text className="shrink text-xs text-foreground-muted" numberOfLines={2}>
+                {status}
+              </Text>
+            </View>
           </View>
           {props.selected ? (
             <SymbolView name="checkmark" size={16} tintColorClassName="accent-icon" />
@@ -290,6 +279,7 @@ export function NewTaskEnvironmentPickerRouteScreen() {
 }
 
 export function NewTaskBranchPickerRouteScreen() {
+  const m = useMessages();
   const gt = useGT();
   const flow = useNewTaskFlow();
   const canWriteSourceControl = useEnvironmentScope(
