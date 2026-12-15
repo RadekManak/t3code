@@ -650,6 +650,7 @@ const openCodexHarness = Effect.fn("CodexAdapterV2.test.openCodexHarness")(funct
     readonly attachmentsDir?: string;
     readonly runtimePolicy?: Partial<ProviderAdapter.ProviderAdapterV2RuntimePolicy>;
     readonly ensureThread?: boolean;
+    readonly settings?: CodexSettings;
   } = {},
 ) {
   const scenario = options.scenario ?? "codex-test";
@@ -666,7 +667,7 @@ const openCodexHarness = Effect.fn("CodexAdapterV2.test.openCodexHarness")(funct
     : baseServerConfig;
   const adapter = yield* CodexAdapterV2.makeCodexAdapterV2({
     instanceId: CodexAdapterV2.CODEX_DEFAULT_INSTANCE_ID,
-    settings: DEFAULT_CODEX_SETTINGS,
+    settings: options.settings ?? DEFAULT_CODEX_SETTINGS,
     environment: {},
     clientFactory: { open: () => Effect.succeed(fake.client) },
     ...(options.compatibility === undefined ? {} : { compatibility: options.compatibility }),
@@ -2863,6 +2864,80 @@ describe("CodexAdapterV2 retries, failure classification, reasoning & media", ()
         const retryItems = harness.turnItems().filter((item) => item.type === "error");
         assert.lengthOf(new Set(retryItems.map((item) => item.id)), 1);
       }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
+  );
+
+  it.effect.each([
+    { outcome: "retry", settings: DEFAULT_CODEX_SETTINGS },
+    {
+      outcome: "standard",
+      settings: { ...DEFAULT_CODEX_SETTINGS, flexRetryMinutes: "0", flexExhausted: "standard" },
+    },
+    { outcome: "fail", settings: { ...DEFAULT_CODEX_SETTINGS, flexRetryMinutes: "0" } },
+  ] as const)("retries a Flex turn Codex gave up on, then $outcome", ({ outcome, settings }) =>
+    Effect.gen(function* () {
+      const flexError = {
+        message: "Flex capacity unavailable.",
+        codexErrorInfo: "flexUnavailable",
+      };
+      let attempts = 0;
+      const { harness, thread, controller } = yield* openCodexHarness({
+        scenario: `flex-${outcome}`,
+        settings,
+        client: {
+          onTurnStart: ({ threadId, turnId, controller }) =>
+            Effect.gen(function* () {
+              if (attempts++ === 0) {
+                yield* controller.emitError({ threadId, turnId, willRetry: false, ...flexError });
+                yield* controller.completeTurn({
+                  threadId,
+                  turnId,
+                  status: "failed",
+                  error: flexError,
+                });
+                return;
+              }
+              // Ends past the shared 10-minute budget, inside the default 20-minute Flex window.
+              if (outcome === "retry") yield* Effect.sleep("11 minutes");
+              yield* controller.completeTurn({ threadId, turnId, status: "completed" });
+            }),
+        },
+      });
+      const turn = yield* thread.startTurn("Continue.");
+      if (outcome === "fail") {
+        assert.equal((yield* turn.awaitTerminal()).status, "failed");
+        assert.lengthOf(
+          controller.requests().filter((r) => r.method === "turn/start"),
+          1,
+        );
+        return;
+      }
+      const retrying = yield* harness.awaitEventOf(
+        "turn_item.updated",
+        (event) => event.turnItem.type === "error" && event.turnItem.status === "running",
+      );
+      if (retrying.turnItem.type !== "error") return;
+      assert.deepEqual(retrying.turnItem.retry, {
+        attempt: 1,
+        maxAttempts: null,
+        retryDelayMs: outcome === "standard" ? 0 : 2_000,
+      });
+      assert.equal(
+        retrying.turnItem.failure.message,
+        outcome === "standard"
+          ? "Flex capacity unavailable. Switched to the Standard tier."
+          : "Flex capacity unavailable.",
+      );
+      yield* TestClock.adjust("2 seconds");
+      yield* TestClock.adjust("11 minutes");
+      assert.equal((yield* turn.awaitTerminal()).status, "completed");
+      const retryStart = controller.requests().filter((r) => r.method === "turn/start")[1];
+      assert.equal(
+        Predicate.hasProperty(retryStart?.params, "serviceTier")
+          ? retryStart.params.serviceTier
+          : undefined,
+        outcome === "standard" ? "default" : undefined,
+      );
+    }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
 
   it.effect.each(["during-backoff", "during-retried-turn"] as const)(
