@@ -13113,5 +13113,11 @@
   "a61658b28e8d94b6": "Den här ögonblicksbilden kan inte öppnas",
   "81946a95029f859a": "Ladda ned",
   "a45aa8dbcaf28629": "Länken använder serverns egen adress, så bara de som når servern kan öppna den. Länka servern till T3 Connect för en offentlig adress.",
-  "dd310e2af5439ecc": [["kept"], " av ", ["total"]]
+  "dd310e2af5439ecc": [["kept"], " av ", ["total"]],
+  "f9b8bd116c11b425": "Fönster för nya försök med Flex",
+  "fc0c10b3b8f1e39b": "Antal minuter att fortsätta försöka när OpenAI saknar Flex-kapacitet. 0 hoppar över nya försök. Lämna tomt för 20.",
+  "329bf035f0b4ef5d": "När Flex förblir otillgängligt",
+  "dc84be1eafc98036": "Vad som händer efter fönstret för nya försök.",
+  "9d10a5f44b9204ee": "Låt omgången misslyckas",
+  "0932a04da016abc6": "Kör på Standard-nivån"
 }
