@@ -6,21 +6,18 @@ import {
   isSecretReference,
   isSecretSetting,
   type EnvironmentId,
-  type ExecutionEnvironmentCapabilities,
   type ProviderSettingsFormAnnotation,
   type ProviderSettingsFormControl,
   type ProviderSettingsFormOption,
   type ProviderSettingsFormSchemaAnnotation,
   type SecretReference,
 } from "@t3tools/contracts";
-import { msg, T, useGT, useMessages, type Msg } from "gt-react";
+import { mSource, msg, T, useGT, useMessages, type Msg } from "gt-react";
 import { PlusIcon, XIcon } from "lucide-react";
 
-import { showProviderCompactionField } from "../../fork/compaction/providerCompactionFields";
-import { useEnvironment } from "../../state/environments";
-import { m, type MessageResolver } from "../../i18n/messages";
+import type { MessageResolver } from "../../i18n/messages";
 import { cn } from "../../lib/utils";
-import { Button } from "../ui/button";
+import { Button, InlineButton } from "../ui/button";
 import { DraftInput } from "../ui/draft-input";
 import { Input } from "../ui/input";
 import { SecretInput } from "./SecretInput";
@@ -40,6 +37,7 @@ export interface ProviderSettingsFieldModel {
   readonly control: ProviderSettingsFormControl;
   readonly label: string;
   readonly description?: string | undefined;
+  readonly descriptionLink?: ProviderSettingsFormAnnotation["descriptionLink"];
   readonly placeholder?: string | undefined;
   readonly clearWhenEmpty: "omit" | "persist";
   /** Kept in the server's secret store: a saved value arrives as `SECRET_REDACTED` and never shows. */
@@ -113,23 +111,6 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
   ["CLAUDE_CONFIG_DIR path", msg("CLAUDE_CONFIG_DIR path")],
   ["Auto-compact after", msg("Auto-compact after")],
   ["Compact idle threads", msg("Compact idle threads")],
-  ["Flex retry window", msg("Flex retry window")],
-  [
-    "Minutes to keep retrying when OpenAI has no Flex capacity. 0 skips retrying. Leave empty for 20.",
-    msg(
-      "Minutes to keep retrying when OpenAI has no Flex capacity. 0 skips retrying. Leave empty for 20.",
-    ),
-  ],
-  ["When Flex stays unavailable", msg("When Flex stays unavailable")],
-  ["What happens after the retry window.", msg("What happens after the retry window.")],
-  ["Fail the turn", msg("Fail the turn")],
-  ["Run on the Standard tier", msg("Run on the Standard tier")],
-  [
-    "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.",
-    msg(
-      "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.",
-    ),
-  ],
   ["Sign-in method", msg("Sign-in method")],
   ["API key", msg("API key")],
   ["GCP project", msg("GCP project")],
@@ -174,12 +155,6 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
   [
     "Compact after 100,000 to 1,000,000 tokens. Leave empty to use Claude's default.",
     msg("Compact after 100,000 to 1,000,000 tokens. Leave empty to use Claude's default."),
-  ],
-  [
-    "Compact after 100,000 to 1,000,000 tokens. Leave empty to use the server environment override or Antigravity's default.",
-    msg(
-      "Compact after 100,000 to 1,000,000 tokens. Leave empty to use the server environment override or Antigravity's default.",
-    ),
   ],
   [
     "When to compact an idle thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Overrides the default in Providers > Advanced.",
@@ -256,11 +231,10 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
     msg("With an API token instead of an access token."),
   ],
   [
-    "Reaches every repository your Atlassian account can. Give it read and write access to repositories and pull requests, plus read:user:bitbucket and read:workspace:bitbucket.",
-    msg(
-      "Reaches every repository your Atlassian account can. Give it read and write access to repositories and pull requests, plus read:user:bitbucket and read:workspace:bitbucket.",
-    ),
+    "Reaches every repository your Atlassian account can.",
+    msg("Reaches every repository your Atlassian account can."),
   ],
+  ["Create an API token", msg("Create an API token")],
   [
     "A git.cafe token, used before CAFE_TOKEN and the cafe login, so GitCafe works without the CLI signed in.",
     msg(
@@ -308,8 +282,7 @@ function hasConfiguredValue(config: unknown, key: string): boolean {
 export function deriveProviderSettingsFields(
   definition: SettingsFormDefinition,
   value?: unknown,
-  resolve: MessageResolver = m,
-  capabilities?: Pick<ExecutionEnvironmentCapabilities, "providerCompaction">,
+  resolve: MessageResolver = mSource,
 ): ReadonlyArray<ProviderSettingsFieldModel> {
   const isLocalAcp =
     definition.driverKind === "acpRegistry" &&
@@ -331,11 +304,7 @@ export function deriveProviderSettingsFields(
     .flatMap(({ key }) => {
       const fieldSchema = definition.settingsSchema.fields[key]!;
       const formAnnotation = readProviderSettingsFormAnnotation(fieldSchema);
-      if (
-        formAnnotation.hidden ||
-        !showProviderCompactionField(definition.driverKind, key, capabilities)
-      )
-        return [];
+      if (formAnnotation.hidden) return [];
       const visibleWhen = formAnnotation.visibleWhen;
       const controller =
         visibleWhen === undefined ? undefined : definition.settingsSchema.fields[visibleWhen.field];
@@ -353,14 +322,10 @@ export function deriveProviderSettingsFields(
       ) {
         return [];
       }
-      if (isLocalAcp && key !== "source" && key !== "commandPath" && key !== "idleCompaction")
-        return [];
+      if (isLocalAcp && key !== "source" && key !== "commandPath") return [];
 
       const annotatedTitle = readFieldAnnotationString(fieldSchema, "title");
-      const annotatedDescription =
-        key === "idleCompaction" && capabilities?.providerCompaction === true
-          ? "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone."
-          : readFieldAnnotationString(fieldSchema, "description");
+      const annotatedDescription = readFieldAnnotationString(fieldSchema, "description");
       return [
         {
           key,
@@ -382,6 +347,14 @@ export function deriveProviderSettingsFields(
               ? { placeholder: packageFieldText(formAnnotation.placeholder, resolve) }
               : {}),
           clearWhenEmpty: formAnnotation.clearWhenEmpty ?? "omit",
+          ...(formAnnotation.descriptionLink
+            ? {
+                descriptionLink: {
+                  label: packageFieldText(formAnnotation.descriptionLink.label, resolve),
+                  href: formAnnotation.descriptionLink.href,
+                },
+              }
+            : {}),
           ...(isSecretSetting(fieldSchema) ? { secret: true } : {}),
           ...(acceptsSecretReference(fieldSchema) ? { acceptsSecretReference: true } : {}),
           ...(formAnnotation.control === "switch"
@@ -798,12 +771,30 @@ function ProviderSettingsFieldRow({
       ? "text-2xs text-muted-foreground"
       : "mt-1 block text-xs text-muted-foreground";
   const label = <span className="text-xs font-medium text-foreground">{field.label}</span>;
-  const description = field.description ? (
-    <span className={descriptionClassName}>{field.description}</span>
+  const descriptionContent =
+    field.description || field.descriptionLink ? (
+      <>
+        {field.description}
+        {field.descriptionLink ? (
+          <>
+            {" "}
+            <InlineButton
+              render={
+                <a href={field.descriptionLink.href} target="_blank" rel="noreferrer noopener" />
+              }
+            >
+              {field.descriptionLink.label}
+            </InlineButton>
+          </>
+        ) : null}
+      </>
+    ) : null;
+  const description = descriptionContent ? (
+    <span className={descriptionClassName}>{descriptionContent}</span>
   ) : null;
 
   if (variant === "settings") {
-    const descriptionId = field.description ? `${inputId}-description` : undefined;
+    const descriptionId = descriptionContent ? `${inputId}-description` : undefined;
     const secretConfigured =
       field.secret === true && readProviderConfigString(value, field.key).length > 0;
     const control =
@@ -885,7 +876,7 @@ function ProviderSettingsFieldRow({
           field.control === "switch" ? field.label : <label htmlFor={inputId}>{field.label}</label>
         }
         description={
-          field.description ? <span id={descriptionId}>{field.description}</span> : undefined
+          descriptionContent ? <span id={descriptionId}>{descriptionContent}</span> : undefined
         }
         control={control}
         managed={managedReason}
@@ -1001,13 +992,7 @@ export function ProviderSettingsForm({
   environmentId,
 }: ProviderSettingsFormProps) {
   const resolve = useMessages();
-  const environment = useEnvironment(environmentId ?? null);
-  const fields = deriveProviderSettingsFields(
-    definition,
-    value ?? {},
-    resolve,
-    environment?.serverConfig?.environment.capabilities,
-  );
+  const fields = deriveProviderSettingsFields(definition, value ?? {}, resolve);
   const isLocalAcp =
     definition.driverKind === "acpRegistry" &&
     readProviderConfigString(value, "source") === "local";
