@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Checks the fork's total change against its upstream nightly with surface.txt.
 #
-#   surface.sh check <rev>   fail when <rev> edits an upstream file not listed under
-#                            [hooks], or touches a [protected] path
+#   surface.sh check [<rev> [<base>]]   fail when <rev> edits an upstream file not
+#                            listed under [hooks], or touches a [protected] path
 #
-# A [protected] path passes only with ROLLBACK_BREAKING_APPROVED=1, which CI sets
-# from the fork/rollback-breaking-approved PR label. Upstream tags must be local.
+# <base> is the upstream commit to compare against. Without it, the upstream
+# nightly tag <rev> is built on, which must be local. A [protected] path passes
+# only with ROLLBACK_BREAKING_APPROVED=1, which CI sets from the
+# fork/rollback-breaking-approved PR label.
 set -euo pipefail
 
 here="$(dirname "$0")"
@@ -29,8 +31,13 @@ matches_any() {
 }
 
 check() {
-  local base status path failed=0 used=()
-  base="$("$here/carries.sh" base-tag "$1")"
+  local rev="$1" base="${2:-}" label status path failed=0 used=()
+  if [[ -n "$base" ]]; then
+    label="${base:0:12}"
+  else
+    label="$("$here/carries.sh" base-tag "$rev")"
+    base="refs/tags/$label"
+  fi
   mapfile -t protected < <(patterns protected)
   mapfile -t hooks < <(patterns hooks)
 
@@ -51,16 +58,16 @@ check() {
     fi
     echo "::error file=$path::Upstream file edited but not listed under [hooks] in .github/fork/surface.txt. Move the change into a new file, or list it there."
     failed=1
-  done < <(git diff --no-renames --name-status "refs/tags/$base" "$1")
+  done < <(git diff --no-renames --name-status "$base" "$rev")
 
   for path in "${hooks[@]}"; do
     matches_any "$path" "${used[@]}" || echo "::warning::surface.txt lists $path, which no carry edits any more. Remove the line."
   done
-  ((failed == 0)) && echo "Fork surface matches surface.txt against $base."
+  ((failed == 0)) && echo "Fork surface matches surface.txt against $label."
   return "$failed"
 }
 
 case "${1:-}" in
-  check) check "${2:-HEAD}" ;;
-  *) echo "usage: surface.sh check [<rev>]" >&2; exit 2 ;;
+  check) check "${2:-HEAD}" "${3:-}" ;;
+  *) echo "usage: surface.sh check [<rev> [<base>]]" >&2; exit 2 ;;
 esac
