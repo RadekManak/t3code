@@ -8062,5 +8062,11 @@
   "84174559b6f347eb": [["label"], " tog inte emot meddelandet."],
   "6b3d94ec9d3ee148": [["label"], " vaknade inte"],
   "e293f1e2a0116dc3": "Väck för att använda",
-  "3e1ebcbb36ab077c": [["machine"], " är vaken men kan inte ta emot den här tråden"]
+  "3e1ebcbb36ab077c": [["machine"], " är vaken men kan inte ta emot den här tråden"],
+  "f9b8bd116c11b425": "Fönster för nya försök med Flex",
+  "fc0c10b3b8f1e39b": "Antal minuter att fortsätta försöka när OpenAI saknar Flex-kapacitet. 0 hoppar över nya försök. Lämna tomt för 20.",
+  "329bf035f0b4ef5d": "När Flex förblir otillgängligt",
+  "dc84be1eafc98036": "Vad som händer efter fönstret för nya försök.",
+  "9d10a5f44b9204ee": "Låt omgången misslyckas",
+  "0932a04da016abc6": "Kör på Standard-nivån"
 }

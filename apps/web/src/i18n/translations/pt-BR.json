@@ -13344,5 +13344,11 @@
   "e74bfcd3aab59e37": "Cada link abre uma cópia fixa da thread ou do guia de revisão até você revogá-lo.",
   "fc3031aa1fe798f2": "Guia",
   "804ab599feca0cdd": ["Guia de revisão: ", ["title"]],
-  "b2eeb4136e11af8c": "Não foi possível preparar o guia."
+  "b2eeb4136e11af8c": "Não foi possível preparar o guia.",
+  "f9b8bd116c11b425": "Janela de novas tentativas do Flex",
+  "fc0c10b3b8f1e39b": "Minutos para continuar tentando quando a OpenAI não tem capacidade Flex. 0 desativa as novas tentativas. Deixe vazio para usar 20.",
+  "329bf035f0b4ef5d": "Quando o Flex continua indisponível",
+  "dc84be1eafc98036": "O que acontece depois da janela de novas tentativas.",
+  "9d10a5f44b9204ee": "Falhar o turno",
+  "0932a04da016abc6": "Executar no nível Standard"
 }

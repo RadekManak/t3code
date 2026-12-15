@@ -8322,5 +8322,11 @@
   "84174559b6f347eb": [["label"], " n'a pas accepté ce message."],
   "6b3d94ec9d3ee148": [["label"], " ne s'est pas réveillé"],
   "e293f1e2a0116dc3": "Réveiller pour interagir",
-  "3e1ebcbb36ab077c": [["machine"], " est réveillé, mais ne peut pas reprendre ce fil"]
+  "3e1ebcbb36ab077c": [["machine"], " est réveillé, mais ne peut pas reprendre ce fil"],
+  "f9b8bd116c11b425": "Fenêtre de nouvelles tentatives Flex",
+  "fc0c10b3b8f1e39b": "Minutes pendant lesquelles réessayer quand OpenAI n’a pas de capacité Flex. 0 désactive les nouvelles tentatives. Laissez vide pour 20.",
+  "329bf035f0b4ef5d": "Quand Flex reste indisponible",
+  "dc84be1eafc98036": "Ce qui se passe après la fenêtre de nouvelles tentatives.",
+  "9d10a5f44b9204ee": "Faire échouer le tour",
+  "0932a04da016abc6": "Exécuter sur le niveau Standard"
 }
