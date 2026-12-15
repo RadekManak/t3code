@@ -1,0 +1,8 @@
+rebasebot: Proposed c3eb3f6b4ce8 · fork: treat sleeping machines as wakeable and keep busy machines awake
+session 624e441eb045 onto 490be6eb81b2
+evidence: resolved by Radek Maňák in a repair worktree (decision d186)
+conflict: apps/server/src/cloud/selfUpdate.ts (CONFLICT (contents))
+decision d33: resolve, stale by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d51: resolve, stale by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d117: resolve, stale by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d186: resolve, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)

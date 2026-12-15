@@ -1,0 +1,46 @@
+rebasebot: Proposed d5d170ff99e0 · fork: show model and API cost on turns, threads, and the sidebar
+session 624e441eb045 onto 490be6eb81b2
+evidence: resolved by Radek Maňák in a repair worktree (decision d171)
+conflict: apps/mobile/src/i18n/translations/de.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/en.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/es.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/fr.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ja.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ko.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/pl.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/pt-BR.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ru.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/sv.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/zh.json (CONFLICT (contents))
+conflict: apps/server/src/ws.ts (CONFLICT (contents))
+conflict: packages/client-runtime/src/threadRowLayout.ts (CONFLICT (contents))
+rule: driver on apps/mobile/src/i18n/translations/de.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/en.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/es.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/fr.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ja.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ko.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pl.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ru.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/sv.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/zh.json, applied true
+decision d15: resolve, stale by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d16: accept, stale by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved f762bf60b30: The three lines are in the layer that now holds usage, indented one level deeper because upstream split the RPC layers. The text is unchanged.
+decision d17: accept, stale by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved fd2c6653117: The forms and default hidden list moved to the shared sidebar layout module, where upstream now defines them. The carry changes are there, not lost.
+decision d19: accept, stale by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved fd690385733: Upstream moved the sidebar item forms and default layout into this module, so the carry edits land here. No earlier carry touches this file.
+decision d20: accept, stale by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for upstream-preserved f0688233ad6: Deliberate: the carry adds cost and models to the default hidden list, so the upstream hidden line changes on purpose.
+decision d89: resolve, stale by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d90: accept, stale by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved f759d9d3f0e: Same replay as the previously verified cost carry. The only change is a formatter reflow of the summaries line in ws.ts. The cost and models rows moved with upstream's sidebar row constants into packages/shared/src/sidebarRowLayout.ts and are hidden by default as the carry intends; that default replaces the upstream line on purpose.
+decision d91: accept, stale by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved f831123f4ad: Same replay as the previously verified cost carry. The only change is a formatter reflow of the summaries line in ws.ts. The cost and models rows moved with upstream's sidebar row constants into packages/shared/src/sidebarRowLayout.ts and are hidden by default as the carry intends; that default replaces the upstream line on purpose.
+decision d92: accept, stale by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved f837dfe938d: Same replay as the previously verified cost carry. The only change is a formatter reflow of the summaries line in ws.ts. The cost and models rows moved with upstream's sidebar row constants into packages/shared/src/sidebarRowLayout.ts and are hidden by default as the carry intends; that default replaces the upstream line on purpose.
+decision d93: accept, stale by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for upstream-preserved f2707a357f7: Same replay as the previously verified cost carry. The only change is a formatter reflow of the summaries line in ws.ts. The cost and models rows moved with upstream's sidebar row constants into packages/shared/src/sidebarRowLayout.ts and are hidden by default as the carry intends; that default replaces the upstream line on purpose.
+decision d171: resolve, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d172: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved fce8692f9a4: The three lines this carry adds to the server RPC wiring are present in the result: the forkThreadCost binding and the summaries and detail handlers. Formatting re-indented the detail handler and wrapped the summaries entry, so the exact line text differs.
+decision d173: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved f14854c1da8: The five flagged lines (the two comment lines, the cost and models forms, and the hidden default) are present in packages/shared/src/sidebarRowLayout.ts, where upstream keeps the sidebar row constants. The thread row layout keeps the cost and models labels and its own hidden list, which also hides both tokens.
+decision d174: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved ff40f2854b7: This file is upstream's sidebar row constants. The fork's cost and models item ids, their compact and wide forms, and the hidden default for both tokens are added here, in place of the threadRowLayout location this carry edited upstream.
+decision d175: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for upstream-preserved f3ceb055be2: A fork feature hides the cost and models sidebar tokens by default. Upstream's hidden list (branch wide only) is replaced by that default on purpose.
+accepted intent-preserved fce8692f9a4 apps/server/src/ws.ts by Radek Maňák: The three lines this carry adds to the server RPC wiring are present in the result: the forkThreadCost binding and the summaries and detail handlers. Formatting re-indented the detail handler and wrapped the summaries entry, so the exact line text differs.
+accepted intent-preserved f14854c1da8 packages/client-runtime/src/threadRowLayout.ts by Radek Maňák: The five flagged lines (the two comment lines, the cost and models forms, and the hidden default) are present in packages/shared/src/sidebarRowLayout.ts, where upstream keeps the sidebar row constants. The thread row layout keeps the cost and models labels and its own hidden list, which also hides both tokens.
+accepted intent-preserved ff40f2854b7 packages/shared/src/sidebarRowLayout.ts by Radek Maňák: This file is upstream's sidebar row constants. The fork's cost and models item ids, their compact and wide forms, and the hidden default for both tokens are added here, in place of the threadRowLayout location this carry edited upstream.
+accepted upstream-preserved f3ceb055be2 packages/shared/src/sidebarRowLayout.ts by Radek Maňák: A fork feature hides the cost and models sidebar tokens by default. Upstream's hidden list (branch wide only) is replaced by that default on purpose.

@@ -1,0 +1,6 @@
+rebasebot: Proposed f3c657c7bd85 · fork: sync onto upstream nightlies, not fork release tags
+session 624e441eb045 onto 490be6eb81b2
+evidence: resolved by Radek Maňák in a repair worktree (decision d202)
+decision d202: resolve, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d228: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved fab01ae5ee6: Manifest-only change in this commit: the five upstream-renamed adapter entries get their plain names, and the row-layout hook from the row-layout carry is listed under hooks. Moving those lines into their owning carries would replay the chain again, so they stay here for review.
+accepted intent-preserved fab01ae5ee6 .github/fork/surface.txt by Radek Maňák: Manifest-only change in this commit: the five upstream-renamed adapter entries get their plain names, and the row-layout hook from the row-layout carry is listed under hooks. Moving those lines into their owning carries would replay the chain again, so they stay here for review.
