@@ -1,3 +1,4 @@
+import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
 import { SessionPermissions } from "./SessionPermissions";
 import {
@@ -28,8 +29,8 @@ import {
   type ConnectionCatalogEntry,
 } from "@t3tools/client-runtime/connection";
 import * as Option from "effect/Option";
-import { msg, T, useGT, useMessages, plural, part } from "gt-react";
-import { m, type MessageResolver } from "../../i18n/messages";
+import { mSource, msg, T, useGT, useMessages, plural, part } from "gt-react";
+import type { MessageResolver } from "../../i18n/messages";
 
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { cn } from "../../lib/utils";
@@ -80,8 +81,6 @@ import {
   ServerUpdateProgress,
 } from "../ServerUpdateAction";
 import { CloudEnvironmentConnectRows } from "../cloud/CloudEnvironmentConnectList";
-import { useWakePresence, WakeSlots, WakeStatusText } from "~/fork/wake/WakePresence";
-import { useOpenWakeSettings } from "~/fork/wake/wakeState";
 import { useT3ConnectAuthPrompt } from "../clerk/useT3ConnectAuthPrompt";
 
 type SavedBackendListRowProps = {
@@ -97,7 +96,7 @@ type SavedBackendListRowProps = {
 
 export function savedBackendStatus(
   environment: EnvironmentPresentation,
-  resolve: MessageResolver = m,
+  resolve: MessageResolver = mSource,
 ): {
   readonly text: string;
   readonly tone: "muted" | "error";
@@ -136,6 +135,7 @@ export function savedBackendStatus(
 }
 
 function useCopyMcpUrl() {
+  const messages = useMessages();
   const gt = useGT();
   return useCopyToClipboard<{ url: string }>({
     target: {
@@ -155,7 +155,7 @@ function useCopyMcpUrl() {
         stackedThreadToast({
           type: "error",
           title: gt`Could not copy MCP URL`,
-          description: error.message,
+          description: thrownErrorMessage(error, messages),
         }),
       );
     },
@@ -195,7 +195,7 @@ export function SavedBackendListRow({
         stackedThreadToast({
           type: "error",
           title: gt`Could not copy trace ID`,
-          description: error.message,
+          description: thrownErrorMessage(error, messages),
         }),
       );
     },
@@ -235,9 +235,7 @@ export function SavedBackendListRow({
     state: connectionState,
     relayOnly,
   } = useConnectionDiagnosis(environment);
-  const wakePresence = useWakePresence(environmentId);
-  const setWakeSettingsOpen = useOpenWakeSettings();
-  const diagnosis = resumingServerUpdate || wakePresence !== null ? null : currentDiagnosis;
+  const diagnosis = resumingServerUpdate ? null : currentDiagnosis;
   const prepared = usePreparedConnection(environmentId);
   const connectedTarget = isConnected && prepared._tag === "Some" ? prepared.value.target : null;
   const mcpUrl = environmentMcpUrl({
@@ -253,7 +251,7 @@ export function SavedBackendListRow({
   const subtitleText = [
     environmentTransportLabel(environment, connectedTarget, messages),
     // The headline below names the failure in full.
-    diagnosis || wakePresence !== null ? null : resumingServerUpdate ? gt`Restarting` : status.text,
+    diagnosis ? null : resumingServerUpdate ? gt`Restarting` : status.text,
     enabled && versionMismatch ? serverVersion : null,
   ]
     .filter((value): value is string => value !== null)
@@ -266,18 +264,12 @@ export function SavedBackendListRow({
     (serverUpdateState.status === "idle" || serverUpdateState.status === "failed");
 
   const statusTooltip = `${
-    wakePresence !== null
-      ? wakePresence.state === "asleep"
-        ? gt`Asleep`
-        : wakePresence.state === "waking"
-          ? gt`Waking up`
-          : gt`Didn't wake up`
-      : unsupported
-        ? (connectionErrorText(environment.connection, messages) ??
-          connectionStatusText(environment.connection, messages))
-        : enabled
-          ? connectionStatusText(environment.connection, messages)
-          : gt`Switched off`
+    unsupported
+      ? (connectionErrorText(environment.connection, messages) ??
+        connectionStatusText(environment.connection, messages))
+      : enabled
+        ? connectionStatusText(environment.connection, messages)
+        : gt`Switched off`
   }${
     versionMismatch
       ? `\n${gt`Update available: ${{ serverVersion: versionMismatch.serverVersion }} → ${{ clientVersion: versionMismatch.clientVersion }}`}`
@@ -304,7 +296,6 @@ export function SavedBackendListRow({
                       status.tone === "error" &&
                       !resumingServerUpdate &&
                       !diagnosis &&
-                      wakePresence === null &&
                       "text-destructive",
                   )}
                 />
@@ -316,17 +307,6 @@ export function SavedBackendListRow({
               {statusTooltip}
             </TooltipPopup>
           </Tooltip>
-          {wakePresence === null ? null : (
-            <>
-              <span aria-hidden className="shrink-0">
-                ·
-              </span>
-              <WakeStatusText
-                presence={wakePresence}
-                onDetails={() => setWakeSettingsOpen(environmentId)}
-              />
-            </>
-          )}
           <span aria-hidden className="shrink-0">
             ·
           </span>
@@ -451,7 +431,6 @@ export function SavedBackendListRow({
           appearance="icon"
         />
       ) : null}
-      <WakeSlots target={environmentId} label={environment.label} />
       <span className="group/pin inline-flex">
         <SharedTooltipTrigger
           render={
