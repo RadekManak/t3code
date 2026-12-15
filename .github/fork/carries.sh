@@ -6,6 +6,10 @@
 #   carries.sh base-tag <rev>          upstream nightly tag that <rev> replays onto
 #   carries.sh check <base> <head>     fail when a carry of <base> is missing from <head>
 #
+# A carry that adapts an open upstream PR names it with an "Upstream-PR: <number>"
+# trailer. Once upstream merges that PR, rebasebot drops the carry (.rebasebot.yaml
+# classify) and check accepts its absence.
+#
 # Upstream refs must be present locally (refs/tags/v*-nightly.*).
 set -euo pipefail
 
@@ -57,6 +61,17 @@ base_tag() {
 # drops those automatically and that is fine.
 absorbed() { git diff "$1^" "$1" | GIT_INDEX_FILE="$index" git apply --check -R --cached 2>/dev/null; }
 
+# Upstream squash-merges a PR as "<title> (#N)". grep reads all of git log's
+# output: -q would exit early and pipefail would report git's SIGPIPE.
+pr_merged_in() {
+  local sha="$1" n
+  shift
+  for n in $(git log -1 --format='%(trailers:key=Upstream-PR,valueonly)' "$sha" | tr -dc '0-9\n'); do
+    git log --format=%s "$@" -- | grep -E "\(#$n\)\$" >/dev/null && return 0
+  done
+  return 1
+}
+
 check() {
   local base="$1" head="$2" missing=() sha subject
   local head_subjects
@@ -67,6 +82,7 @@ check() {
     [[ -n "$sha" ]] || continue
     grep -qxF -- "$subject" <<<"$head_subjects" && continue
     absorbed "$sha" && { echo "absorbed upstream: $subject"; continue; }
+    pr_merged_in "$sha" "$head" && { echo "merged upstream: $subject"; continue; }
     missing+=("${sha:0:12} $subject")
   done < <(list "$base")
   rm -f "$index"
