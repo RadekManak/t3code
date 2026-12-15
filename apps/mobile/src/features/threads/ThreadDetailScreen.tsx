@@ -1,4 +1,3 @@
-import { WakePendingRows, WakeThreadAction } from "../../fork/wake/WakeThread";
 import { ChildThreadApprovals } from "./ChildThreadApprovals";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { useOpenThreadInspector } from "./thread-inspector-navigation";
@@ -108,7 +107,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useGT, useMessages, plural, part } from "gt-react-native";
-import { m } from "../../i18n/messages";
+
 import {
   AppState,
   Keyboard,
@@ -567,7 +566,9 @@ function ThreadDetailBody(
     environmentId: props.environmentId,
     threadId: props.selectedThread.id,
   });
-  const composerError = useAtomValue(threadComposerErrorsAtom)[selectedThreadKey]?.message ?? null;
+  const composerError = messages(
+    useAtomValue(threadComposerErrorsAtom)[selectedThreadKey]?.message ?? null,
+  );
   const preferences = useAtomValue(mobilePreferencesAtom);
   const toolCallVisibility = AsyncResult.isSuccess(preferences)
     ? (preferences.value.toolCallVisibility ?? "showAll")
@@ -781,7 +782,10 @@ function ThreadDetailBody(
     );
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
       const error = squashAtomCommandFailure(result);
-      Dialog.alert(gt`Could not update thread`, errorDisplayMessage(error, m) ?? gt`Try again.`);
+      Dialog.alert(
+        gt`Could not update thread`,
+        errorDisplayMessage(error, messages) ?? gt`Try again.`,
+      );
     }
   };
   const [goalCommandPending, setGoalCommandPending] = useState(false);
@@ -1498,7 +1502,7 @@ function ThreadDetailBody(
       const error = squashAtomCommandFailure(edited);
       Dialog.alert(
         gt`Could not edit message`,
-        errorDisplayMessage(error, m) ?? gt`Please try again.`,
+        errorDisplayMessage(error, messages) ?? gt`Please try again.`,
       );
       return;
     }
@@ -1696,28 +1700,12 @@ function ThreadDetailBody(
                     pendingHandoff={props.pendingHandoff}
                     statusLines={statusLines}
                     footer={
-                      <>
-                        {props.selectedThreadDetailRef === null ? null : (
-                          <WakePendingRows
-                            thread={props.selectedThreadDetailRef}
-                            label={props.environmentLabel ?? props.environmentId}
-                            draftKey={props.composerDraftKey ?? selectedThreadKey}
-                            acknowledged={
-                              new Set(
-                                selectedThreadFeed.flatMap((entry) =>
-                                  entry.type === "message" ? [entry.message.id] : [],
-                                ),
-                              )
-                            }
-                          />
-                        )}
-                        {props.missingWorkspace ? (
-                          <MissingWorkspaceCard
-                            thread={props.selectedThread}
-                            workspace={props.missingWorkspace}
-                          />
-                        ) : null}
-                      </>
+                      props.missingWorkspace ? (
+                        <MissingWorkspaceCard
+                          thread={props.selectedThread}
+                          workspace={props.missingWorkspace}
+                        />
+                      ) : null
                     }
                     worktreeSetup={props.worktreeSetup}
                     preparingWorktree={
@@ -2120,13 +2108,6 @@ function ThreadDetailBody(
                     </View>
                   ) : (
                     <>
-                      <WakeThreadAction
-                        key={props.environmentId}
-                        thread={{
-                          environmentId: props.environmentId,
-                          threadId: props.selectedThread.id,
-                        }}
-                      />
                       <ThreadComposer
                         isDraft={Boolean(props.draftMode)}
                         canOperateThread={props.canOperateThread}

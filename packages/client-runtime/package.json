@@ -3,10 +3,6 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./fork/wake": {
-      "types": "./src/fork/wake/runtime.ts",
-      "default": "./src/fork/wake/runtime.ts"
-    },
     "./mobile-terminal-input": "./src/mobileTerminalInput.ts",
     "./mobile-thread-title": "./src/mobileThreadTitle.ts",
     "./read-aloud": "./src/readAloud.ts",
@@ -54,10 +50,6 @@
     "./weekday-label": {
       "types": "./src/weekdayLabel.ts",
       "default": "./src/weekdayLabel.ts"
-    },
-    "./fork/*": {
-      "types": "./src/fork/*.ts",
-      "default": "./src/fork/*.ts"
     },
     "./thread-row-layout": {
       "types": "./src/threadRowLayout.ts",
@@ -838,7 +830,7 @@
     "@zip.js/zip.js": "2.25.0",
     "effect": "catalog:",
     "emojibase-data": "18.0.0",
-    "gt-i18n": "2.0.0-samsara.15",
+    "gt-i18n": "12.0.0-samsara.21",
     "jszip": "3.10.1",
     "three": "0.180.0",
     "unbash": "^5.0.0"
