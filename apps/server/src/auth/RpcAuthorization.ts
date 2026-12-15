@@ -1,8 +1,5 @@
 import {
   CLIENT_GUARDED_RPC_SCOPES,
-  FORK_THREAD_COST_RPC_SCOPES,
-  FORK_WAKE_READ_RPC_SCOPES,
-  wakeReadRpcRequiredScopes,
   type DeviceListInput,
   clientRpcRequiredScopes,
   containsSecretReference,
@@ -47,8 +44,6 @@ type WsRpcMethod = RpcGroup.Rpcs<typeof WsRpcGroup>["_tag"];
 
 export const RPC_REQUIRED_SCOPES = {
   ...CLIENT_GUARDED_RPC_SCOPES,
-  ...FORK_THREAD_COST_RPC_SCOPES,
-  ...FORK_WAKE_READ_RPC_SCOPES,
   [ORCHESTRATION_V2_WS_METHODS.dispatchCommand]: AuthOrchestrationOperateScope,
   [ORCHESTRATION_V2_WS_METHODS.getWorkflowScript]: AuthOrchestrationReadScope,
   [ORCHESTRATION_V2_WS_METHODS.getNativeChildWork]: AuthOrchestrationReadScope,
@@ -149,6 +144,7 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.serverSignalProcess]: AuthEnvironmentMaintainScope,
   [WS_METHODS.serverReportClientActivity]: AuthOrchestrationReadScope,
   [WS_METHODS.scheduledTasksSubscribe]: AuthOrchestrationReadScope,
+  [WS_METHODS.homeWidgetsSubscribe]: AuthOrchestrationReadScope,
   [WS_METHODS.workflowsSubscribe]: AuthOrchestrationReadScope,
   [WS_METHODS.workflowsCounts]: AuthOrchestrationReadScope,
   [WS_METHODS.workflowsGet]: AuthOrchestrationReadScope,
@@ -195,6 +191,7 @@ export const RPC_REQUIRED_SCOPES = {
   [WS_METHODS.pullRequestsReviewerCandidates]: AuthOrchestrationReadScope,
   [WS_METHODS.pullRequestsLabelCandidates]: AuthOrchestrationReadScope,
   [WS_METHODS.sourceControlLookupRepository]: AuthOrchestrationReadScope,
+  [WS_METHODS.sourceControlPublishHost]: AuthOrchestrationReadScope,
   [WS_METHODS.sourceControlAppAccess]: AuthOrchestrationReadScope,
   [WS_METHODS.sourceControlStarred]: AuthOrchestrationReadScope,
   [WS_METHODS.subscribeProjectClones]: AuthOrchestrationReadScope,
@@ -376,10 +373,7 @@ const requiredScopesForRpcCall = (
     return requiredScopesForProjectMutation(decodeProjectMutation(payload));
   }
   const guarded = clientRpcRequiredScopes(method, payload);
-  const scopes =
-    guarded.length > 0
-      ? guarded
-      : (wakeReadRpcRequiredScopes(method) ?? [requiredScopeForRpcMethod(method)]);
+  const scopes = guarded.length > 0 ? guarded : [requiredScopeForRpcMethod(method)];
   return sendsProviderSignOutPrompt(method, payload)
     ? [...scopes, AuthProvidersManageScope]
     : scopes;
