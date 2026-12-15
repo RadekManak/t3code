@@ -2,6 +2,9 @@
 upstream: https://github.com/pingdotgg/t3code
 onto: latest-tag:v*-nightly.*
 strategy: replay
+# A carry with an "Upstream-PR: <number>" trailer leaves the sync once onto merges that PR.
+classify:
+  - { trailer: Upstream-PR, as: upstream-pr }
 rules:
   # Carries and upstream both add strings; the driver merges catalogs by key.
   - paths: ["apps/*/src/i18n/translations/*.json"]
