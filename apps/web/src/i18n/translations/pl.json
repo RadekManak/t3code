@@ -14047,5 +14047,11 @@
   "a61658b28e8d94b6": "Nie można otworzyć tej migawki",
   "81946a95029f859a": "Pobierz",
   "a45aa8dbcaf28629": "Ten link używa własnego adresu tego serwera, więc mogą go otworzyć tylko osoby, które mają dostęp do tego serwera. Połącz serwer z T3 Connect, aby uzyskać adres publiczny.",
-  "dd310e2af5439ecc": [["kept"], " z ", ["total"]]
+  "dd310e2af5439ecc": [["kept"], " z ", ["total"]],
+  "f9b8bd116c11b425": "Okno ponawiania Flex",
+  "fc0c10b3b8f1e39b": "Liczba minut ponawiania, gdy OpenAI nie ma dostępnej przepustowości Flex. 0 pomija ponawianie. Pozostaw puste, aby użyć 20.",
+  "329bf035f0b4ef5d": "Gdy Flex nadal jest niedostępny",
+  "dc84be1eafc98036": "Co się dzieje po upływie okna ponawiania.",
+  "9d10a5f44b9204ee": "Zakończ turę błędem",
+  "0932a04da016abc6": "Uruchom w warstwie Standard"
 }

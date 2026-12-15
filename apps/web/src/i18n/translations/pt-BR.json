@@ -13201,5 +13201,11 @@
   "a61658b28e8d94b6": "Não é possível abrir este snapshot",
   "81946a95029f859a": "Baixar",
   "a45aa8dbcaf28629": "Este link usa o endereço do próprio servidor, então só quem alcança este servidor pode abri-lo. Vincule o servidor ao T3 Connect para ter um endereço público.",
-  "dd310e2af5439ecc": [["kept"], " de ", ["total"]]
+  "dd310e2af5439ecc": [["kept"], " de ", ["total"]],
+  "f9b8bd116c11b425": "Janela de novas tentativas do Flex",
+  "fc0c10b3b8f1e39b": "Minutos para continuar tentando quando a OpenAI não tem capacidade Flex. 0 desativa as novas tentativas. Deixe vazio para usar 20.",
+  "329bf035f0b4ef5d": "Quando o Flex continua indisponível",
+  "dc84be1eafc98036": "O que acontece depois da janela de novas tentativas.",
+  "9d10a5f44b9204ee": "Falhar o turno",
+  "0932a04da016abc6": "Executar no nível Standard"
 }

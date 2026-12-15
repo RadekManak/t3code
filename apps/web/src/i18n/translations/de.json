@@ -13495,5 +13495,11 @@
   "a61658b28e8d94b6": "Dieser Snapshot kann nicht geöffnet werden",
   "81946a95029f859a": "Herunterladen",
   "a45aa8dbcaf28629": "Dieser Link nutzt die eigene Adresse dieses Servers, daher können ihn nur Personen öffnen, die diesen Server erreichen. Verbinde den Server mit T3 Connect für eine öffentliche Adresse.",
-  "dd310e2af5439ecc": [["kept"], " von ", ["total"]]
+  "dd310e2af5439ecc": [["kept"], " von ", ["total"]],
+  "f9b8bd116c11b425": "Flex-Wiederholungsfenster",
+  "fc0c10b3b8f1e39b": "Minuten, in denen erneut versucht wird, wenn OpenAI keine Flex-Kapazität hat. 0 überspringt Wiederholungen. Leer lassen für 20.",
+  "329bf035f0b4ef5d": "Wenn Flex nicht verfügbar bleibt",
+  "dc84be1eafc98036": "Was nach dem Wiederholungsfenster passiert.",
+  "9d10a5f44b9204ee": "Runde fehlschlagen lassen",
+  "0932a04da016abc6": "Auf der Standard-Stufe ausführen"
 }

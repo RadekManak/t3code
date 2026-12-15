@@ -13241,5 +13241,11 @@
   "a61658b28e8d94b6": "No se puede abrir esta instantánea",
   "81946a95029f859a": "Descargar",
   "a45aa8dbcaf28629": "Este enlace usa la dirección propia de este servidor, así que solo pueden abrirlo quienes lleguen a este servidor. Vincula el servidor a T3 Connect para tener una dirección pública.",
-  "dd310e2af5439ecc": [["kept"], " de ", ["total"]]
+  "dd310e2af5439ecc": [["kept"], " de ", ["total"]],
+  "f9b8bd116c11b425": "Ventana de reintentos de Flex",
+  "fc0c10b3b8f1e39b": "Minutos para seguir reintentando cuando OpenAI no tiene capacidad Flex. 0 omite los reintentos. Déjalo vacío para usar 20.",
+  "329bf035f0b4ef5d": "Cuando Flex sigue sin estar disponible",
+  "dc84be1eafc98036": "Qué ocurre después de la ventana de reintentos.",
+  "9d10a5f44b9204ee": "Hacer fallar el turno",
+  "0932a04da016abc6": "Ejecutar en el nivel Standard"
 }
