@@ -17,7 +17,6 @@ import * as Stream from "effect/Stream";
 
 import * as ServerConfig from "../config.ts";
 import * as DesktopTelemetryReceiver from "../resourceTelemetry/DesktopTelemetryReceiver.ts";
-import { holdingAwake } from "../fork/keepAwake/KeepAwakeHolds.ts";
 
 const DESKTOP_UPDATE_TIMEOUT = Duration.minutes(20);
 const DESKTOP_INSTALL_TIMEOUT = Duration.minutes(2);
@@ -45,7 +44,7 @@ export class DesktopAppUpdate extends Context.Service<
       reportProgress: (
         stage: ServerSelfUpdateProgressStage,
       ) => Effect.Effect<void, ServerSelfUpdateError>,
-      trackSwitch?: DesktopTelemetryReceiver.DesktopTrackSwitch,
+      target?: DesktopTelemetryReceiver.DesktopUpdateTarget,
     ) => Effect.Effect<ServerSelfUpdateResult, ServerSelfUpdateError>;
     /** Success stops the server; returns only on installation failure or timeout. */
     readonly commit: (
@@ -153,7 +152,7 @@ export const make = Effect.fn("desktopUpdate.desktopAppUpdate.make")(function* (
   });
 
   const run: DesktopAppUpdate["Service"]["run"] = Effect.fn("desktopUpdate.desktopAppUpdate.run")(
-    function* (reportProgress, trackSwitch) {
+    function* (reportProgress, target) {
       if (!available) {
         return yield* failWith(
           "This server was not started by the T3 Code desktop app, so it cannot drive a desktop update.",
@@ -175,7 +174,7 @@ export const make = Effect.fn("desktopUpdate.desktopAppUpdate.make")(function* (
           // Subscribe before requesting to catch fast reports.
           const { changes } = yield* receiver.desktopUpdates;
           yield* receiver
-            .requestDesktopUpdate(requestId, trackSwitch)
+            .requestDesktopUpdate(requestId, target)
             .pipe(
               Effect.mapError((error) =>
                 failWith("Could not reach the T3 Code desktop app on this machine.", error),
@@ -185,7 +184,7 @@ export const make = Effect.fn("desktopUpdate.desktopAppUpdate.make")(function* (
             requestId,
             changes,
             reportProgress,
-            trackSwitch !== undefined,
+            target?.channel !== undefined,
           ).pipe(
             Effect.onInterrupt(() => receiver.cancelDesktopUpdate(requestId).pipe(Effect.ignore)),
           );
@@ -198,7 +197,6 @@ export const make = Effect.fn("desktopUpdate.desktopAppUpdate.make")(function* (
         Effect.onError(() => Ref.set(inFlight, false)),
       );
     },
-    holdingAwake("desktop-update"),
   );
 
   const commit: DesktopAppUpdate["Service"]["commit"] = Effect.fn(
@@ -239,7 +237,7 @@ export const make = Effect.fn("desktopUpdate.desktopAppUpdate.make")(function* (
         terminal.value.state.message ??
         "The desktop app failed to install the update.",
     );
-  }, holdingAwake("desktop-update-commit"));
+  });
 
   return DesktopAppUpdate.of({ available, run, commit });
 });
