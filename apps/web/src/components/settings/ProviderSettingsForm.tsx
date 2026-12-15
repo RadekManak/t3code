@@ -559,6 +559,17 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
   ["CLAUDE_CONFIG_DIR path", msg("CLAUDE_CONFIG_DIR path")],
   ["Auto-compact after", msg("Auto-compact after")],
   ["Compact idle threads", msg("Compact idle threads")],
+  ["Flex retry window", msg("Flex retry window")],
+  [
+    "Minutes to keep retrying when OpenAI has no Flex capacity. 0 skips retrying. Leave empty for 20.",
+    msg(
+      "Minutes to keep retrying when OpenAI has no Flex capacity. 0 skips retrying. Leave empty for 20.",
+    ),
+  ],
+  ["When Flex stays unavailable", msg("When Flex stays unavailable")],
+  ["What happens after the retry window.", msg("What happens after the retry window.")],
+  ["Fail the turn", msg("Fail the turn")],
+  ["Run on the Standard tier", msg("Run on the Standard tier")],
   [
     "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.",
     msg(
