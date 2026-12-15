@@ -1,5 +1,4 @@
-import { msg } from "gt-react-native";
-import { m } from "../i18n/messages";
+import { type M, msg } from "gt-react-native";
 import {
   clampFileAttachmentUploadBytes,
   fileAttachmentTooLargeMessage,
@@ -16,8 +15,6 @@ import {
   ProviderInteractionMode,
   RuntimeMode,
   ThreadId,
-  WakeRelayDelivery,
-  WakeStoredRelayCommand,
   type ModelSelection as ModelSelectionType,
   type ProjectId as ProjectIdType,
   type ProviderInteractionMode as ProviderInteractionModeType,
@@ -68,13 +65,6 @@ export const QueuedThreadMessageSchema = Schema.Struct({
   messageId: MessageId,
   commandId: CommandId,
   text: Schema.String,
-  wakeRelay: Schema.optional(
-    Schema.Struct({
-      environmentId: EnvironmentId,
-      ...WakeRelayDelivery.fields,
-      command: WakeStoredRelayCommand,
-    }),
-  ),
   restoreToDraft: Schema.optional(Schema.Boolean),
   context: Schema.optional(OrchestrationMessageContext),
   attachments: Schema.Array(DraftComposerAttachmentSchema),
@@ -112,9 +102,6 @@ export interface QueuedThreadMessage {
   readonly messageId: MessageId;
   readonly commandId: CommandId;
   readonly text: string;
-  readonly wakeRelay?: WakeRelayDelivery & {
-    readonly environmentId: EnvironmentId;
-  };
   readonly restoreToDraft?: boolean;
   readonly context?: OrchestrationMessageContext;
   readonly attachments: ReadonlyArray<DraftComposerAttachment>;
@@ -224,7 +211,7 @@ export type ThreadOutboxDispatchStep =
   | { readonly step: "wait" }
   | { readonly step: "remove" }
   | { readonly step: "retry" }
-  | { readonly step: "restore"; readonly reason: string }
+  | { readonly step: "restore"; readonly reason: (m: M) => string }
   | { readonly step: "send" };
 
 export function resolveThreadOutboxDispatchStep(input: {
@@ -243,14 +230,20 @@ export function resolveThreadOutboxDispatchStep(input: {
   }
   const maxBytes = input.serverConfig.maxFileUploadBytes;
   if (maxBytes === undefined) {
-    return { step: "restore", reason: m(msg("This server does not support file attachments.")) };
+    return {
+      step: "restore",
+      reason: (m) => m(msg("This server does not support file attachments.")),
+    };
   }
   const effectiveMaxBytes = clampFileAttachmentUploadBytes(maxBytes);
   const oversized = input.fileAttachments.find(
     (attachment) => attachment.sizeBytes > effectiveMaxBytes,
   );
   return oversized
-    ? { step: "restore", reason: fileAttachmentTooLargeMessage(oversized.name, effectiveMaxBytes) }
+    ? {
+        step: "restore",
+        reason: (m) => fileAttachmentTooLargeMessage(oversized.name, effectiveMaxBytes, m),
+      }
     : { step: "send" };
 }
 
