@@ -1,0 +1,20 @@
+# Fork sync policy, read by rebasebot from main (.github/workflows/fork-sync.yml).
+upstream: https://github.com/pingdotgg/t3code
+onto: latest-tag:v*-nightly.*
+strategy: replay
+rules:
+  # Carries and upstream both add strings; the driver merges catalogs by key.
+  - paths: ["apps/*/src/i18n/translations/*.json"]
+    as: driver
+    driver: node .github/fork/catalog-merge.mjs %O %A %B %P
+# Verify commands run in an isolated checkout without refs; rebasebot passes the
+# pinned upstream and dest commits as REBASEBOT_ONTO and REBASEBOT_DEST.
+verify:
+  - .github/fork/xref-guard.sh commits HEAD --not "$REBASEBOT_ONTO" "$REBASEBOT_DEST"
+  - .github/fork/surface.sh check HEAD "$REBASEBOT_ONTO"
+pr:
+  title: "Merge https://github.com/pingdotgg/t3code/tree/{{.Onto.Ref}} ({{.Onto.Short}}) into main"
+  # A repair agent is working on the PR, or its repair waits for review.
+  pause-labels: [rebase/agent]
+  needs-resolver: [labels]
+  needs-resolver-labels: [rebase/manual]
