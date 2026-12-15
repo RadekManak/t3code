@@ -29,6 +29,12 @@ import {
 import { Radio, RadioGroup } from "../ui/radio-group";
 import { Spinner } from "../ui/spinner";
 import { useHandoffProject } from "./useHandoffProject";
+import {
+  AsleepOptionLabel,
+  useAsleepHandoffTargets,
+  useWakeHandoffTarget,
+  WakeHandoffStep,
+} from "~/fork/wake/WakeHandoff";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 
 export function ThreadHandoffDialogHost() {
@@ -61,6 +67,16 @@ function ThreadHandoffDialog({
   const start = useAtomCommand(threadHandoffEnvironment.start, { reportFailure: false });
   const [picked, setPicked] = useState<EnvironmentId | null>(null);
   const options = targets.data?.options ?? [];
+  const asleep = useAsleepHandoffTargets(
+    // The server lists a target it can wake with no reason; any reason is a real refusal.
+    options.flatMap((option) =>
+      option.projectId === null && !option.projectSelectionRequired && option.reason === null
+        ? [option.environmentId]
+        : [],
+    ),
+  );
+  const [waking, setWaking] = useState<EnvironmentId | null>(null);
+  const wakeTarget = useWakeHandoffTarget();
   const chosen = defaultHandoffTarget(options, picked);
   const needsProject = chosen?.projectSelectionRequired === true;
   const project = useHandoffProject(
@@ -95,6 +111,30 @@ function ThreadHandoffDialog({
     });
   };
 
+  const moveButton = (
+    <Button
+      size="sm"
+      onClick={() => {
+        if (chosen !== undefined && asleep.has(chosen.environmentId)) {
+          setPicked(chosen.environmentId);
+          setWaking(chosen.environmentId);
+          wakeTarget(chosen.environmentId);
+        } else if (project.clone) project.clone(move);
+        else move(project.projectId);
+      }}
+      disabled={chosen === undefined || (needsProject && !project.projectId && !project.clone)}
+    >
+      {chosen !== undefined && asleep.has(chosen.environmentId)
+        ? gt`Continue`
+        : project.clone
+          ? gt`Add project and move`
+          : chosen === undefined
+            ? gt`Move thread`
+            : gt`Move to ${{ machine: chosen.label }}`}
+    </Button>
+  );
+  const wakingOption = options.find((option) => option.environmentId === waking);
+
   return (
     <Dialog
       open
@@ -103,98 +143,105 @@ function ThreadHandoffDialog({
       }}
     >
       <DialogPopup className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>
-            <T>Continue on another machine</T>
-          </DialogTitle>
-          <DialogDescription>
-            <T>
-              The thread moves with its conversation and its code, including commits you have not
-              pushed and uncommitted changes. This copy becomes read-only.
-            </T>
-          </DialogDescription>
-        </DialogHeader>
-        <DialogPanel>
-          {targets.data === null && targets.error === null ? (
-            <p className="flex items-center gap-2 text-muted-foreground text-sm">
-              <Spinner size="sm" />
-              <T>Asking linked machines…</T>
-            </p>
-          ) : targets.data === null ? (
-            <p role="alert" className="text-destructive text-sm">
-              {targets.error}
-            </p>
-          ) : options.length === 0 ? (
-            <p className="text-muted-foreground text-sm">
-              {gt`This machine has no linked machines.`}{" "}
-              <Link
-                to="/settings/connections"
-                className="underline"
-                onClick={() => {
-                  if (view !== window) void window.desktopBridge?.revealWindow();
-                  onClose();
-                }}
-              >
-                {gt`Link one in Settings`}
-              </Link>
-            </p>
-          ) : (
-            <RadioGroup
-              aria-label={gt`Machine to continue on`}
-              value={chosen?.environmentId ?? ""}
-              onValueChange={(value) => setPicked(value as EnvironmentId)}
-            >
-              {options.map((option) => (
-                <label
-                  key={option.environmentId}
-                  className="flex items-start gap-2.5 text-sm has-data-disabled:text-muted-foreground"
-                >
-                  <Radio
-                    className="mt-0.5"
-                    value={option.environmentId}
-                    disabled={option.reason !== null && !option.projectSelectionRequired}
-                  />
-                  <span className="flex min-w-0 flex-col gap-0.5">
-                    <span className="flex min-w-0 items-center gap-1.5 font-medium">
-                      <EnvironmentMachineIcon
-                        kind={machines.get(option.environmentId) ?? "server"}
-                        className="size-3.5 shrink-0"
-                      />
-                      <span className="truncate">
-                        <Var>{option.label}</Var>
-                      </span>
-                    </span>
-                    {option.reason === null ? null : (
-                      <span className="text-muted-foreground text-xs">{option.reason}</span>
-                    )}
-                  </span>
-                </label>
-              ))}
-            </RadioGroup>
-          )}
-          {project.picker}
-        </DialogPanel>
-        <DialogFooter>
-          <Button variant="outline" size="sm" onClick={onClose}>
-            <T>Cancel</T>
-          </Button>
-          <Button
-            size="sm"
-            onClick={() => {
-              if (project.clone) project.clone(move);
-              else move(project.projectId);
-            }}
-            disabled={
-              chosen === undefined || (needsProject && !project.projectId && !project.clone)
+        {waking !== null ? (
+          <WakeHandoffStep
+            source={threadRef.environmentId}
+            target={waking}
+            label={wakingOption?.label ?? waking}
+            ready={
+              wakingOption !== undefined &&
+              (wakingOption.projectId !== null || wakingOption.projectSelectionRequired === true)
             }
-          >
-            {project.clone
-              ? gt`Add project and move`
-              : chosen === undefined
-                ? gt`Move thread`
-                : gt`Move to ${{ machine: chosen.label }}`}
-          </Button>
-        </DialogFooter>
+            refusal={wakingOption?.reason ?? null}
+            refresh={targets.refresh}
+            picker={project.picker}
+            moveButton={moveButton}
+            onBack={() => setWaking(null)}
+            onCancel={onClose}
+          />
+        ) : (
+          <>
+            <DialogHeader>
+              <DialogTitle>
+                <T>Continue on another machine</T>
+              </DialogTitle>
+              <DialogDescription>
+                <T>
+                  The thread moves with its conversation and its code, including commits you have
+                  not pushed and uncommitted changes. This copy becomes read-only.
+                </T>
+              </DialogDescription>
+            </DialogHeader>
+            <DialogPanel>
+              {targets.data === null && targets.error === null ? (
+                <p className="flex items-center gap-2 text-muted-foreground text-sm">
+                  <Spinner size="sm" />
+                  <T>Asking linked machines…</T>
+                </p>
+              ) : targets.data === null ? (
+                <p role="alert" className="text-destructive text-sm">
+                  {targets.error}
+                </p>
+              ) : options.length === 0 ? (
+                <p className="text-muted-foreground text-sm">
+                  {gt`This machine has no linked machines.`}{" "}
+                  <Link
+                    to="/settings/connections"
+                    className="underline"
+                    onClick={() => {
+                      if (view !== window) void window.desktopBridge?.revealWindow();
+                      onClose();
+                    }}
+                  >
+                    {gt`Link one in Settings`}
+                  </Link>
+                </p>
+              ) : (
+                <RadioGroup
+                  aria-label={gt`Machine to continue on`}
+                  value={chosen?.environmentId ?? ""}
+                  onValueChange={(value) => setPicked(value as EnvironmentId)}
+                >
+                  {options.map((option) => (
+                    <label
+                      key={option.environmentId}
+                      className="flex items-start gap-2.5 text-sm has-data-disabled:text-muted-foreground"
+                    >
+                      <Radio
+                        className="mt-0.5"
+                        value={option.environmentId}
+                        disabled={option.reason !== null && !option.projectSelectionRequired}
+                      />
+                      <span className="flex min-w-0 flex-col gap-0.5">
+                        <span className="flex min-w-0 items-center gap-1.5 font-medium">
+                          <EnvironmentMachineIcon
+                            kind={machines.get(option.environmentId) ?? "server"}
+                            className="size-3.5 shrink-0"
+                          />
+                          <span className="truncate">
+                            <Var>{option.label}</Var>
+                          </span>
+                        </span>
+                        {asleep.has(option.environmentId) ? (
+                          <AsleepOptionLabel />
+                        ) : option.reason === null ? null : (
+                          <span className="text-muted-foreground text-xs">{option.reason}</span>
+                        )}
+                      </span>
+                    </label>
+                  ))}
+                </RadioGroup>
+              )}
+              {project.picker}
+            </DialogPanel>
+            <DialogFooter>
+              <Button variant="outline" size="sm" onClick={onClose}>
+                <T>Cancel</T>
+              </Button>
+              {moveButton}
+            </DialogFooter>
+          </>
+        )}
       </DialogPopup>
     </Dialog>
   );
