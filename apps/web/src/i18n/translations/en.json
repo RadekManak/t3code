@@ -23535,5 +23535,6 @@
   "a61658b28e8d94b6": "This snapshot cannot be opened",
   "81946a95029f859a": "Download",
   "a45aa8dbcaf28629": "This link uses this server's own address, so only people who can reach this server can open it. Link the server to T3 Connect for a public address.",
-  "dd310e2af5439ecc": [["kept"], " of ", ["total"]]
+  "dd310e2af5439ecc": [["kept"], " of ", ["total"]],
+  "1c435c8990386a76": ["Environments: ", ["shown"], " of ", ["total"], " shown"]
 }

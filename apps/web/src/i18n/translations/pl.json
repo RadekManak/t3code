@@ -25542,5 +25542,6 @@
   "a61658b28e8d94b6": "Nie można otworzyć tej migawki",
   "81946a95029f859a": "Pobierz",
   "a45aa8dbcaf28629": "Ten link używa własnego adresu tego serwera, więc mogą go otworzyć tylko osoby, które mają dostęp do tego serwera. Połącz serwer z T3 Connect, aby uzyskać adres publiczny.",
-  "dd310e2af5439ecc": [["kept"], " z ", ["total"]]
+  "dd310e2af5439ecc": [["kept"], " z ", ["total"]],
+  "1c435c8990386a76": ["Środowiska: widoczne ", ["shown"], " z ", ["total"]]
 }

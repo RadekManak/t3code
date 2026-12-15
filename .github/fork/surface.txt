@@ -104,6 +104,7 @@ apps/web/src/components/chat/timelineRowContext.ts                              
 apps/web/src/components/settings/AppearanceSettingsPanel.tsx                       # fork: show model and API cost on turns, threads, and the sidebar
 apps/web/src/components/settings/SidebarRowLayoutRow.tsx                           # fork: show model and API cost on turns, threads, and the sidebar
 apps/web/src/components/sidebar/SidebarThreadRow.tsx                               # fork: show model and API cost on turns, threads, and the sidebar
+apps/web/src/components/sidebar/SidebarThreadHeader.tsx                            # fork: filter the sidebar by environment
 docs/user/usage.md                                                                 # fork: show model and API cost on turns, threads, and the sidebar
 packages/client-runtime/package.json                                               # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them
 packages/client-runtime/src/handoff.ts                                             # fork: show model and API cost on turns, threads, and the sidebar
