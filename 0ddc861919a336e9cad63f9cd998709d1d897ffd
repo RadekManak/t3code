@@ -1,0 +1,18 @@
+rebasebot: Pending d5d170ff99e0 · fork: show model and API cost on turns, threads, and the sidebar
+session c9cb8baadee7 onto 4486ca246268
+evidence: .rebasebot.yaml rules settled 11 conflicted paths (driver apps/mobile/src/i18n/translations/de.json, line 7; driver apps/mobile/src/i18n/translations/en.json, line 7; driver apps/mobile/src/i18n/translations/es.json, line 7; driver apps/mobile/src/i18n/translations/fr.json, line 7; driver apps/mobile/src/i18n/translations/ja.json, line 7; driver apps/mobile/src/i18n/translations/ko.json, line 7; driver apps/mobile/src/i18n/translations/pl.json, line 7; driver apps/mobile/src/i18n/translations/pt-BR.json, line 7; driver apps/mobile/src/i18n/translations/ru.json, line 7; driver apps/mobile/src/i18n/translations/sv.json, line 7; driver apps/mobile/src/i18n/translations/zh.json, line 7); 2 conflicted paths still need a resolver, and git_tree 0b262c74661f is Git's own merge
+conflict: apps/server/src/ws.ts (CONFLICT (contents))
+conflict: packages/client-runtime/src/threadRowLayout.ts (CONFLICT (contents))
+rule: driver on apps/mobile/src/i18n/translations/de.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/en.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/es.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/fr.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ja.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ko.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pl.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ru.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/sv.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/zh.json, applied true
+fail no-new-markers fa6b00ca7d1 apps/server/src/ws.ts
+fail no-new-markers fc65c46abb2 packages/client-runtime/src/threadRowLayout.ts

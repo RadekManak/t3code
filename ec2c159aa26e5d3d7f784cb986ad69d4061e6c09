@@ -1,0 +1,9 @@
+rebasebot: Pending 526f67ff498e · fork: share threads as read-only snapshots
+session c9cb8baadee7 onto 4486ca246268
+conflict: apps/server/src/ws.ts (CONFLICT (contents))
+conflict: apps/web/src/components/Sidebar.tsx (CONFLICT (contents))
+conflict: apps/web/src/hooks/useThreadActionMenu.ts (CONFLICT (contents))
+fail no-new-markers fcff66fa870 apps/server/src/ws.ts
+fail no-new-markers fdc264f332b apps/web/src/components/Sidebar.tsx
+fail no-new-markers f7cd0388c1c apps/web/src/hooks/useThreadActionMenu.ts
+flag dependencies-resolved fd09e680e04 

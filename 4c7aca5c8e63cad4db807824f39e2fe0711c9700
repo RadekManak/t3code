@@ -1,0 +1,9 @@
+rebasebot: Pending 9d9944a6ac4e · fork: let agents consult another model as an advisor
+session c9cb8baadee7 onto 4486ca246268
+conflict: apps/server/src/provider/AgentContextBudget.test.ts (CONFLICT (contents))
+conflict: packages/shared/src/serverSettings.ts (CONFLICT (contents))
+fail no-new-markers fb225208245 apps/server/src/provider/AgentContextBudget.test.ts
+fail no-new-markers ff5ce44abdf packages/shared/src/serverSettings.ts
+flag intent-preserved f14dec411de apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.test.ts
+flag intent-preserved fd29863e99b apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts
+flag upstream-preserved fb7f49e28c5 apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts
