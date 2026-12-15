@@ -24037,5 +24037,6 @@
   "a61658b28e8d94b6": "No se puede abrir esta instantánea",
   "81946a95029f859a": "Descargar",
   "a45aa8dbcaf28629": "Este enlace usa la dirección propia de este servidor, así que solo pueden abrirlo quienes lleguen a este servidor. Vincula el servidor a T3 Connect para tener una dirección pública.",
-  "dd310e2af5439ecc": [["kept"], " de ", ["total"]]
+  "dd310e2af5439ecc": [["kept"], " de ", ["total"]],
+  "1c435c8990386a76": ["Entornos: ", ["shown"], " de ", ["total"], " visibles"]
 }
