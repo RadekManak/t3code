@@ -28,18 +28,8 @@
     " está disponible. Puede incluir una corrección."
   ],
   "72dea87608e4858d": ["Actualizar a ", ["version"]],
-  "f5d6ce2d99bfd656": [
-    "Descargando ",
-    ["version"],
-    ". T3 Code se reiniciará cuando termine la descarga."
-  ],
-  "0bd4046617777107": [
-    "Descargando ",
-    ["version"],
-    " (",
-    ["percent"],
-    " %). T3 Code se reiniciará cuando termine la descarga."
-  ],
+  "6c20f0e321c37953": ["Descargando ", ["version"], "."],
+  "c94fd55a1205c79a": ["Descargando ", ["version"], " (", ["percent"], " %)."],
   "542df728e6d87def": "Busca actualizaciones en la página de versiones.",
   "c53bda742e62e95f": "Abrir versiones",
   "d9798df2bfdb7606": "La política gestionada de tu organización impidió que T3 Code se iniciara. Envía los detalles de abajo a tu administrador de TI.",
@@ -60,21 +50,30 @@
   "1d2cdba7f33a334f": "No se pudo iniciar el backend de WSL",
   "c3833e8fb4e7d79b": "Se usa el backend de Windows para que T3 Code pueda abrirse. Vuelve a activar el backend de WSL en Ajustes > Compartir y acceso cuando la distro de WSL esté arreglada.",
   "f2fcf18e12c0e62e": "Otro servidor de T3 Code, como el servicio en segundo plano, está usando este directorio de datos, o hay configurado un servicio en segundo plano antiguo para él. Detén ese servidor o prueba `t3 update`. Si el lanzador antiguo no puede actualizarse, ejecuta `t3 service uninstall` y, si quieres, reinstálalo con `t3 service install` desde una CLI actual. Usa `npx t3@latest` si falta `t3` o está desactualizado, y pasa `--base-dir` con el directorio de T3 del servicio a cada comando. Después vuelve a abrir T3 Code. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución.",
-  "f8a451b31416092a": [
+  "f0c0472d40ded9c8": [
+    "Otro servidor de T3 Code, como el servicio en segundo plano, está usando este directorio de datos, o hay configurado un servicio en segundo plano antiguo para él. Detén ese servidor o prueba `t3 update`. Si el lanzador antiguo no puede actualizarse, ejecuta `t3 service uninstall` y, si quieres, reinstálalo con `t3 service install` desde una CLI actual. Usa `npx t3@latest` si falta `t3` o está desactualizado, y pasa `",
+    ["flag"],
+    "` a cada comando. Después vuelve a abrir T3 Code. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
+  ],
+  "da633553704329ef": [
     "El servicio en segundo plano de T3 Code está usando este directorio de T3 (PID ",
     ["pid"],
     ", puerto ",
     ["port"],
     ", versión ",
     ["version"],
-    "). Detenlo con `t3 service uninstall`, pasando `--base-dir` con este directorio de T3, y vuelve a abrir T3 Code. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
+    "). Detenlo con `",
+    ["command"],
+    "` y vuelve a abrir T3 Code. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
   ],
-  "d330689bf4d09b3c": [
+  "8d2a42527fff502b": [
     "El servicio en segundo plano de T3 Code está usando este directorio de T3 (PID ",
     ["pid"],
     ", puerto ",
     ["port"],
-    "). Detenlo con `t3 service uninstall`, pasando `--base-dir` con este directorio de T3, y vuelve a abrir T3 Code. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
+    "). Detenlo con `",
+    ["command"],
+    "` y vuelve a abrir T3 Code. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
   ],
   "57a607f86f2e172e": [
     "Otro servidor de T3 Code (por ejemplo, `t3 serve` o uno iniciado por SSH) está usando este directorio de T3 (PID ",
@@ -91,17 +90,6 @@
     ", puerto ",
     ["port"],
     "). Si lo inició por SSH una app de T3 Code en otra máquina, esa app lo reinicia: quita o desconecta allí ese entorno SSH, o cierra esa app. Después detén el servidor y vuelve a abrir T3 Code. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
-  ],
-  "b753bdf0d79a837f": "Puerto en uso",
-  "ec76acf57685f31b": [
-    "Otro programa está usando el puerto ",
-    ["port"],
-    ". T3 Code mantiene su servidor de Windows en este puerto y su servidor de WSL en el siguiente para que los dispositivos vinculados siempre puedan acceder a ellos. Cierra ese programa y vuelve a abrir T3 Code, o define T3CODE_PORT para elegir otro puerto."
-  ],
-  "77c4a5331855b995": [
-    "Otro programa está usando el puerto ",
-    ["port"],
-    ", que T3 Code reserva para su servidor de WSL para que los dispositivos vinculados siempre puedan acceder a él. Cierra ese programa y vuelve a abrir T3 Code."
   ],
   "8d0e24a49eef1cd1": "Comprueba el servidor de desarrollo y vuelve a intentarlo.",
   "84da4a267b180590": "Compila la app web en esta carpeta. La ventana se recarga cuando aparece index.html.",
