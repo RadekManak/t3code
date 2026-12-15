@@ -86,8 +86,12 @@ jobs:
           (cd "$RUNNER_TEMP/rebasebot-src" && go build -o "$RUNNER_TEMP/bin/rebasebot" ./cmd/rebasebot)
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
 
+      # Fork releases are tagged v*-nightly.* too, and rebasebot's latest-tag
+      # selector would pick them, so only upstream's tags stay.
       - name: Fetch upstream nightly tags
-        run: git fetch -q --no-tags "$UPSTREAM" '+refs/tags/v*:refs/tags/v*'
+        run: |
+          git tag -l | xargs -r git tag -d > /dev/null
+          git fetch -q --no-tags "$UPSTREAM" '+refs/tags/v*:refs/tags/v*'
 
       - id: sync
         name: Replay carries
