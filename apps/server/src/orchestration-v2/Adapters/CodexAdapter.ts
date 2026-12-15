@@ -205,6 +205,12 @@ import {
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import { buildWorkspaceInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
+import {
+  CODEX_FLEX_FALLBACK_MESSAGE,
+  CODEX_STANDARD_SERVICE_TIER,
+  codexFlexRetryWindowMs,
+  nextCodexFlexRetryStep,
+} from "../../fork/flexRetry/codexFlexRetry.ts";
 
 import {
   CODEX_DRIVER_KIND,
@@ -1515,7 +1521,9 @@ interface ActiveCodexTurnContext extends CodexSteerState {
   modelOutputSinceLateInterrupt?: true;
   hookStopReason?: string;
   appliedServiceTier?: string;
-  turnRetryAttempts?: Partial<Record<"capacity" | "lateInterrupt", number>>;
+  turnRetryAttempts?: Partial<
+    Record<"capacity" | "lateInterrupt" | "flex" | "flexStandard", number>
+  >;
   turnRetryPending?: Deferred.Deferred<ActiveCodexTurnContext | undefined>;
   closedCommandItemIds?: ReadonlySet<string>;
   /** Auto-review rationale by the command it denied; the declined item arrives after it. */
@@ -1567,13 +1575,15 @@ interface ActiveCodexProviderRetry {
   readonly startedAt: DateTime.Utc;
   readonly itemOrdinal: number;
   readonly id: TurnItemId | undefined;
+  /** Flex retries outlast the shared budget by the user's retry window. */
+  readonly budgetMs?: number;
 }
 
 function retryRemainingMs(state: ActiveCodexProviderRetry, now: DateTime.Utc) {
   return Math.max(
     0,
     DateTime.toEpochMillis(state.startedAt) +
-      PROVIDER_RETRY_BUDGET_MS -
+      (state.budgetMs ?? PROVIDER_RETRY_BUDGET_MS) -
       DateTime.toEpochMillis(now),
   );
 }
@@ -6361,6 +6371,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               failure,
               startedAt: previous?.startedAt ?? updatedAt,
               itemOrdinal,
+              ...(previous?.budgetMs === undefined ? {} : { budgetMs: previous.budgetMs }),
             };
             yield* Ref.update(providerRetries, (current) => {
               const updated = new Map(current);
@@ -8560,8 +8571,9 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               (context.turnRetryAttempts?.lateInterrupt === undefined &&
                 context.promptPending === false)) &&
             Option.isSome(decodeLateInterrupt(message));
-          if (code !== "serverOverloaded" && !lateInterrupt) return false;
-          const reason = lateInterrupt ? "lateInterrupt" : "capacity";
+          const flex = code === "flexUnavailable";
+          if (code !== "serverOverloaded" && !lateInterrupt && !flex) return false;
+          const reason = lateInterrupt ? "lateInterrupt" : flex ? "flex" : "capacity";
           const maxAttempts = lateInterrupt
             ? CODEX_LATE_INTERRUPT_MAX_RETRIES
             : CODEX_CAPACITY_MAX_RETRIES;
@@ -8571,6 +8583,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               if ((yield* Ref.get(activeTurns)).get(terminal.nativeTurnId) !== context) return true;
               if (context.turnRetryPending !== undefined) return true;
               const attempt = (context.turnRetryAttempts?.[reason] ?? 0) + 1;
+<<<<<<< c5b7ad3d4b2d860aef9c89eb9a148cd20bd620cd
               const backoff = Math.min(2_000 * 2 ** (attempt - 1), 30_000);
               const retryDelayMs =
                 reason === "capacity" &&
@@ -8578,16 +8591,46 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 isDelegatedAppThread(context.input.appThread)
                   ? Math.min(30_000, backoff + (yield* Random.nextIntBetween(0, 1_000)))
                   : backoff;
+||||||| 40b1536f7536820a4b79eba51322ac9231127ba1
+              const retryDelayMs = Math.min(2_000 * 2 ** (attempt - 1), 30_000);
+=======
+>>>>>>> cc0d81f219de44d5e7ef50381bb17536fa96ba50
               const now = yield* DateTime.now;
               const previous = (yield* Ref.get(providerRetries)).get(context.providerTurnId);
+              const flexStep = flex
+                ? nextCodexFlexRetryStep(
+                    adapterOptions.settings,
+                    attempt,
+                    previous === undefined
+                      ? 0
+                      : DateTime.toEpochMillis(now) - DateTime.toEpochMillis(previous.startedAt),
+                    context.turnRetryAttempts?.flexStandard !== undefined,
+                  )
+                : undefined;
+              const retryDelayMs =
+                flexStep === undefined
+                  ? Math.min(2_000 * 2 ** (attempt - 1), 30_000)
+                  : flexStep.kind === "retry"
+                    ? flexStep.delayMs
+                    : 0;
               if (
-                attempt > maxAttempts ||
-                (previous !== undefined && retryRemainingMs(previous, now) <= retryDelayMs) ||
+                flexStep?.kind === "fail" ||
+                (flexStep === undefined &&
+                  (attempt > maxAttempts ||
+                    (previous !== undefined && retryRemainingMs(previous, now) <= retryDelayMs))) ||
                 (yield* Ref.get(interruptingNativeTurns)).has(terminal.nativeTurnId)
               )
                 return false;
 
-              context.turnRetryAttempts = { ...context.turnRetryAttempts, [reason]: attempt };
+              const toStandard = flexStep?.kind === "standard";
+              const budgetMs = flex
+                ? codexFlexRetryWindowMs(adapterOptions.settings) + PROVIDER_RETRY_BUDGET_MS
+                : previous?.budgetMs;
+              context.turnRetryAttempts = {
+                ...context.turnRetryAttempts,
+                [reason]: attempt,
+                ...(toStandard ? { flexStandard: 1 } : {}),
+              };
               const pending = yield* Deferred.make<ActiveCodexTurnContext | undefined>();
               context.turnRetryPending = pending;
               const state: ActiveCodexProviderRetry = {
@@ -8595,13 +8638,15 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 nativeMessage: message ?? "Selected model is at capacity.",
                 nativeCode: code,
                 failure: makeProviderFailure({
-                  message:
-                    context.latestProviderFailure?.failure.message ?? terminal.failureMessage,
+                  message: toStandard
+                    ? CODEX_FLEX_FALLBACK_MESSAGE
+                    : (context.latestProviderFailure?.failure.message ?? terminal.failureMessage),
                   code,
                   class: "provider_error",
                   retryable: true,
                 }),
-                retry: { attempt, maxAttempts, retryDelayMs },
+                retry: { attempt, maxAttempts: flex ? null : maxAttempts, retryDelayMs },
+                ...(budgetMs === undefined ? {} : { budgetMs }),
                 itemOrdinal:
                   previous?.itemOrdinal ??
                   (yield* resolveItemOrdinal(context, codexFailureItemKey(context))),
@@ -8643,12 +8688,15 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                       }),
                     );
                     if (!claimed) return;
+                    // A speed changed during the failed attempt outlives the retry.
+                    const serviceTier = toStandard
+                      ? CODEX_STANDARD_SERVICE_TIER
+                      : context.appliedServiceTier;
                     // Notifications before the RPC response also take the terminalization permit.
                     yield* startNativeTurn(
                       {
                         ...context.input,
-                        // A speed changed during the failed attempt outlives the retry.
-                        ...(context.appliedServiceTier === undefined
+                        ...(serviceTier === undefined
                           ? {}
                           : {
                               modelSelection: {
@@ -8658,7 +8706,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                                     (option) =>
                                       option.id !== "serviceTier" && option.id !== "fastMode",
                                   ),
-                                  { id: "serviceTier", value: context.appliedServiceTier },
+                                  { id: "serviceTier", value: serviceTier },
                                 ],
                               },
                             }),
