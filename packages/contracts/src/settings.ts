@@ -1,6 +1,8 @@
 import { PromptCacheStatus } from "./fork/promptCache.ts";
 import { AdvisorSettings, AdvisorSettingsPatch } from "./fork/advisor.ts";
 export * from "./fork/advisor.ts";
+import { CodexFlexExhaustedSetting, CodexFlexRetryMinutesSetting } from "./fork/codexFlexRetry.ts";
+export * from "./fork/codexFlexRetry.ts";
 import { ReadAloudPreference } from "./readAloud.ts";
 import { EasDeviceHostConfigs, SimlockDeviceHostConfigs, SshDeviceHostConfigs } from "./device.ts";
 import {
@@ -908,13 +910,23 @@ export const CodexSettings = makeProviderSettingsSchema(
       }),
     ),
     idleCompaction: ProviderIdleCompactionSetting,
+    flexRetryMinutes: CodexFlexRetryMinutesSetting,
+    flexExhausted: CodexFlexExhaustedSetting,
     customModels: Schema.Array(CustomModelSetting).pipe(
       Schema.withDecodingDefault(Effect.succeed([])),
       Schema.annotateKey({ providerSettingsForm: { hidden: true } }),
     ),
   },
   {
-    order: ["binaryPath", "homePath", "shadowHomePath", "idleCompaction", "launchArgs"],
+    order: [
+      "binaryPath",
+      "homePath",
+      "shadowHomePath",
+      "idleCompaction",
+      "flexRetryMinutes",
+      "flexExhausted",
+      "launchArgs",
+    ],
   },
 );
 export type CodexSettings = typeof CodexSettings.Type;

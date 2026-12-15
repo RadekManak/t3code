@@ -12851,5 +12851,11 @@
   "e74bfcd3aab59e37": "Each link opens a fixed copy of its thread or review guide until you revoke it.",
   "fc3031aa1fe798f2": "Guide",
   "804ab599feca0cdd": ["Review guide: ", ["title"]],
-  "b2eeb4136e11af8c": "The guide could not be prepared."
+  "b2eeb4136e11af8c": "The guide could not be prepared.",
+  "f9b8bd116c11b425": "Flex retry window",
+  "fc0c10b3b8f1e39b": "Minutes to keep retrying when OpenAI has no Flex capacity. 0 skips retrying. Leave empty for 20.",
+  "329bf035f0b4ef5d": "When Flex stays unavailable",
+  "dc84be1eafc98036": "What happens after the retry window.",
+  "9d10a5f44b9204ee": "Fail the turn",
+  "0932a04da016abc6": "Run on the Standard tier"
 }
