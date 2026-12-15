@@ -8266,5 +8266,11 @@
   "84174559b6f347eb": [["label"], " não aceitou esta mensagem."],
   "6b3d94ec9d3ee148": [["label"], " não despertou"],
   "e293f1e2a0116dc3": "Despertar para interagir",
-  "3e1ebcbb36ab077c": [["machine"], " está ativo, mas não pode receber este thread"]
+  "3e1ebcbb36ab077c": [["machine"], " está ativo, mas não pode receber este thread"],
+  "f9b8bd116c11b425": "Janela de novas tentativas do Flex",
+  "fc0c10b3b8f1e39b": "Minutos para continuar tentando quando a OpenAI não tem capacidade Flex. 0 desativa as novas tentativas. Deixe vazio para usar 20.",
+  "329bf035f0b4ef5d": "Quando o Flex continua indisponível",
+  "dc84be1eafc98036": "O que acontece depois da janela de novas tentativas.",
+  "9d10a5f44b9204ee": "Falhar o turno",
+  "0932a04da016abc6": "Executar no nível Standard"
 }

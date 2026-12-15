@@ -8462,5 +8462,11 @@
   "84174559b6f347eb": [["label"], " hat diese Nachricht nicht angenommen."],
   "6b3d94ec9d3ee148": [["label"], " ist nicht aufgewacht"],
   "e293f1e2a0116dc3": "Zum Bedienen wecken",
-  "3e1ebcbb36ab077c": [["machine"], " ist wach, kann diesen Thread aber nicht übernehmen"]
+  "3e1ebcbb36ab077c": [["machine"], " ist wach, kann diesen Thread aber nicht übernehmen"],
+  "f9b8bd116c11b425": "Flex-Wiederholungsfenster",
+  "fc0c10b3b8f1e39b": "Minuten, in denen erneut versucht wird, wenn OpenAI keine Flex-Kapazität hat. 0 überspringt Wiederholungen. Leer lassen für 20.",
+  "329bf035f0b4ef5d": "Wenn Flex nicht verfügbar bleibt",
+  "dc84be1eafc98036": "Was nach dem Wiederholungsfenster passiert.",
+  "9d10a5f44b9204ee": "Runde fehlschlagen lassen",
+  "0932a04da016abc6": "Auf der Standard-Stufe ausführen"
 }

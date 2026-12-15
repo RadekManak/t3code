@@ -13124,5 +13124,11 @@
   "e74bfcd3aab59e37": "Varje länk öppnar en fast kopia av sin tråd eller granskningsguide tills du återkallar den.",
   "fc3031aa1fe798f2": "Guide",
   "804ab599feca0cdd": ["Granskningsguide: ", ["title"]],
-  "b2eeb4136e11af8c": "Guiden kunde inte förberedas."
+  "b2eeb4136e11af8c": "Guiden kunde inte förberedas.",
+  "f9b8bd116c11b425": "Fönster för nya försök med Flex",
+  "fc0c10b3b8f1e39b": "Antal minuter att fortsätta försöka när OpenAI saknar Flex-kapacitet. 0 hoppar över nya försök. Lämna tomt för 20.",
+  "329bf035f0b4ef5d": "När Flex förblir otillgängligt",
+  "dc84be1eafc98036": "Vad som händer efter fönstret för nya försök.",
+  "9d10a5f44b9204ee": "Låt omgången misslyckas",
+  "0932a04da016abc6": "Kör på Standard-nivån"
 }
