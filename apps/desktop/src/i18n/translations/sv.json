@@ -28,18 +28,8 @@
     " är tillgänglig. Den kan innehålla en korrigering."
   ],
   "72dea87608e4858d": ["Uppdatera till ", ["version"]],
-  "f5d6ce2d99bfd656": [
-    "Laddar ner ",
-    ["version"],
-    ". T3 Code startar om när nedladdningen är klar."
-  ],
-  "0bd4046617777107": [
-    "Laddar ner ",
-    ["version"],
-    " (",
-    ["percent"],
-    " %). T3 Code startar om när nedladdningen är klar."
-  ],
+  "6c20f0e321c37953": ["Laddar ner ", ["version"], "."],
+  "c94fd55a1205c79a": ["Laddar ner ", ["version"], " (", ["percent"], " %)."],
   "542df728e6d87def": "Sök efter uppdateringar på versionssidan.",
   "c53bda742e62e95f": "Öppna versioner",
   "d9798df2bfdb7606": "Din organisations hanterade policy hindrade T3 Code från att starta. Skicka informationen nedan till din IT-administratör.",
@@ -91,17 +81,6 @@
     ", port ",
     ["port"],
     "). Om en T3 Code-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna T3 Code igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
-  ],
-  "b753bdf0d79a837f": "Porten används",
-  "ec76acf57685f31b": [
-    "Ett annat program använder port ",
-    ["port"],
-    ". T3 Code håller sin Windows-server på den här porten och sin WSL-server på nästa så att länkade enheter alltid når dem. Stäng programmet och öppna T3 Code igen, eller ange en annan port med T3CODE_PORT."
-  ],
-  "77c4a5331855b995": [
-    "Ett annat program använder port ",
-    ["port"],
-    ", som T3 Code reserverar för sin WSL-server så att länkade enheter alltid når den. Stäng programmet och öppna T3 Code igen."
   ],
   "8d0e24a49eef1cd1": "Kontrollera utvecklingsservern och försök igen.",
   "84da4a267b180590": "Bygg webbappen till den här mappen. Fönstret laddas om när index.html dyker upp.",
