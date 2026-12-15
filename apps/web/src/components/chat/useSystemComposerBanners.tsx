@@ -1,10 +1,9 @@
 import { useOwnerWindow } from "../../lib/ownerWindow";
 import { T, msg, useGT, useMessages } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { m } from "~/i18n/messages";
+
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { type EnvironmentId } from "@t3tools/contracts";
-import { WakeBannerAction } from "~/fork/wake/WakeChat";
 import { type EnvironmentConnectionPresentation } from "@t3tools/client-runtime/connection";
 import { useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
@@ -103,8 +102,8 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: m(msg("Could not reconnect environment")),
-          description: thrownErrorMessage(error, m) ?? m(msg("Failed to reconnect.")),
+          title: messages(msg("Could not reconnect environment")),
+          description: thrownErrorMessage(error, messages) ?? messages(msg("Failed to reconnect.")),
         }),
       );
     }
@@ -132,8 +131,9 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
         toastManager.add(
           stackedThreadToast({
             type: "error",
-            title: m(msg("Could not disconnect server")),
-            description: thrownErrorMessage(error, m) ?? m(msg("Failed to disconnect.")),
+            title: messages(msg("Could not disconnect server")),
+            description:
+              thrownErrorMessage(error, messages) ?? messages(msg("Failed to disconnect.")),
           }),
         );
       }
@@ -223,10 +223,6 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
         // appearing later or an attempt starting must never slide Disconnect under the cursor.
         actions: (
           <>
-            <WakeBannerAction
-              key={activeEnvironmentUnavailableState.environmentId}
-              target={activeEnvironmentUnavailableState.environmentId}
-            />
             {disconnectAction}
             <Button
               size="xs"
