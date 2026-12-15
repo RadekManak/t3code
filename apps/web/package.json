@@ -7,7 +7,7 @@
     "build:ghostty-wasm": "bash scripts/build-libghostty-wasm.sh",
     "dev": "vp dev",
     "dev:built": "vp build --watch",
-    "build": "vp build",
+    "build": "vp build && vp build --config vite.snapshot.config.ts",
     "i18n:generate": "gt generate",
     "preview": "vp preview",
     "test": "vp test run --passWithNoTests --project unit --project browser",

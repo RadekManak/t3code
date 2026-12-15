@@ -2,5 +2,9 @@
 export const GUEST_PAGE_PATH = "/guest";
 
 export function isGuestPage(): boolean {
-  return window.location.pathname === GUEST_PAGE_PATH;
+  // The read-only snapshot viewer (fork) has no session either.
+  return (
+    window.location.pathname === GUEST_PAGE_PATH ||
+    document.getElementById("t3-snapshot-root") !== null
+  );
 }

@@ -645,6 +645,7 @@
       "types": "./src/threadSearch.ts",
       "import": "./src/threadSearch.ts"
     },
+    "./fork/threadSnapshot": "./src/fork/threadSnapshot.ts",
     "./markdownLinks": {
       "types": "./src/markdownLinks.ts",
       "import": "./src/markdownLinks.ts"
