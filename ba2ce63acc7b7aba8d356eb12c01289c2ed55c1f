@@ -1,0 +1,3 @@
+rebasebot: Clean 34e755017ad3 · fork: treat sleeping machines as wakeable and keep busy machines awake
+session 93d6d413cbc2 onto 05f5f232e6c0
+flag dependencies-resolved fe2707c4f06 
