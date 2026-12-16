@@ -13739,6 +13739,7 @@
   "afbadb4e8f9cf280": "Conclua o login no OpenRouter e depois volte aqui.",
   "394673f8222519ae": "ou cole uma chave de API",
   "e26f668651d90a25": "Não foi possível carregar os modelos de voz. Verifique a conexão do ambiente e a configuração do servidor de voz.",
+  "929573e3cfc82ae9": "Só é possível baixar ou alterar um modelo por vez. Aguarde a conclusão do atual e tente novamente.",
   "d36051f565e7adbe": "Não foi possível baixar o modelo. Verifique a conexão e o espaço em disco do ambiente.",
   "0a75e07822f0a9dc": "Não foi possível alterar o modelo. Tente novamente.",
   "60558c23fb38674e": [
@@ -14384,28 +14385,6 @@
     ["title"],
     "”."
   ],
-  "3577edc7f922cdce": "Custo",
-  "0daa9d17b82c8db1": "Modelos",
-  "406524b012e5efdb": "O ambiente continua offline. Tente ativá-lo novamente.",
-  "a98a0a23e1aab4ff": "Esta mensagem expirou.",
-  "02da35530eecabd3": "Ainda enviando sua mensagem anterior.",
-  "1ce5ffa024fe9e79": "Esta mensagem está aguardando outro ambiente acordar a máquina dele. Edite-a quando esse ambiente estiver acessível.",
-  "dac42f8ded3363fd": "Em repouso, desperta quando você envia.",
-  "66e4b3e778f6dc5b": ["Mover para ", ["machine"]],
-  "96a6eae064901604": ["Continuar em ", ["machine"]],
-  "5666d2228e208a95": [["machine"], " não despertou"],
-  "956003c12ba92a04": "Ela não respondeu em 3 minutos.",
-  "1d11d7a433cfee14": ["Despertando ", ["machine"]],
-  "df1e499e12da91dc": "Os projetos dela aparecem aqui quando estiver pronta. Você pode fechar isto; ela continua despertando.",
-  "aa1e798abc8cc7a3": "Em repouso",
-  "e7c358fa76939b8c": ["Despertando… ", ["elapsed"]],
-  "e04d912dbca32734": "Não despertou",
-  "5dca87ca3e13a92f": "Em repouso. Desperta quando você envia.",
-  "af17dc27ea011e23": ["Aguardando ", ["label"]],
-  "4f5e3777acf68172": "Ela está despertando e recebe esta mensagem quando estiver pronta.",
-  "0c5c10c196f711a3": "Vínculo expirado, vincule novamente",
-  "84174559b6f347eb": [["label"], " não aceitou esta mensagem."],
-  "6b3d94ec9d3ee148": [["label"], " não despertou"],
-  "e293f1e2a0116dc3": "Despertar para interagir",
-  "3e1ebcbb36ab077c": [["machine"], " está ativo, mas não pode receber este thread"]
+  "1d39176684bf17b3": "Não foi possível inserir as instruções da habilidade. Escolha um arquivo de habilidade local completo e legível.",
+  "184a922d82984a2b": "Essas instruções da habilidade deixariam a mensagem longa demais para enviar. Encurte o rascunho ou escolha uma habilidade mais curta."
 }
