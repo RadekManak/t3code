@@ -188,3 +188,4 @@ apps/web/src/components/Sidebar.tsx                                             
 apps/web/src/routes/__root.tsx                                                     # fork: share threads as read-only snapshots
 apps/web/src/components/settings/ArchivedThreadsPanel.tsx                          # fork: share threads as read-only snapshots
 docs/user/providers-codex.md                                                       # fork: keep retrying Codex Flex turns when capacity runs out
+scripts/check-changed.ts                                                           # fork: let check:changed leave browser tests to CI
