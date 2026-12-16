@@ -1,0 +1,8 @@
+rebasebot: Proposed 6c7dcc73df28 · fork: compact every provider at its threshold and before its cache expires
+session 5a9508fdebc3 onto 9bb27ecf608b
+evidence: resolved by Radek Maňák in a repair worktree (decision d1)
+conflict: apps/server/src/orchestration-v2/Orchestrator.ts (CONFLICT (contents))
+conflict: apps/server/src/provider/Drivers/AntigravityDriver.ts (CONFLICT (contents))
+decision d1: resolve, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d2: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved f592236b153: The carry's line autoCompactWindow: settings.autoCompactWindow is present in the makeAntigravityAdapter call inside create(), reindented to 10 spaces because upstream moved the call into the lazy loader. The check flagged it only for exact text; same expression, same adapter option.
+accepted intent-preserved f592236b153 apps/server/src/provider/Drivers/AntigravityDriver.ts by Radek Maňák: The carry's line autoCompactWindow: settings.autoCompactWindow is present in the makeAntigravityAdapter call inside create(), reindented to 10 spaces because upstream moved the call into the lazy loader. The check flagged it only for exact text; same expression, same adapter option.

@@ -1,0 +1,6 @@
+rebasebot: Proposed df1ffe84d27e · fork: share threads as read-only snapshots
+session 5a9508fdebc3 onto 9bb27ecf608b
+evidence: resolved by Radek Maňák in a repair worktree (decision d17)
+decision d17: resolve, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d18: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved f48f6a5305a: Upstream moved CodexProviderCapabilities out of CodexAdapter.ts into CodexAdapterSupport.ts, and CodexAdapter.ts no longer re-exports it. The carry's test imports the symbol from CodexAdapter.ts, so the import path now names the new module. That import line is the only change from the carry; the symbol and its use in the test adapter stub are unchanged.
+accepted intent-preserved f48f6a5305a apps/server/src/fork/snapshot/ThreadSnapshotCapture.test.ts by Radek Maňák: Upstream moved CodexProviderCapabilities out of CodexAdapter.ts into CodexAdapterSupport.ts, and CodexAdapter.ts no longer re-exports it. The carry's test imports the symbol from CodexAdapter.ts, so the import path now names the new module. That import line is the only change from the carry; the symbol and its use in the test adapter stub are unchanged.

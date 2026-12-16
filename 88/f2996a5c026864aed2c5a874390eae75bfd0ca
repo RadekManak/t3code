@@ -1,0 +1,5 @@
+rebasebot: Proposed 52b8d8baa523 · fork: keep retrying Codex Flex turns when capacity runs out
+session 5a9508fdebc3 onto 9bb27ecf608b
+evidence: resolved by Radek Maňák in a repair worktree (decision d5, carried forward from parent 4676b7c210ef)
+conflict: apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts (CONFLICT (contents))
+decision d5: resolve, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
