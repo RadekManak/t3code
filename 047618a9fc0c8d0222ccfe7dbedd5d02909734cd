@@ -1,0 +1,10 @@
+rebasebot: Proposed 808ae9ff75bf · fork: wake sleeping machines and deliver messages to them
+session 93d6d413cbc2 onto 05f5f232e6c0
+evidence: resolved by Radek Maňák in a repair worktree (decision d1)
+conflict: apps/mobile-nitro/src/features/thread/Composer.tsx (CONFLICT (contents))
+conflict: apps/mobile-nitro/src/features/thread/ThreadScreen.tsx (CONFLICT (contents))
+decision d1: resolve, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d2: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved f1320b0e00d: Intended: the wake rows moved into the upstream memoized composer accessory and were re-indented, and WakePendingRows now reads the thread's visible items for acknowledgement instead of taking an acknowledged prop. Same acknowledgement rule; reasons in the session notes for this carry.
+decision d3: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved f4c12e6e005: Intended: the wake rows moved into the upstream memoized composer accessory and were re-indented, and WakePendingRows now reads the thread's visible items for acknowledgement instead of taking an acknowledged prop. Same acknowledgement rule; reasons in the session notes for this carry.
+accepted intent-preserved f1320b0e00d apps/mobile-nitro/src/features/thread/ThreadScreen.tsx by Radek Maňák: Intended: the wake rows moved into the upstream memoized composer accessory and were re-indented, and WakePendingRows now reads the thread's visible items for acknowledgement instead of taking an acknowledged prop. Same acknowledgement rule; reasons in the session notes for this carry.
+accepted intent-preserved f4c12e6e005 apps/mobile-nitro/src/fork/wake/WakeThread.tsx by Radek Maňák: Intended: the wake rows moved into the upstream memoized composer accessory and were re-indented, and WakePendingRows now reads the thread's visible items for acknowledgement instead of taking an acknowledged prop. Same acknowledgement rule; reasons in the session notes for this carry.

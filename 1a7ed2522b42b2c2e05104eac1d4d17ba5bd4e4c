@@ -1,0 +1,5 @@
+rebasebot: Proposed 34e755017ad3 · fork: treat sleeping machines as wakeable and keep busy machines awake
+session 93d6d413cbc2 onto 05f5f232e6c0
+evidence: resolved by Radek Maňák in a repair worktree (decision d4)
+conflict: apps/mobile-nitro/src/fork/wake/WakeThread.tsx (CONFLICT (contents))
+decision d4: resolve, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
