@@ -1,0 +1,11 @@
+rebasebot: Proposed c3eb3f6b4ce8 · fork: treat sleeping machines as wakeable and keep busy machines awake
+session 85a48fb68642 onto 4486ca246268
+evidence: resolved by Radek Maňák in a repair worktree (decision d116)
+conflict: .github/fork/surface.txt (CONFLICT (contents))
+conflict: apps/server/src/cloud/selfUpdate.ts (CONFLICT (contents))
+conflict: apps/web/src/fork/wake/WakeChat.tsx (CONFLICT (contents))
+conflict: apps/web/src/fork/wake/WakeSettings.tsx (CONFLICT (contents))
+decision d50: resolve, superseded by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d116: resolve, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d117: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved f8bbc78b86f: Intended migration to gt-react, the same change the cce332 wake repair made: upstream removed the m export from ~/i18n/messages, so the m import is dropped and the gt-react import adds useMessages. The components read messages with const m = useMessages(), and the carry m(msg(...)) calls in WakeEditorForm, WakeBannerAction and WakePendingRows are unchanged in text. The carry content on these lines is kept.
+accepted intent-preserved f8bbc78b86f apps/web/src/fork/wake/WakeSettings.tsx by Radek Maňák: Intended migration to gt-react, the same change the cce332 wake repair made: upstream removed the m export from ~/i18n/messages, so the m import is dropped and the gt-react import adds useMessages. The components read messages with const m = useMessages(), and the carry m(msg(...)) calls in WakeEditorForm, WakeBannerAction and WakePendingRows are unchanged in text. The carry content on these lines is kept.

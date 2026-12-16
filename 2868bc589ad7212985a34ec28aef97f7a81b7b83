@@ -1,0 +1,4 @@
+rebasebot: Clean 8508a2630bc0 · fork: skip idle compaction for signed-in Codex sessions
+session 85a48fb68642 onto 4486ca246268
+decision d45: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for upstream-preserved f21b6e2c9fe: Deliberate carry change. The first-cache record is gated on the subscription route (cacheRoute, set from the account/updated notification), and it records that route instead of the provider instance id. The fields and values are otherwise the same as the replaced block.
+accepted upstream-preserved f21b6e2c9fe apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts by Radek Maňák: Deliberate carry change. The first-cache record is gated on the subscription route (cacheRoute, set from the account/updated notification), and it records that route instead of the provider instance id. The fields and values are otherwise the same as the replaced block.

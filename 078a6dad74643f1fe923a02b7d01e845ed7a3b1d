@@ -1,0 +1,9 @@
+rebasebot: Proposed c74fd2db865b · fork: let check:changed leave browser tests to CI
+session 85a48fb68642 onto 4486ca246268
+evidence: resolved by Radek Maňák in a repair worktree (decision d120)
+conflict: scripts/check-changed.ts (CONFLICT (contents))
+decision d120: resolve, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d121: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved f8f3a788be5: upstream added a platform parameter to splitTests; the carry's split call is kept with that argument (splitTests(tests, platform)).
+decision d125: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for upstream-preserved f5dd54e54a9: the carry replaces upstream's one-line destructure with the split and browser-test filter (its intended change); with --no-browser off, browserTests is empty and vitestTests equals upstream's list.
+accepted intent-preserved f8f3a788be5 scripts/check-changed.ts by Radek Maňák: upstream added a platform parameter to splitTests; the carry's split call is kept with that argument (splitTests(tests, platform)).
+accepted upstream-preserved f5dd54e54a9 scripts/check-changed.ts by Radek Maňák: the carry replaces upstream's one-line destructure with the split and browser-test filter (its intended change); with --no-browser off, browserTests is empty and vitestTests equals upstream's list.
