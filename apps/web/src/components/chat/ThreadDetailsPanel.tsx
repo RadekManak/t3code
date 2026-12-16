@@ -1,5 +1,3 @@
-import { ThreadDetailsCost } from "../../fork/cost/ThreadDetailsCost";
-import { ThreadDetailsSnapshots } from "../../fork/snapshot/ThreadDetailsSnapshots";
 import type {
   EditorId,
   EnvironmentId,
@@ -156,6 +154,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
     envLocked: props.envLocked,
     forceNewWorktree: props.forceNewWorktree ?? false,
     onComposerFocusRequest: props.onComposerFocusRequest,
+    composerTarget: props.composerDraftTarget,
     ...(props.onCheckoutPullRequestRequest
       ? { onCheckoutPullRequestRequest: props.onCheckoutPullRequestRequest }
       : {}),
@@ -323,17 +322,6 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 showSideChats={visible.sideChats}
               />
             ) : null,
-          cost:
-            props.isServerThread && visible.cost ? (
-              <ThreadDetailsCost environmentId={props.environmentId} threadId={props.threadId} />
-            ) : null,
-          shared:
-            props.isServerThread && visible.shared ? (
-              <ThreadDetailsSnapshots
-                environmentId={props.environmentId}
-                threadId={props.threadId}
-              />
-            ) : null,
           tasks:
             visible.tasks && props.taskList ? (
               <ThreadDetailsTasks plan={props.taskList} compact={density !== "full"} />
@@ -343,10 +331,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           ) : null,
           context:
             visible.context && props.usage.contextWindow ? (
-              <ThreadDetailsContext
-                usage={props.usage.contextWindow}
-                promptCacheDeadline={props.usage.promptCacheDeadline}
-              />
+              <ThreadDetailsContext usage={props.usage.contextWindow} />
             ) : null,
           machineLoad: visible.machineLoad ? (
             <ThreadDetailsMachineLoad environmentId={props.environmentId} />

@@ -28,7 +28,11 @@ import {
 import { flushSync } from "react-dom";
 
 import { useAtomValue } from "@effect/atom-react";
-import { useComposerDraftStore, type DraftId } from "../composerDraftStore";
+import {
+  useComposerDraftStore,
+  type ComposerThreadTarget,
+  type DraftId,
+} from "../composerDraftStore";
 import {
   handleHighlightedPinKeyDown,
   isPinnedSectionBoundary,
@@ -38,7 +42,6 @@ import { useOrderWhileOpen } from "../hooks/useOrderWhileOpen";
 import { shortcutLabelForCommand } from "../keybindings";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { EnvironmentMachineIcon } from "./EnvironmentMachineIcon";
-import { AsleepMoon } from "~/fork/wake/WakePresence";
 import { ProjectPinButton } from "./ProjectPinButton";
 import { useProject } from "../state/entities";
 import { environmentThreadShells } from "../state/threads";
@@ -161,6 +164,7 @@ interface BranchToolbarProps {
   envLocked: boolean;
   onCheckoutPullRequestRequest?: (reference: string) => void;
   onComposerFocusRequest?: () => void;
+  composerTarget?: ComposerThreadTarget | undefined;
   /** Shown at the end of the composer strip, such as the new thread's permissions. */
   trailing?: ReactNode;
   availableEnvironments?: readonly EnvironmentOption[];
@@ -355,9 +359,6 @@ const RunContextSelector = memo(function RunContextSelector({
           workspaceLabel
         )}
       </ComposerContextLabel>
-      {showEnvironmentIndicator && !autoEnvironmentLabel ? (
-        <AsleepMoon target={environmentId} chip />
-      ) : null}
       {mode === "machine" && !offersWorkspaceModes ? workspaceIcon : null}
     </>
   );
@@ -475,7 +476,6 @@ const RunContextSelector = memo(function RunContextSelector({
                           <span className="min-w-0 flex-1 truncate" dir={textDirection(env.label)}>
                             {env.label}
                           </span>
-                          <AsleepMoon target={env.environmentId} />
                           <ProjectPinButton
                             name={env.label}
                             pinned={env.pinned === true}
@@ -754,6 +754,7 @@ export const BranchToolbar = memo(function BranchToolbar({
   envLocked,
   onCheckoutPullRequestRequest,
   onComposerFocusRequest,
+  composerTarget,
   availableEnvironments,
   onEnvironmentChange,
   trailing,
@@ -898,6 +899,7 @@ export const BranchToolbar = memo(function BranchToolbar({
             onStartFromOriginChange={onStartFromOriginChange}
             {...(onCheckoutPullRequestRequest ? { onCheckoutPullRequestRequest } : {})}
             {...(onComposerFocusRequest ? { onComposerFocusRequest } : {})}
+            composerTarget={composerTarget}
           />
         ) : null}
       </div>

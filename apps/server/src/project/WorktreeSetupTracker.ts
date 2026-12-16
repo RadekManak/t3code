@@ -1,3 +1,4 @@
+import { graphemeSegmenter } from "../utils/graphemePrefix.ts";
 import type {
   ThreadId,
   WorktreeSetupSnapshot,
@@ -26,7 +27,6 @@ import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
 import type * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
-import { renewWhile, WORK_HOLD } from "../fork/keepAwake/KeepAwakeHolds.ts";
 
 export class WorkspaceRetryStopped extends Context.Reference<Effect.Effect<boolean>>(
   "t3/project/WorktreeSetupTracker/WorkspaceRetryStopped",
@@ -96,7 +96,6 @@ export class WorktreeSetupTracker extends Context.Service<
 
 const TAIL_LINE_LIMIT = 4;
 
-const textGraphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const MARK = /^\p{M}/u;
 const MAX_GRAPHEME_UNITS = 32;
 
@@ -107,7 +106,7 @@ export function cutGraphemes(value: string, maxLength: number): string {
   if (value.length <= maxLength) return value;
   const probe = value.slice(0, maxLength + MAX_GRAPHEME_UNITS);
   let cut = 0;
-  for (const { index, segment } of textGraphemes.segment(probe)) {
+  for (const { index, segment } of graphemeSegmenter().segment(probe)) {
     const end = index + segment.length;
     if (end > maxLength) break;
     if (!MARK.test(probe.slice(end, end + 2))) cut = end;
@@ -151,10 +150,7 @@ export const make = Effect.gen(function* () {
   const lastSequenceByThread = new Map<ThreadId, number>();
 
   const publish = (threadId: ThreadId, snapshot: WorktreeSetupSnapshot | null) =>
-    PubSub.publish(changes, { threadId, snapshot }).pipe(
-      Effect.andThen(renewWhile(`setup:${threadId}`, snapshot?.phase === "running", WORK_HOLD)),
-      Effect.asVoid,
-    );
+    PubSub.publish(changes, { threadId, snapshot }).pipe(Effect.asVoid);
 
   const modify = (
     threadId: ThreadId,
