@@ -1,0 +1,6 @@
+rebasebot: Proposed 047618a9fc0c · fork: wake sleeping machines and deliver messages to them
+session 482da173b941 onto d0f809d4fd89
+evidence: resolved by Radek Maňák in a repair worktree (decision d1)
+decision d1: resolve, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d2: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved f48f04bcc37: Duplicate import removed: the carry re-added appAtomRegistry from state/registry.ts, which upstream already imports at the same spot (upstream commit 75558eff285). Both lines were identical, so dropping the carry's copy keeps behavior; upstream's import provides the binding.
+accepted intent-preserved f48f04bcc37 apps/mobile-nitro/src/features/thread/Composer.tsx by Radek Maňák: Duplicate import removed: the carry re-added appAtomRegistry from state/registry.ts, which upstream already imports at the same spot (upstream commit 75558eff285). Both lines were identical, so dropping the carry's copy keeps behavior; upstream's import provides the binding.
