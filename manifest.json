@@ -1,0 +1,1651 @@
+{
+  "version": 1,
+  "sync_id": "91eb437064ab",
+  "revision": 13,
+  "repo": "RadekManak/t3code",
+  "branch": "rebase",
+  "base": "main",
+  "shape": "synthetic",
+  "published_head": "797546e3e83b21afe1f42a1186514a157e64be39",
+  "inputs": {
+    "refs/rebasebot/sync/91eb437064ab/heads/797546e3e83b21afe1f42a1186514a157e64be39": "797546e3e83b21afe1f42a1186514a157e64be39",
+    "refs/rebasebot/sync/91eb437064ab/inputs/dest": "bd9b810860b5e51b65d3bd7058c8e2cfc304dab5",
+    "refs/rebasebot/sync/91eb437064ab/inputs/onto": "28298941498ff51d32b98126f7929d98b4f9b359"
+  },
+  "mapping": [
+    {
+      "original": "f5d5c5a833a4f8db498c945a74c07ed4f8570e5b",
+      "replayed": "7adce9341f1cfa956bef8d2a9dfd7b34f32295d9",
+      "outcome": "Clean"
+    },
+    {
+      "original": "bd6d8183d944bb3b7e72037806bf6af3fdb0561b",
+      "replayed": "54e3f0cc2b4e702bbc633f4474da474ec5e02b7c",
+      "outcome": "Clean"
+    },
+    {
+      "original": "3672c4636522945cb9e5cc6c4bda9fce2b2e9cd4",
+      "replayed": "665f3478c663b571c266fcb739febcf6a6751ae3",
+      "outcome": "Clean"
+    },
+    {
+      "original": "1c994ba4cd5835cfaa9bd388f00b1275e6937d9a",
+      "replayed": "fab460c85fddc48c94ab41aa10e384bf61691e07",
+      "outcome": "Clean"
+    },
+    {
+      "original": "2120c5ff8a60819640f64077c799780e71fb1c1b",
+      "replayed": "963c6ae27253e4e891bc3c7590ab60882ae0e487",
+      "outcome": "Clean"
+    },
+    {
+      "original": "b93c7404cf523407f48b81e47a2a2a8baad1a317",
+      "replayed": "c1336f84de3ce31cb730a2a4a9ebf0478d4a7408",
+      "outcome": "Clean"
+    },
+    {
+      "original": "191e4aff0e36bc943acf39ad04661707505d8027",
+      "replayed": "155c7fba8e6f1ab5c62c9942fc56e821240ba471",
+      "outcome": "Clean"
+    },
+    {
+      "original": "612d7040552acd3430e2b6bed09bc83340c3e50a",
+      "replayed": "9d245b855e86dc8e0ceb7c8478e6fc506cda98e8",
+      "outcome": "Clean"
+    },
+    {
+      "original": "619da58a4bdbc80c7ced8e4fe33f4bec850cd61f",
+      "replayed": "c7fd87ee40e0bbb133d3f0661a8c7d75d5e26ca3",
+      "outcome": "Clean"
+    },
+    {
+      "original": "b00a97b1fd0f3f2fe7cfd4d6fa7749def333ee43",
+      "replayed": "f7bfd3654f0facfe0b2e3a0b834e6e1176273b70",
+      "outcome": "Clean"
+    },
+    {
+      "original": "c50c86d5e78b909bccf77de31c050349c4446b51",
+      "replayed": "1623b71d9517a7ef733d44c8f9f11996530c4972",
+      "outcome": "Clean"
+    },
+    {
+      "original": "19163f691f9eec47ea9513e888e8982e5d66a90b",
+      "replayed": "62d1b59825247058c31d8a84b7e1d8c31edb83aa",
+      "outcome": "Clean"
+    },
+    {
+      "original": "fdbe0bcf01df32b3a79b7c780abadfad942025a1",
+      "replayed": "f7f5c6e40a27cddb4304f39367640f5e16af2f69",
+      "outcome": "Clean"
+    },
+    {
+      "original": "98b564a74e167432e4a11f6535f2f0889ceb2f14",
+      "replayed": "9d4a31d4d2bf6cb81c047ea81292b54888efb80d",
+      "outcome": "Clean"
+    },
+    {
+      "original": "3158f4965893f058909fd8e9b082706c946f7998",
+      "replayed": "9e925507a6898f3b702420caf75bd2172e2c171d",
+      "outcome": "Clean"
+    },
+    {
+      "original": "2ddd359512159a9214420e1e89a6d4c0d261caa1",
+      "replayed": "647b7b4ae2986e80e353442d3c9872bc21effd98",
+      "outcome": "Clean"
+    },
+    {
+      "original": "b59e8c21bf3cf0ea3a45d0454cbe02ef103a647d",
+      "replayed": "39264fb0517f7db76378de3726e332797dbdaa5e",
+      "outcome": "Pending"
+    },
+    {
+      "original": "f3d62a67e7cfe84294134b52bd1752f83384455f",
+      "replayed": "506e487776543fb2b4d8e9681c6cea09980977af",
+      "outcome": "Clean"
+    },
+    {
+      "original": "7083e70e94193bc466878b4235859eff45836053",
+      "replayed": "13ae29e92045e71f0bc1d2464179d1a0a2f49f75",
+      "outcome": "Clean"
+    },
+    {
+      "original": "7781e67a09e6462ea53832d6526ff938856bc1d9",
+      "replayed": "4f1fdfbe14441b17fe197cfcce3ee8487597cf91",
+      "outcome": "Clean"
+    },
+    {
+      "original": "62d0f56268619523173340b02d27e33b6b029bc4",
+      "replayed": "5fdf8157cae7a32235b38f924ae63deee2fe82db",
+      "outcome": "Clean"
+    },
+    {
+      "original": "1e01ee2deb776617ff927d7ec83512c81701474e",
+      "replayed": "fa4f346c5d5458885c571d8a29fc699872d7d0c7",
+      "outcome": "Clean"
+    },
+    {
+      "original": "88f2996a5c026864aed2c5a874390eae75bfd0ca",
+      "replayed": "5ce01c795855d9f11d9b2d967dffdc95ba8f848e",
+      "outcome": "Clean"
+    },
+    {
+      "original": "59bf246d1e1337134d518e91ce429fa900644c9f",
+      "replayed": "8817fdd59296d0fbb50679688c8031d0c525c312",
+      "outcome": "Clean"
+    },
+    {
+      "original": "f05917feb305fe61bd0adbecba1c854642e07ab9",
+      "replayed": "833553719615de7da3603e61ee0a86a7e272dfde",
+      "outcome": "Clean"
+    },
+    {
+      "original": "6cf64c3bbca9748158063fa35e1f35b29b246053",
+      "replayed": "1ac0ec63ec147315273bf9b1a47bff80d3b68f66",
+      "outcome": "Clean"
+    },
+    {
+      "original": "3a4d6e97f04d89bd79aac42695afb77271dc8370",
+      "replayed": "01eb5bd7e0e2d0cdac025ad97b4f27e7bb4c7c1e",
+      "outcome": "Clean"
+    },
+    {
+      "original": "bacc0779b8ed150d9ad70a193a5d5f15f84a9b19",
+      "replayed": "1329064708bb860bb40c7f0c0855325a1a9bea2a",
+      "outcome": "Clean"
+    },
+    {
+      "original": "cf17ed3231eeb17b76edc68f06380e55ccf1bceb",
+      "replayed": "797546e3e83b21afe1f42a1186514a157e64be39",
+      "outcome": "Clean"
+    }
+  ],
+  "session": {
+    "version": 1,
+    "command": "",
+    "outcome": "needs-resolver",
+    "reason": "1 carry has unresolved conflicts",
+    "inputs": {
+      "dest_tip": "bd9b810860b5e51b65d3bd7058c8e2cfc304dab5",
+      "onto": "28298941498ff51d32b98126f7929d98b4f9b359",
+      "onto_arg": "refs/tags/v0.1.17-nightly.20261216.6339",
+      "committer": {
+        "name": "rebasebot-personal[bot]",
+        "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+        "date": "1797454595 +0000"
+      },
+      "merge_options": [
+        "merge.conflictStyle=diff3",
+        "merge.renames=true"
+      ],
+      "git_version": "git version 2.56.1",
+      "policy": {
+        "file": ".rebasebot.yaml",
+        "entry": "100644 blob d92007be516c8f60545b084e1e258f8f36be0938",
+        "strategy": "replay",
+        "upstream": "https://github.com/pingdotgg/t3code",
+        "onto": "latest-tag:v*-nightly.*",
+        "verify": [
+          ".github/fork/xref-guard.sh commits HEAD --not \"$REBASEBOT_ONTO\" \"$REBASEBOT_DEST\"",
+          ".github/fork/surface.sh check HEAD \"$REBASEBOT_ONTO\""
+        ],
+        "scripts": [
+          {
+            "path": ".github/fork/catalog-merge.mjs",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/catalog-merge.mjs",
+                "mode": "100755",
+                "oid": "7aedbe4e36c2c9f63c06fc06e960d61cc4dc6408"
+              }
+            ]
+          },
+          {
+            "path": ".github/fork/surface.sh",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/surface.sh",
+                "mode": "100755",
+                "oid": "fc5dbe1da2ca97595b919fbcdbc2a74314b2ca42"
+              }
+            ]
+          },
+          {
+            "path": ".github/fork/xref-guard.sh",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/xref-guard.sh",
+                "mode": "100755",
+                "oid": "28221c1f5cbd5dd9bf0cb94b48b7682639a8610b"
+              }
+            ]
+          }
+        ],
+        "classify": [
+          {
+            "trailer": "Upstream-PR",
+            "as": "upstream-pr",
+            "line": 7
+          },
+          {
+            "subject": "^rebasebot: regenerate$",
+            "as": "drop",
+            "line": 0,
+            "default": true
+          },
+          {
+            "subject": "^rebasebot: refresh$",
+            "as": "drop",
+            "line": 0,
+            "default": true
+          }
+        ],
+        "rules": [
+          {
+            "paths": [
+              "apps/*/src/i18n/translations/*.json"
+            ],
+            "as": "driver",
+            "driver": "node .github/fork/catalog-merge.mjs %O %A %B %P",
+            "line": 10
+          }
+        ],
+        "pr": {
+          "title": "Merge https://github.com/pingdotgg/t3code/tree/{{.Onto.Ref}} ({{.Onto.Short}}) into main",
+          "pause_labels": [
+            "rebase/agent"
+          ],
+          "needs_resolver": [
+            "labels"
+          ],
+          "needs_resolver_labels": [
+            "rebase/manual"
+          ]
+        }
+      }
+    },
+    "plan": {
+      "strategy": "replay",
+      "source_old": "9bb27ecf608bc87096d985f44abdd5e7f2389ac2",
+      "source_new": "28298941498ff51d32b98126f7929d98b4f9b359",
+      "dest_tip": "bd9b810860b5e51b65d3bd7058c8e2cfc304dab5",
+      "previous_sync": "2bc055a8590ab274af35dd4b0cf8b68eb5a55c4e",
+      "landing_merge": "bd9b810860b5e51b65d3bd7058c8e2cfc304dab5",
+      "carries": [
+        {
+          "sha": "f5d5c5a833a4f8db498c945a74c07ed4f8570e5b",
+          "subject": "fork: mark README as an unadvertised personal fork",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 0,
+          "base_tree": "6a7fbc7f1b34c1e48d890e7f5c5e0b391bcfffcc",
+          "tree": "039e3debee8b666ef3574f81bd20f3e1f7c1e63d",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "bd6d8183d944bb3b7e72037806bf6af3fdb0561b",
+          "subject": "fork: point CLI releases and recovery links at the fork",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 1,
+          "base_tree": "039e3debee8b666ef3574f81bd20f3e1f7c1e63d",
+          "tree": "427f63226e6271e522285fa6f865336a22fe4a5e",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "3672c4636522945cb9e5cc6c4bda9fce2b2e9cd4",
+          "subject": "fork: read in-app update versions from the fork's releases",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 2,
+          "base_tree": "427f63226e6271e522285fa6f865336a22fe4a5e",
+          "tree": "0a84def093005fb74fb55cb83c307f84ad392d86",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "1c994ba4cd5835cfaa9bd388f00b1275e6937d9a",
+          "subject": "fork: gate carries on upstream compatibility",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 3,
+          "base_tree": "0a84def093005fb74fb55cb83c307f84ad392d86",
+          "tree": "ae0bdd3ce3544f26f14abde6b1a328cf8d1f9726",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "2120c5ff8a60819640f64077c799780e71fb1c1b",
+          "subject": "fork: sync, CI, and release workflows",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 4,
+          "base_tree": "ae0bdd3ce3544f26f14abde6b1a328cf8d1f9726",
+          "tree": "efe260fd341ddfacfd45233b73b43d53d98644df",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "b93c7404cf523407f48b81e47a2a2a8baad1a317",
+          "subject": "fork: compact every provider at its threshold and before its cache expires",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 5,
+          "base_tree": "efe260fd341ddfacfd45233b73b43d53d98644df",
+          "tree": "c74ee219b7f86684c22f84c0be4858fe9f8589f9",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "191e4aff0e36bc943acf39ad04661707505d8027",
+          "subject": "fork: feature PRs add one commit on top of main",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 6,
+          "base_tree": "c74ee219b7f86684c22f84c0be4858fe9f8589f9",
+          "tree": "a79e7b581da43e056c0bf757fe0e88c4b3cceb84",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "612d7040552acd3430e2b6bed09bc83340c3e50a",
+          "subject": "fork: release main from a manual Fork CI run",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 7,
+          "base_tree": "a79e7b581da43e056c0bf757fe0e88c4b3cceb84",
+          "tree": "dbdfe815422c04b31036cf0cabecc534127ea9e9",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "619da58a4bdbc80c7ced8e4fe33f4bec850cd61f",
+          "subject": "fork: show model and API cost on turns, threads, and the sidebar",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 8,
+          "base_tree": "dbdfe815422c04b31036cf0cabecc534127ea9e9",
+          "tree": "54f901e7c9780359c264ad2c68fee8f2d32a5206",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "b00a97b1fd0f3f2fe7cfd4d6fa7749def333ee43",
+          "subject": "fork: let agents consult another model as an advisor",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 9,
+          "base_tree": "54f901e7c9780359c264ad2c68fee8f2d32a5206",
+          "tree": "eba6f3df7952e06c3c91d0d239406f006fc102fd",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "c50c86d5e78b909bccf77de31c050349c4446b51",
+          "subject": "fork: price thread cost from the Usage page's per-request records",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 10,
+          "base_tree": "eba6f3df7952e06c3c91d0d239406f006fc102fd",
+          "tree": "b0866291b7ae7df807ef58ac4ca519ebb3fbe215",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "19163f691f9eec47ea9513e888e8982e5d66a90b",
+          "subject": "fork: review sync repairs before they merge, and test carries in CI",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 11,
+          "base_tree": "b0866291b7ae7df807ef58ac4ca519ebb3fbe215",
+          "tree": "92d955fcc9ecdefab5fae9cda6461c594ead881f",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "fdbe0bcf01df32b3a79b7c780abadfad942025a1",
+          "subject": "fork: skip idle compaction for signed-in Codex sessions",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 12,
+          "base_tree": "92d955fcc9ecdefab5fae9cda6461c594ead881f",
+          "tree": "edef402ae33f938e2e02cabf3a609e38e8f290ff",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "98b564a74e167432e4a11f6535f2f0889ceb2f14",
+          "subject": "fork: build and publish the Windows x64 desktop installer",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 13,
+          "base_tree": "edef402ae33f938e2e02cabf3a609e38e8f290ff",
+          "tree": "454f1795897d947e97fd2fdfd2af2d7f847abcdb",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "3158f4965893f058909fd8e9b082706c946f7998",
+          "subject": "fork: resolve saved Tailscale peers by MagicDNS when linking",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 14,
+          "base_tree": "454f1795897d947e97fd2fdfd2af2d7f847abcdb",
+          "tree": "94fc1b7bf63f0cd1223375becf0f6d2bd8297500",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "2ddd359512159a9214420e1e89a6d4c0d261caa1",
+          "subject": "fork: wake sleeping machines and deliver messages to them",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 15,
+          "base_tree": "94fc1b7bf63f0cd1223375becf0f6d2bd8297500",
+          "tree": "05513a726a1c71193bbaa5e760d5301375d6816a",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "b59e8c21bf3cf0ea3a45d0454cbe02ef103a647d",
+          "subject": "fork: treat sleeping machines as wakeable and keep busy machines awake",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 16,
+          "base_tree": "05513a726a1c71193bbaa5e760d5301375d6816a",
+          "tree": "0fffc68ffcaf0807db723f296b338af499d81c7a",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "f3d62a67e7cfe84294134b52bd1752f83384455f",
+          "subject": "fork: count each delegate once and show its cost in lineage",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 17,
+          "base_tree": "0fffc68ffcaf0807db723f296b338af499d81c7a",
+          "tree": "a8037900e79dee2e0078e80ec5692f7661f590b4",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "7083e70e94193bc466878b4235859eff45836053",
+          "subject": "fork: hold a new thread's first message until its sleeping machine connects",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 18,
+          "base_tree": "a8037900e79dee2e0078e80ec5692f7661f590b4",
+          "tree": "f364a8c5c893d296ec4d5e66e181c3aa6c8e21c5",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "7781e67a09e6462ea53832d6526ff938856bc1d9",
+          "subject": "fork: keep the Windows and WSL servers on fixed ports",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 19,
+          "base_tree": "f364a8c5c893d296ec4d5e66e181c3aa6c8e21c5",
+          "tree": "0b86ee960a127217726c00a16cc1e0f26af11737",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "62d0f56268619523173340b02d27e33b6b029bc4",
+          "subject": "fork: share threads as read-only snapshots",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 20,
+          "base_tree": "0b86ee960a127217726c00a16cc1e0f26af11737",
+          "tree": "2091f161b1cd37f076eeed3e09fdbc09dbfdf27a",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "1e01ee2deb776617ff927d7ec83512c81701474e",
+          "subject": "fork: sync nightlies with rebasebot's Go rewrite",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 21,
+          "base_tree": "2091f161b1cd37f076eeed3e09fdbc09dbfdf27a",
+          "tree": "6a602ffd24f28e6a06b1583a2d972deccbb94dc7",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "88f2996a5c026864aed2c5a874390eae75bfd0ca",
+          "subject": "fork: keep retrying Codex Flex turns when capacity runs out",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 22,
+          "base_tree": "6a602ffd24f28e6a06b1583a2d972deccbb94dc7",
+          "tree": "5c47d528ccb4f0d6781bac7a482190028d1d4f3c",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "59bf246d1e1337134d518e91ce429fa900644c9f",
+          "subject": "fork: sync onto upstream nightlies, not fork release tags",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 23,
+          "base_tree": "5c47d528ccb4f0d6781bac7a482190028d1d4f3c",
+          "tree": "33f07e52c4b3372145ab8115b13e35b540b8e2a5",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "f05917feb305fe61bd0adbecba1c854642e07ab9",
+          "subject": "fork: let sync PR text link the fork's own PRs",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 24,
+          "base_tree": "33f07e52c4b3372145ab8115b13e35b540b8e2a5",
+          "tree": "8d4d969fb1bb4caf546cc9968837c5d874dac9b5",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "6cf64c3bbca9748158063fa35e1f35b29b246053",
+          "subject": "fork: drop carries once upstream merges the PR they adapt",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 25,
+          "base_tree": "8d4d969fb1bb4caf546cc9968837c5d874dac9b5",
+          "tree": "b836a46d42b6af84655ce883dab359b8195a62fe",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "3a4d6e97f04d89bd79aac42695afb77271dc8370",
+          "subject": "fork: filter the sidebar by environment",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 26,
+          "base_tree": "b836a46d42b6af84655ce883dab359b8195a62fe",
+          "tree": "9717595fc8c1ae6222c21f8e67f2e0372286c876",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "upstream-pr",
+          "prs": [
+            25069
+          ],
+          "classified": "classify entry 1 (line 7) matches trailer Upstream-PR"
+        },
+        {
+          "sha": "bacc0779b8ed150d9ad70a193a5d5f15f84a9b19",
+          "subject": "fork: let check:changed leave browser tests to CI",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 27,
+          "base_tree": "9717595fc8c1ae6222c21f8e67f2e0372286c876",
+          "tree": "4752fbd0f4c21755d8234a1bf59f91c416ce87d1",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "cf17ed3231eeb17b76edc68f06380e55ccf1bceb",
+          "subject": "fork: snapshot viewer initializes GT before setting the locale",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 28,
+          "base_tree": "4752fbd0f4c21755d8234a1bf59f91c416ce87d1",
+          "tree": "b5b0eb2e7a2ff7cb421b7523aed192a4b6450e4d",
+          "reason": "brought in by merge bd9b810860b5 (Merge pull request #54 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        }
+      ],
+      "reproduction": {
+        "name": "plan-reproduces-dest",
+        "result": "pass",
+        "evidence": "replaying the 29 planned carries onto 9bb27ecf608b reproduces the destination tree"
+      },
+      "explain": [
+        "Previous sync 2bc055a8590a: a merge whose tree equals its second parent 9bb27ecf608b, which does not contain its first parent; its subject is a sync subject.",
+        "Landing merge bd9b810860b5 brought the previous sync PR into dest. Its 29 carries replay first.",
+        "29 carries: 29 from the previous sync PR first, then 0 merged since.",
+        "Order: first-parent order of dest, then topological order within each merge.",
+        "Classify, first match wins; unmatched commits are untagged carries: 1. line 7: trailer Upstream-PR as upstream-pr; 2. default: /^rebasebot: regenerate$/ as drop; 3. default: /^rebasebot: refresh$/ as drop.",
+        "1 carries tagged upstream-pr stay in the replay: none of their PRs is merged in 28298941498f.",
+        "Path rules, first match wins, settle only conflicted paths, and Git's own merge is kept for comparison: 1. line 10: apps/*/src/i18n/translations/*.json as driver (node .github/fork/catalog-merge.mjs %O %A %B %P)."
+      ]
+    },
+    "results": [
+      {
+        "carry": {
+          "sha": "f5d5c5a833a4f8db498c945a74c07ed4f8570e5b",
+          "subject": "fork: mark README as an unadvertised personal fork"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "7adce9341f1cfa956bef8d2a9dfd7b34f32295d9",
+        "parent_tree": "8f53f9382a2247683bede1331b290a6440d6691c",
+        "final_tree": "d78b233e265e99acff78e2c7b156678aa9dc7a3e",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "bd6d8183d944bb3b7e72037806bf6af3fdb0561b",
+          "subject": "fork: point CLI releases and recovery links at the fork"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "54e3f0cc2b4e702bbc633f4474da474ec5e02b7c",
+        "parent_tree": "d78b233e265e99acff78e2c7b156678aa9dc7a3e",
+        "final_tree": "4ca90dad4a87da0709b2408970958c1303b0bde4",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "3672c4636522945cb9e5cc6c4bda9fce2b2e9cd4",
+          "subject": "fork: read in-app update versions from the fork's releases"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "665f3478c663b571c266fcb739febcf6a6751ae3",
+        "parent_tree": "4ca90dad4a87da0709b2408970958c1303b0bde4",
+        "final_tree": "8f771361370122708f1e8ea093dcb286247670c1",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "1c994ba4cd5835cfaa9bd388f00b1275e6937d9a",
+          "subject": "fork: gate carries on upstream compatibility"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "fab460c85fddc48c94ab41aa10e384bf61691e07",
+        "parent_tree": "8f771361370122708f1e8ea093dcb286247670c1",
+        "final_tree": "8e9675c9c1a987d53b157507859a978df8e6f53a",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "2120c5ff8a60819640f64077c799780e71fb1c1b",
+          "subject": "fork: sync, CI, and release workflows"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "963c6ae27253e4e891bc3c7590ab60882ae0e487",
+        "parent_tree": "8e9675c9c1a987d53b157507859a978df8e6f53a",
+        "final_tree": "ef4db54358eab5639308b2ecd255780334e79a4a",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "b93c7404cf523407f48b81e47a2a2a8baad1a317",
+          "subject": "fork: compact every provider at its threshold and before its cache expires"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "c1336f84de3ce31cb730a2a4a9ebf0478d4a7408",
+        "parent_tree": "ef4db54358eab5639308b2ecd255780334e79a4a",
+        "final_tree": "c3863194d96f7a1b6f214163cae45b8a660884ec",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "191e4aff0e36bc943acf39ad04661707505d8027",
+          "subject": "fork: feature PRs add one commit on top of main"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "155c7fba8e6f1ab5c62c9942fc56e821240ba471",
+        "parent_tree": "c3863194d96f7a1b6f214163cae45b8a660884ec",
+        "final_tree": "c84f3524581fd859fd696238decb5ae77538ce6e",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "612d7040552acd3430e2b6bed09bc83340c3e50a",
+          "subject": "fork: release main from a manual Fork CI run"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "9d245b855e86dc8e0ceb7c8478e6fc506cda98e8",
+        "parent_tree": "c84f3524581fd859fd696238decb5ae77538ce6e",
+        "final_tree": "af926c7ed3e8e8b40fbed576bdb5419d669636b2",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "619da58a4bdbc80c7ced8e4fe33f4bec850cd61f",
+          "subject": "fork: show model and API cost on turns, threads, and the sidebar"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "c7fd87ee40e0bbb133d3f0661a8c7d75d5e26ca3",
+        "parent_tree": "af926c7ed3e8e8b40fbed576bdb5419d669636b2",
+        "final_tree": "b8ab05b4f794d4f1139d61af2dc1d96a9ba148b3",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "b00a97b1fd0f3f2fe7cfd4d6fa7749def333ee43",
+          "subject": "fork: let agents consult another model as an advisor"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "f7bfd3654f0facfe0b2e3a0b834e6e1176273b70",
+        "parent_tree": "b8ab05b4f794d4f1139d61af2dc1d96a9ba148b3",
+        "final_tree": "c82ffabf64816a91c951eabc7cb661afaabff646",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "c50c86d5e78b909bccf77de31c050349c4446b51",
+          "subject": "fork: price thread cost from the Usage page's per-request records"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "1623b71d9517a7ef733d44c8f9f11996530c4972",
+        "parent_tree": "c82ffabf64816a91c951eabc7cb661afaabff646",
+        "final_tree": "5206e21ed249aff7445d0c1d9d4c5882b08bb418",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "19163f691f9eec47ea9513e888e8982e5d66a90b",
+          "subject": "fork: review sync repairs before they merge, and test carries in CI"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "62d1b59825247058c31d8a84b7e1d8c31edb83aa",
+        "parent_tree": "5206e21ed249aff7445d0c1d9d4c5882b08bb418",
+        "final_tree": "4b63de6ae1b01259b599efa8da8f11fcf5c38ae7",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "fdbe0bcf01df32b3a79b7c780abadfad942025a1",
+          "subject": "fork: skip idle compaction for signed-in Codex sessions"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "f7f5c6e40a27cddb4304f39367640f5e16af2f69",
+        "parent_tree": "4b63de6ae1b01259b599efa8da8f11fcf5c38ae7",
+        "final_tree": "b8194261678f79b85b75b9f38f0d5be8c17864ae",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "98b564a74e167432e4a11f6535f2f0889ceb2f14",
+          "subject": "fork: build and publish the Windows x64 desktop installer"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "9d4a31d4d2bf6cb81c047ea81292b54888efb80d",
+        "parent_tree": "b8194261678f79b85b75b9f38f0d5be8c17864ae",
+        "final_tree": "a56cf805245ddec8d6d8de836f68585fa258a317",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "3158f4965893f058909fd8e9b082706c946f7998",
+          "subject": "fork: resolve saved Tailscale peers by MagicDNS when linking"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "9e925507a6898f3b702420caf75bd2172e2c171d",
+        "parent_tree": "a56cf805245ddec8d6d8de836f68585fa258a317",
+        "final_tree": "d75b5569ea933a7b0048409912d079f95b8a3d15",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "2ddd359512159a9214420e1e89a6d4c0d261caa1",
+          "subject": "fork: wake sleeping machines and deliver messages to them"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "647b7b4ae2986e80e353442d3c9872bc21effd98",
+        "parent_tree": "d75b5569ea933a7b0048409912d079f95b8a3d15",
+        "final_tree": "1b738133198f3363c15f16963082374d94896f0e",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "b59e8c21bf3cf0ea3a45d0454cbe02ef103a647d",
+          "subject": "fork: treat sleeping machines as wakeable and keep busy machines awake"
+        },
+        "outcome": "Pending",
+        "replayed_sha": "39264fb0517f7db76378de3726e332797dbdaa5e",
+        "parent_tree": "1b738133198f3363c15f16963082374d94896f0e",
+        "final_tree": "fed5e2ce549de1a6ee1d5c668de0319af7ae5678",
+        "conflicts": [
+          {
+            "path": "apps/mobile/src/features/connection/ConnectionEnvironmentRow.tsx",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "beb3b08b29db53802bfe89f87ebe33da621ae201"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "45a8753b7c567dec3f1d39b73b7bf4953fe4f498"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "733b9d7ba099d1ae95ebd4ccaf8fb7bb9060c2b7"
+              }
+            ]
+          }
+        ],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "fail",
+            "evidence": "4 conflict marker lines, 4 more than the parent",
+            "path": "apps/mobile/src/features/connection/ConnectionEnvironmentRow.tsx",
+            "line": 83,
+            "id": "fd31ee6c28e"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the replay conflicted in apps/mobile/src/features/connection/ConnectionEnvironmentRow.tsx; every original addition and deletion is present at its original anchor; 1 paths with conflict markers are checked once resolved"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions; 1 paths with conflict markers are checked once resolved"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "f3d62a67e7cfe84294134b52bd1752f83384455f",
+          "subject": "fork: count each delegate once and show its cost in lineage"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "506e487776543fb2b4d8e9681c6cea09980977af",
+        "parent_tree": "fed5e2ce549de1a6ee1d5c668de0319af7ae5678",
+        "final_tree": "253b9dca3f58405aefb916252de5252113e84f84",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "7083e70e94193bc466878b4235859eff45836053",
+          "subject": "fork: hold a new thread's first message until its sleeping machine connects"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "13ae29e92045e71f0bc1d2464179d1a0a2f49f75",
+        "parent_tree": "253b9dca3f58405aefb916252de5252113e84f84",
+        "final_tree": "2bf0489cce7eb25cbb8f517ed6bbc9e6f1445513",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "7781e67a09e6462ea53832d6526ff938856bc1d9",
+          "subject": "fork: keep the Windows and WSL servers on fixed ports"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "4f1fdfbe14441b17fe197cfcce3ee8487597cf91",
+        "parent_tree": "2bf0489cce7eb25cbb8f517ed6bbc9e6f1445513",
+        "final_tree": "85a5929e2c9953f963b5518997b2dad8912796b6",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "62d0f56268619523173340b02d27e33b6b029bc4",
+          "subject": "fork: share threads as read-only snapshots"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "5fdf8157cae7a32235b38f924ae63deee2fe82db",
+        "parent_tree": "85a5929e2c9953f963b5518997b2dad8912796b6",
+        "final_tree": "1f3414c4aa9c226c7673ee44066a1de628505b3a",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "1e01ee2deb776617ff927d7ec83512c81701474e",
+          "subject": "fork: sync nightlies with rebasebot's Go rewrite"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "fa4f346c5d5458885c571d8a29fc699872d7d0c7",
+        "parent_tree": "1f3414c4aa9c226c7673ee44066a1de628505b3a",
+        "final_tree": "54a04ffea87b5f3a13ebe7d2bbd95cc751bf4029",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "88f2996a5c026864aed2c5a874390eae75bfd0ca",
+          "subject": "fork: keep retrying Codex Flex turns when capacity runs out"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "5ce01c795855d9f11d9b2d967dffdc95ba8f848e",
+        "parent_tree": "54a04ffea87b5f3a13ebe7d2bbd95cc751bf4029",
+        "final_tree": "baba488aebe768a6289516378affafb97dcd5ec0",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "59bf246d1e1337134d518e91ce429fa900644c9f",
+          "subject": "fork: sync onto upstream nightlies, not fork release tags"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "8817fdd59296d0fbb50679688c8031d0c525c312",
+        "parent_tree": "baba488aebe768a6289516378affafb97dcd5ec0",
+        "final_tree": "832c1f8501682707c0e4911535640081474133e1",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "f05917feb305fe61bd0adbecba1c854642e07ab9",
+          "subject": "fork: let sync PR text link the fork's own PRs"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "833553719615de7da3603e61ee0a86a7e272dfde",
+        "parent_tree": "832c1f8501682707c0e4911535640081474133e1",
+        "final_tree": "d5b2485faef943a5faa012a0019be6d6d277daa2",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "6cf64c3bbca9748158063fa35e1f35b29b246053",
+          "subject": "fork: drop carries once upstream merges the PR they adapt"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "1ac0ec63ec147315273bf9b1a47bff80d3b68f66",
+        "parent_tree": "d5b2485faef943a5faa012a0019be6d6d277daa2",
+        "final_tree": "98a2e9032f3a3e9c6bd27be66b22f1435def2b14",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "3a4d6e97f04d89bd79aac42695afb77271dc8370",
+          "subject": "fork: filter the sidebar by environment"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "01eb5bd7e0e2d0cdac025ad97b4f27e7bb4c7c1e",
+        "parent_tree": "98a2e9032f3a3e9c6bd27be66b22f1435def2b14",
+        "final_tree": "6be7197da1e50d8d71f181255d48fa60da39668f",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          },
+          {
+            "name": "classify",
+            "result": "note",
+            "evidence": "tagged upstream-pr(#25069) by classify entry 1 (line 7) matches trailer Upstream-PR; none of its PRs is merged in 28298941498f, so it stays in the replay"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "bacc0779b8ed150d9ad70a193a5d5f15f84a9b19",
+          "subject": "fork: let check:changed leave browser tests to CI"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "1329064708bb860bb40c7f0c0855325a1a9bea2a",
+        "parent_tree": "6be7197da1e50d8d71f181255d48fa60da39668f",
+        "final_tree": "861ca3bf35a0a9f503128432042cbfd61fcfe248",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "cf17ed3231eeb17b76edc68f06380e55ccf1bceb",
+          "subject": "fork: snapshot viewer initializes GT before setting the locale"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "797546e3e83b21afe1f42a1186514a157e64be39",
+        "parent_tree": "861ca3bf35a0a9f503128432042cbfd61fcfe248",
+        "final_tree": "2b4560ae4e8bcf6b7adec05ee7d8b43f12875c8d",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      }
+    ],
+    "sync_merge": "c5e22a31dd1c6fd594a034b4d545b67cd41be05c",
+    "head": "797546e3e83b21afe1f42a1186514a157e64be39",
+    "final_tree": "2b4560ae4e8bcf6b7adec05ee7d8b43f12875c8d",
+    "final_checks": [
+      {
+        "name": "no-new-markers",
+        "result": "fail",
+        "evidence": "4 conflict marker lines, 4 more than upstream and the destination",
+        "path": "apps/mobile/src/features/connection/ConnectionEnvironmentRow.tsx",
+        "line": 83,
+        "id": "f501417cd7f"
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "pass",
+        "evidence": "every line upstream changed in this range survives in the final tree, except the fork's own deletions; 1 paths with conflict markers are checked once resolved"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "pass",
+        "evidence": "every addition and deletion of the fork's delta is present in the final tree; 1 paths with conflict markers are checked once resolved"
+      },
+      {
+        "name": "policy-from-destination",
+        "result": "pass",
+        "evidence": "the candidate keeps the destination's .rebasebot.yaml",
+        "path": ".rebasebot.yaml"
+      },
+      {
+        "name": "repository-check",
+        "result": "fail",
+        "evidence": "not run: 1 carries are unresolved or wait on unresolved carries, so the candidate is incomplete",
+        "kind": "not-run",
+        "command": ".github/fork/xref-guard.sh commits HEAD --not \"$REBASEBOT_ONTO\" \"$REBASEBOT_DEST\"",
+        "id": "f514d71ee95"
+      },
+      {
+        "name": "repository-check",
+        "result": "fail",
+        "evidence": "not run: 1 carries are unresolved or wait on unresolved carries, so the candidate is incomplete",
+        "kind": "not-run",
+        "command": ".github/fork/surface.sh check HEAD \"$REBASEBOT_ONTO\"",
+        "id": "f514d71ee95"
+      }
+    ],
+    "session": {
+      "id": "91eb437064ab",
+      "dir": "",
+      "ref": "refs/rebasebot/sessions/91eb437064ab"
+    },
+    "published": false,
+    "next_actions": []
+  }
+}
