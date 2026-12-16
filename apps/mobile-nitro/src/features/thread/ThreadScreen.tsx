@@ -145,7 +145,7 @@ import { ChildThreadApprovals } from "./ChildThreadApprovals.tsx";
 import {
   Composer,
   insertComposerCitation,
-  loadComposerDraft,
+  queueComposerDraft,
   useComposerQuoteLocked,
 } from "./Composer.tsx";
 import { useThreadContentInsets, useTimelineEmbedWidth } from "./embedWidth.ts";
@@ -154,12 +154,12 @@ import { useThreadGitMenu } from "./git/useThreadGitMenu.ts";
 import { useThreadTitleMenu } from "./useThreadTitleMenu.ts";
 import { LinkedThreadScreen } from "./LinkedThreadScreen.tsx";
 import { threadLinkStep } from "./messageLinks.ts";
-import { QueuedPill } from "./QueueSheet.tsx";
 import { ProviderSubagentBar } from "./ProviderSubagentBar.tsx";
 import { PendingApprovalCard } from "./RequestCards.tsx";
 import {
   ThreadAgentsScreen,
   ThreadInlineWorkflowCards,
+  ThreadStatusPills,
   useThreadHasSubagents,
 } from "./ThreadAgentsScreen.tsx";
 import {
@@ -1005,7 +1005,10 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
               <ThreadInspectorPreviewContext.Provider
                 value={canUseInspectorColumn ? openInspectorPreview : null}
               >
-                <ThreadAgentsScreen inspector={{ environmentId, threadId }} />
+                <ThreadAgentsScreen
+                  key={`${environmentId}:${threadId}`}
+                  inspector={{ environmentId, threadId }}
+                />
               </ThreadInspectorPreviewContext.Provider>
             ),
           },
@@ -1686,6 +1689,10 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
         : navigation.push("ThreadReview", { environmentId, threadId }),
     [canUseInspectorColumn, environmentId, navigation, openInspectorMode, threadId],
   );
+  const toggleAgentsInspector = useCallback(
+    () => toggleInspectorMode("agents"),
+    [toggleInspectorMode],
+  );
   const runHandlersRef = useRef({ stop, resume });
   useLayoutEffect(() => {
     runHandlersRef.current = { stop, resume };
@@ -1735,7 +1742,7 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
             const restored = rawDraftText ?? command.text;
             const text = previous.text.length === 0 ? restored : `${previous.text}\n\n${restored}`;
             restoreComposerDraft(key, text, command.context?.records ?? []);
-            loadComposerDraft(threadRef, text);
+            queueComposerDraft(threadRef, text);
           }}
         />
         <WakeThreadAction key={environmentId} thread={threadRef} />
@@ -1758,9 +1765,11 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
           />
         ) : null}
         <ThreadInlineWorkflowCards threadRef={threadRef} />
-        {runControls.queuedCount > 0 ? (
-          <QueuedPill target={threadRef} count={runControls.queuedCount} />
-        ) : null}
+        <ThreadStatusPills
+          threadRef={threadRef}
+          queuedCount={runControls.queuedCount}
+          onOpenAgents={canUseInspectorColumn ? toggleAgentsInspector : undefined}
+        />
         <PendingReviewComments threadRef={threadRef} onOpenReview={openThreadReview} />
         {approval ? (
           <PendingApprovalCard
@@ -1777,6 +1786,7 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
       approval,
       backgroundTasks.length,
       canOperate,
+      canUseInspectorColumn,
       environmentId,
       guestShare,
       hideAccessory,
@@ -1786,6 +1796,7 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
       shell,
       sideChatsShown,
       threadRef,
+      toggleAgentsInspector,
     ],
   );
 
