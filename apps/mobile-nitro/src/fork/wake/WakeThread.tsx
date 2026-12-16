@@ -11,6 +11,7 @@ import { useEffect, useState } from "react";
 import { useMessages } from "../../i18n/messages.ts";
 import { environmentPresentations } from "../../state/environments.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
+import { environmentThreadDetails } from "../../state/threads.ts";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { useTheme } from "../../ui/theme.ts";
@@ -170,22 +171,23 @@ function PendingNote({
 /** Messages a waker holds for this thread, shown as sent with Pending; only a failure adds a line. */
 export function WakePendingRows({
   thread,
-  acknowledged,
   restore,
 }: {
   readonly thread: ScopedThreadRef;
-  readonly acknowledged: ReadonlySet<MessageId>;
   readonly restore: (item: WakeRelayItem) => void;
 }) {
   const m = useMessages();
   const theme = useTheme();
   const rows = useAtomValue(wakeEnvironment.messagesAtom(thread));
+  const items = useAtomValue(environmentThreadDetails.timelineVisibleTurnItemsAtom(thread));
+  const acknowledged = (messageId: MessageId) =>
+    items.some((row) => row.item.type === "user_message" && row.item.messageId === messageId);
   const presence = useWakePresence(thread.environmentId);
   const label =
     useAtomValue(environmentPresentations.presentationAtom(thread.environmentId))?.entry.target
       .label ?? thread.environmentId;
   return rows
-    .filter(({ item }) => !acknowledged.has(item.command.messageId))
+    .filter(({ item }) => !acknowledged(item.command.messageId))
     .map(({ waker, item, delivered, canManage, awaitingSnapshot }) => {
       const environmentId = waker.environmentId;
       const input = { commandId: item.command.commandId };
