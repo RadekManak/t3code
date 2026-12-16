@@ -1,4 +1,4 @@
-import { wakeEnvironment, waitForWake } from "../../fork/wake/wakeState.ts";
+import { noteWakeUse, wakeEnvironment, waitForWake } from "../../fork/wake/wakeState.ts";
 import { useAtomValue } from "@effect/atom-react";
 import {
   formatComposerModelMention,
@@ -1686,6 +1686,7 @@ export const Composer = memo(function Composer(props: {
                   };
                 }}
                 onChange={(state) => {
+                  noteWakeUse();
                   // Mobile has no Tab key; a leading space has no other use in an empty draft.
                   if (offeredPromptSuggestion !== null && state.text === " ") {
                     const end = offeredPromptSuggestion.length;
