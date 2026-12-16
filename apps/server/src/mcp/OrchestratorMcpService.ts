@@ -1,3 +1,5 @@
+import { graphemeSegmenter } from "../utils/graphemePrefix.ts";
+
 import {
   CommandId,
   ProviderDriverKind,
@@ -188,14 +190,12 @@ const THREAD_PULL_REQUEST_PREVIEW_LIMIT = 5;
 // chars: CJK text runs near one token per char, which a char budget lets through at 30k tokens.
 const THREAD_READ_RESULT_MAX_BYTES = 30_000;
 
-const titleGraphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-
 function promptTitle(prompt: string): string {
   const line = prompt.split(/[\r\n\u2028\u2029]/, 1)[0]?.trim() ?? "";
   if (line.length <= 80) return line;
   // Cut between grapheme clusters so a flag or joined emoji is never left half drawn.
   let title = "";
-  for (const { segment } of titleGraphemes.segment(line)) {
+  for (const { segment } of graphemeSegmenter().segment(line)) {
     if (title.length + segment.length > 80) break;
     title += segment;
   }
@@ -278,11 +278,6 @@ export interface OrchestratorMcpServiceShape {
     scope: McpInvocationScope,
     input: OrchestratorMcpThreadForceStopInput,
   ) => Effect.Effect<OrchestrationV2ForceStopThreadResult, OrchestratorMcpFailure>;
-  /** fork: `consult_advisor` waits on a task it started like a `mode=wait` delegation; see fork/advisor. */
-  readonly awaitTaskFor?: (
-    scope: McpInvocationScope,
-    taskId: NodeId,
-  ) => Effect.Effect<OrchestratorMcpDelegateTaskResult, OrchestratorMcpFailure>;
 }
 
 export class OrchestratorMcpService extends Context.Service<
@@ -1010,7 +1005,7 @@ function threadTitle(input: {
   const kept: string[] = [];
   let length = 0;
   let next = "";
-  for (const { segment } of titleGraphemes.segment(detail)) {
+  for (const { segment } of graphemeSegmenter().segment(detail)) {
     if (length + segment.length > 77) {
       next = segment;
       break;
@@ -3474,20 +3469,6 @@ const make = Effect.gen(function* () {
             : restore(readTask(scope, taskId, false, true));
         }),
       );
-    }),
-    // fork: the task delivers through this call until the wait ends, like a `mode=wait` delegation.
-    awaitTaskFor: Effect.fn("OrchestratorMcpService.awaitTaskFor")(function* (callerScope, taskId) {
-      const scope = yield* requireThreadScope(callerScope, "consult_advisor");
-      yield* threadManagement
-        .dispatch({
-          type: "delegated_task.wake-policy",
-          commandId: stableCommandId({ scope, requestKey: taskId, operation: "advisor-wake" }),
-          parentThreadId: scope.thread.threadId,
-          taskId,
-          completionWake: "settled_only",
-        })
-        .pipe(Effect.ignore);
-      return yield* awaitTask(scope, taskId, taskId, MAX_WAIT_TIMEOUT_MS);
     }),
     taskStatus: Effect.fn("OrchestratorMcpService.taskStatus")(function* (callerScope, taskId) {
       const scope = yield* requireThreadScope(callerScope, "task_status");

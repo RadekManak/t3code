@@ -1,5 +1,3 @@
-import { threadPromptCacheDeadline } from "../fork/promptCache.ts";
-export { threadPromptCacheDeadline };
 import {
   resolveIdleCompaction,
   type ModelSelection,
@@ -72,12 +70,15 @@ export function latestProviderTurnTokenUsage(
   providerThread?: Pick<OrchestrationV2ProviderThread, "id" | "contextUsage"> | null,
 ): OrchestrationV2ProviderTurnTokenUsage | null {
   let latest: OrchestrationV2ProviderTurnTokenUsage | null = null;
+  let latestMs = 0;
   for (const { providerThreadId, tokenUsage } of turns) {
     if (tokenUsage === undefined) continue;
     if (providerThread != null && providerThreadId !== providerThread.id) continue;
+    const ms = Date.parse(tokenUsage.updatedAt);
     // Ties go to the later entry, since live upserts append.
-    if (latest === null || Date.parse(tokenUsage.updatedAt) >= Date.parse(latest.updatedAt)) {
+    if (latest === null || ms >= latestMs) {
       latest = tokenUsage;
+      latestMs = ms;
     }
   }
   if (latest !== null || projection == null || providerThread?.contextUsage != null) return latest;
@@ -281,14 +282,17 @@ export function shouldOfferResumeCompaction(input: {
   readonly usedTokens: number | null | undefined;
   readonly updatedAt: string | null | undefined;
   readonly promptCacheTtlMs?: number | undefined;
-  readonly cacheExpiresAt?: string | null | undefined;
   readonly now: string;
 }): boolean {
-  if ((input.usedTokens ?? 0) < COMPACTION_SUGGESTION_MIN_TOKENS) return false;
-  const now = Date.parse(input.now);
-  if (input.cacheExpiresAt !== undefined) return now >= Date.parse(input.cacheExpiresAt ?? "");
-  if (input.provider !== "claudeAgent") return false;
+  if (
+    input.provider !== "claudeAgent" ||
+    (input.usedTokens ?? 0) < COMPACTION_SUGGESTION_MIN_TOKENS
+  ) {
+    return false;
+  }
+
   const updatedAt = Date.parse(input.updatedAt ?? "");
+  const now = Date.parse(input.now);
   return (
     Number.isFinite(updatedAt) &&
     Number.isFinite(now) &&
@@ -323,7 +327,6 @@ export function compactBeforeSendTokens(input: {
   >;
   readonly text: string;
   readonly threadIdle: boolean;
-  readonly providerCompaction?: boolean | undefined;
   readonly now: string;
 }): number | null {
   const { projection } = input;
@@ -380,9 +383,6 @@ export function compactBeforeSendTokens(input: {
       usedTokens: contextWindow.usedTokens,
       updatedAt: contextWindow.updatedAt,
       promptCacheTtlMs: liveUsage?.promptCacheTtlMs,
-      cacheExpiresAt: input.providerCompaction
-        ? (threadPromptCacheDeadline(projection.providerTurns, providerThread)?.expiresAt ?? null)
-        : undefined,
       now: input.now,
     })
     ? contextWindow.usedTokens
