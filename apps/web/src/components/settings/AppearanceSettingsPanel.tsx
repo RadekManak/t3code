@@ -1,4 +1,3 @@
-import { ShowTurnCostRow } from "../../fork/cost/ShowTurnCostRow";
 import type { CSSProperties } from "react";
 import { useState } from "react";
 import { isElectron } from "~/env";
@@ -348,7 +347,6 @@ export function AppearanceSettingsPanel() {
         />
         <ThreadDetailsItemsRow />
         <SidebarRowLayoutRow />
-        <ShowTurnCostRow />
         <SettingsRow
           {...searchableSetting("effort-display")}
           description={gt`Show reasoning effort in the composer as its name, such as High, or as bars.`}

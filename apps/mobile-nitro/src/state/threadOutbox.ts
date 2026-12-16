@@ -1,4 +1,3 @@
-import { sendWake, wakeEnvironment } from "../fork/wake/wakeState.ts";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
@@ -463,54 +462,47 @@ function drain(sending: ReadonlyArray<QueuedNewChat>) {
   }
 }
 
-const newChatWakeRoutes = Atom.make((get) =>
-  get(threadOutboxAtom).flatMap((chat) => {
-    if (chat.failure !== undefined) return [];
-    const waker = get(wakeEnvironment.choiceAtom(chat.environmentId)).waker;
-    return waker === null ? [] : [{ waker: waker.environmentId, target: chat.environmentId }];
-  }),
-);
+let started: Promise<boolean> | undefined;
 
-let wakingNewChatHosts = new Map<EnvironmentId, EnvironmentId>();
-function wakeNewChatHosts(routes: Atom.Type<typeof newChatWakeRoutes>) {
-  const next = new Map<EnvironmentId, EnvironmentId>();
-  for (const { waker, target } of routes) {
-    if (!next.has(target) && wakingNewChatHosts.get(target) !== waker) void sendWake(waker, target);
-    next.set(target, waker);
-  }
-  wakingNewChatHosts = next;
-}
-
-let started: Promise<void> | undefined;
-
-/** Reads the saved outbox and sends whatever can go. Call once at app start. */
-export function startThreadOutbox(): Promise<void> {
+/**
+ * Reads the saved outbox and sends whatever can go. Call once at app start. A failed read
+ * resolves false and is retried by the next send, so the saved file is never overwritten unread.
+ */
+export function startThreadOutbox(): Promise<boolean> {
   started ??= t3Platform()
     .readCacheFile(OUTBOX_FILE)
-    .catch(() => undefined)
-    .then((raw) => {
-      const saved = raw === undefined ? Option.none() : decodeFile(raw);
-      // One unreadable chat drops only itself.
-      const chats = Option.isSome(saved) ? saved.value.chats.filter(isQueuedNewChat) : [];
-      if (chats.length > 0) {
-        const outbox = readOutbox();
-        const ids = new Set(outbox.map((chat) => chat.messageId));
-        const restored = chats.filter((chat) => !ids.has(chat.messageId));
-        if (restored.length > 0) publishOutbox([...outbox, ...restored]);
-      }
-      appAtomRegistry.subscribe(launchingChatsAtom, drain, { immediate: true });
-      appAtomRegistry.subscribe(newChatWakeRoutes, wakeNewChatHosts, { immediate: true });
-    });
+    .then(
+      (raw) => {
+        const saved = raw === undefined ? Option.none() : decodeFile(raw);
+        // One unreadable chat drops only itself.
+        const chats = Option.isSome(saved) ? saved.value.chats.filter(isQueuedNewChat) : [];
+        if (chats.length > 0) {
+          const outbox = readOutbox();
+          const ids = new Set(outbox.map((chat) => chat.messageId));
+          const restored = chats.filter((chat) => !ids.has(chat.messageId));
+          if (restored.length > 0) publishOutbox([...outbox, ...restored]);
+        }
+        appAtomRegistry.subscribe(launchingChatsAtom, drain, { immediate: true });
+        return true;
+      },
+      () => {
+        started = undefined;
+        return false;
+      },
+    );
   return started;
 }
 
 /**
  * Saves the chat and resolves once it is on disk, as apps/mobile's outbox does: the outbox sends
  * it from there, so the caller never waits on the server. `queued` when its environment is not
- * ready, so it lists as Unsent rather than starting now.
+ * ready, so it lists as Unsent rather than starting now. Null when the saved outbox could not be
+ * read: nothing was queued, so the caller keeps the draft.
  */
-export async function enqueueNewChat(chat: QueuedNewChat): Promise<{ readonly queued: boolean }> {
-  await startThreadOutbox();
+export async function enqueueNewChat(
+  chat: QueuedNewChat,
+): Promise<{ readonly queued: boolean } | null> {
+  if (!(await startThreadOutbox())) return null;
   const queued = !readEnvironmentReady(chat.environmentId);
   await setOutbox([...readOutbox(), chat]);
   return { queued };

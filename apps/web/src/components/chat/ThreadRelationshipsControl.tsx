@@ -1,4 +1,3 @@
-import { DelegateCost } from "../../fork/cost/DelegateCost";
 import { useAtomValue } from "@effect/atom-react";
 import { threadKey } from "@t3tools/client-runtime/state/entities";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
@@ -70,7 +69,7 @@ import { useLinkedThreadOpener } from "../../state/linkedThreadView";
 import {
   useProjects,
   useQuietThreadProjection,
-  useQuietThreadShell,
+  useQuietThreadShellSelector,
   useThreadRelationshipShells,
   useReopenedRemoteTasks,
   useHiddenThreadKeys,
@@ -319,6 +318,9 @@ function LineageSubagentTooltip({
   );
 }
 
+const selectShellTitle = (shell: { readonly title: string } | null) =>
+  shell === null ? null : shell.title;
+
 /**
  * A task delegated to a linked environment. It has no thread here, so it opens the thread there:
  * in place when this client is connected to that environment, else read-only through this one.
@@ -334,10 +336,10 @@ function RemoteSubagentRow(props: {
   const m = useMessages();
   const { remoteChild } = props.agent;
   const childRef = scopeThreadRef(remoteChild.environmentId, remoteChild.threadId);
-  const child = useQuietThreadShell(childRef);
+  const childTitle = useQuietThreadShellSelector(childRef, selectShellTitle);
   const connected = useEnvironment(remoteChild.environmentId)?.connection.phase === "connected";
   const titles = useEnvironmentQuery(
-    connected && child === null
+    connected && childTitle === null
       ? orchestrationEnvironment.threadTitles({
           environmentId: childRef.environmentId,
           input: { threadIds: [childRef.threadId] },
@@ -353,7 +355,7 @@ function RemoteSubagentRow(props: {
   };
   const showElapsed = !failed && deriveSubagentElapsedMs(timing, 0) !== null;
   const title = relationshipThreadTitle({
-    title: child?.title ?? titles.data?.[childRef.threadId] ?? props.agent.title ?? gt`Subagent`,
+    title: childTitle ?? titles.data?.[childRef.threadId] ?? props.agent.title ?? gt`Subagent`,
     isSubagent: true,
   });
   const opener = useLinkedThreadOpener(props.parentRef, remoteChild, title);
@@ -437,11 +439,11 @@ function DelegatedFromRow(props: {
   const environment = useEnvironment(delegatedFrom.environmentId);
   const parentRef = scopeThreadRef(delegatedFrom.environmentId, delegatedFrom.threadId);
   // The title it had at delegation, until this client sees the parent itself.
-  const parent = useQuietThreadShell(parentRef);
+  const parentTitle = useQuietThreadShellSelector(parentRef, selectShellTitle);
   const readParent = useAtomCommand(threadTitlesRead);
   const [opening, setOpening] = useState(false);
   const label = environment?.label ?? props.fallbackLabel;
-  const title = parent?.title ?? delegatedFrom.title;
+  const title = parentTitle ?? delegatedFrom.title;
   // The parent may have been deleted there since delegation, and the shell can't
   // tell a deleted parent from one this client never loaded, so ask its environment.
   const openParent = async () => {
@@ -1005,17 +1007,6 @@ export function ThreadRelationshipsPanel(props: {
     ) : (
       <LineageTooltipContent title={threadTitle} hint={hint} />
     );
-    const elapsed =
-      agent &&
-      !failed &&
-      !parked &&
-      (deriveSubagentElapsedMs(agent, 0) !== null || canStopWorkflow) ? (
-        <span
-          className={`shrink-0 text-2xs font-normal tabular-nums text-muted-foreground ${canStopWorkflow ? "min-w-6 text-end" : ""} ${trailingVisibilityClass}`}
-        >
-          <AgentElapsed agent={agent} compact />
-        </span>
-      ) : null;
     const relationshipContent = (
       <>
         <ThreadRelationshipIcon
@@ -1033,23 +1024,18 @@ export function ThreadRelationshipsPanel(props: {
             {threadTitle}
           </span>
         </span>
-        {isSubagent && !isParent && elapsed === null ? (
-          <DelegateCost environmentId={props.environmentId} threadId={threadId} />
-        ) : null}
         {agent ? null : (
           <ArrowRightIcon className="size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
         )}
-        {elapsed !== null ? (
-          isSubagent && !isParent ? (
-            <DelegateCost
-              environmentId={props.environmentId}
-              threadId={threadId}
-              className={trailingVisibilityClass}
-              fallback={elapsed}
-            />
-          ) : (
-            elapsed
-          )
+        {agent &&
+        !failed &&
+        !parked &&
+        (deriveSubagentElapsedMs(agent, 0) !== null || canStopWorkflow) ? (
+          <span
+            className={`shrink-0 text-2xs font-normal tabular-nums text-muted-foreground ${canStopWorkflow ? "min-w-6 text-end" : ""} ${trailingVisibilityClass}`}
+          >
+            <AgentElapsed agent={agent} compact />
+          </span>
         ) : !isMergeTarget ? (
           <span
             className={
