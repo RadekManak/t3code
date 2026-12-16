@@ -1,4 +1,3 @@
-import { WakePendingRows, WakeThreadAction } from "../../fork/wake/WakeThread";
 import { ChildThreadApprovals } from "./ChildThreadApprovals";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { useOpenThreadInspector } from "./thread-inspector-navigation";
@@ -83,6 +82,7 @@ import {
   presentProviderGoal,
   providerGoalControls,
 } from "@t3tools/client-runtime/state/thread-execution";
+import { resolveSubagentPillSegment } from "@t3tools/client-runtime/state/thread-subagents";
 import {
   formatModelSelectionEffort,
   type ProviderSubagentStatus,
@@ -229,7 +229,7 @@ import {
 import { ComposerPopoverHost } from "./ComposerPopoverHost";
 import { ThreadFeed, type ThreadFeedHistoryControls } from "./ThreadFeed";
 import { WorkspaceMutationIdProvider } from "./WorkspaceMutationIdProvider";
-import { useThreadHasSubagents } from "./ThreadAgentsSheet";
+import { useThreadHasSubagents, useThreadTurnSubagents } from "./ThreadAgentsSheet";
 import { ComposerQueuedEditBanner } from "./ComposerQueuedEdit";
 import { useThreadQueuedCount } from "./ThreadQueueControl";
 import { ThreadGuestShareBar } from "./ThreadGuestShareBar";
@@ -572,6 +572,8 @@ function ThreadDetailBody(
     : false;
   const queuedCount = useThreadQueuedCount(props.selectedThreadDetailRef);
   const hasSubagents = useThreadHasSubagents(props.selectedThreadDetailRef);
+  const turnSubagents = useThreadTurnSubagents(props.selectedThreadDetailRef);
+  const agentsSegment = resolveSubagentPillSegment(turnSubagents, messages);
   const defaultComposerEditorRef = useRef<ComposerEditorHandle>(null);
   const composerEditorRef = props.draftMode?.editorRef ?? defaultComposerEditorRef;
   const isProviderSubagent = isProviderNativeSubagentThread(props.selectedThread.source);
@@ -991,7 +993,11 @@ function ThreadDetailBody(
   })();
   const showWorkingControl = floatingStatus !== null;
   const showFloatingStatus =
-    showWorkingControl || queuedCount > 0 || devicePreviewCount > 0 || browserTabCount > 0;
+    showWorkingControl ||
+    queuedCount > 0 ||
+    agentsSegment !== null ||
+    devicePreviewCount > 0 ||
+    browserTabCount > 0;
   const selectedThreadFeed = props.selectedThreadFeed;
   // A palette message result opens the thread at that message: earlier
   // history loads until the message is in the feed, which then scrolls to it.
@@ -1668,28 +1674,12 @@ function ThreadDetailBody(
                     pendingHandoff={props.pendingHandoff}
                     statusLines={statusLines}
                     footer={
-                      <>
-                        {props.selectedThreadDetailRef === null ? null : (
-                          <WakePendingRows
-                            thread={props.selectedThreadDetailRef}
-                            label={props.environmentLabel ?? props.environmentId}
-                            draftKey={props.composerDraftKey ?? selectedThreadKey}
-                            acknowledged={
-                              new Set(
-                                selectedThreadFeed.flatMap((entry) =>
-                                  entry.type === "message" ? [entry.message.id] : [],
-                                ),
-                              )
-                            }
-                          />
-                        )}
-                        {props.missingWorkspace ? (
-                          <MissingWorkspaceCard
-                            thread={props.selectedThread}
-                            workspace={props.missingWorkspace}
-                          />
-                        ) : null}
-                      </>
+                      props.missingWorkspace ? (
+                        <MissingWorkspaceCard
+                          thread={props.selectedThread}
+                          workspace={props.missingWorkspace}
+                        />
+                      ) : null
                     }
                     worktreeSetup={props.worktreeSetup}
                     preparingWorktree={
@@ -1849,6 +1839,18 @@ function ThreadDetailBody(
                     }
                     showScrollToEnd={showScrollToEndButton}
                     onScrollToEnd={handleScrollToEnd}
+                    agents={agentsSegment}
+                    onOpenAgents={() => {
+                      Keyboard.dismiss();
+                      if (props.onOpenAgentsInspector) {
+                        props.onOpenAgentsInspector();
+                        return;
+                      }
+                      navigation.navigate("ThreadAgents", {
+                        environmentId: props.environmentId,
+                        threadId: props.selectedThread.id,
+                      });
+                    }}
                     queuedCount={queuedCount}
                     onOpenQueue={() => {
                       Keyboard.dismiss();
@@ -2092,13 +2094,6 @@ function ThreadDetailBody(
                     </View>
                   ) : (
                     <>
-                      <WakeThreadAction
-                        key={props.environmentId}
-                        thread={{
-                          environmentId: props.environmentId,
-                          threadId: props.selectedThread.id,
-                        }}
-                      />
                       <ThreadComposer
                         isDraft={Boolean(props.draftMode)}
                         canOperateThread={props.canOperateThread}
