@@ -1,0 +1,4 @@
+rebasebot: Pending b59e8c21bf3c · fork: treat sleeping machines as wakeable and keep busy machines awake
+session 91eb437064ab onto 28298941498f
+conflict: apps/mobile/src/features/connection/ConnectionEnvironmentRow.tsx (CONFLICT (contents))
+fail no-new-markers fd31ee6c28e apps/mobile/src/features/connection/ConnectionEnvironmentRow.tsx
