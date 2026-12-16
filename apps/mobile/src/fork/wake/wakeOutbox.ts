@@ -4,9 +4,8 @@ import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtim
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import type { EnvironmentId, ServerConfig } from "@t3tools/contracts";
 import type { Atom } from "effect/reactivity";
-import { msg } from "gt-react-native";
+import { getMessages, msg } from "gt-react-native";
 
-import { m } from "../../i18n/messages";
 import { serializeComposerMessageForServer } from "../../lib/composerContext";
 import { appAtomRegistry } from "../../state/atom-registry";
 import {
@@ -100,7 +99,8 @@ function prepareWakeRelay(
         attachments: [],
       },
       ...settings,
-      titleSeed: deriveThreadTitleSeed(message, m),
+      // Planning is synchronous and stores the command, so it cannot await translations.
+      titleSeed: deriveThreadTitleSeed(message),
       createdAt: message.createdAt,
       dispatchMode: message.dispatchMode ?? "start",
       ...(message.freshContext ? { freshContext: true } : {}),
@@ -132,6 +132,7 @@ export async function releaseWakeRelayForEdit(message: QueuedThreadMessage) {
   if (result._tag === "Success") return true;
   if (wakeErrorReason(squashAtomCommandFailure(result)) === "not-found") return true;
   // The waker may still hold a copy; editing anyway could deliver both versions.
+  const m = await getMessages();
   throw new Error(
     m(
       msg(

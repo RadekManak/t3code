@@ -31,7 +31,7 @@ apps/desktop/src/i18n/translations/zh.json                                      
 packages/shared/src/cliRelease.ts              # fork: point CLI releases and recovery links at the fork
 apps/server/src/cloud/npmRelease.ts            # fork: read in-app update versions from the fork's releases
 apps/server/src/environment/ServerEnvironment.ts                                   # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake; fork: share threads as read-only snapshots
-apps/server/src/orchestration-v2/Adapters/AntigravityAdapterV2.ts                  # fork: compact every provider at its threshold and before its cache expires
+apps/server/src/orchestration-v2/Adapters/AntigravityAdapter.ts                    # fork: compact every provider at its threshold and before its cache expires
 apps/server/src/orchestration-v2/IdleCompaction.test.ts                            # fork: compact every provider at its threshold and before its cache expires
 apps/server/src/orchestration-v2/IdleCompaction.ts                                 # fork: compact every provider at its threshold and before its cache expires
 apps/server/src/orchestration-v2/IdleCompactionService.ts                          # fork: compact every provider at its threshold and before its cache expires
@@ -59,11 +59,11 @@ packages/contracts/src/orchestrationV2.ts                                       
 packages/contracts/src/settings.ts                                                 # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor; fork: keep retrying Codex Flex turns when capacity runs out
 packages/provider-acp/src/server/adapter.ts                                        # fork: compact every provider at its threshold and before its cache expires
 packages/shared/package.json                                                       # fork: compact every provider at its threshold and before its cache expires; fork: share threads as read-only snapshots
-apps/server/src/orchestration-v2/Adapters/AntigravityAdapterV2.test.ts             # fork: compact every provider at its threshold and before its cache expires
+apps/server/src/orchestration-v2/Adapters/AntigravityAdapter.test.ts               # fork: compact every provider at its threshold and before its cache expires
 apps/mobile-nitro/src/features/thread/CompactBeforeSend.tsx                        # fork: compact every provider at its threshold and before its cache expires
 apps/mobile/src/state/use-thread-composer-state.ts                                 # fork: compact every provider at its threshold and before its cache expires
-apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts                       # fork: compact every provider at its threshold and before its cache expires
-apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.ts                        # fork: compact every provider at its threshold and before its cache expires; fork: keep retrying Codex Flex turns when capacity runs out
+apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts                         # fork: compact every provider at its threshold and before its cache expires
+apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts                          # fork: compact every provider at its threshold and before its cache expires; fork: keep retrying Codex Flex turns when capacity runs out
 apps/server/src/orchestration-v2/ProjectionStore.ts                                # fork: compact every provider at its threshold and before its cache expires
 apps/server/src/orchestration-v2/ProviderEventIngestor.ts                          # fork: compact every provider at its threshold and before its cache expires
 apps/server/src/provider/acp/AntigravityTurnOutcome.ts                             # fork: compact every provider at its threshold and before its cache expires
@@ -109,8 +109,9 @@ docs/user/usage.md                                                              
 packages/client-runtime/package.json                                               # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them
 packages/client-runtime/src/handoff.ts                                             # fork: show model and API cost on turns, threads, and the sidebar
 packages/client-runtime/src/threadRowLayout.ts                                     # fork: show model and API cost on turns, threads, and the sidebar
+packages/shared/src/sidebarRowLayout.ts                                            # fork: show model and API cost on turns, threads, and the sidebar
 packages/contracts/src/rpc.ts                                                      # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them
-apps/server/src/orchestration-v2/Adapters/CodexAdapterV2.test.ts                   # fork: let agents consult another model as an advisor; fork: keep retrying Codex Flex turns when capacity runs out
+apps/server/src/orchestration-v2/Adapters/CodexAdapter.test.ts                     # fork: let agents consult another model as an advisor; fork: keep retrying Codex Flex turns when capacity runs out
 apps/server/src/mcp/McpHttpServer.ts                                               # fork: let agents consult another model as an advisor; fork: wake sleeping machines and deliver messages to them
 apps/server/src/mcp/McpInvocationContext.ts                                        # fork: let agents consult another model as an advisor
 apps/server/src/mcp/McpToolAccess.ts                                               # fork: let agents consult another model as an advisor

@@ -2,7 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { Link } from "@tanstack/react-router";
 import type { EnvironmentId, MessageId, ScopedThreadRef } from "@t3tools/contracts";
 import { canRestoreWakeRelayItem } from "@t3tools/contracts";
-import { msg, T, useGT } from "gt-react";
+import { msg, T, useGT, useMessages } from "gt-react";
 import { Clock3Icon } from "lucide-react";
 import { useState } from "react";
 
@@ -10,7 +10,6 @@ import { Button } from "~/components/ui/button";
 import { Popover, PopoverClose, PopoverPopup, PopoverTrigger } from "~/components/ui/popover";
 import { toastManager } from "~/components/ui/toast";
 import type { ComposerThreadTarget } from "~/composerDraftStore";
-import { m } from "~/i18n/messages";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { useWakeChoice, wakeEnvironment, wakeSettingsAnchor } from "./wakeState";
 import { restoreWebRelayDraft } from "./wakeSend";
@@ -19,6 +18,7 @@ import { useWakePresence } from "./WakePresence";
 export function WakeBannerAction({ target }: { readonly target: EnvironmentId }) {
   const { waker, setup } = useWakeChoice(target);
   const gt = useGT();
+  const m = useMessages();
   const wake = useAtomCommand(wakeEnvironment.send, { reportFailure: false, reportDefect: false });
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   if (waker === null) {
@@ -117,6 +117,7 @@ export function WakePendingRows({
   readonly acknowledged: ReadonlySet<MessageId>;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const rows = useAtomValue(wakeEnvironment.messagesAtom(thread));
   const presence = useWakePresence(thread.environmentId);
   const cancel = useAtomCommand(wakeEnvironment.cancel, { reportFailure: false });

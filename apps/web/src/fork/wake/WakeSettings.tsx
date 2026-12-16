@@ -13,7 +13,7 @@ import {
 } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
-import { msg, T, useGT } from "gt-react";
+import { msg, T, useGT, useMessages } from "gt-react";
 import { CheckIcon, ChevronRightIcon, CopyIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -38,7 +38,6 @@ import {
 import { Spinner } from "~/components/ui/spinner";
 import { Switch } from "~/components/ui/switch";
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
-import { m } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import { environmentPresentations } from "~/state/presentation";
 import { useEnvironmentQuery } from "~/state/query";
@@ -202,6 +201,7 @@ function WakeEditorForm({
   value,
 }: WakeEditorProps & { readonly value: WakeTargets }) {
   const gt = useGT();
+  const m = useMessages();
   const canSave = useAtomValue(wakeEnvironment.save.permissionAtom(waker));
   const presentations = useAtomValue(environmentPresentations.presentationsAtom);
   const wakerEnvironment = presentations.get(waker)?.serverConfig?.environment;

@@ -1,4 +1,4 @@
-import type { AcpAdapterV2Flavor } from "@t3tools/provider-acp/server/adapter";
+import type { AcpAdapterFlavor } from "@t3tools/provider-acp/server/adapter";
 import type { ProviderInstanceId } from "@t3tools/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -9,7 +9,7 @@ import { cacheFamily } from "./cacheLifetime.ts";
 
 export const readAntigravityTurnCacheUsage = Effect.fnUntraced(function* (
   instanceId: ProviderInstanceId,
-  input: Parameters<NonNullable<AcpAdapterV2Flavor["readTurnCacheUsage"]>>[0],
+  input: Parameters<NonNullable<AcpAdapterFlavor["readTurnCacheUsage"]>>[0],
 ) {
   const baseline = antigravityPromptBaseline(input.turnStart);
   if (baseline === undefined || baseline.sessionId !== input.sessionId) return undefined;

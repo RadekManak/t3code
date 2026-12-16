@@ -7,14 +7,13 @@ import {
   type ScopedThreadRef,
   type WakeRelayItem,
 } from "@t3tools/contracts";
-import { msg } from "gt-react";
+import { getMessages, msg } from "gt-react";
 
 import { composerDraftContentChanged } from "~/components/chat/composerSend.logic";
 import { restoreComposerDraft } from "~/components/chat/chatViewSend";
 import { composerSendSettingsChanged } from "~/components/chat/preparingComposerImages";
 import { type ComposerThreadTarget, useComposerDraftStore } from "~/composerDraftStore";
 import { toastManager } from "~/components/ui/toast";
-import { m } from "~/i18n/messages";
 import {
   asKnownContextRecord,
   previewAnnotationFromRecord,
@@ -78,8 +77,10 @@ export function waitForWakingEnvironment(waker: EnvironmentId, target: Environme
     if (appAtomRegistry.get(environmentPresentations.connectionPhaseAtom(target)) === "connected")
       queueMicrotask(check);
     else
-      void sendWakeFrom(waker, target).then((result) => {
+      void sendWakeFrom(waker, target).then(async (result) => {
         if (result._tag === "Failure" && !cancelled) {
+          const m = await getMessages();
+          if (cancelled) return;
           toastManager.add({ type: "error", title: m(msg("The wake signal could not be sent.")) });
           settle(false);
         }
