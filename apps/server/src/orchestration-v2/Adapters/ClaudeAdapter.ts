@@ -41,6 +41,7 @@ import {
   claudePreparedCompactionTail,
   detachClaudeCompactionTasks,
   isUnusedClaudeCompaction,
+  parseUnusedClaudeCompaction,
 } from "./claudePreparedCompaction.ts";
 
 import { imageMimeTypeFromBytes } from "@t3tools/shared/image";
@@ -5860,16 +5861,9 @@ interface ActiveClaudeTurnContext {
   // `requestedAt` starts the request's prompt cache lifetime.
   streamUsage: {
     readonly messageId: string;
-    readonly model?: string;
     requestedAt?: DateTime.Utc;
     usage: ClaudeMessageUsage | null;
   } | null;
-  latestCacheUsage?: import("@t3tools/contracts").OrchestrationV2ProviderTurnTokenUsage;
-  firstCacheMessageId?: string;
-  firstCacheRequest?: NonNullable<
-    import("@t3tools/contracts").OrchestrationV2ProviderTurnTokenUsage["firstCacheRequest"]
-  >;
-  lastCacheRequestEndedAt?: string;
   compactionTokens: number | undefined;
   readonly toolCalls: Map<string, ActiveClaudeToolCall>;
   // A successful status can precede the boundary that supplies its token counts.
@@ -7662,26 +7656,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               )
                 adoptedCompactions.delete(context.nativeThreadId);
             }
-            const stream = context.streamUsage;
-            if (
-              context.firstCacheRequest === undefined &&
-              stream !== null &&
-              stream.messageId === context.firstCacheMessageId &&
-              stream.requestedAt !== undefined &&
-              stream.model !== undefined &&
-              typeof usage !== "number" &&
-              usage.cache_read_input_tokens != null
-            ) {
-              context.firstCacheRequest = {
-                startedAt: DateTime.formatIso(stream.requestedAt),
-                inputTokens: tokenUsage.inputTokens,
-                cacheReadTokens: tokenUsage.cachedInputTokens,
-                model: stream.model,
-                route: context.input.modelSelection.instanceId,
-              };
-            }
           }
-          context.latestCacheUsage = tokenUsage;
           // Marked before any await, so concurrent usage updates start one read.
           if (!("autoCompactThreshold" in tokenUsage) && !autoCompactThresholdReads.has(context)) {
             autoCompactThresholdReads.add(context);
@@ -11428,18 +11403,6 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                     completedAt: input.completedAt,
                   }),
                   ...(promptDropped ? { promptDropped: true as const } : {}),
-                  ...(input.context.latestCacheUsage === undefined ||
-                  input.context.firstCacheRequest === undefined
-                    ? {}
-                    : {
-                        tokenUsage: {
-                          ...input.context.latestCacheUsage,
-                          firstCacheRequest: input.context.firstCacheRequest,
-                          ...(input.context.lastCacheRequestEndedAt === undefined
-                            ? {}
-                            : { lastCacheRequestEndedAt: input.context.lastCacheRequestEndedAt }),
-                        },
-                      }),
                   turnTokenUsage: normalizeClaudeTurnTokenUsage(
                     input.result,
                     input.context.subagentsByTaskId.size > 0 ||
@@ -12834,16 +12797,8 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               reasoning.streamBlocks.clear();
               context.assistant.streamBlocks.clear();
               const usage: ClaudeMessageUsage = event.message.usage ?? {};
-              context.firstCacheMessageId ??= event.message.id;
-              delete context.lastCacheRequestEndedAt;
-              context.streamUsage = {
-                messageId: event.message.id,
-                model: event.message.model,
-                usage,
-              };
+              context.streamUsage = { messageId: event.message.id, usage };
               yield* emitContextUsage(context, usage, true);
-            } else if (event.type === "message_stop") {
-              context.lastCacheRequestEndedAt = DateTime.formatIso(yield* DateTime.now);
             } else if (event.type === "message_delta") {
               const usage: typeof event.usage | null | undefined = event.usage;
               const stream = context.streamUsage;
@@ -17151,26 +17106,25 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             });
             if (yield* sourceBusy) return null;
             const copyTranscript = yield* readTranscript(prepared.nativeThreadId);
-            if (copyTranscript === undefined || !isUnusedClaudeCompaction(copyTranscript.text))
-              return null;
-            const planTail = (sourceText: string, newUuid: () => string, sourceLive = false) =>
+            const copyEntries =
+              copyTranscript === undefined
+                ? undefined
+                : parseUnusedClaudeCompaction(copyTranscript.text);
+            if (copyTranscript === undefined || copyEntries === undefined) return null;
+            const planTail = (sourceText: string, sourceLive = false) =>
               claudePreparedCompactionTail({
                 source: sourceText,
                 sourceLive,
                 settledCursor: sourceLive
                   ? null
                   : settledTurnByNativeThread.get(source)?.nativeMessageCursor,
-                copy: copyTranscript.text,
+                copy: copyEntries,
                 sourceSessionId: source,
                 copySessionId: prepared.nativeThreadId,
                 cutPoint: prepared.cutPoint,
-                newUuid,
               });
             const openSource = yield* readTranscript(source);
-            if (
-              openSource === undefined ||
-              planTail(openSource.text, () => "", true) === undefined
-            ) {
+            if (openSource === undefined || planTail(openSource.text, true) === undefined) {
               return null;
             }
             if (yield* sourceBusy) return null;
@@ -17188,18 +17142,19 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             }
             const sourceTranscript = yield* readTranscript(source);
             if (sourceTranscript === undefined) return null;
-            const planned = planTail(sourceTranscript.text, () => "");
-            if (planned === undefined) return null;
-            const uuids = yield* Effect.forEach(planned.lines, () => random.uuidV4());
-            let nextUuid = 0;
-            const tail = planTail(sourceTranscript.text, () => uuids[nextUuid++]!);
+            const tail = planTail(sourceTranscript.text);
             if (tail === undefined) return null;
+            const uuids = yield* Effect.forEach(Array.from({ length: tail.size }), () =>
+              random.uuidV4(),
+            );
+            let nextUuid = 0;
+            const lines = tail.lines(() => uuids[nextUuid++]!);
             if ((yield* fileSystem.readFileString(copyTranscript.path)) !== copyTranscript.text)
               return null;
-            if (tail.lines.length > 0) {
+            if (lines.length > 0) {
               yield* fileSystem.writeFileString(
                 copyTranscript.path,
-                `${copyTranscript.text.endsWith("\n") ? "" : "\n"}${tail.lines.join("\n")}\n`,
+                `${copyTranscript.text.endsWith("\n") ? "" : "\n"}${lines.join("\n")}\n`,
                 { flag: "a" },
               );
             }

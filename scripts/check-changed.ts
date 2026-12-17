@@ -12,7 +12,6 @@
 //   vp run check:changed --compact        only print failing/timed-out step output plus summary
 //   vp run check:changed --format         format changed files before running checks (opt-in)
 //   vp run check:changed --concurrency 1  run the steps one at a time
-//   vp run check:changed --no-browser     leave the *.browser.test.* files to CI
 //
 // Uncommitted and untracked files count. Affected packages come from
 // .github/scripts/ci-changes.cjs, the same mapping CI uses to gate its jobs.
@@ -66,10 +65,15 @@ export const compactStepOutput = (output: string, maxLines = 40): string => {
   while (first < raw.length && raw[first]!.trim() === "") first += 1;
   const lines = raw.slice(first);
   if (lines.length <= maxLines) return lines.join("\n");
-  const stripped = lines.map((line) => line.replace(ANSI_ESCAPE, ""));
-  let firstDiag = stripped.findIndex((line) => PRIMARY_DIAGNOSTIC_LINE.test(line));
-  if (firstDiag < 0) {
-    firstDiag = stripped.findIndex((line) => FALLBACK_DIAGNOSTIC_LINE.test(line));
+  let firstDiag = -1;
+  for (let index = 0; index < lines.length; index++) {
+    const rawLine = lines[index]!;
+    const line = rawLine.includes("\u001b[") ? rawLine.replace(ANSI_ESCAPE, "") : rawLine;
+    if (PRIMARY_DIAGNOSTIC_LINE.test(line)) {
+      firstDiag = index;
+      break;
+    }
+    if (firstDiag < 0 && FALLBACK_DIAGNOSTIC_LINE.test(line)) firstDiag = index;
   }
   if (firstDiag >= 0) {
     const start = Math.min(Math.max(0, firstDiag - 2), Math.max(0, lines.length - maxLines));
@@ -285,6 +289,8 @@ export const comparisonBase = Effect.fn("checkChanged.comparisonBase")(function*
     if (!base) continue;
     const ahead = Number((yield* git(root, ["rev-list", "--count", base + "..HEAD"])).toString());
     if (!closest || ahead < closest.ahead) closest = { ref, base, ahead };
+    // A zero distance is optimal; later ties never replace the first candidate.
+    if (ahead === 0) break;
   }
   if (!closest) {
     const tried = candidates.map(({ ref }) => ref).join(", ") || "a remote main";
@@ -300,7 +306,6 @@ const CODE = /\.(?:[cm]?[jt]sx?|astro)$/;
 const TEST = /\.(?:test|spec|story)\.[cm]?[jt]sx?$/;
 // CI runs the .github/scripts tests with `node --test`; vitest passes a failing node:test file.
 const NODE_TEST = /^\.github\/scripts\//;
-const isBrowserTest = (file: string) => /\.browser\.test\.[cm]?[jt]sx?$/.test(file);
 export const splitTests = (tests: Iterable<string>, platform: NodeJS.Platform) => {
   const paths =
     platform === "win32" ? Array.from(tests, (file) => file.replaceAll("\\", "/")) : tests;
@@ -339,7 +344,6 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   readonly timeout: Option.Option<number>;
   readonly compact: boolean;
   readonly format: boolean;
-  readonly noBrowser: boolean;
 }) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -392,24 +396,29 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
       // Untracked nested repositories are listed as directories.
       const info = yield* Effect.option(fs.stat(inRoot(file)));
       if (Option.isSome(info) && info.value.type === "File") {
-        hash.update(yield* fs.readFile(inRoot(file)));
+        const bytes = yield* fs.readFile(inRoot(file));
+        hash.update(`${bytes.length}\0`).update(bytes);
       }
     }
     return hash.digest("hex");
   });
   const inputSnapshot = Effect.gen(function* () {
-    const diffBytes = yield* git(root, [
-      "diff",
-      "--binary",
-      "--no-renames",
-      "--no-ext-diff",
-      "--no-textconv",
-      base,
-      "--",
-    ]);
-    // Raw bytes of changed files too: .gitattributes normalizes line endings in
-    // the diff, but the formatter reads the file as it is on disk.
-    const tracked = yield* hashFiles(yield* changedFiles, diffBytes);
+    const flags = ["--no-renames", "--no-ext-diff", "--no-textconv", base, "--"];
+    const raw = yield* git(root, ["diff", "--raw", "-z", "--no-abbrev", ...flags]);
+    // `-z` output is "<meta>\0<path>\0" per file, so splitting leaves one trailing "".
+    const records = raw.toString().split("\0");
+    const trailing = records.pop();
+    const paths = records.filter((_, i) => i % 2);
+    const regular =
+      /^:(?:100644|100755|000000) (?:100644|100755|000000) [a-f0-9]+ [a-f0-9]+ [AMD]$/;
+    // Links, submodules, unmerged records and non-UTF8 paths still need the full patch.
+    const needsPatch =
+      trailing !== "" ||
+      records.length % 2 !== 0 ||
+      records.some((value, i) => (i % 2 ? value.includes("\uFFFD") : !regular.test(value)));
+    const tracked = needsPatch
+      ? yield* hashFiles(yield* changedFiles, yield* git(root, ["diff", "--binary", ...flags]))
+      : yield* hashFiles(paths, raw);
     const ignored = yield* ignoredCheckInputs(root);
     const byCategory = {
       untracked: [...(yield* untrackedFiles)],
@@ -431,7 +440,6 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
     const keyHash = NodeCrypto.createHash("sha256");
     // CI changes test behavior (vite.config.ts rejects .only under CI).
     keyHash.update(`${process.version}\0${base}\0${ci}\0`);
-    if (input.noBrowser) keyHash.update("no-browser\0");
     for (const category of Object.keys(INPUT_CATEGORY_LABELS) as ReadonlyArray<InputCategory>) {
       keyHash.update(`${category}:${categories[category]}\0`);
     }
@@ -510,10 +518,13 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   // `related` reaches most of a package: one leaf server file pulled in 252 of
   // 406 server test files and took 7 minutes. CI runs the rest.
   const tests = new Set(code.filter((file) => TEST.test(file)));
+  const listings = new Map<string, ReadonlyArray<string>>();
   for (const file of code) {
     const dir = path.dirname(file);
     const prefix = `${path.basename(file).replace(CODE, "")}.`;
-    for (const entry of yield* fs.readDirectory(inRoot(dir))) {
+    const entries = listings.get(dir) ?? (yield* fs.readDirectory(inRoot(dir)));
+    listings.set(dir, entries);
+    for (const entry of entries) {
       if (entry.startsWith(prefix) && TEST.test(entry)) {
         tests.add(path.join(dir, entry));
       }
@@ -522,10 +533,7 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   for (const test of docReaderTests(files)) tests.add(test);
   // It reads files other than the ones beside it, so no changed file selects it.
   if (affected.includes("t3")) tests.add("apps/server/src/provider/AgentContextBudget.test.ts");
-  const split = splitTests(tests, platform);
-  const { nodeTests } = split;
-  const browserTests = input.noBrowser ? split.vitestTests.filter(isBrowserTest) : [];
-  const vitestTests = split.vitestTests.filter((file) => !browserTests.includes(file));
+  const { vitestTests, nodeTests } = splitTests(tests, platform);
 
   // React Compiler coverage compiles every client source file, so run only the
   // changed files' cases, in one extra step: a -t filter in the main test step
@@ -741,9 +749,6 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   if (ciOnly.length > 0) summary.push(`  CI also runs: ${ciOnly.join(", ")}`);
   if (!runPatchCheck) summary.push("  unused patch check skipped: no dependency files changed");
   if (!runKnip) summary.push("  knip skipped: no code or manifest changed");
-  if (browserTests.length > 0) {
-    summary.push(`  browser tests left to CI (--no-browser): ${browserTests.length} files`);
-  }
   yield* Console.log(`\n${summary.join("\n")}`);
 
   if (results.some((result) => result.outcome !== "pass")) return false;
@@ -799,10 +804,6 @@ export const checkChangedCommand = Command.make(
       Flag.withDescription(
         "Format changed files before running checks (opt-in; default is read-only).",
       ),
-      Flag.withDefault(false),
-    ),
-    noBrowser: Flag.Boolean("no-browser").pipe(
-      Flag.withDescription("Skip the *.browser.test.* files and leave them to CI."),
       Flag.withDefault(false),
     ),
   },

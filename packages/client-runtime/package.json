@@ -3,10 +3,6 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./fork/wake": {
-      "types": "./src/fork/wake/runtime.ts",
-      "default": "./src/fork/wake/runtime.ts"
-    },
     "./mobile-terminal-input": "./src/mobileTerminalInput.ts",
     "./mobile-thread-title": "./src/mobileThreadTitle.ts",
     "./list-format": "./src/listFormat.ts",
@@ -55,10 +51,6 @@
     "./weekday-label": {
       "types": "./src/weekdayLabel.ts",
       "default": "./src/weekdayLabel.ts"
-    },
-    "./fork/*": {
-      "types": "./src/fork/*.ts",
-      "default": "./src/fork/*.ts"
     },
     "./thread-row-layout": {
       "types": "./src/threadRowLayout.ts",
