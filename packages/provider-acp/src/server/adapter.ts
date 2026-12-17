@@ -1,5 +1,3 @@
-import { isCompactCommand } from "@t3tools/shared/fork/compactionMessage";
-
 import {
   type ChatAttachment,
   type MessageId,
@@ -29,7 +27,6 @@ import {
   type ProviderRequestKind,
   type ProviderThreadId,
   type ProviderUserInputAnswers,
-  type RunId,
   type RuntimeMode,
   mcpServerVariableRecord,
   type ResolvedMcpServer,
@@ -86,6 +83,7 @@ import type * as EffectAcpProtocol from "effect-acp/protocol";
 import type * as EffectAcpSchema from "effect-acp/compat";
 
 import {
+  commandDescription,
   formatReadToolLabel,
   formatSearchToolLabel,
   searchToolLabelParts,
@@ -478,18 +476,6 @@ export interface AcpApprovalPresentation {
   readonly prompt?: string;
 }
 
-type AcpNativeMetadataUpdate =
-  | { readonly type: "usage"; readonly usedTokens: number }
-  | { readonly type: "commands"; readonly names: ReadonlySet<string> }
-  | { readonly type: "compacted"; readonly runId: RunId | undefined }
-  | {
-      readonly type: "turn-settled";
-      readonly runId: RunId;
-      readonly commands: ReadonlySet<string> | undefined;
-      readonly reportedTokens: number | undefined;
-      readonly compactedByCommand: boolean;
-    };
-
 export interface AcpAdapterFlavor {
   readonly buildAttachmentPrompt?: (input: {
     readonly text: string;
@@ -595,11 +581,6 @@ export interface AcpAdapterFlavor {
    * attached client MCP servers.
    */
   readonly cancelResumedSessionBeforeRestartContinuation?: boolean;
-  readonly decorateContextUsage?: (usage: ThreadTokenUsageSnapshot) => ThreadTokenUsageSnapshot;
-  readonly updateNativeMetadata?: (
-    previous: OrchestrationV2ProviderThreadNativeMetadata | null,
-    update: AcpNativeMetadataUpdate,
-  ) => OrchestrationV2ProviderThreadNativeMetadata | null;
   readonly getModelContextWindow?: (
     selection: ModelSelection,
     session: AcpSessionRuntime.AcpSessionRuntimeStartResult,
@@ -859,13 +840,6 @@ export interface AcpAdapterFlavor {
    */
   readonly hasPendingReply?: (sessionId: string) => Effect.Effect<boolean>;
   /** The model the agent ran the session's latest reply on, when ACP does not report it. */
-  readonly readTurnCacheUsage?: (input: {
-    readonly sessionId: string;
-    readonly turnStart: AcpPromptOutcomeCheck;
-    readonly startedAt: DateTime.Utc;
-    readonly completedAt: DateTime.Utc;
-    readonly contextUsage: ThreadTokenUsageSnapshot | null;
-  }) => Effect.Effect<OrchestrationV2ProviderTurn["tokenUsage"]>;
   readonly executedModel?: (sessionId: string) => Effect.Effect<string | undefined>;
   readonly assertComplete?: Effect.Effect<void, EffectAcpErrors.AcpError>;
   /** Interrupt the local prompt fiber before `session/cancel` (Grok wedged prompts). */
@@ -1165,6 +1139,11 @@ function forkFromTurnMetaFor(input: {
 
 function isCompactionMessage(message: ProviderAdapter.ProviderAdapterTurnMessage): boolean {
   return message.text.trim() === "/compact" && message.attachments.length === 0;
+}
+
+/** `/compact`, optionally followed by preservation instructions that some agents accept. */
+function isCompactCommand(message: ProviderAdapter.ProviderAdapterTurnMessage): boolean {
+  return /^\/compact(?:\s|$)/.test(message.text.trim()) && message.attachments.length === 0;
 }
 
 function negotiatedCapabilities(
@@ -1573,6 +1552,10 @@ function textFromUnknown(value: unknown): string | undefined {
   ]) {
     const direct = record[key];
     if (typeof direct === "string" && direct.length > 0) {
+      const stderr = key === "stdout" ? record.stderr : undefined;
+      if (typeof stderr === "string" && stderr.length > 0) {
+        return direct.endsWith("\n") ? `${direct}${stderr}` : `${direct}\n${stderr}`;
+      }
       return direct;
     }
     const decoded = decodeByteText(direct);
@@ -1646,17 +1629,28 @@ function structuredFileChanges(toolCall: AcpToolCallState) {
 // Bound diff search to protect the event loop; empty-sided diffs need no search.
 const ACP_V1_DIFF_MAX_EDITS = 1_000;
 
-/**
- * A `snippet` patch has no known location. Keep its recorded text, so no view numbers it
- * from line 1.
- */
-function acpToolCallSnippetEdit(content: unknown) {
-  if (!Array.isArray(content)) return undefined;
-  const diffs = content.flatMap((entry) => {
+function acpToolCallDiffs(content: unknown) {
+  if (!Array.isArray(content)) return [];
+  return content.flatMap((entry) => {
     const diff = unknownRecord(entry);
     return diff?.type === "diff" ? [diff] : [];
   });
-  const diff = diffs.length === 1 ? diffs[0] : undefined;
+}
+
+function acpDiffOperation(diff: Record<string, unknown> | undefined, fileName: string) {
+  if (
+    typeof diff?.path !== "string" ||
+    diff.path.trim() !== fileName ||
+    typeof diff.newText !== "string" ||
+    diff.patch
+  )
+    return undefined;
+  // ACP v1 omits oldText or sends null for a new file. An empty string is an existing file.
+  return diff.oldText === null || diff.oldText === undefined ? "create" : "edit";
+}
+
+// A snippet has no known location, so keep its recorded text without line numbers.
+function acpToolCallSnippetEdit(diff: Record<string, unknown> | undefined) {
   if (diff === undefined || unknownRecord(diff.patch)?.format !== "snippet") return undefined;
   return typeof diff.oldText === "string" && typeof diff.newText === "string"
     ? { oldStr: diff.oldText, newStr: diff.newText }
@@ -1681,10 +1675,7 @@ export function acpToolCallDiffPatch(content: unknown): string | undefined {
   if (!Array.isArray(content) || acpToolCallDiffUnpreviewable(content)) {
     return undefined;
   }
-  const diffs = content.flatMap((entry) => {
-    const diff = unknownRecord(entry);
-    return diff?.type === "diff" ? [diff] : [];
-  });
+  const diffs = acpToolCallDiffs(content);
   const patches = diffs.flatMap((diff): ReadonlyArray<{ text: string; path?: string }> => {
     const patch = unknownRecord(diff.patch);
     if (typeof patch?.text === "string") {
@@ -1723,9 +1714,16 @@ export function acpToolCallDiffPatch(content: unknown): string | undefined {
         maxEditLength: oldText && diff.newText ? ACP_V1_DIFF_MAX_EDITS : Number.POSITIVE_INFINITY,
       },
     );
-    return structured === undefined || structured.hunks.length === 0
-      ? []
-      : [{ text: formatPatch(structured, FILE_HEADERS_ONLY), path: diff.path }];
+    if (structured === undefined || structured.hunks.length === 0) return [];
+    const text = formatPatch(structured, FILE_HEADERS_ONLY);
+    // ACP v1 marks a new file only by omitting oldText; parsers need Git's mode line to show it.
+    return oldText === undefined
+      ? [
+          {
+            text: `diff --git ${JSON.stringify(`a/${diff.path}`)} ${JSON.stringify(`b/${diff.path}`)}\nnew file mode 100644\n${text}`,
+          },
+        ]
+      : [{ text, path: diff.path }];
   });
   // Diff parsers split at Git headers once one exists, so every section then needs its own.
   const hasGitHeader = patches.some(({ text }) => /^diff --git /m.test(text));
@@ -2093,7 +2091,6 @@ interface ActiveAcpTurn {
       }
     | undefined;
   contextUsage: ThreadTokenUsageSnapshot | null;
-  readonly initialContextUsage: ThreadTokenUsageSnapshot | null;
   nativeMetadata: OrchestrationV2ProviderThreadNativeMetadata | null;
   readonly tools: Map<string, AcpToolCallState & { readonly backgroundCommandTaskId?: string }>;
   /** Confirmed T3 MCP tool outputs keyed by `${toolCallId}\0${tool}\0${inputHash}`. */
@@ -2550,23 +2547,39 @@ function buildAcpStandardToolTurnItem(input: {
     }
     case "execute": {
       const exitCode = acpProjectedCommandExitCode(status, rawOutput);
+      const output = textFromUnknown(rawOutput) || textFromUnknown(toolCall.data.content);
       return {
         ...base,
         type: "command_execution",
         input: toolCall.command ?? monitorCommand ?? "",
-        ...(textFromUnknown(rawOutput) === undefined ? {} : { output: textFromUnknown(rawOutput) }),
+        ...commandDescription(rawInputRecord),
+        ...(output === undefined ? {} : { output }),
         ...(exitCode === undefined ? {} : { exitCode }),
       };
     }
     case "edit":
     case "delete":
     case "move": {
-      const snippet = acpToolCallSnippetEdit(toolCall.data.content);
+      const diffs = acpToolCallDiffs(toolCall.data.content);
+      const diff = diffs.length === 1 ? diffs[0] : undefined;
+      const snippet = acpToolCallSnippetEdit(diff);
+      const fileName = path ?? nonEmptyText(diff?.path, toolCall.title ?? "File change");
+      const singleTarget =
+        diffs.length <= 1 &&
+        Array.isArray(toolCall.changedPaths) &&
+        toolCall.changedPaths.length === 1 &&
+        toolCall.changedPaths[0]?.trim() === fileName;
+      const operation = !singleTarget
+        ? undefined
+        : toolCall.kind === "edit"
+          ? acpDiffOperation(diff, fileName)
+          : toolCall.kind;
       const unpreviewable = acpToolCallDiffUnpreviewable(toolCall.data.content);
       return {
         ...base,
         type: "file_change",
-        fileName: path ?? toolCall.title ?? "File change",
+        fileName,
+        ...(operation === undefined ? {} : { operation }),
         ...(snippet ?? (unpreviewable || diffText === undefined ? {} : { diffStr: diffText })),
       };
     }
@@ -2575,6 +2588,8 @@ function buildAcpStandardToolTurnItem(input: {
       const snippet = textFromUnknown(toolCall.data.content) ?? textFromUnknown(rawOutput);
       return {
         ...base,
+        // The search label is a file-search fallback; null lets clients say "Web search".
+        title: typeof toolCall.data.title === "string" ? toolCall.data.title : null,
         type: "web_search",
         ...(path === undefined ? {} : { patterns: [path] }),
         ...(path === undefined
@@ -2592,13 +2607,13 @@ function buildAcpStandardToolTurnItem(input: {
     default:
       if (projectAsCommandExecution) {
         const exitCode = acpProjectedCommandExitCode(status, rawOutput);
+        const output = textFromUnknown(rawOutput) || textFromUnknown(toolCall.data.content);
         return {
           ...base,
           type: "command_execution",
           input: toolCall.command ?? monitorCommand ?? "",
-          ...(textFromUnknown(rawOutput) === undefined
-            ? {}
-            : { output: textFromUnknown(rawOutput) }),
+          ...commandDescription(rawInputRecord),
+          ...(output === undefined ? {} : { output }),
           ...(exitCode === undefined ? {} : { exitCode }),
           ...(inputVariant === "monitor" ? { monitor: true } : {}),
         };
@@ -3723,22 +3738,6 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
             // Agents like Kimi report usage after the prompt settles, when no run receives it.
             ...(context === null ? { sessionScoped: true } : {}),
           });
-        });
-        const updateFlavorNativeMetadata = Effect.fnUntraced(function* (
-          sessionId: string,
-          update: AcpNativeMetadataUpdate,
-        ) {
-          if (flavor.updateNativeMetadata === undefined) return false;
-          if (sessionId !== (yield* Ref.get(activeSessionId))) return false;
-          const previous = (yield* Ref.get(nativeMetadataBySessionId)).get(sessionId) ?? null;
-          const metadata = flavor.updateNativeMetadata(previous, update);
-          if (metadata === null || metadata === previous) return false;
-          yield* Ref.update(nativeMetadataBySessionId, (current) =>
-            new Map(current).set(sessionId, metadata),
-          );
-          const context = yield* Ref.get(activeTurn);
-          if (context?.nativeThreadId === sessionId) context.nativeMetadata = metadata;
-          return true;
         });
         // Replayed history only records the snapshot; `ensureThread` publishes it.
         const projectExtractedContextUsage = Effect.fnUntraced(function* (
@@ -6043,6 +6042,10 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
                 runId: context.input.runId,
                 parentNodeId: context.input.rootNodeId,
                 status: "running",
+                // A settled child unsettles only when its work started after the settle.
+                startedAt: acpSubagentStatusIsTerminal(subagent.task.status)
+                  ? yield* DateTime.now
+                  : subagent.task.startedAt,
                 completedAt: null,
               };
               subagent.providerTurnId = context.providerTurnId;
@@ -6493,6 +6496,8 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
                 ...subagent.task,
                 status: "running",
                 result: null,
+                // A settled child unsettles only when its work started after the settle.
+                startedAt: yield* DateTime.now,
                 completedAt: null,
               };
               subagent.terminalStatusProjected = false;
@@ -8315,18 +8320,11 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
             );
             if (stateEvent === undefined) return;
             if (stateEvent._tag === "UsageUpdated") {
-              const usage = flavor.decorateContextUsage?.(stateEvent.usage) ?? stateEvent.usage;
               yield* Ref.update(contextUsageBySessionId, (current) =>
-                new Map(current).set(notification.sessionId, usage),
+                new Map(current).set(notification.sessionId, stateEvent.usage),
               );
               if (context?.nativeThreadId === notification.sessionId) {
-                context.contextUsage = usage;
-              }
-              if (flavor.updateNativeMetadata !== undefined) {
-                yield* updateFlavorNativeMetadata(notification.sessionId, {
-                  type: "usage",
-                  usedTokens: usage.usedTokens,
-                });
+                context.contextUsage = stateEvent.usage;
               }
             } else {
               const metadata = yield* Ref.modify(nativeMetadataBySessionId, (current) => {
@@ -9638,24 +9636,14 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
               if (notification.update.sessionUpdate === "available_commands_update") {
                 const sessionId = rawNotification.sessionId;
                 const advertisedCommands = notification.update.availableCommands;
-                const names = new Set(
-                  advertisedCommands.map((command) => command.name.trim().toLowerCase()),
-                );
-                yield* SubscriptionRef.update(advertisedCommandNames, (current) =>
-                  new Map(current).set(sessionId, names),
-                );
-                if (
-                  flavor.updateNativeMetadata !== undefined &&
-                  (yield* updateFlavorNativeMetadata(sessionId, { type: "commands", names }))
-                ) {
-                  const context = yield* Ref.get(activeTurn);
-                  yield* publishProviderThreadState(
+                yield* SubscriptionRef.update(advertisedCommandNames, (current) => {
+                  const updated = new Map(current);
+                  updated.set(
                     sessionId,
-                    context?.finalized === false && context.nativeThreadId === sessionId
-                      ? context
-                      : null,
+                    new Set(advertisedCommands.map((command) => command.name.trim().toLowerCase())),
                   );
-                }
+                  return updated;
+                });
                 yield* flavor.onAvailableCommandsUpdate?.(advertisedCommands) ?? Effect.void;
               }
               if (
@@ -9670,24 +9658,6 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
                 normalized.update.sessionUpdate === "compaction_update" &&
                 normalized.update.status === "completed"
               ) {
-                const { sessionId } = normalized;
-                const { compactionId } = normalized.update;
-                if (
-                  flavor.updateNativeMetadata !== undefined &&
-                  !(yield* Ref.get(completedCompactionIds)).has(`${sessionId}\u0000${compactionId}`)
-                ) {
-                  const context = yield* Ref.get(activeTurn);
-                  const running =
-                    context?.nativeThreadId === sessionId && !context.finalized ? context : null;
-                  if (
-                    yield* updateFlavorNativeMetadata(sessionId, {
-                      type: "compacted",
-                      runId: running?.input.runId,
-                    })
-                  ) {
-                    yield* publishProviderThreadState(sessionId, running);
-                  }
-                }
                 yield* markSessionCompacted(normalized.sessionId, normalized.update.compactionId);
               }
               yield* handleSessionUpdate(normalized);
@@ -11406,23 +11376,6 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
           ) {
             yield* markSessionCompacted(context.nativeThreadId);
           }
-          if (flavor.updateNativeMetadata !== undefined) {
-            const commands = yield* SubscriptionRef.get(advertisedCommandNames);
-            const completed = settledStatus === "completed";
-            yield* updateFlavorNativeMetadata(context.nativeThreadId, {
-              type: "turn-settled",
-              runId: context.input.runId,
-              commands: commands.get(context.nativeThreadId),
-              reportedTokens:
-                completed && context.contextUsage !== context.initialContextUsage
-                  ? context.contextUsage?.usedTokens
-                  : undefined,
-              compactedByCommand:
-                completed &&
-                isCompactCommand(context.input.message) &&
-                !context.tools.keys().some((id) => id.startsWith("acp-compaction:")),
-            });
-          }
           const now = yield* DateTime.now;
           if (
             compactsContext &&
@@ -11465,22 +11418,7 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
             flavor.executedModel === undefined
               ? undefined
               : yield* flavor.executedModel(context.nativeThreadId);
-          const cacheUsage =
-            settledStatus === "completed" &&
-            context.turnOutcomeCheck !== undefined &&
-            flavor.readTurnCacheUsage !== undefined
-              ? yield* flavor.readTurnCacheUsage({
-                  sessionId: context.nativeThreadId,
-                  turnStart: context.turnOutcomeCheck,
-                  startedAt: context.startedAt,
-                  completedAt: now,
-                  contextUsage: context.contextUsage,
-                })
-              : undefined;
-          const settledTurn = {
-            ...providerTurnPayload(context, settledStatus, now),
-            ...(cacheUsage === undefined ? {} : { tokenUsage: cacheUsage }),
-          };
+          const settledTurn = providerTurnPayload(context, settledStatus, now);
           const turn: OrchestrationV2ProviderTurn =
             executedModel === undefined
               ? settledTurn
@@ -11739,6 +11677,13 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
           }
         });
 
+        // agy can answer a steer in one reply, with no step boundary that releases it.
+        const pendingPromptSteersSent = (context: ActiveAcpTurn) =>
+          context.pendingPromptSteers.every(
+            (steer) =>
+              steer.attemptDispatched !== null && Deferred.isDoneUnsafe(steer.attemptDispatched),
+          );
+
         const retireFinishedSilentPrompt = Effect.fn("AcpAdapter.retireFinishedSilentPrompt")(
           function* (
             context: ActiveAcpTurn,
@@ -11759,7 +11704,7 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
                   context.unsettledReplyVerifyGeneration === verifyGeneration &&
                   promptActivitySeq === activitySeq &&
                   context.promptDispatched === dispatched &&
-                  context.pendingPromptSteers.length === 0;
+                  pendingPromptSteersSent(context);
                 if (!stillCurrent()) return "skipped" as const;
                 if ((yield* Ref.get(activeTurn)) !== context) return "skipped" as const;
                 if (!(yield* Deferred.isDone(context.promptDispatched))) return "skipped" as const;
@@ -11880,7 +11825,7 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
             context.finalized ||
             context.interrupted ||
             context.replyOpen ||
-            context.pendingPromptSteers.length > 0 ||
+            !pendingPromptSteersSent(context) ||
             context.inactivityOutcomeCheck === undefined
           ) {
             return;
@@ -12872,8 +12817,6 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
                 new Map(current).set(requestedSessionId, initialNativeMetadata),
               );
             }
-            const initialContextUsage =
-              rememberedContextUsage ?? turnInput.providerThread.contextUsage ?? null;
             const context: ActiveAcpTurn = {
               input: turnInput,
               providerTurnId,
@@ -12902,8 +12845,7 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
               assistant: { current: null, nextSegment: 0, closedNamedSegments: new Map() },
               reasoning: { current: null, nextSegment: 0, closedNamedSegments: new Map() },
               closingAssistantSegments: [],
-              contextUsage: initialContextUsage,
-              initialContextUsage,
+              contextUsage: rememberedContextUsage ?? turnInput.providerThread.contextUsage ?? null,
               nativeMetadata: initialNativeMetadata,
               tools: new Map(),
               claimedToolResults: new Map(),
