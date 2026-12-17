@@ -7140,7 +7140,16 @@
   "fa8574804caba656": ["Sover vid ", ["step"]],
   "2f83677044ff3a39": ["Köar för ", ["pool"]],
   "9857884318f5d36c": ["Kör ", ["run"]],
-  "b587ba15d20394a8": [["count"], " körningar pågår"],
+  "9be4e622660e62f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " körning pågår"],
+        "other": [["count"], " körningar pågår"]
+      }
+    ]
+  ],
   "6826ad7049c1da32": "Väntar",
   "3f4c4394275ba960": ["Väntar på ", ["step"]],
   "96e261ec462ae465": "Klar",
@@ -8297,11 +8306,22 @@
   "e6f8df86f9a695b1": "Kontextkomprimeringen stoppades",
   "652d49a870f94e28": ["Kontexten komprimerades ", ["before"], " → ", ["after"], " token"],
   "16c02d4e869171fd": "Kontexten komprimerades",
+  "5ef0f0c490befdec": ["Nekad · ", ["label"]],
+  "dd7a0e610bf902ea": ["Stoppad · ", ["label"]],
+  "9853fc48123a72bc": ["Misslyckades · ", ["label"]],
   "72161971be7a78f6": "Kör kommando",
   "0ab0a23e9ef2d537": "Misslyckat kommando",
   "f1a5c9265c6696b0": "Avböjt kommando",
   "0e2fac3a29f00795": "Stoppat kommando",
   "88a050751d858e0e": "Körde kommando",
+  "07376fb60aafbb40": ["Nekad · ", ["path"]],
+  "fab434b13ad60559": ["Stoppad · ", ["path"]],
+  "ab679a5ba95bf9b2": ["Kunde inte skapa ", ["label"]],
+  "ff98175d9ea0ed3b": ["Kunde inte redigera ", ["label"]],
+  "2c35be7a859941f0": ["Skapar ", ["label"]],
+  "be81ceabbb653b72": ["Redigerar ", ["label"]],
+  "0f8f5455c3cd666f": ["Skapade ", ["label"]],
+  "e33b2780c2056117": ["Redigerade ", ["label"]],
   "c86bded629290a45": [
     [
       "count",
@@ -8384,7 +8404,6 @@
     ]
   ],
   "55be5bf2ac6ed38e": [["first"], " och ", ["second"]],
-  "b3b574a4fc90cc14": [["items"], " och ", ["last"]],
   "645318050ff9cf71": "Tanke",
   "fa44b4c161a9e427": ["Tanke (×", ["count"], ")"],
   "db156f54150910d9": [
@@ -14255,29 +14274,5 @@
     "”."
   ],
   "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
-  "184a922d82984a2b": "Färdighetens instruktioner skulle göra meddelandet för långt att skicka. Korta ner utkastet eller välj en kortare färdighet.",
-  "3577edc7f922cdce": "Kostnad",
-  "0daa9d17b82c8db1": "Modeller",
-  "406524b012e5efdb": "Miljön är fortfarande offline. Försök väcka den igen.",
-  "a98a0a23e1aab4ff": "Det här meddelandet har gått ut.",
-  "02da35530eecabd3": "Skickar fortfarande ditt förra meddelande.",
-  "1ce5ffa024fe9e79": "Det här meddelandet väntar på att en annan miljö ska väcka sin dator. Redigera det när den miljön går att nå.",
-  "dac42f8ded3363fd": "Sover, vaknar när du skickar.",
-  "66e4b3e778f6dc5b": ["Flytta till ", ["machine"]],
-  "96a6eae064901604": ["Fortsätt på ", ["machine"]],
-  "5666d2228e208a95": [["machine"], " vaknade inte"],
-  "956003c12ba92a04": "Den svarade inte inom 3 minuter.",
-  "1d11d7a433cfee14": ["Väcker ", ["machine"]],
-  "df1e499e12da91dc": "Dess projekt visas här när den är redo. Du kan stänga det här; den fortsätter att vakna.",
-  "aa1e798abc8cc7a3": "Sover",
-  "e7c358fa76939b8c": ["Väcker… ", ["elapsed"]],
-  "e04d912dbca32734": "Vaknade inte",
-  "5dca87ca3e13a92f": "Sover. Vaknar när du skickar.",
-  "af17dc27ea011e23": ["Väntar på ", ["label"]],
-  "4f5e3777acf68172": "Den håller på att vakna och får meddelandet när den är redo.",
-  "0c5c10c196f711a3": "Länken har gått ut, länka igen",
-  "84174559b6f347eb": [["label"], " tog inte emot meddelandet."],
-  "6b3d94ec9d3ee148": [["label"], " vaknade inte"],
-  "e293f1e2a0116dc3": "Väck för att använda",
-  "3e1ebcbb36ab077c": [["machine"], " är vaken men kan inte ta emot den här tråden"]
+  "184a922d82984a2b": "Färdighetens instruktioner skulle göra meddelandet för långt att skicka. Korta ner utkastet eller välj en kortare färdighet."
 }
