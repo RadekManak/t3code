@@ -1182,12 +1182,6 @@ export const Composer = memo(function Composer(props: {
       settle(failure);
       return;
     }
-<<<<<<< upstream v0.1.17-nightly.20261217.6386 (180b54c5c5e6) with the carries before 9fa8c2c70fc9
-    // A composer reopened during the upload, or text shared to this thread, may have saved a newer draft.
-    if (readComposerDraft(draftKey).text === typed) clearDraft();
-||||||| parent of 9fa8c2c70fc9
-    clearDraft();
-=======
     const relayRoute = appAtomRegistry.get(wakeEnvironment.threadChoiceAtom(props.threadRef));
     const relayDraft =
       (relayRoute.pending || relayRoute.relay !== null) &&
@@ -1196,9 +1190,10 @@ export const Composer = memo(function Composer(props: {
       approvals.length === 0
         ? readComposerDraft(composerKey)
         : null;
-    if (relayDraft === null) clearDraft();
-    else setHandingOff(true);
->>>>>>> 9fa8c2c70fc9 fork: wake sleeping machines and deliver messages to them
+    if (relayDraft === null) {
+      // A composer reopened during the upload, or text shared to this thread, may have saved a newer draft.
+      if (readComposerDraft(draftKey).text === typed) clearDraft();
+    } else setHandingOff(true);
     editor.current?.blur();
     if (sideChat) {
       const started = await startSideChat({
