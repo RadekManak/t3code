@@ -1,0 +1,9 @@
+rebasebot: Proposed 0af7285850b2 · fork: keep retrying Codex Flex turns when capacity runs out
+session 404dd5a2afe9 onto e2f49af163ac
+evidence: resolved by Radek Maňák in a repair worktree (decision d10)
+conflict: apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts (CONFLICT (contents))
+decision d10: resolve, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d11: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved fc4bf7ffe10: the carry's flex-free delay line is now the shared backoff constant, the same formula; upstream's jitter wraps it for delegated capacity retries only, so non-delegated retries keep the same value.
+decision d12: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for upstream-preserved fd7e73486db: upstream's jittered delay (capacity retries from an agent-created delegated thread) moved into the flexStep-undefined branch of the single retryDelayMs; same condition and values, only the nesting changed.
+accepted intent-preserved fc4bf7ffe10 apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts by Radek Maňák: the carry's flex-free delay line is now the shared backoff constant, the same formula; upstream's jitter wraps it for delegated capacity retries only, so non-delegated retries keep the same value.
+accepted upstream-preserved fd7e73486db apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts by Radek Maňák: upstream's jittered delay (capacity retries from an agent-created delegated thread) moved into the flexStep-undefined branch of the single retryDelayMs; same condition and values, only the nesting changed.
