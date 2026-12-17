@@ -1,9 +1,5 @@
-<<<<<<< upstream v0.1.17-nightly.20261217.6386 (180b54c5c5e6) with the carries before 8d22d1b5803f
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
-||||||| parent of 8d22d1b5803f
-=======
 import { TurnModelChip } from "../../fork/cost/TurnModelChip";
->>>>>>> 8d22d1b5803f fork: show model and API cost on turns, threads, and the sidebar
 import { readAloudController } from "../../speech/readAloud";
 import { setReadAloudRevealer } from "../../speech/readAloudHighlight";
 import { readAloudSourceAt } from "../../speech/readAloudHighlight";
