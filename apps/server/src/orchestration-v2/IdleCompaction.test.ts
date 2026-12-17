@@ -287,13 +287,7 @@ function makeIdleCompactionRuntime(input: {
 }
 
 describe("idleCompactionWindow", () => {
-<<<<<<< upstream v0.1.17-nightly.20261217.6386 (180b54c5c5e6) with the carries before 5601542eccf2
-  it("skips small contexts, unknown expiry, other providers, switched threads or models, compactions, and side chats", () => {
-||||||| parent of 5601542eccf2
-  it("skips small contexts, unknown expiry, other providers, switched threads, compactions, and side chats", () => {
-=======
-  it("skips small contexts, unknown expiry, switched threads, compactions, and side chats", () => {
->>>>>>> 5601542eccf2 fork: compact every provider at its threshold and before its cache expires
+  it("skips small contexts, unknown expiry, switched threads or models, compactions, and side chats", () => {
     const cache = { cacheExpiresInMs: 60 * MINUTE_MS };
     expect(idleCompactionWindow(records({ ...cache, usedTokens: 199_999 }), NOW_MS)).toBeNull();
     expect(idleCompactionWindow(records(), NOW_MS)).toBeNull();

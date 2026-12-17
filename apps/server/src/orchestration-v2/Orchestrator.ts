@@ -8499,28 +8499,13 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       }
     }
 
-<<<<<<< upstream v0.1.17-nightly.20261217.6386 (180b54c5c5e6) with the carries before 5601542eccf2
     // The service checked eligibility on an earlier snapshot. Recheck it here so a Snooze, Settle,
     // selection change or cache expiry that committed since drops the /compact instead of being
     // undone; a run or a delegated result that landed since makes the thread busy.
-    if (
-      command.idleCompaction === "beforeCacheExpires" &&
-      (idleCompactionWindow(projection, DateTime.toEpochMillis(yield* DateTime.now)) === null ||
-||||||| parent of 5601542eccf2
-    // The service checked idleness before this command; a run or a delegated result that landed
-    // since makes the thread busy, and that turn refreshes the cache anyway.
-    if (
-      command.idleCompaction === "beforeCacheExpires" &&
-      (projection.thread.archivedAt !== null ||
-        projection.thread.deletedAt !== null ||
-=======
-    // The service checked idleness before this command; a run or a delegated result that landed
-    // since makes the thread busy, and that turn refreshes the cache anyway.
     if (command.idleCompaction === "beforeCacheExpires") {
       const busy =
         projection.thread.archivedAt !== null ||
         projection.thread.deletedAt !== null ||
->>>>>>> 5601542eccf2 fork: compact every provider at its threshold and before its cache expires
         projection.runs.some(
           (run) =>
             run.status === "queued" ||
@@ -8540,9 +8525,14 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           })
           .pipe(mapDispatchError(command));
         const now = DateTime.toEpochMillis(yield* DateTime.now);
-        if (!isCompactionSource(command, compactionCandidate({ ...projection, turnItems }, now)))
+        if (
+          !isCompactionSource(command, compactionCandidate({ ...projection, turnItems }, now), now)
+        )
           return;
-      } else if (busy) {
+      } else if (
+        busy ||
+        idleCompactionWindow(projection, DateTime.toEpochMillis(yield* DateTime.now)) === null
+      ) {
         yield* emit(
           events,
           command,

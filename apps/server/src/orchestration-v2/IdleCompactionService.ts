@@ -21,14 +21,8 @@ import {
 import * as ScheduledTaskService from "../scheduledTasks/ScheduledTaskService.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as ServerSettings from "../serverSettings.ts";
-<<<<<<< upstream v0.1.17-nightly.20261217.6386 (180b54c5c5e6) with the carries before 5601542eccf2
 import { BackgroundCompactions } from "./BackgroundCompactionService.ts";
-import { idleCompactionWindow } from "./IdleCompaction.ts";
-||||||| parent of 5601542eccf2
-import { idleCompactionWindow } from "./IdleCompaction.ts";
-=======
 import { compactionCandidate } from "./IdleCompaction.ts";
->>>>>>> 5601542eccf2 fork: compact every provider at its threshold and before its cache expires
 import * as Orchestrator from "./Orchestrator.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 
@@ -165,33 +159,25 @@ export const make = Effect.gen(function* () {
         if (window === null) return;
         // The next scheduled run would miss the cache, so compact while it is warm.
         const compactNow = nextRunMs !== null && nextRunMs > window.endMs;
-<<<<<<< upstream v0.1.17-nightly.20261217.6386 (180b54c5c5e6) with the carries before 5601542eccf2
-        if (!compactNow && recordsMode !== "beforeCacheExpires") return;
+        if (!compactNow && mode !== "beforeCacheExpires") return;
         if (!compactNow && nowMs < window.startMs) {
+          checkThreshold = false;
           yield* Effect.sleep(Duration.millis(window.startMs - nowMs));
           continue;
         }
-||||||| parent of 5601542eccf2
-        if (!compactNow && recordsMode !== "beforeCacheExpires") return;
-=======
-        if (!compactNow && mode !== "beforeCacheExpires") return;
->>>>>>> 5601542eccf2 fork: compact every provider at its threshold and before its cache expires
         // Dispatch treats the run as busy until its turn-end capture commits, and that commit
         // reports the run again, with its checkpoint, before the capture effect settles.
         if (
-<<<<<<< upstream v0.1.17-nightly.20261217.6386 (180b54c5c5e6) with the carries before 5601542eccf2
-          !latestRun?.checkpointId &&
-||||||| parent of 5601542eccf2
-          compactNow &&
-          !latestRun?.checkpointId &&
-=======
-          compactNow &&
           !candidate.latestRun.checkpointId &&
->>>>>>> 5601542eccf2 fork: compact every provider at its threshold and before its cache expires
           (yield* orchestrator.hasUnsettledCheckpointCapture(threadId))
         )
           return;
-<<<<<<< upstream v0.1.17-nightly.20261217.6386 (180b54c5c5e6) with the carries before 5601542eccf2
+        if (
+          !compactNow &&
+          candidate.providerThread.driver !== "antigravity" &&
+          (yield* orchestrator.awaitRunCheckpointCapture(candidate.latestRun))
+        )
+          continue;
         // A copy still being prepared answers this /compact once ready; a second compaction now
         // would discard it. If it is dropped instead, the next pass sends a plain /compact.
         // Past the cache expiry the window closes, so a copy that never settles sends nothing.
@@ -200,23 +186,7 @@ export const make = Effect.gen(function* () {
             .settled(records.thread.activeProviderThreadId)
             .pipe(Effect.timeoutOption(Duration.millis(window.endMs - nowMs)));
           if (Option.isNone(waited) || waited.value) continue;
-||||||| parent of 5601542eccf2
-        if (!compactNow && nowMs < window.startMs) {
-          yield* Effect.sleep(Duration.millis(window.startMs - nowMs));
-          continue;
-=======
-        if (!compactNow && nowMs < window.startMs) {
-          checkThreshold = false;
-          yield* Effect.sleep(Duration.millis(window.startMs - nowMs));
-          continue;
->>>>>>> 5601542eccf2 fork: compact every provider at its threshold and before its cache expires
         }
-        if (
-          !compactNow &&
-          candidate.providerThread.driver !== "antigravity" &&
-          (yield* orchestrator.awaitRunCheckpointCapture(candidate.latestRun))
-        )
-          continue;
         yield* orchestrator.dispatch(
           compactionDispatch(threadId, run.id, { type: "idle", estimated: true }),
         );

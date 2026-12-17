@@ -120,7 +120,7 @@ export function isForkCompactionDispatch(command: OrchestrationV2ServerCommand) 
   );
 }
 
-export function isCompactionSource(command: Dispatch, candidate: Candidate | null) {
+export function isCompactionSource(command: Dispatch, candidate: Candidate | null, nowMs: number) {
   if (
     candidate === null ||
     (candidate.providerThread.driver === "antigravity" &&
@@ -130,5 +130,8 @@ export function isCompactionSource(command: Dispatch, candidate: Candidate | nul
   const operation = command.messageId.startsWith(THRESHOLD_COMPACTION_PREFIX)
     ? "threshold-compact"
     : "idle-compact";
+  // The cache window can close between the service's check and this dispatch.
+  if (operation === "idle-compact" && idleWindowForProvider(candidate, nowMs) === null)
+    return false;
   return command.commandId === `server:${operation}:${command.threadId}:${candidate.latestRun.id}`;
 }
