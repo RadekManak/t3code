@@ -1,0 +1,9 @@
+rebasebot: Proposed 9fa8c2c70fc9 · fork: wake sleeping machines and deliver messages to them
+session 02f19ee6497a onto 180b54c5c5e6
+evidence: resolved by Radek Maňák in a repair worktree (decision d11)
+conflict: apps/mobile-nitro/src/features/thread/Composer.tsx (CONFLICT (contents))
+decision d11: resolve, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d12: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved f1039054845: the non-relay path keeps the carry's relayDraft branch and now also upstream's guard before clearDraft, so a draft saved during the upload survives; the relay path still sets handingOff without clearing (Composer.tsx:1168)
+decision d13: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for upstream-preserved ffb39c728da: the non-relay path keeps the carry's relayDraft branch and now also upstream's guard before clearDraft, so a draft saved during the upload survives; the relay path still sets handingOff without clearing (Composer.tsx:1168)
+accepted intent-preserved f1039054845 apps/mobile-nitro/src/features/thread/Composer.tsx by Radek Maňák: the non-relay path keeps the carry's relayDraft branch and now also upstream's guard before clearDraft, so a draft saved during the upload survives; the relay path still sets handingOff without clearing (Composer.tsx:1168)
+accepted upstream-preserved ffb39c728da apps/mobile-nitro/src/features/thread/Composer.tsx by Radek Maňák: the non-relay path keeps the carry's relayDraft branch and now also upstream's guard before clearDraft, so a draft saved during the upload survives; the relay path still sets handingOff without clearing (Composer.tsx:1168)
