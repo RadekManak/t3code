@@ -302,7 +302,6 @@ function useConnectionStatus(presentation: EnvironmentPresentation) {
   // A machine that can be woken is asleep, not failing.
   const wake = useWakePresence(environmentId);
   return {
-    state,
     unsupported,
     enabled,
     wake,
@@ -404,9 +403,9 @@ export function ConnectionEnvironmentRow(props: {
               <Text fontSize={12} color={theme.danger} numberOfLines={0}>
                 {status.diagnosis.headline}
               </Text>
-              {status.state.attempt > 0 ? (
+              {status.diagnosis.retryAttempt !== null ? (
                 <Text fontSize={12} color={theme.secondary}>
-                  {m(msg`Retrying · attempt ${{ attempt: status.state.attempt }}`)}
+                  {m(msg`Retrying · attempt ${{ attempt: status.diagnosis.retryAttempt }}`)}
                 </Text>
               ) : null}
             </>
