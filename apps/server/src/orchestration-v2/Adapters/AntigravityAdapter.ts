@@ -1,9 +1,5 @@
-import { readAntigravityTurnCacheUsage } from "../../fork/compaction/antigravityCacheUsage.ts";
-import { antigravityCompactionMetadata } from "../../fork/compaction/antigravityCompactionState.ts";
-import { antigravityCompactThreshold } from "../../fork/compaction/providerCompactionPolicy.ts";
 import {
   ANTIGRAVITY_DEFAULT_MODEL,
-  type AntigravitySettings,
   ProviderDriverKind,
   ProviderInstanceId,
   type ProviderSetupError,
@@ -47,6 +43,7 @@ import {
   readAntigravitySubagentTranscript,
 } from "../../provider/acp/AntigravityChildWork.ts";
 import { readAntigravityClientTextFile } from "../../provider/acp/AntigravityClientFiles.ts";
+import { antigravitySessionBelongsToOtherWorkspace } from "../../provider/acp/AntigravitySessionFiles.ts";
 import { watchAntigravityPromptOutcome } from "../../provider/acp/AntigravityTurnOutcome.ts";
 import {
   antigravityApprovalOptions,
@@ -101,7 +98,6 @@ export type AntigravityAdapterRuntimeInput = Omit<
 export interface AntigravityAdapterOptions {
   readonly instanceId: ProviderInstanceId;
   readonly selfInvocation: SelfInvocation;
-  readonly autoCompactWindow?: AntigravitySettings["autoCompactWindow"];
   readonly makeRuntime: (
     input: AntigravityAdapterRuntimeInput,
   ) => Effect.Effect<
@@ -320,17 +316,39 @@ export function makeAntigravityAcpAdapterFlavor(
             );
           });
         },
-        start: () =>
-          runtime.start().pipe(
-            Effect.tap(
-              (started) =>
-                options.onSessionStarted?.(started, input.cwd, {
-                  resumed:
-                    input.resumeSessionId !== undefined &&
-                    started.sessionId === input.resumeSessionId,
-                }) ?? Effect.void,
-            ),
+        start: Effect.fn("AntigravityAdapter.start")(
+          function* () {
+            const { resumeSessionId } = input;
+            if (
+              resumeSessionId !== undefined &&
+              profileDirectory !== undefined &&
+              (yield* antigravitySessionBelongsToOtherWorkspace({
+                profileDirectory,
+                sessionId: resumeSessionId,
+                cwd: input.cwd,
+              }).pipe(
+                Effect.provideService(FileSystem.FileSystem, options.fileSystem),
+                Effect.provideService(Path.Path, options.path),
+              ))
+            ) {
+              // A failed resume makes the adapter start a fresh session with the thread's history.
+              return yield* new EffectAcpErrors.AcpRequestError({
+                code: -32602,
+                method: "session/resume",
+                errorMessage: "The Antigravity session belongs to another workspace.",
+              });
+            }
+            return yield* runtime.start();
+          },
+          Effect.tap(
+            (started) =>
+              options.onSessionStarted?.(started, input.cwd, {
+                resumed:
+                  input.resumeSessionId !== undefined &&
+                  started.sessionId === input.resumeSessionId,
+              }) ?? Effect.void,
           ),
+        ),
       } satisfies typeof runtime;
     },
     Effect.provideService(SecureRandom.SecureRandom, options.random),
@@ -434,18 +452,6 @@ export function makeAntigravityAcpAdapterFlavor(
     extractSubagentUpdate: extractAntigravitySubagentUpdate,
     supportsImagePrompts: true,
     compactViaAdvertisedCommand: true,
-    updateNativeMetadata: antigravityCompactionMetadata,
-    readTurnCacheUsage: (input) => readAntigravityTurnCacheUsage(options.instanceId, input),
-    decorateContextUsage: (usage) => {
-      const autoCompactThreshold = antigravityCompactThreshold(
-        options.autoCompactWindow,
-        usage.maxTokens,
-      );
-      return autoCompactThreshold !== undefined &&
-        (usage.maxTokens == null || autoCompactThreshold < usage.maxTokens)
-        ? { ...usage, autoCompactThreshold }
-        : usage;
-    },
     requiresSignIn: isAntigravitySignInRequiredError,
     checksVersionAtHandshake: true,
     // Antigravity can leave a prompt open without updates; long tools and approvals pause this.

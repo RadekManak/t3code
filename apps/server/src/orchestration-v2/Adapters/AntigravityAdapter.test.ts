@@ -376,8 +376,6 @@ interface OpenAgyOptions {
   readonly flavorOverrides?: Partial<AcpAdapterFlavor>;
   readonly enableContinuation?: boolean;
   readonly ensureThread?: boolean;
-  readonly autoCompactWindow?: string;
-  readonly advertisedCommands?: ReadonlyArray<string>;
   readonly runtime?:
     | FakeAcpRuntimeOptions
     | ((index: number, input: FakeAcpRuntimeAttachment) => FakeAcpRuntimeOptions);
@@ -405,9 +403,6 @@ const openAgyHarness = Effect.fn("openAgyHarness")(function* (options: OpenAgyOp
     ...(options.profileDirectory ? { profileDirectory: options.profileDirectory } : {}),
     ...(options.supportsNativeGoals ? { supportsNativeGoals: options.supportsNativeGoals } : {}),
     ...(options.onSessionEvent ? { onSessionEvent: options.onSessionEvent } : {}),
-    ...(options.autoCompactWindow === undefined
-      ? {}
-      : { autoCompactWindow: options.autoCompactWindow }),
     ...(options.enableContinuation === false
       ? {}
       : {
@@ -426,7 +421,6 @@ const openAgyHarness = Effect.fn("openAgyHarness")(function* (options: OpenAgyOp
           typeof options.runtime === "function"
             ? options.runtime(index, runtimeInput)
             : (options.runtime ?? {});
-        const advertised = options.advertisedCommands;
         const fake = yield* makeFakeAcpRuntime({
           sessionId: SESSION_ID,
           initializeResult: agyInit(options.agentVersion),
@@ -434,18 +428,6 @@ const openAgyHarness = Effect.fn("openAgyHarness")(function* (options: OpenAgyOp
           modes: agyModes(),
           models: agyModels(),
           onPrompt: () => Effect.succeed(END_TURN),
-          ...(advertised === undefined
-            ? {}
-            : {
-                onStart: Effect.fn("agy.advertisedCommands")(function* (
-                  ctrl: FakeAcpRuntimeController,
-                ) {
-                  yield* ctrl.emitAvailableCommands(
-                    advertised.map((name) => ({ name, description: `${name} command` })),
-                  );
-                  return agyStartResult();
-                }),
-              }),
           ...overrides,
         });
         controllers.push(fake.controller);
@@ -541,8 +523,6 @@ const openRunningCommand = Effect.fn("openRunningCommand")(function* (
     readonly skipInitialReply?: boolean;
     readonly skipInitialUsage?: boolean;
     readonly hasPendingReply?: () => Effect.Effect<boolean>;
-    readonly autoCompactWindow?: string;
-    readonly advertisedCommands?: ReadonlyArray<string>;
     readonly onFollowUpPrompt?: (input: {
       readonly attempt: number;
       readonly prompt: ReadonlyArray<EffectAcpSchema.ContentBlock>;
@@ -568,12 +548,6 @@ const openRunningCommand = Effect.fn("openRunningCommand")(function* (
   const agy = yield* openAgyHarness({
     ...(options.profileDirectory ? { profileDirectory: options.profileDirectory } : {}),
     ...(options.agentVersion ? { agentVersion: options.agentVersion } : {}),
-    ...(options.autoCompactWindow === undefined
-      ? {}
-      : { autoCompactWindow: options.autoCompactWindow }),
-    ...(options.advertisedCommands === undefined
-      ? {}
-      : { advertisedCommands: options.advertisedCommands }),
     ...(options.hasPendingReply
       ? { flavorOverrides: { hasPendingReply: () => options.hasPendingReply!() } }
       : {}),
@@ -747,83 +721,6 @@ describe("AntigravityAdapter compaction", () => {
           nativeGoals ? [{ objective: "Count to 3", status: "active" }, null] : [],
         );
       }).pipe(Effect.provide(layerSession)),
-  );
-});
-
-describe("AntigravityAdapter compaction usage", () => {
-  it.effect("publishes the threshold and root session command support with the turn", () =>
-    Effect.gen(function* () {
-      const agy = yield* openRunningCommand(
-        {},
-        { initialToolCalls: [], autoCompactWindow: "267000", advertisedCommands: ["compact"] },
-      );
-      yield* agy.thread.turn("chart");
-      const snapshot = agy.harness.eventsOf("provider_thread.updated").at(-1)?.providerThread;
-      assert.equal(snapshot?.contextUsage?.autoCompactThreshold, 267_000);
-      const compaction = snapshot?.nativeMetadata?.antigravityCompaction;
-      assert.equal(compaction?.advertised, true);
-      assert.equal(compaction?.reportedUsage, true);
-    }).pipe(Effect.provide(layerSession)),
-  );
-
-  it.effect("rearms on any usage dip after the last successful compaction", () =>
-    Effect.gen(function* () {
-      const completed = {
-        sessionUpdate: "compaction_update",
-        compactionId: "native-compact",
-        status: "completed",
-      } as const;
-      const failed = { ...completed, compactionId: "failed-compact", status: "failed" } as const;
-      const usage = (used: number, size = 1_048_576) => ({
-        sessionUpdate: "usage_update" as const,
-        used,
-        size,
-      });
-      const agy = yield* openRunningCommand(
-        {},
-        {
-          initialToolCalls: [usage(100_000), completed],
-          skipInitialUsage: true,
-          autoCompactWindow: "267000",
-          advertisedCommands: ["compact"],
-          onFollowUpPrompt: ({ attempt, send }) =>
-            Effect.gen(function* () {
-              if (attempt === 1) yield* send(failed);
-              if (attempt === 2) yield* send(usage(240_000));
-              if (attempt === 3) {
-                yield* send({ ...completed, compactionId: "next-compact" });
-                yield* send(usage(290_000, 250_000));
-              } else {
-                yield* send(usage(300_000));
-              }
-              return { stopReason: "end_turn" as const };
-            }),
-        },
-      );
-      const latest = () => agy.harness.eventsOf("provider_thread.updated").at(-1)?.providerThread;
-
-      yield* agy.thread.turn("turn 1");
-      const first = latest()?.nativeMetadata?.antigravityCompaction;
-      assert.equal(first?.minimumSinceCompaction, null, "pre-compaction usage cannot rearm");
-      assert.equal(first?.reportedUsage, false);
-
-      yield* agy.send(usage(285_000));
-      yield* agy.thread.turn("turn 2");
-      assert.equal(
-        latest()?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction,
-        285_000,
-      );
-
-      yield* agy.thread.turn("turn 3");
-      const third = latest();
-      assert.equal(third?.contextUsage?.usedTokens, 300_000);
-      assert.equal(third?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 240_000);
-
-      yield* agy.thread.turn("turn 4");
-      const fourth = latest();
-      assert.equal(fourth?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 290_000);
-      assert.isUndefined(fourth?.contextUsage?.autoCompactThreshold);
-    }).pipe(Effect.provide(layerSession)),
   );
 });
 
@@ -3256,6 +3153,46 @@ describe("AntigravityAdapter runtime restart", () => {
       );
       assert.equal((yield* agy.thread.turn("turn 3")).terminal.status, "completed");
       assert.deepEqual(activations, ["resume", "resume"]);
+    }).pipe(Effect.provide(layerSession)),
+  );
+});
+
+// regression: #58400 agy ignores the cwd sent with session/resume
+describe("AntigravityAdapter workspace change", () => {
+  const NATIVE_SESSION_ID = "047c62f6-607b-44db-bfbe-f83b67e9e8b1";
+  const openAfterMove = Effect.fn("openAfterMove")(function* (recordedCwd: "old" | "new") {
+    const fileSystem = yield* FileSystem.FileSystem;
+    const path = yield* Path.Path;
+    const profile = yield* makeAgyProfile("t3-agy-move-");
+    const checkout = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-agy-checkout-" });
+    const worktree = yield* fileSystem.makeTempDirectoryScoped({ prefix: "t3-agy-worktree-" });
+    yield* fileSystem.writeFileString(
+      path.join(profile.dir, "antigravity-acp", "conversations", `${NATIVE_SESSION_ID}.meta`),
+      JSON.stringify({ cwd: recordedCwd === "old" ? checkout : worktree }),
+    );
+    const resumeSessionIds: Array<string | undefined> = [];
+    yield* openAgyHarness({
+      profileDirectory: profile.dir,
+      cwd: worktree,
+      initialNativeThreadId: NATIVE_SESSION_ID,
+      ensureThread: false,
+      runtime: (_index, input) => {
+        resumeSessionIds.push(input.resumeSessionId);
+        return {};
+      },
+    });
+    return resumeSessionIds;
+  });
+
+  it.effect("starts a fresh session when the native session belongs to another checkout", () =>
+    Effect.gen(function* () {
+      assert.deepEqual(yield* openAfterMove("old"), [NATIVE_SESSION_ID, undefined]);
+    }).pipe(Effect.provide(layerSession)),
+  );
+
+  it.effect("resumes the native session recorded for the same checkout", () =>
+    Effect.gen(function* () {
+      assert.deepEqual(yield* openAfterMove("new"), [NATIVE_SESSION_ID]);
     }).pipe(Effect.provide(layerSession)),
   );
 });

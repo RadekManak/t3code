@@ -230,8 +230,6 @@ interface Metadata {
   model: string;
   modelId: number;
   timestampMs: number | null;
-  startedAtMs?: number | null;
-  endedAtMs?: number | null;
   usages: Fields[];
 }
 
@@ -261,12 +259,6 @@ function metadata(bytes: Uint8Array, step: boolean): Metadata {
       ? (timestamp(nested(data, 8, TIMESTAMP_FIELDS)) ??
         timestamp(nested(data, 1, TIMESTAMP_FIELDS)))
       : timestamp(nested(nested(data, 9, TIME_WRAPPER_FIELDS), 4, TIMESTAMP_FIELDS)),
-    ...(step
-      ? {
-          startedAtMs: timestamp(nested(data, 1, TIMESTAMP_FIELDS)),
-          endedAtMs: timestamp(nested(data, 8, TIMESTAMP_FIELDS)),
-        }
-      : {}),
     usages,
   };
 }
@@ -282,7 +274,6 @@ export interface UsageCandidate {
   modelQuality: number;
   keys: readonly string[];
   timestampQuality: number;
-  requestWindow?: { readonly startedAtMs: number; readonly endedAtMs: number };
 }
 
 class AntigravityDatabaseDecodeError extends Schema.TaggedError<AntigravityDatabaseDecodeError>()(
@@ -298,11 +289,10 @@ class AntigravityDatabaseDecodeError extends Schema.TaggedError<AntigravityDatab
 const GENERATION_PAGE_ROWS = 1;
 const STEP_PAGE_ROWS = 256;
 
-export const readDatabase = Effect.fn("readDatabase")(function* (
+const readDatabase = Effect.fn("readDatabase")(function* (
   path: string,
   sessionId: string,
   fallbackTimestamp: number,
-  stepsAfter?: number,
 ) {
   const decode = <A>(evaluate: () => A) =>
     Effect.try({
@@ -347,10 +337,7 @@ export const readDatabase = Effect.fn("readDatabase")(function* (
           let after = -Infinity;
           while (true) {
             const page = yield* decode(() => {
-              const rows =
-                stepsAfter === undefined
-                  ? statement.all(after, pageRows)
-                  : statement.all(after, stepsAfter, pageRows);
+              const rows = statement.all(after, pageRows);
               let lastRowId = after;
               for (const row of rows) {
                 const rowId = row["row_id"];
@@ -372,26 +359,15 @@ export const readDatabase = Effect.fn("readDatabase")(function* (
           }
           return entries.sort((a, b) => a.idx - b.idx);
         });
-        const generations =
-          stepsAfter === undefined && tables.has("gen_metadata")
-            ? yield* readMetadata(
-                "SELECT rowid AS row_id, idx, data FROM gen_metadata WHERE rowid > ? ORDER BY rowid LIMIT ?",
-                GENERATION_PAGE_ROWS,
-                false,
-              )
-            : [];
-        // Steps name their model only by id; the newest generation maps it to a name.
-        const latestGeneration =
-          stepsAfter !== undefined && tables.has("gen_metadata")
-            ? yield* decode(() =>
-                db
-                  .prepare("SELECT data FROM gen_metadata ORDER BY rowid DESC LIMIT 1")
-                  .all()
-                  .map((row) => ({ entry: metadata(blob(row["data"]), false) })),
-              )
-            : [];
+        const generations = tables.has("gen_metadata")
+          ? yield* readMetadata(
+              "SELECT rowid AS row_id, idx, data FROM gen_metadata WHERE rowid > ? ORDER BY rowid LIMIT ?",
+              GENERATION_PAGE_ROWS,
+              false,
+            )
+          : [];
         let trajectoryTimestamp: number | null = null;
-        if (stepsAfter === undefined && tables.has("trajectory_metadata_blob")) {
+        if (tables.has("trajectory_metadata_blob")) {
           const rows = yield* decode(() =>
             db.prepare("SELECT data FROM trajectory_metadata_blob").all(),
           );
@@ -408,16 +384,14 @@ export const readDatabase = Effect.fn("readDatabase")(function* (
         }
         const steps = tables.has("steps")
           ? yield* readMetadata(
-              stepsAfter === undefined
-                ? "SELECT rowid AS row_id, idx, metadata AS data FROM steps WHERE rowid > ? ORDER BY rowid LIMIT ?"
-                : "SELECT rowid AS row_id, idx, metadata AS data FROM steps WHERE rowid > ? AND idx > ? ORDER BY rowid LIMIT ?",
+              "SELECT rowid AS row_id, idx, metadata AS data FROM steps WHERE rowid > ? ORDER BY rowid LIMIT ?",
               STEP_PAGE_ROWS,
               true,
             )
           : [];
         return yield* decode(() => {
           const models = new Map<number, string | null>();
-          for (const { entry } of [...generations, ...latestGeneration, ...steps]) {
+          for (const { entry } of [...generations, ...steps]) {
             if (entry.modelId > 0 && isConcreteModel(entry.model))
               rememberModel(models, entry.modelId, entry.model);
           }
@@ -506,11 +480,6 @@ function usageCandidates(
           modelQuality: isConcreteModel(model) ? 4 : model ? 1 : 0,
           keys,
           timestampQuality: entry.timestampMs !== null ? 2 : trajectoryTimestamp !== null ? 1 : 0,
-          ...(entry.startedAtMs != null &&
-          entry.endedAtMs != null &&
-          entry.endedAtMs >= entry.startedAtMs
-            ? { requestWindow: { startedAtMs: entry.startedAtMs, endedAtMs: entry.endedAtMs } }
-            : {}),
         });
       }
     }
@@ -539,9 +508,16 @@ export interface AntigravityResolvedSnapshot {
   readonly existingDirs: ReadonlySet<string>;
 }
 
+interface AntigravityProvisionalResolution {
+  readonly inputs: readonly NonNullable<AntigravityDatabaseData>[];
+  readonly records: readonly (readonly UsageRecord[])[];
+}
+
 export interface AntigravityUsageCache {
   readonly databases: Map<string, CachedDatabase>;
   resolved: AntigravityResolvedSnapshot | undefined;
+  /** Transient warm-restart resolution staged until the next exact scan; never persisted or treated as fresh. */
+  provisional: AntigravityProvisionalResolution | undefined;
   lastScannedAtMs: number;
   dirty: boolean;
 }
@@ -550,6 +526,7 @@ export interface AntigravityUsageCache {
 export const makeAntigravityUsageCache = (): AntigravityUsageCache => ({
   databases: new Map(),
   resolved: undefined,
+  provisional: undefined,
   lastScannedAtMs: 0,
   dirty: false,
 });
@@ -855,6 +832,26 @@ const resolveCandidates = Effect.fn("readAntigravityUsage.resolveCandidates")(fu
   return files as readonly AntigravityUsageFile[];
 });
 
+// `resolveCandidates` computes records solely from the ordered `data` objects; only root/path vary.
+function reuseProvisionalResolution(
+  provisional: AntigravityProvisionalResolution | undefined,
+  pending: ReadonlyArray<{
+    readonly root: string;
+    readonly path: string;
+    readonly data: NonNullable<AntigravityDatabaseData>;
+  }>,
+): readonly AntigravityUsageFile[] | undefined {
+  if (provisional === undefined || provisional.inputs.length !== pending.length) return undefined;
+  for (let index = 0; index < pending.length; index += 1) {
+    if (provisional.inputs[index] !== pending[index]!.data) return undefined;
+  }
+  return pending.map(({ root, path }, index) => ({
+    root,
+    path,
+    records: provisional.records[index]!,
+  }));
+}
+
 function filterFilesBySinceMs(
   files: readonly AntigravityUsageFile[],
   sinceMs: number,
@@ -966,7 +963,14 @@ export const readAntigravityUsageFromCache = Effect.fn("readAntigravityUsageFrom
       }
     }
   }
-  const files = yield* resolveCandidates(pending);
+  const reused = reuseProvisionalResolution(cache.provisional, pending);
+  const files = reused ?? (yield* resolveCandidates(pending));
+  if (reused === undefined && cache.resolved === undefined) {
+    cache.provisional = {
+      inputs: pending.map(({ data }) => data),
+      records: files.map((file) => file.records),
+    };
+  }
   return {
     files: filterFilesBySinceMs(files, sinceMs),
     errors: [] as readonly string[],
@@ -1163,6 +1167,9 @@ export const readAntigravityUsage = Effect.fn("readAntigravityUsage")(function* 
           .map((item) => `${item.root}\0${item.canonical}\0${item.fingerprint}`)
           .join("\u0002")}`;
 
+  const provisional = cache?.provisional;
+  if (cache !== undefined) cache.provisional = undefined;
+
   if (allCacheHit && cache?.resolved !== undefined && cache.resolved.signature === signature) {
     cache.resolved = { ...cache.resolved, rootsKey, existingDirs };
     return {
@@ -1172,7 +1179,8 @@ export const readAntigravityUsage = Effect.fn("readAntigravityUsage")(function* 
     };
   }
 
-  const allFiles = yield* resolveCandidates(pending);
+  const allFiles =
+    reuseProvisionalResolution(provisional, pending) ?? (yield* resolveCandidates(pending));
   if (cache !== undefined) {
     cache.resolved = {
       rootsKey,
