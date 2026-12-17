@@ -279,6 +279,25 @@ export function hasDismissedResumeCompaction(
   });
 }
 
+export function resumeCompactionAvailableAtMs(input: {
+  readonly provider: string | null | undefined;
+  readonly usedTokens: number | null | undefined;
+  readonly updatedAt: string | null | undefined;
+  readonly promptCacheTtlMs?: number | undefined;
+  readonly cacheExpiresAt?: string | null | undefined;
+}): number | null {
+  if ((input.usedTokens ?? 0) < COMPACTION_SUGGESTION_MIN_TOKENS) return null;
+  if (input.cacheExpiresAt !== undefined) {
+    const expiresAt = Date.parse(input.cacheExpiresAt ?? "");
+    return Number.isFinite(expiresAt) ? expiresAt : null;
+  }
+  if (input.provider !== "claudeAgent") return null;
+
+  const updatedAt = Date.parse(input.updatedAt ?? "");
+  if (!Number.isFinite(updatedAt)) return null;
+  return updatedAt + (input.promptCacheTtlMs ?? CLAUDE_RESUME_COMPACTION_FALLBACK_MS);
+}
+
 export function shouldOfferResumeCompaction(input: {
   readonly provider: string | null | undefined;
   readonly usedTokens: number | null | undefined;
@@ -287,16 +306,9 @@ export function shouldOfferResumeCompaction(input: {
   readonly cacheExpiresAt?: string | null | undefined;
   readonly now: string;
 }): boolean {
-  if ((input.usedTokens ?? 0) < COMPACTION_SUGGESTION_MIN_TOKENS) return false;
+  const availableAt = resumeCompactionAvailableAtMs(input);
   const now = Date.parse(input.now);
-  if (input.cacheExpiresAt !== undefined) return now >= Date.parse(input.cacheExpiresAt ?? "");
-  if (input.provider !== "claudeAgent") return false;
-  const updatedAt = Date.parse(input.updatedAt ?? "");
-  return (
-    Number.isFinite(updatedAt) &&
-    Number.isFinite(now) &&
-    now - updatedAt >= (input.promptCacheTtlMs ?? CLAUDE_RESUME_COMPACTION_FALLBACK_MS)
-  );
+  return availableAt !== null && Number.isFinite(now) && now >= availableAt;
 }
 
 /**
