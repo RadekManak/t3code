@@ -44,7 +44,6 @@ import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as PeerNameLookup from "./PeerNameLookup.ts";
-import * as TailscalePeerUrls from "./TailscalePeerUrls.ts";
 
 const PeerHttpApi = HttpApi.make(EnvironmentHttpApi.identifier)
   .add(EnvironmentHttpApi.groups.metadata)
@@ -253,7 +252,6 @@ const make = Effect.gen(function* () {
   const environment = yield* ServerEnvironment.ServerEnvironment;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const isOwnLoopback = yield* LoopbackHost;
-  const resolveTailscaleUrls = yield* TailscalePeerUrls.make;
   const disabled = managedCapabilityDenial(serverSettings.managedPolicy, "linkedEnvironments");
 
   /** A fresh name for one link's token; the row records it. */
@@ -479,7 +477,7 @@ const make = Effect.gen(function* () {
     name: string,
   ) {
     const checked = yield* Effect.forEach(
-      yield* resolveTailscaleUrls(urls),
+      urls,
       (url) =>
         Effect.gen(function* () {
           const origin = yield* peerOrigin(url);
@@ -623,10 +621,20 @@ const make = Effect.gen(function* () {
       `.pipe(Effect.catch(failStorage));
       return previous;
     }).pipe(Effect.onError(() => secrets.remove(secretName).pipe(Effect.ignore)));
-    // Linking again replaces the old token. A racing link may leave its own
-    // behind; it is unused either way.
+    // Linking again replaces the old token and ends its session there, as unlinking does.
+    // A racing link may leave its own behind; it is unused either way.
     if (Option.isSome(previous) && previous.value.secret_name !== secretName) {
+      const token = yield* secrets
+        .get(previous.value.secret_name)
+        .pipe(Effect.orElseSucceed(() => Option.none()));
       yield* secrets.remove(previous.value.secret_name).pipe(Effect.ignore);
+      if (Option.isSome(token)) {
+        yield* revokeAtPeer(
+          peer.environmentId,
+          previous.value.urls_json,
+          new TextDecoder().decode(token.value),
+        );
+      }
     }
     return { link: linked, alreadyLinked: false };
   });

@@ -116,9 +116,7 @@ import { configuredHostedAppUrl } from "../hostedPairing";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
 import { SidebarFolderDrop } from "./sidebar/SidebarFolderDrop";
 import {
-  buildProjectGroups,
   isSubfolderOfRepositoryGroup,
-  memberIconFallbacks,
   pickableProjectGroups,
   selectProjectGroupingSettings,
 } from "@t3tools/client-runtime/state/project-grouping";
@@ -166,7 +164,7 @@ import {
 } from "../state/entities";
 import { environmentPresentations } from "../state/presentation";
 import { primaryServerKeybindingsAtom } from "../state/server";
-import { environmentProjects } from "../state/projects";
+import { environmentProjects, projectIconFallbacksByKeyAtom } from "../state/projects";
 import { threadEnvironment } from "../state/threads";
 import { useOlderSettledShelf, useOlderSettledShelfGrowth } from "../state/olderSettledShelf";
 import { useThreadSearch } from "../state/queries";
@@ -179,8 +177,6 @@ import {
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { canShareWithGuestAtom } from "./chat/guestShareAvailability";
 import { openGuestShareDialog } from "./chat/guestShareDialogState";
-import { openThreadSnapshotDialog } from "../fork/snapshot/threadSnapshotDialogState";
-import { canShareSnapshotAtom } from "../fork/snapshot/threadSnapshots";
 import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
 import { canMoveThreadWorkspace, openThreadWorkspaceDialog } from "../state/threadWorkspace";
 import { openThreadHandoffDialog, readCanMoveThreads } from "../state/threadHandoff";
@@ -273,10 +269,6 @@ import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
-import {
-  SidebarEnvironmentFilterMenu,
-  useSidebarEnvironmentFilter,
-} from "../fork/environmentFilter/SidebarEnvironmentFilter";
 import {
   composerDraftHasUserContent,
   DraftId,
@@ -928,7 +920,7 @@ function useSidebarLookups() {
   const providerEntriesByEnvironment = useAtomValue(sidebarProviderEntriesAtom);
   const projectGroups = useSidebarProjectGroups();
   const groupingSettings = useClientSettings(selectProjectGroupingSettings);
-  const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const projectIconFallbacksByKey = useAtomValue(projectIconFallbacksByKeyAtom(groupingSettings));
   const environmentLabelById = new Map(
     environments.map((environment) => [environment.environmentId, environment.label] as const),
   );
@@ -948,24 +940,6 @@ function useSidebarLookups() {
         ] as const;
       }),
     ),
-  );
-  // Built from projects alone, not the sidebar's groups, which are rebuilt on every thread update
-  // and would hand every row new arrays.
-  const projectIconFallbacksByKey = new Map(
-    buildProjectGroups({
-      projects,
-      settings: groupingSettings,
-      preferredEnvironmentId: primaryEnvironmentId,
-      groupScratchProjects: true,
-    }).flatMap((group) => {
-      const members = group.members.map((member) => member.project);
-      return members.flatMap((member) => {
-        const fallbacks = memberIconFallbacks(members, group.representative, member);
-        return fallbacks.length > 0
-          ? [[`${member.environmentId}:${member.id}`, fallbacks] as const]
-          : [];
-      });
-    }),
   );
   return {
     projects,
@@ -1030,15 +1004,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const {
     projects,
     serverConfigs,
-    projectGroups: allProjectGroups,
+    projectGroups,
     environmentLabelById,
     providerEntriesByEnvironment,
     projectByKey,
     projectDisplayNameByKey,
     projectIconFallbacksByKey,
   } = useSidebarLookups();
-  const environmentFilter = useSidebarEnvironmentFilter(allProjectGroups);
-  const { projectGroups } = environmentFilter;
   const delegatedUnderParent = useDelegatedUnderParent();
   const router = useRouter();
   const { isMobile, setOpenMobile } = useSidebarMobile();
@@ -1314,9 +1286,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const rowLayout = resolveSidebarRowLayout(storedRowLayout);
   const scopedProjectGroups = revealWidensScope ? [] : chosenProjectGroups;
   const scopedProjectRefs = scopedProjectGroups.flatMap((project) => project.memberProjectRefs);
-  const scopedProjectKeys = environmentFilter.scopeProjectKeys(
-    revealWidensScope ? null : chosenScopeProjectKeys,
-  );
+  const scopedProjectKeys = revealWidensScope ? null : chosenScopeProjectKeys;
   const searchEnvironmentLabels =
     environmentLabelById.size > 1
       ? Object.fromEntries(
@@ -1326,8 +1296,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           }),
         )
       : undefined;
-  const searchEnvironmentIds = environmentFilter.visibleEnvironmentIds(connectedEnvironmentIds);
-  const threadSearch = useThreadSearch(searchEnvironmentIds, threadSearchQuery, {
+  const threadSearch = useThreadSearch(connectedEnvironmentIds, threadSearchQuery, {
     ...(scopedProjectGroups.length === 0
       ? {}
       : { projectIdsByEnvironment: groupProjectIdsByEnvironment(scopedProjectRefs) }),
@@ -3009,7 +2978,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       // Same rule as the single-thread menu: only a settled, completed run can be marked unread.
       const markUnreadThreads = selectedThreads.filter(
         (thread) =>
-          canMarkLatestRunUnread(thread.latestRun) && threadRuntimeCanArchive(thread.runtime),
+          canMarkLatestRunUnread(thread.latestRun, thread.source) &&
+          threadRuntimeCanArchive(thread.runtime),
       );
       // Presets sync across environments, so the first selected thread's stand for all.
       const menuOpenedAt = new Date();
@@ -3364,12 +3334,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 canSnoozeNow: canSnooze(thread, { now: new Date().toISOString() }),
                 isRegeneratingTitle,
                 isRunning: !threadRuntimeCanArchive(thread.runtime),
-                hasCompletedRun: canMarkLatestRunUnread(thread.latestRun),
+                hasCompletedRun: canMarkLatestRunUnread(thread.latestRun, thread.source),
                 canShareWithGuest: appAtomRegistry.get(
                   canShareWithGuestAtom(threadRef.environmentId),
-                ),
-                canShareSnapshot: appAtomRegistry.get(
-                  canShareSnapshotAtom(threadRef.environmentId),
                 ),
                 canMoveWorkspace: canMoveThreadWorkspace(thread),
                 canContinueElsewhere:
@@ -3469,9 +3436,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             return;
           case "share-guest":
             openGuestShareDialog(threadRef);
-            return;
-          case "share-snapshot":
-            openThreadSnapshotDialog(threadRef);
             return;
           case "move-workspace":
             openThreadWorkspaceDialog(threadRef, "project");
@@ -3722,7 +3686,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         fixedHeader={
           <SidebarGroup className="z-[1]">
             <SidebarThreadHeader
-              hasProjects={allProjectGroups.length > 0}
+              hasProjects={projectGroups.length > 0}
               projectScope={
                 <SidebarProjectScopeMenu
                   scopeGroups={scopeGroups}
@@ -3736,14 +3700,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   onToggleProjectScopeKey={toggleProjectScopeKey}
                   onOpenProjectSettings={openProjectSettings}
                   onOpenAddProject={openAddProjectCommandPalette}
-                />
-              }
-              environmentFilter={
-                <SidebarEnvironmentFilterMenu
-                  filter={environmentFilter}
-                  environmentMachineById={environmentMachineById}
-                  primaryEnvironmentId={primaryEnvironmentId}
-                  onChange={clearSelection}
                 />
               }
               onNewThread={handleNewThreadClick}

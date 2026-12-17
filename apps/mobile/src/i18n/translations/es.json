@@ -7181,7 +7181,16 @@
   "fa8574804caba656": ["Durmiendo en ", ["step"]],
   "2f83677044ff3a39": ["En cola para ", ["pool"]],
   "9857884318f5d36c": ["Ejecuta ", ["run"]],
-  "b587ba15d20394a8": [["count"], " ejecuciones en curso"],
+  "9be4e622660e62f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ejecución en curso"],
+        "other": [["count"], " ejecuciones en curso"]
+      }
+    ]
+  ],
   "6826ad7049c1da32": "Esperando",
   "3f4c4394275ba960": ["Esperando a ", ["step"]],
   "96e261ec462ae465": "Finalizada",
@@ -8368,11 +8377,22 @@
   "e6f8df86f9a695b1": "Se detuvo la compactación del contexto",
   "652d49a870f94e28": ["Contexto compactado de ", ["before"], " → ", ["after"], " tokens"],
   "16c02d4e869171fd": "Contexto compactado",
+  "5ef0f0c490befdec": ["Rechazado · ", ["label"]],
+  "dd7a0e610bf902ea": ["Detenido · ", ["label"]],
+  "9853fc48123a72bc": ["Error · ", ["label"]],
   "72161971be7a78f6": "Ejecutando comando",
   "0ab0a23e9ef2d537": "Comando fallido",
   "f1a5c9265c6696b0": "Comando rechazado",
   "0e2fac3a29f00795": "Comando detenido",
   "88a050751d858e0e": "Comando ejecutado",
+  "07376fb60aafbb40": ["Rechazado · ", ["path"]],
+  "fab434b13ad60559": ["Detenido · ", ["path"]],
+  "ab679a5ba95bf9b2": ["No se pudo crear ", ["label"]],
+  "ff98175d9ea0ed3b": ["No se pudo editar ", ["label"]],
+  "2c35be7a859941f0": ["Creando ", ["label"]],
+  "be81ceabbb653b72": ["Editando ", ["label"]],
+  "0f8f5455c3cd666f": ["Se creó ", ["label"]],
+  "e33b2780c2056117": ["Se editó ", ["label"]],
   "c86bded629290a45": [
     [
       "count",
@@ -8455,7 +8475,6 @@
     ]
   ],
   "55be5bf2ac6ed38e": [["first"], " y ", ["second"]],
-  "b3b574a4fc90cc14": [["items"], " y ", ["last"]],
   "645318050ff9cf71": "Razonamiento",
   "fa44b4c161a9e427": ["Razonamiento (×", ["count"], ")"],
   "db156f54150910d9": [
@@ -14402,29 +14421,5 @@
     "»."
   ],
   "1d39176684bf17b3": "No se pudieron insertar las instrucciones de la habilidad. Elige un archivo de habilidad local completo y legible.",
-  "184a922d82984a2b": "Estas instrucciones de la habilidad harían que el mensaje fuera demasiado largo para enviarlo. Acorta el borrador o elige una habilidad más corta.",
-  "3577edc7f922cdce": "Coste",
-  "0daa9d17b82c8db1": "Modelos",
-  "406524b012e5efdb": "El entorno sigue sin conexión. Intenta activarlo de nuevo.",
-  "a98a0a23e1aab4ff": "Este mensaje ha caducado.",
-  "02da35530eecabd3": "Aún se está enviando tu mensaje anterior.",
-  "1ce5ffa024fe9e79": "Este mensaje está esperando a que otro entorno despierte su equipo. Edítalo cuando ese entorno esté disponible.",
-  "dac42f8ded3363fd": "En reposo, se reactiva al enviar.",
-  "66e4b3e778f6dc5b": ["Mover a ", ["machine"]],
-  "96a6eae064901604": ["Continuar en ", ["machine"]],
-  "5666d2228e208a95": [["machine"], " no se reactivó"],
-  "956003c12ba92a04": "No respondió en 3 minutos.",
-  "1d11d7a433cfee14": ["Reactivando ", ["machine"]],
-  "df1e499e12da91dc": "Sus proyectos aparecerán aquí cuando esté lista. Puedes cerrar esto; se seguirá reactivando.",
-  "aa1e798abc8cc7a3": "En reposo",
-  "e7c358fa76939b8c": ["Reactivando… ", ["elapsed"]],
-  "e04d912dbca32734": "No se reactivó",
-  "5dca87ca3e13a92f": "En reposo. Se reactiva al enviar.",
-  "af17dc27ea011e23": ["Esperando a ", ["label"]],
-  "4f5e3777acf68172": "Se está reactivando y recibirá este mensaje cuando esté lista.",
-  "0c5c10c196f711a3": "Vínculo caducado, vuelve a vincular",
-  "84174559b6f347eb": [["label"], " no aceptó este mensaje."],
-  "6b3d94ec9d3ee148": [["label"], " no se reactivó"],
-  "e293f1e2a0116dc3": "Reactivar para interactuar",
-  "3e1ebcbb36ab077c": [["machine"], " está activo, pero no puede recibir este hilo"]
+  "184a922d82984a2b": "Estas instrucciones de la habilidad harían que el mensaje fuera demasiado largo para enviarlo. Acorta el borrador o elige una habilidad más corta."
 }

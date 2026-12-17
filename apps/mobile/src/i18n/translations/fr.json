@@ -7208,7 +7208,16 @@
   "fa8574804caba656": ["En veille à ", ["step"]],
   "2f83677044ff3a39": ["En attente de ", ["pool"]],
   "9857884318f5d36c": ["Exécute ", ["run"]],
-  "b587ba15d20394a8": [["count"], " exécutions en cours"],
+  "9be4e622660e62f6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " exécution en cours"],
+        "other": [["count"], " exécutions en cours"]
+      }
+    ]
+  ],
   "6826ad7049c1da32": "En attente",
   "3f4c4394275ba960": ["En attente de ", ["step"]],
   "96e261ec462ae465": "Terminée",
@@ -8415,11 +8424,22 @@
   "e6f8df86f9a695b1": "Compactage du contexte arrêté",
   "652d49a870f94e28": ["Contexte compacté de ", ["before"], " → ", ["after"], " tokens"],
   "16c02d4e869171fd": "Contexte compacté",
+  "5ef0f0c490befdec": ["Refusé · ", ["label"]],
+  "dd7a0e610bf902ea": ["Arrêté · ", ["label"]],
+  "9853fc48123a72bc": ["Échec · ", ["label"]],
   "72161971be7a78f6": "Exécution de la commande",
   "0ab0a23e9ef2d537": "Commande en échec",
   "f1a5c9265c6696b0": "Commande refusée",
   "0e2fac3a29f00795": "Commande arrêtée",
   "88a050751d858e0e": "Commande exécutée",
+  "07376fb60aafbb40": ["Refusé · ", ["path"]],
+  "fab434b13ad60559": ["Arrêté · ", ["path"]],
+  "ab679a5ba95bf9b2": ["Échec de la création de ", ["label"]],
+  "ff98175d9ea0ed3b": ["Échec de la modification de ", ["label"]],
+  "2c35be7a859941f0": ["Création de ", ["label"]],
+  "be81ceabbb653b72": ["Modification de ", ["label"]],
+  "0f8f5455c3cd666f": ["Fichier créé · ", ["label"]],
+  "e33b2780c2056117": ["Fichier modifié · ", ["label"]],
   "c86bded629290a45": [
     [
       "count",
@@ -8502,7 +8522,6 @@
     ]
   ],
   "55be5bf2ac6ed38e": [["first"], " et ", ["second"]],
-  "b3b574a4fc90cc14": [["items"], " et ", ["last"]],
   "645318050ff9cf71": "Réflexion",
   "fa44b4c161a9e427": ["Réflexion (×", ["count"], ")"],
   "db156f54150910d9": [
@@ -14447,29 +14466,5 @@
     " »."
   ],
   "1d39176684bf17b3": "Impossible d'insérer les instructions de la compétence. Choisissez un fichier de compétence local complet et lisible.",
-  "184a922d82984a2b": "Ces instructions de la compétence rendraient le message trop long pour être envoyé. Raccourcissez le brouillon ou choisissez une compétence plus courte.",
-  "3577edc7f922cdce": "Coût",
-  "0daa9d17b82c8db1": "Modèles",
-  "406524b012e5efdb": "L’environnement est toujours hors ligne. Essayez de le réveiller à nouveau.",
-  "a98a0a23e1aab4ff": "Ce message a expiré.",
-  "02da35530eecabd3": "Envoi de votre message précédent en cours.",
-  "1ce5ffa024fe9e79": "Ce message attend qu’un autre environnement réveille sa machine. Modifiez-le lorsque cet environnement sera joignable.",
-  "dac42f8ded3363fd": "En veille, se réveille à l'envoi.",
-  "66e4b3e778f6dc5b": ["Déplacer vers ", ["machine"]],
-  "96a6eae064901604": ["Continuer sur ", ["machine"]],
-  "5666d2228e208a95": [["machine"], " ne s'est pas réveillé"],
-  "956003c12ba92a04": "Elle n'a pas répondu en 3 minutes.",
-  "1d11d7a433cfee14": ["Réveil de ", ["machine"]],
-  "df1e499e12da91dc": "Ses projets s'afficheront ici dès qu'elle sera prête. Vous pouvez fermer ceci ; le réveil continue.",
-  "aa1e798abc8cc7a3": "En veille",
-  "e7c358fa76939b8c": ["Réveil… ", ["elapsed"]],
-  "e04d912dbca32734": "Ne s'est pas réveillée",
-  "5dca87ca3e13a92f": "En veille. Se réveille à l'envoi.",
-  "af17dc27ea011e23": ["En attente de ", ["label"]],
-  "4f5e3777acf68172": "Elle se réveille et recevra ce message dès qu'elle sera prête.",
-  "0c5c10c196f711a3": "Lien expiré, reliez à nouveau",
-  "84174559b6f347eb": [["label"], " n'a pas accepté ce message."],
-  "6b3d94ec9d3ee148": [["label"], " ne s'est pas réveillé"],
-  "e293f1e2a0116dc3": "Réveiller pour interagir",
-  "3e1ebcbb36ab077c": [["machine"], " est réveillé, mais ne peut pas reprendre ce fil"]
+  "184a922d82984a2b": "Ces instructions de la compétence rendraient le message trop long pour être envoyé. Raccourcissez le brouillon ou choisissez une compétence plus courte."
 }

@@ -660,7 +660,6 @@ const openCodexHarness = Effect.fn("CodexAdapter.test.openCodexHarness")(functio
     readonly attachmentsDir?: string;
     readonly runtimePolicy?: Partial<ProviderAdapter.ProviderAdapterRuntimePolicy>;
     readonly ensureThread?: boolean;
-    readonly settings?: CodexSettings;
   } = {},
 ) {
   const scenario = options.scenario ?? "codex-test";
@@ -677,7 +676,7 @@ const openCodexHarness = Effect.fn("CodexAdapter.test.openCodexHarness")(functio
     : baseServerConfig;
   const adapter = yield* CodexAdapter.makeCodexAdapter({
     instanceId: CODEX_DEFAULT_INSTANCE_ID,
-    settings: options.settings ?? DEFAULT_CODEX_SETTINGS,
+    settings: DEFAULT_CODEX_SETTINGS,
     environment: {},
     clientFactory: {
       open: () =>
@@ -1844,7 +1843,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
         url: "http://127.0.0.1:43123/mcp",
         tool_timeout_sec: 3_900,
         http_headers: { Authorization: "Bearer secret-codex-token" },
-        disabled_tools: ["t3_thread_wait", "delegate_task", "consult_advisor"],
+        disabled_tools: ["t3_thread_wait", "delegate_task"],
       });
       assert.deepEqual(config["mcp_servers.t3-code-direct"], {
         url: "http://127.0.0.1:43123/mcp",
@@ -1853,7 +1852,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
           Authorization: "Bearer secret-codex-token",
           "t3-direct-tools": "1",
         },
-        enabled_tools: ["t3_thread_wait", "delegate_task", "consult_advisor"],
+        enabled_tools: ["t3_thread_wait", "delegate_task"],
         omit_tools_from: ["code_mode", "deferred"],
       });
     }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
@@ -3651,80 +3650,6 @@ describe("CodexAdapter retries, failure classification, reasoning & media", () =
       }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
 
-  it.effect.each([
-    { outcome: "retry", settings: DEFAULT_CODEX_SETTINGS },
-    {
-      outcome: "standard",
-      settings: { ...DEFAULT_CODEX_SETTINGS, flexRetryMinutes: "0", flexExhausted: "standard" },
-    },
-    { outcome: "fail", settings: { ...DEFAULT_CODEX_SETTINGS, flexRetryMinutes: "0" } },
-  ] as const)("retries a Flex turn Codex gave up on, then $outcome", ({ outcome, settings }) =>
-    Effect.gen(function* () {
-      const flexError = {
-        message: "Flex capacity unavailable.",
-        codexErrorInfo: "flexUnavailable",
-      };
-      let attempts = 0;
-      const { harness, thread, controller } = yield* openCodexHarness({
-        scenario: `flex-${outcome}`,
-        settings,
-        client: {
-          onTurnStart: ({ threadId, turnId, controller }) =>
-            Effect.gen(function* () {
-              if (attempts++ === 0) {
-                yield* controller.emitError({ threadId, turnId, willRetry: false, ...flexError });
-                yield* controller.completeTurn({
-                  threadId,
-                  turnId,
-                  status: "failed",
-                  error: flexError,
-                });
-                return;
-              }
-              // Ends past the shared 10-minute budget, inside the default 20-minute Flex window.
-              if (outcome === "retry") yield* Effect.sleep("11 minutes");
-              yield* controller.completeTurn({ threadId, turnId, status: "completed" });
-            }),
-        },
-      });
-      const turn = yield* thread.startTurn("Continue.");
-      if (outcome === "fail") {
-        assert.equal((yield* turn.awaitTerminal()).status, "failed");
-        assert.lengthOf(
-          controller.requests().filter((r) => r.method === "turn/start"),
-          1,
-        );
-        return;
-      }
-      const retrying = yield* harness.awaitEventOf(
-        "turn_item.updated",
-        (event) => event.turnItem.type === "error" && event.turnItem.status === "running",
-      );
-      if (retrying.turnItem.type !== "error") return;
-      assert.deepEqual(retrying.turnItem.retry, {
-        attempt: 1,
-        maxAttempts: null,
-        retryDelayMs: outcome === "standard" ? 0 : 2_000,
-      });
-      assert.equal(
-        retrying.turnItem.failure.message,
-        outcome === "standard"
-          ? "Flex capacity unavailable. Switched to the Standard tier."
-          : "Flex capacity unavailable.",
-      );
-      yield* TestClock.adjust("2 seconds");
-      yield* TestClock.adjust("11 minutes");
-      assert.equal((yield* turn.awaitTerminal()).status, "completed");
-      const retryStart = controller.requests().filter((r) => r.method === "turn/start")[1];
-      assert.equal(
-        Predicate.hasProperty(retryStart?.params, "serviceTier")
-          ? retryStart.params.serviceTier
-          : undefined,
-        outcome === "standard" ? "default" : undefined,
-      );
-    }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
-  );
-
   it.effect.each(["during-backoff", "during-retried-turn"] as const)(
     "stops a capacity retry cleanly (%s)",
     (phase) =>
@@ -4052,7 +3977,11 @@ describe("CodexAdapter retries, failure classification, reasoning & media", () =
         },
       });
       const turn = yield* thread.startTurn("Continue.");
-      yield* harness.awaitEventOf("turn_item.updated", (e) => e.turnItem.type === "error");
+      const retry = yield* harness.awaitEventOf(
+        "turn_item.updated",
+        (e) => e.turnItem.type === "error",
+      );
+      assert.equal(retry.rateLimited, true);
       yield* TestClock.adjust("9 minutes");
       assert.isEmpty(harness.terminals());
       yield* TestClock.adjust("1 minute");
@@ -4065,6 +3994,7 @@ describe("CodexAdapter retries, failure classification, reasoning & media", () =
         "resetAt" in testCase ? testCase.resetAt : null,
       );
       assert.equal(terminal.retry?.attempt, 2);
+      assert.isTrue(terminal.rateLimited);
       assert.equal(
         controller.requests().some((r) => r.method === "account/rateLimits/read"),
         readsAccount,
@@ -4119,6 +4049,14 @@ describe("CodexAdapter retries, failure classification, reasoning & media", () =
       error: {
         message: "Server error",
         codexErrorInfo: { responseTooManyFailedAttempts: { httpStatusCode: 500 } },
+      },
+      expectedClass: "provider_error" as const,
+    },
+    {
+      name: "disconnected-429",
+      error: {
+        message: "Too many requests",
+        codexErrorInfo: { responseStreamDisconnected: { httpStatusCode: 429 } },
       },
       expectedClass: "provider_error" as const,
     },
@@ -4191,6 +4129,7 @@ describe("CodexAdapter retries, failure classification, reasoning & media", () =
       assert.equal(terminal.status, "failed");
       if (terminal.status !== "failed") return;
       assert.equal(terminal.failure.class, testCase.expectedClass);
+      if (testCase.name === "disconnected-429") assert.isTrue(terminal.rateLimited);
       assert.notInclude(terminal.failure.message, "dummy-sensitive");
       assert.equal(terminal.threadDisposition, "reusable");
       if ("expectedCode" in testCase) assert.equal(terminal.failure.code, testCase.expectedCode);
@@ -7212,13 +7151,17 @@ describe("CodexAdapter file-change approval paths", () => {
                 ];
                 yield* emitFileChange(controller, "started", threadId, turnId, "single", single);
                 yield* emitFileChange(controller, "completed", threadId, turnId, "single", single);
+                yield* emitFileChange(controller, "started", threadId, turnId, "moved", [renameC]);
+                yield* emitFileChange(controller, "completed", threadId, turnId, "moved", [
+                  renameC,
+                ]);
                 yield* controller.completeTurn({ threadId, turnId, status: "completed" });
               }),
           },
         });
         yield* thread.turn("Edit.");
         const fileChanges = harness.turnItems().filter((item) => item.type === "file_change");
-        assert.lengthOf(fileChanges, 2);
+        assert.lengthOf(fileChanges, 3);
         assert.equal(
           fileChanges[0]?.type === "file_change" ? fileChanges[0].fileName : undefined,
           "/w/c.ts",
@@ -7235,6 +7178,7 @@ describe("CodexAdapter file-change approval paths", () => {
           fileChanges[1]?.type === "file_change" ? fileChanges[1].diffStr : undefined,
           [
             'diff --git "a//w/note.patch" "b//w/note.patch"',
+            "new file mode 100644",
             "--- /dev/null",
             '+++ "b//w/note.patch"',
             "@@ -0,0 +1,4 @@",
@@ -7242,6 +7186,19 @@ describe("CodexAdapter file-change approval paths", () => {
             "++++ b//w/note.patch",
             "+@@ -0,0 +1 @@",
             "++payload",
+            "",
+          ].join("\n"),
+        );
+        assert.equal(
+          fileChanges[2]?.type === "file_change" ? fileChanges[2].diffStr : undefined,
+          [
+            'diff --git "a//w/c.ts" "b//w/d.ts"',
+            "similarity index 0%",
+            "rename from /w/c.ts",
+            "rename to /w/d.ts",
+            '--- "a//w/c.ts"',
+            '+++ "b//w/d.ts"',
+            "@@",
             "",
           ].join("\n"),
         );
