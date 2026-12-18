@@ -62,6 +62,7 @@ import { PullRequestGlyph } from "./pullRequestIcons";
 import type { PickableEnvironment } from "./pullRequestProjectAssignment.logic";
 import { PullRequestThreadLinks } from "./PullRequestThreadLinks";
 import { useInlineActionConfirm } from "./useInlineActionConfirm";
+import { ShareGuideMenuItem } from "../../fork/snapshot/ShareGuideMenuItem";
 
 import { changeRequestTermKind } from "./changeRequestTerm";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -344,6 +345,9 @@ export function PullRequestActionsMenu({
                 ? gt`Write guide`
                 : gt`Rewrite guide`}
           </MenuItem>
+        ) : null}
+        {guideWritten ? (
+          <ShareGuideMenuItem environmentId={environmentId} reference={reference} />
         ) : null}
         {pickableEnvironments.length > 0 ? (
           <ActOnEnvironmentPicker
