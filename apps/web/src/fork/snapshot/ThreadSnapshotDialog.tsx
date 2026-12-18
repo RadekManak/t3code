@@ -10,14 +10,10 @@ import {
 import { resolveSnapshotText, type SnapshotJson } from "@t3tools/shared/fork/threadSnapshot";
 import { useNavigate } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
-import { msg, plural, part, T, useGT, useMessages, Var } from "gt-react";
+import { msg, plural, part, T, useGT, useMessages } from "gt-react";
 import {
-  ArrowRightIcon,
-  CheckIcon,
   ChevronDownIcon,
   ChevronRightIcon,
-  CopyIcon,
-  DownloadIcon,
   EyeIcon,
   EyeOffIcon,
   TriangleAlertIcon,
@@ -25,7 +21,6 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useAssetUrls } from "~/assets/assetUrls";
-import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { readLocalApi } from "~/localApi";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
@@ -45,7 +40,6 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../../components/ui/dialog";
-import { Input } from "../../components/ui/input";
 import { MiddleTruncate } from "../../components/ui/middle-truncate";
 import {
   Select,
@@ -56,7 +50,7 @@ import {
 } from "../../components/ui/select";
 import { Spinner } from "../../components/ui/spinner";
 import { Switch } from "../../components/ui/switch";
-import { toastManager } from "../../components/ui/toast";
+import { GuideSnapshotDialogHost } from "./GuideSnapshotDialog";
 import { canShareSnapshotAtom, threadSnapshotEnvironment } from "./threadSnapshots";
 import {
   excludedRunIds,
@@ -77,25 +71,27 @@ import {
 } from "./threadSnapshotDialogState";
 import {
   refreshSnapshotLists,
-  SnapshotRowActions,
+  SnapshotLinkReceipt,
   snapshotFailure,
-  useDescribeSnapshot,
-  useRevokeSnapshots,
-  useSnapshotLinks,
   useSnapshotList,
 } from "./threadSnapshotShared";
 import { SnapshotHighlightStyle, useSnapshotHighlights } from "./viewer/snapshotHighlights";
 import { previewSpans, stripSnapshotDecoration } from "./viewer/snapshotSpans";
 import { SnapshotTimeline } from "./viewer/SnapshotTimeline";
 
+/** Hosts both share dialogs, the thread's and the review guide's, once at the root. */
 export function ThreadSnapshotDialogHost() {
   const request = useAtomValue(threadSnapshotDialog.atom);
-  if (request === null) return null;
-  const close = () => threadSnapshotDialog.close(request);
+  const close = () => request !== null && threadSnapshotDialog.close(request);
   return (
-    <DialogWindow key={request.id} onWindowClosed={close}>
-      <ThreadSnapshotDialog threadRef={request.threadRef} onClose={close} />
-    </DialogWindow>
+    <>
+      {request === null ? null : (
+        <DialogWindow key={request.id} onWindowClosed={close}>
+          <ThreadSnapshotDialog threadRef={request.threadRef} onClose={close} />
+        </DialogWindow>
+      )}
+      <GuideSnapshotDialogHost />
+    </>
   );
 }
 
@@ -934,117 +930,21 @@ function Receipt({
   readonly snapshot: ThreadSnapshotPublished;
   readonly onClose: () => void;
 }) {
-  const gt = useGT();
   const navigate = useNavigate();
-  const { environmentId } = threadRef;
-  const linkFor = useSnapshotLinks(environmentId);
-  const link = linkFor(snapshot.path);
-  const list = useSnapshotList(environmentId, threadRef.threadId);
-  const earlier = list.snapshots.filter((entry) => entry.code !== snapshot.code);
-  const { revoking, revoke } = useRevokeSnapshots(environmentId);
-  const describe = useDescribeSnapshot();
-  const { copyToClipboard, isCopied } = useCopyToClipboard({
-    target: {
-      target: "read-only link",
-      unavailableMessage: msg("Clipboard API is unavailable while copying the read-only link."),
-      failureMessage: msg("Failed to copy the read-only link to the clipboard."),
-    },
-  });
+  const list = useSnapshotList(threadRef.environmentId, threadRef.threadId);
   const manage = () => {
     appAtomRegistry.set(sharedSnapshotsThreadFilterAtom, threadRef);
     onClose();
     void navigate({ to: "/settings/archived", hash: SHARED_SNAPSHOTS_SECTION_ID });
   };
-  const revokeThis = async () => {
-    if (await revoke([snapshot])) {
-      toastManager.add({ type: "success", title: gt`Read-only link revoked` });
-      onClose();
-    }
-  };
   return (
-    <>
-      <DialogPanel>
-        {link === null ? (
-          <p className="text-muted-foreground text-sm">
-            <T>
-              Its link could not be built. This server serves it at <Var>{snapshot.path}</Var>.
-            </T>
-          </p>
-        ) : (
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <Input
-                readOnly
-                aria-label={gt`Read-only link`}
-                value={link.url}
-                onFocus={(event) => event.currentTarget.select()}
-              />
-              <Button size="sm" variant="outline" onClick={() => copyToClipboard(link.url)}>
-                {isCopied ? <CheckIcon /> : <CopyIcon />}
-                {isCopied ? gt`Copied` : gt`Copy link`}
-              </Button>
-            </div>
-            {link.viaConnect ? null : (
-              <p className="text-muted-foreground text-xs">
-                <T>
-                  This link uses this server&apos;s own address, so only people who can reach this
-                  server can open it. Link the server to T3 Connect for a public address.
-                </T>
-              </p>
-            )}
-          </div>
-        )}
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={link === null}
-            onClick={() => link && void readLocalApi()?.shell.openExternal(link.downloadUrl)}
-          >
-            <DownloadIcon />
-            <T>Download HTML</T>
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost-destructive"
-            disabled={revoking.has(snapshot.code)}
-            onClick={() => void revokeThis()}
-          >
-            <T context="verb, ends the read-only link">Revoke</T>
-          </Button>
-        </div>
-        {earlier.length > 0 ? (
-          <section className="flex flex-col gap-2">
-            <h3 className="font-medium text-sm">
-              <T>Earlier links to this thread</T>
-            </h3>
-            <ul className="divide-y rounded-lg border">
-              {earlier.map((entry) => (
-                <li key={entry.code} className="flex items-center justify-between gap-3 px-3 py-2">
-                  <span className="min-w-0 truncate text-muted-foreground text-xs">
-                    {describe(entry)}
-                  </span>
-                  <SnapshotRowActions
-                    snapshot={entry}
-                    linkFor={linkFor}
-                    revoking={revoking.has(entry.code)}
-                    onRevoke={() => void revoke([entry])}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-      </DialogPanel>
-      <DialogFooter>
-        <Button variant="link" size="sm" className="sm:mr-auto" onClick={manage}>
-          <T>Manage in Settings</T>
-          <ArrowRightIcon />
-        </Button>
-        <Button size="sm" onClick={onClose}>
-          <T context="button that closes the dialog">Done</T>
-        </Button>
-      </DialogFooter>
-    </>
+    <SnapshotLinkReceipt
+      environmentId={threadRef.environmentId}
+      snapshot={snapshot}
+      earlier={list.snapshots}
+      earlierHeading={<T>Earlier links to this thread</T>}
+      onManage={manage}
+      onClose={onClose}
+    />
   );
 }

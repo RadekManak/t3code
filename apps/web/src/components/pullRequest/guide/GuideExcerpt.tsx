@@ -113,8 +113,8 @@ export function GuideExcerpt({
   loading: boolean;
   notes: ReadonlyArray<ExcerptNoteMarker>;
   commenting: ExcerptCommenting | null;
-  loadDiffFiles: FileDiffContentsLoader;
-  onOpenFile: (path: string) => void;
+  loadDiffFiles: FileDiffContentsLoader | null;
+  onOpenFile: ((path: string) => void) | null;
 }) {
   const m = useMessages();
   // Keep selections outside ExcerptDiff to survive head reloads.
@@ -156,9 +156,11 @@ export function GuideExcerpt({
               lines <Var>{excerpt.start}</Var>-<Var>{excerpt.end}</Var> are not in the loaded diff.
             </T>
           </span>
-          <Button size="xs" variant="outline" onClick={() => onOpenFile(excerpt.path)}>
-            <T>Open in Code</T>
-          </Button>
+          {onOpenFile !== null ? (
+            <Button size="xs" variant="outline" onClick={() => onOpenFile(excerpt.path)}>
+              <T>Open in Code</T>
+            </Button>
+          ) : null}
         </div>
       )}
     </figure>
@@ -181,15 +183,16 @@ function ExcerptDiff({
   slice: ExcerptSlice;
   draft: CommentDraft | null;
   setDraft: (draft: CommentDraft | null) => void;
-  loadDiffFiles: FileDiffContentsLoader;
+  loadDiffFiles: FileDiffContentsLoader | null;
   notes: ReadonlyArray<ExcerptNoteMarker>;
   commenting: ExcerptCommenting | null;
-  onOpenFile: (path: string) => void;
+  onOpenFile: ((path: string) => void) | null;
 }) {
   const m = useMessages();
   const resolvedTheme = useRenderedAppearance();
   const diffThemeName = useDiffThemeName(resolvedTheme);
-  const loadExcerptFiles = excerptLoader(excerpt, file, slice.rows, loadDiffFiles);
+  const loadExcerptFiles =
+    loadDiffFiles === null ? null : excerptLoader(excerpt, file, slice.rows, loadDiffFiles);
 
   const annotations = (() => {
     const groups = new Map<string, DiffLineAnnotation<ExcerptAnnotation>>();
@@ -318,14 +321,16 @@ function ExcerptDiff({
                     },
                   )}`}
             </span>
-            <Button
-              size="icon-xs"
-              variant="ghost-muted"
-              aria-label={gt`Open ${{ path: excerpt.path }} in Code`}
-              onClick={() => onOpenFile(excerpt.path)}
-            >
-              <ArrowUpRightIcon aria-hidden />
-            </Button>
+            {onOpenFile !== null ? (
+              <Button
+                size="icon-xs"
+                variant="ghost-muted"
+                aria-label={gt`Open ${{ path: excerpt.path }} in Code`}
+                onClick={() => onOpenFile(excerpt.path)}
+              >
+                <ArrowUpRightIcon aria-hidden />
+              </Button>
+            ) : null}
           </span>
         )}
       />
