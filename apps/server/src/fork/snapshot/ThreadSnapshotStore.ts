@@ -1,4 +1,6 @@
 import {
+  GuideSnapshotError,
+  GuideSnapshotPullRequestKey,
   IsoDateTime,
   NonNegativeInt,
   ThreadId,
@@ -17,10 +19,10 @@ import * as Schema from "effect/Schema";
 import * as ServerConfig from "../../config.ts";
 
 /**
- * Published snapshots live in the fork's own folder, not the server's database. Each one keeps
- * its document and names the viewer build that made it; a viewer is kept once, by the hash of
- * its bytes, and joined with the document when served. A snapshot always opens in the viewer
- * that previewed it, however the server updates.
+ * Published snapshots live in the fork's own folder, not the server's database, one folder per
+ * kind. Each one keeps its document and names the viewer build that made it; a viewer is kept
+ * once per folder, by the hash of its bytes, and joined with the document when served. A
+ * snapshot always opens in the viewer that previewed it, however the server updates.
  */
 export const SnapshotMeta = Schema.Struct({
   threadId: ThreadId,
@@ -33,8 +35,20 @@ export const SnapshotMeta = Schema.Struct({
 });
 export type SnapshotMeta = typeof SnapshotMeta.Type;
 
-const decodeMeta = Schema.decodeUnknownOption(Schema.fromJsonString(SnapshotMeta));
-const encodeMeta = Schema.encodeSync(Schema.fromJsonString(SnapshotMeta));
+export const GuideSnapshotMeta = Schema.Struct({
+  pullRequest: GuideSnapshotPullRequestKey,
+  title: Schema.String,
+  headSha: TrimmedNonEmptyString,
+  createdAt: IsoDateTime,
+  sizeBytes: NonNegativeInt,
+  viewer: TrimmedNonEmptyString,
+});
+export type GuideSnapshotMeta = typeof GuideSnapshotMeta.Type;
+
+interface StoredMeta {
+  readonly createdAt: string;
+  readonly viewer: string;
+}
 
 // 20 random bytes: 160 bits, 27 characters. The shape is checked before a code is used as a name.
 const CODE_BYTES = 20;
@@ -46,46 +60,65 @@ const VIEWERS = "viewers";
 
 const isSnapshotCode = (value: string) => CODE_PATTERN.test(value);
 
+interface SnapshotStore<M, E> {
+  readonly write: (input: {
+    readonly document: Uint8Array;
+    readonly viewer: { readonly hash: string; readonly html: Uint8Array };
+    readonly meta: M;
+  }) => Effect.Effect<string, E>;
+  /** The snapshot's document and viewer files, or null for a code unknown or revoked. */
+  readonly files: (
+    code: string,
+  ) => Effect.Effect<{ readonly document: string; readonly viewer: string } | null>;
+  readonly list: Effect.Effect<ReadonlyArray<{ readonly code: string; readonly meta: M }>>;
+  /** True when a snapshot was deleted. */
+  readonly remove: (code: string) => Effect.Effect<boolean, E>;
+}
+
 export class ThreadSnapshotStore extends Context.Service<
   ThreadSnapshotStore,
-  {
-    readonly write: (input: {
-      readonly document: Uint8Array;
-      readonly viewer: { readonly hash: string; readonly html: Uint8Array };
-      readonly meta: SnapshotMeta;
-    }) => Effect.Effect<string, ThreadSnapshotError>;
-    /** The snapshot's document and viewer files, or null for a code unknown or revoked. */
-    readonly files: (
-      code: string,
-    ) => Effect.Effect<{ readonly document: string; readonly viewer: string } | null>;
-    readonly list: Effect.Effect<
-      ReadonlyArray<{ readonly code: string; readonly meta: SnapshotMeta }>
-    >;
-    /** True when a snapshot was deleted. */
-    readonly remove: (code: string) => Effect.Effect<boolean, ThreadSnapshotError>;
-  }
+  SnapshotStore<SnapshotMeta, ThreadSnapshotError>
 >()("t3/fork/snapshot/ThreadSnapshotStore") {}
 
-const make = Effect.gen(function* () {
+export class GuideSnapshotStore extends Context.Service<
+  GuideSnapshotStore,
+  SnapshotStore<GuideSnapshotMeta, GuideSnapshotError>
+>()("t3/fork/snapshot/ThreadSnapshotStore/GuideSnapshotStore") {}
+
+/** A filesystem error's kind without its message, which names the code-bearing path. */
+export const pathlessCause = (cause: unknown) =>
+  typeof cause === "object" && cause !== null
+    ? {
+        tag: "_tag" in cause ? String(cause._tag) : undefined,
+        reason: "reason" in cause ? String(cause.reason) : undefined,
+      }
+    : { tag: typeof cause };
+
+const make = Effect.fn("SnapshotStore.make")(function* <M extends StoredMeta, E>(
+  folder: string,
+  metaSchema: Schema.Codec<M, unknown>,
+  storeFailed: E,
+) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const config = yield* ServerConfig.ServerConfig;
   const random = yield* SecureRandom.SecureRandom;
-  const root = path.join(config.baseDir, "fork", path.basename(config.stateDir), "snapshots");
+  const root = path.join(config.baseDir, "fork", path.basename(config.stateDir), folder);
   const viewers = path.join(root, VIEWERS);
-  const storeFailed = new ThreadSnapshotError({ reason: "store_failed" });
+  const decodeMeta = Schema.decodeUnknownOption(Schema.fromJsonString(metaSchema));
+  const encodeMeta = Schema.encodeEffect(Schema.fromJsonString(metaSchema));
 
   const directoryOf = (code: string) => path.join(root, code);
   const viewerFile = (hash: string) => path.join(viewers, `${hash}.html`);
 
   const storing = <A, E, R>(effect: Effect.Effect<A, E, R>, message: string) =>
     effect.pipe(
-      Effect.tapError((cause) => Effect.logWarning(message, { cause })),
+      Effect.tapError((cause) => Effect.logWarning(message, pathlessCause(cause))),
       Effect.mapError(() => storeFailed),
     );
 
   /** Written where nothing reads it, then renamed in: a file or directory is whole or absent. */
-  const writeViewer = Effect.fn("ThreadSnapshotStore.writeViewer")(function* (viewer: {
+  const writeViewer = Effect.fn("SnapshotStore.writeViewer")(function* (viewer: {
     readonly hash: string;
     readonly html: Uint8Array;
   }) {
@@ -99,10 +132,10 @@ const make = Effect.gen(function* () {
     yield* fs.remove(staging, { recursive: true, force: true });
   });
 
-  const write = Effect.fn("ThreadSnapshotStore.write")(function* (input: {
+  const write = Effect.fn("SnapshotStore.write")(function* (input: {
     readonly document: Uint8Array;
     readonly viewer: { readonly hash: string; readonly html: Uint8Array };
-    readonly meta: SnapshotMeta;
+    readonly meta: M;
   }) {
     const code = Buffer.from(yield* random.randomBytes(CODE_BYTES)).toString("base64url");
     yield* storing(
@@ -112,7 +145,7 @@ const make = Effect.gen(function* () {
         const staging = yield* fs.makeTempDirectory({ directory: root, prefix: ".incoming-" });
         yield* Effect.gen(function* () {
           yield* fs.writeFile(path.join(staging, DOCUMENT_FILE), input.document, { mode: 0o600 });
-          yield* fs.writeFileString(path.join(staging, META_FILE), encodeMeta(input.meta), {
+          yield* fs.writeFileString(path.join(staging, META_FILE), yield* encodeMeta(input.meta), {
             mode: 0o600,
           });
           yield* fs.rename(staging, directoryOf(code));
@@ -150,7 +183,7 @@ const make = Effect.gen(function* () {
 
   const list = Effect.gen(function* () {
     const names = yield* fs.readDirectory(root).pipe(Effect.orElseSucceed(() => []));
-    const found: Array<{ code: string; meta: SnapshotMeta }> = [];
+    const found: Array<{ code: string; meta: M }> = [];
     for (const name of names) {
       const entry = yield* meta(name);
       if (entry !== null) found.push({ code: name, meta: entry });
@@ -158,7 +191,7 @@ const make = Effect.gen(function* () {
     return found.toSorted((a, b) => b.meta.createdAt.localeCompare(a.meta.createdAt));
   });
 
-  const remove = Effect.fn("ThreadSnapshotStore.remove")(function* (code: string) {
+  const remove = Effect.fn("SnapshotStore.remove")(function* (code: string) {
     const removed = yield* meta(code);
     if (removed === null) return false;
     yield* storing(
@@ -173,7 +206,16 @@ const make = Effect.gen(function* () {
     return true;
   });
 
-  return ThreadSnapshotStore.of({ write, files, list, remove });
+  return { write, files, list, remove } satisfies SnapshotStore<M, E>;
 });
 
-export const layer = Layer.effect(ThreadSnapshotStore, make);
+export const layer = Layer.effect(
+  ThreadSnapshotStore,
+  make("snapshots", SnapshotMeta, new ThreadSnapshotError({ reason: "store_failed" })),
+);
+
+/** Guide links keep a folder of their own beside the thread snapshots'. */
+export const layerGuides = Layer.effect(
+  GuideSnapshotStore,
+  make("guide-snapshots", GuideSnapshotMeta, new GuideSnapshotError({ reason: "store_failed" })),
+);
