@@ -6,7 +6,9 @@ import * as Effect from "effect/Effect";
 import * as HttpRouter from "effect/http/HttpRouter";
 import * as HttpServerRequest from "effect/http/HttpServerRequest";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
+import * as Option from "effect/Option";
 
+import { GuideSnapshots } from "./GuideSnapshots.ts";
 import { ThreadSnapshots } from "./ThreadSnapshots.ts";
 
 const COMMON_HEADERS = {
@@ -30,8 +32,11 @@ const route = HttpRouter.add(
   Effect.gen(function* () {
     const { code } = yield* HttpRouter.params;
     if (code === undefined) return notFound;
-    const snapshots = yield* ThreadSnapshots;
-    const page = yield* snapshots.page(code);
+    const threadPage = yield* (yield* ThreadSnapshots).page(code);
+    const guides = yield* Effect.serviceOption(GuideSnapshots);
+    const guidePage =
+      threadPage === null && Option.isSome(guides) ? yield* guides.value.page(code) : null;
+    const page = threadPage ?? guidePage;
     if (page === null) return notFound;
     const request = yield* HttpServerRequest.HttpServerRequest;
     const download = new URL(request.url, "http://localhost").searchParams.get("download") === "1";
@@ -42,7 +47,9 @@ const route = HttpRouter.add(
         "content-security-policy": THREAD_SNAPSHOT_CSP,
         "cache-control": `private, max-age=${CACHE_SECONDS}`,
         ...(download
-          ? { "content-disposition": 'attachment; filename="thread-snapshot.html"' }
+          ? {
+              "content-disposition": `attachment; filename="${guidePage === null ? "thread" : "guide"}-snapshot.html"`,
+            }
           : {}),
       },
     });
