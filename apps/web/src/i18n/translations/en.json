@@ -12455,7 +12455,6 @@
   "dab91bc4ce2ed777": "Earlier links to this thread",
   "72cfc2a155fcd7a8": "Manage in Settings",
   "65cca909191794f9": "Shared read-only links",
-  "e40439f25a230758": "Each link opens a fixed copy of its thread until you revoke it.",
   "b7e003017dff1284": "Could not load read-only links",
   "fbe83e6061bcc7c3": "This thread has no read-only links",
   "acf61e222a12bbef": "Show all threads",
@@ -12476,5 +12475,18 @@
   "a61658b28e8d94b6": "This snapshot cannot be opened",
   "81946a95029f859a": "Download",
   "a45aa8dbcaf28629": "This link uses this server's own address, so only people who can reach this server can open it. Link the server to T3 Connect for a public address.",
-  "dd310e2af5439ecc": [["kept"], " of ", ["total"]]
+  "dd310e2af5439ecc": [["kept"], " of ", ["total"]],
+  "51578ec6dcc3b51b": "Share guide as HTML…",
+  "ca1e2f6a4767373f": ["written for ", ["commit"]],
+  "842ced6f4ffb6e4f": [["count", "plural", { "one": [["count"], " stop"], "other": [["count"], " stops"] }]],
+  "ccdb785dfc66e60f": "Share guide as HTML",
+  "75a72524af71c1f3": "Anyone with the link can read this copy of the guide until you revoke it.",
+  "575c05bad6618942": "A fixed copy of this guide that anyone with the link can read. Rewriting the guide later does not change it.",
+  "dceeedf6b8e10566": "Reading the guide and its diff…",
+  "79c14a0610631578": "Earlier links to this guide",
+  "c4404ac2a8b460e5": [{ "t": "a", "i": 1, "c": { "i": 2, "v": "v" } }, " ", "· ", { "i": 3, "v": "v" }, " · written for", " ", { "t": "span", "i": 4, "c": { "i": 5, "v": "v" } }],
+  "e74bfcd3aab59e37": "Each link opens a fixed copy of its thread or review guide until you revoke it.",
+  "fc3031aa1fe798f2": "Guide",
+  "804ab599feca0cdd": ["Review guide: ", ["title"]],
+  "b2eeb4136e11af8c": "The guide could not be prepared."
 }
