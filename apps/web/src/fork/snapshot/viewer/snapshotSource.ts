@@ -2,6 +2,7 @@ import {
   applyCommandOutputFrame,
   EMPTY_COMMAND_OUTPUT,
 } from "@t3tools/client-runtime/state/command-output";
+import { GUIDE_SNAPSHOT_FORMAT, GuideSnapshotDocument } from "@t3tools/contracts/guideSnapshot";
 import {
   THREAD_SNAPSHOT_SCRIPT_ID,
   ThreadSnapshotDocument,
@@ -19,11 +20,20 @@ import {
 } from "../../../components/guest/guestStream.logic";
 
 const decodeDocument = Schema.decodeUnknownSync(Schema.toCodecJson(ThreadSnapshotDocument));
+const decodeGuideDocument = Schema.decodeUnknownSync(Schema.toCodecJson(GuideSnapshotDocument));
 
-export function readSnapshotDocument(): ThreadSnapshotDocument {
+/** The document in this file: a thread's recording, or a review guide with its diff. */
+export function readSnapshotDocument():
+  | { readonly kind: "thread"; readonly doc: ThreadSnapshotDocument }
+  | { readonly kind: "guide"; readonly doc: GuideSnapshotDocument } {
   const text = document.getElementById(THREAD_SNAPSHOT_SCRIPT_ID)?.textContent;
-  if (!text) throw new Error("This file holds no thread snapshot.");
-  return decodeDocument(JSON.parse(text));
+  if (!text) throw new Error("This file holds no snapshot.");
+  const json: unknown = JSON.parse(text);
+  const format =
+    typeof json === "object" && json !== null && "format" in json ? json.format : undefined;
+  return format === GUIDE_SNAPSHOT_FORMAT
+    ? { kind: "guide", doc: decodeGuideDocument(json) }
+    : { kind: "thread", doc: decodeDocument(json) };
 }
 
 /**
