@@ -6,11 +6,21 @@ import {
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import type {
+  GuideSnapshotPublished,
+  GuideSnapshotPullRequestKey,
+} from "@t3tools/contracts/guideSnapshot";
 import type { ThreadSnapshotPublished } from "@t3tools/contracts/threadSnapshot";
-import { msg, plural, part, useGT, useMessages } from "gt-react";
-import type { AtomRegistry } from "effect/reactivity";
-import { useContext, useEffect, useState } from "react";
-import { CheckIcon, CopyIcon, DownloadIcon, ExternalLinkIcon, Trash2Icon } from "lucide-react";
+import { msg, plural, part, T, useGT, useMessages, Var } from "gt-react";
+import { useContext, useEffect, useEffectEvent, useState, type ReactNode } from "react";
+import {
+  ArrowRightIcon,
+  CheckIcon,
+  CopyIcon,
+  DownloadIcon,
+  ExternalLinkIcon,
+  Trash2Icon,
+} from "lucide-react";
 
 import { useCloudLinkState } from "~/cloud/cloudLinkState";
 import { useCopyToClipboard } from "~/hooks/useCopyToClipboard";
@@ -18,8 +28,11 @@ import { readLocalApi } from "~/localApi";
 import { usePreparedConnection } from "~/state/session";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { Button } from "../../components/ui/button";
+import { DialogFooter, DialogPanel } from "../../components/ui/dialog";
+import { Input } from "../../components/ui/input";
 import { toastManager } from "../../components/ui/toast";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
+import { guideSnapshotEnvironment } from "./guideSnapshots";
 import { snapshotListRevisionAtom, threadSnapshotEnvironment } from "./threadSnapshots";
 import { formatSnapshotBytes, snapshotPublicLink } from "./threadSnapshotDialog.logic";
 
@@ -32,64 +45,96 @@ export function useSnapshotLinks(environmentId: EnvironmentId) {
     snapshotPublicLink({ path, tunnelHostname: cloudLink.data?.tunnelHostname, httpBaseUrl });
 }
 
-type SnapshotList = {
+/** A published link of either kind: a thread's snapshot or a pull request's guide. */
+export type SharedLink = ThreadSnapshotPublished | GuideSnapshotPublished;
+
+export const isGuideLink = (link: SharedLink): link is GuideSnapshotPublished =>
+  !("threadId" in link);
+
+type LinkList<Link> = {
   readonly status: "loading" | "ready" | "failed";
-  readonly snapshots: ReadonlyArray<ThreadSnapshotPublished>;
+  readonly snapshots: ReadonlyArray<Link>;
 };
 
-const readSnapshotList = (
-  registry: AtomRegistry.AtomRegistry,
-  target: { readonly environmentId: EnvironmentId; readonly threadId: ThreadId | undefined },
-  update: (next: (previous: SnapshotList) => SnapshotList) => void,
-  signal?: AbortSignal,
-) =>
-  runAtomCommand(
-    registry,
-    threadSnapshotEnvironment.list,
-    {
-      environmentId: target.environmentId,
-      input: target.threadId === undefined ? {} : { threadId: target.threadId },
-    },
-    { reportFailure: false, ...(signal === undefined ? {} : { signal }) },
-  ).then((result) => {
-    if (signal?.aborted) return;
-    update((previous) =>
-      result._tag === "Success"
-        ? {
-            status: "ready",
-            snapshots: result.value.toSorted((left, right) =>
-              right.createdAt.localeCompare(left.createdAt),
-            ),
-          }
-        : { status: "failed", snapshots: previous.snapshots },
-    );
-  });
+const NO_LINKS: LinkList<never> = { status: "ready", snapshots: [] };
 
 /**
- * The snapshots an environment serves, of one thread or of all, newest first. Read on mount and
- * on `refresh`, since another client can publish or revoke one at any time.
+ * Links an environment serves, newest first, read on mount and on every publish or revoke, since
+ * another client can publish or revoke one at any time. A null `key` reads nothing.
  */
-export function useSnapshotList(environmentId: EnvironmentId, threadId?: ThreadId) {
+function useLinkList<Link extends SharedLink>(
+  key: string | null,
+  read: (signal: AbortSignal) => Promise<AtomCommandResult<ReadonlyArray<Link>, unknown>>,
+): LinkList<Link> {
   const registry = useContext(RegistryContext);
-  const [state, setState] = useState<SnapshotList>({ status: "loading", snapshots: [] });
+  const [state, setState] = useState<LinkList<Link>>({ status: "loading", snapshots: [] });
+  const readLinks = useEffectEvent(read);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the list lives on the server, and no atom holds it
   useEffect(() => {
+    if (key === null) return;
     let controller = new AbortController();
-    const read = () => {
+    const refresh = () => {
       controller.abort();
       controller = new AbortController();
-      void readSnapshotList(registry, { environmentId, threadId }, setState, controller.signal);
+      const { signal } = controller;
+      void readLinks(signal).then((result) => {
+        if (signal.aborted) return;
+        setState((previous) =>
+          result._tag === "Success"
+            ? {
+                status: "ready",
+                snapshots: result.value.toSorted((left, right) =>
+                  right.createdAt.localeCompare(left.createdAt),
+                ),
+              }
+            : { status: "failed", snapshots: previous.snapshots },
+        );
+      });
     };
-    read();
-    const unsubscribe = registry.subscribe(snapshotListRevisionAtom, read);
+    refresh();
+    const unsubscribe = registry.subscribe(snapshotListRevisionAtom, refresh);
     return () => {
       unsubscribe();
       controller.abort();
     };
-  }, [registry, environmentId, threadId]);
+  }, [registry, key]);
 
-  return state;
+  return key === null ? NO_LINKS : state;
+}
+
+/** The snapshots an environment serves, of one thread or of all. */
+export function useSnapshotList(environmentId: EnvironmentId, threadId?: ThreadId) {
+  const registry = useContext(RegistryContext);
+  return useLinkList(`${environmentId}:${threadId ?? ""}`, (signal) =>
+    runAtomCommand(
+      registry,
+      threadSnapshotEnvironment.list,
+      { environmentId, input: threadId === undefined ? {} : { threadId } },
+      { reportFailure: false, signal },
+    ),
+  );
+}
+
+/** The guide links an environment serves, of one pull request or of all; none when disabled. */
+export function useGuideSnapshotList(
+  environmentId: EnvironmentId,
+  pullRequest: GuideSnapshotPullRequestKey | undefined,
+  enabled: boolean,
+) {
+  const registry = useContext(RegistryContext);
+  const key =
+    pullRequest === undefined
+      ? ""
+      : `${pullRequest.host ?? ""}/${pullRequest.repository}#${pullRequest.number}`;
+  return useLinkList(enabled ? `${environmentId}:${key}` : null, (signal) =>
+    runAtomCommand(
+      registry,
+      guideSnapshotEnvironment.list,
+      { environmentId, input: pullRequest === undefined ? {} : { pullRequest } },
+      { reportFailure: false, signal },
+    ),
+  );
 }
 
 /** The message of a failed command and, for a snapshot error, the reason the server gave. */
@@ -104,10 +149,17 @@ export function snapshotFailure(result: AtomCommandResult<unknown, unknown>): {
   return { message: error instanceof Error ? error.message : null, reason };
 }
 
-/** "Date · size · what it includes", for a snapshot row. */
+/** "Date · size · what it includes" for a thread link, "date · written for · size" for a guide. */
 export function useDescribeSnapshot() {
   const gt = useGT();
-  return (snapshot: ThreadSnapshotPublished) => {
+  return (snapshot: SharedLink) => {
+    if (isGuideLink(snapshot)) {
+      return [
+        new Date(snapshot.createdAt).toLocaleString(),
+        gt`written for ${{ commit: snapshot.headSha.slice(0, 7) }}`,
+        formatSnapshotBytes(snapshot.sizeBytes),
+      ].join(" · ");
+    }
     const { options } = snapshot;
     const files = options.includeFiles.length;
     const skipped = options.excludeRunIds.length;
@@ -144,9 +196,10 @@ export const refreshSnapshotLists = () =>
  */
 export function useRevokeSnapshots(environmentId: EnvironmentId) {
   const m = useMessages();
-  const revoke = useAtomCommand(threadSnapshotEnvironment.revoke, { reportFailure: false });
+  const revokeThread = useAtomCommand(threadSnapshotEnvironment.revoke, { reportFailure: false });
+  const revokeGuide = useAtomCommand(guideSnapshotEnvironment.revoke, { reportFailure: false });
   const [revoking, setRevoking] = useState<ReadonlySet<string>>(new Set());
-  const run = async (snapshots: ReadonlyArray<ThreadSnapshotPublished>) => {
+  const run = async (snapshots: ReadonlyArray<SharedLink>) => {
     const count = snapshots.length;
     if (count === 0) return false;
     const question =
@@ -166,7 +219,8 @@ export function useRevokeSnapshots(environmentId: EnvironmentId) {
     setRevoking((current) => new Set([...current, ...codes]));
     let failed: string | null = null;
     for (const snapshot of snapshots) {
-      const result = await revoke({ environmentId, input: { code: snapshot.code } });
+      const input = { environmentId, input: { code: snapshot.code } };
+      const result = isGuideLink(snapshot) ? await revokeGuide(input) : await revokeThread(input);
       const failure = snapshotFailure(result);
       if (failure !== null && failure.reason !== "snapshot_unavailable") {
         failed = failure.message ?? m(msg`The request failed.`);
@@ -192,20 +246,14 @@ export function SnapshotRowActions({
   onRevoke,
   revoking,
 }: {
-  readonly snapshot: ThreadSnapshotPublished;
+  readonly snapshot: { readonly path: string };
   readonly linkFor: ReturnType<typeof useSnapshotLinks>;
   readonly onRevoke: () => void;
   readonly revoking: boolean;
 }) {
   const gt = useGT();
   const link = linkFor(snapshot.path);
-  const { copyToClipboard, isCopied } = useCopyToClipboard({
-    target: {
-      target: "read-only link",
-      unavailableMessage: msg("Clipboard API is unavailable while copying the read-only link."),
-      failureMessage: msg("Failed to copy the read-only link to the clipboard."),
-    },
-  });
+  const { copyToClipboard, isCopied } = useCopyLink();
   return (
     <div className="flex shrink-0 items-center gap-1">
       <Button
@@ -245,5 +293,132 @@ export function SnapshotRowActions({
         <Trash2Icon />
       </Button>
     </div>
+  );
+}
+
+const useCopyLink = () =>
+  useCopyToClipboard({
+    target: {
+      target: "read-only link",
+      unavailableMessage: msg("Clipboard API is unavailable while copying the read-only link."),
+      failureMessage: msg("Failed to copy the read-only link to the clipboard."),
+    },
+  });
+
+/**
+ * The dialog's published step: the new link to copy, download or revoke, and the earlier links
+ * to the same thread or guide.
+ */
+export function SnapshotLinkReceipt({
+  environmentId,
+  snapshot,
+  earlier,
+  earlierHeading,
+  onManage,
+  onClose,
+}: {
+  readonly environmentId: EnvironmentId;
+  readonly snapshot: SharedLink;
+  readonly earlier: ReadonlyArray<SharedLink>;
+  readonly earlierHeading: ReactNode;
+  readonly onManage: () => void;
+  readonly onClose: () => void;
+}) {
+  const gt = useGT();
+  const linkFor = useSnapshotLinks(environmentId);
+  const link = linkFor(snapshot.path);
+  const others = earlier.filter((entry) => entry.code !== snapshot.code);
+  const { revoking, revoke } = useRevokeSnapshots(environmentId);
+  const describe = useDescribeSnapshot();
+  const { copyToClipboard, isCopied } = useCopyLink();
+  const revokeThis = async () => {
+    if (await revoke([snapshot])) {
+      toastManager.add({ type: "success", title: gt`Read-only link revoked` });
+      onClose();
+    }
+  };
+  return (
+    <>
+      <DialogPanel>
+        {link === null ? (
+          <p className="text-muted-foreground text-sm">
+            <T>
+              Its link could not be built. This server serves it at <Var>{snapshot.path}</Var>.
+            </T>
+          </p>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <Input
+                readOnly
+                aria-label={gt`Read-only link`}
+                value={link.url}
+                onFocus={(event) => event.currentTarget.select()}
+              />
+              <Button size="sm" variant="outline" onClick={() => copyToClipboard(link.url)}>
+                {isCopied ? <CheckIcon /> : <CopyIcon />}
+                {isCopied ? gt`Copied` : gt`Copy link`}
+              </Button>
+            </div>
+            {link.viaConnect ? null : (
+              <p className="text-muted-foreground text-xs">
+                <T>
+                  This link uses this server&apos;s own address, so only people who can reach this
+                  server can open it. Link the server to T3 Connect for a public address.
+                </T>
+              </p>
+            )}
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={link === null}
+            onClick={() => link && void readLocalApi()?.shell.openExternal(link.downloadUrl)}
+          >
+            <DownloadIcon />
+            <T>Download HTML</T>
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost-destructive"
+            disabled={revoking.has(snapshot.code)}
+            onClick={() => void revokeThis()}
+          >
+            <T context="verb, ends the read-only link">Revoke</T>
+          </Button>
+        </div>
+        {others.length > 0 ? (
+          <section className="flex flex-col gap-2">
+            <h3 className="font-medium text-sm">{earlierHeading}</h3>
+            <ul className="divide-y rounded-lg border">
+              {others.map((entry) => (
+                <li key={entry.code} className="flex items-center justify-between gap-3 px-3 py-2">
+                  <span className="min-w-0 truncate text-muted-foreground text-xs">
+                    {describe(entry)}
+                  </span>
+                  <SnapshotRowActions
+                    snapshot={entry}
+                    linkFor={linkFor}
+                    revoking={revoking.has(entry.code)}
+                    onRevoke={() => void revoke([entry])}
+                  />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </DialogPanel>
+      <DialogFooter>
+        <Button variant="link" size="sm" className="sm:mr-auto" onClick={onManage}>
+          <T>Manage in Settings</T>
+          <ArrowRightIcon />
+        </Button>
+        <Button size="sm" onClick={onClose}>
+          <T context="button that closes the dialog">Done</T>
+        </Button>
+      </DialogFooter>
+    </>
   );
 }
