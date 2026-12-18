@@ -16,7 +16,12 @@ import { ServerConfigStreamEvent } from "@t3tools/contracts/server";
 ||||||| parent of c0f148559e91
 =======
 import { ThreadSnapshotRpcGroup } from "@t3tools/contracts/threadSnapshotRpc";
+<<<<<<< upstream v0.1.19-nightly.20270102.7157 (03895970524b) with the carries before c8f876b7aa6b
 >>>>>>> c0f148559e91 fork: share threads as read-only snapshots
+||||||| parent of c8f876b7aa6b
+=======
+import { GuideSnapshotRpcGroup } from "@t3tools/contracts/guideSnapshotRpc";
+>>>>>>> c8f876b7aa6b fork: share PR review guides as HTML
 import * as Effect from "effect/Effect";
 import * as Predicate from "effect/Predicate";
 import * as RpcSchema from "effect/rpc/RpcSchema";
@@ -133,5 +138,11 @@ export const WsRpcClientGroup = WsRpcGroup.omit(
   .middleware(RpcScopeAuthorization);
 =======
   .middleware(RpcScopeAuthorization)
+<<<<<<< upstream v0.1.19-nightly.20270102.7157 (03895970524b) with the carries before c8f876b7aa6b
   .merge(ThreadSnapshotRpcGroup);
 >>>>>>> c0f148559e91 fork: share threads as read-only snapshots
+||||||| parent of c8f876b7aa6b
+  .merge(ThreadSnapshotRpcGroup);
+=======
+  .merge(ThreadSnapshotRpcGroup, GuideSnapshotRpcGroup);
+>>>>>>> c8f876b7aa6b fork: share PR review guides as HTML
