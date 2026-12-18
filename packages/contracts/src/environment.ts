@@ -149,6 +149,8 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   threadSnooze: Schema.optionalKey(Schema.Boolean),
   /** Serves the `threadSnapshots.*` RPCs and `GET /s/:code`; hide snapshot sharing where absent. */
   threadSnapshots: Schema.optionalKey(Schema.Boolean),
+  /** Serves the `guideSnapshots.*` RPCs and their `/s/:code` pages; hide guide sharing where absent. */
+  guideSnapshots: Schema.optionalKey(Schema.Boolean),
   /** Serves `orchestration.forceStopThread`; hide Force stop where it is absent. */
   threadForceStop: Schema.optionalKey(Schema.Boolean),
   /** Sends `hostPressureUpdated` to config subscribers that ask for it. */
