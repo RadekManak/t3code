@@ -229,6 +229,7 @@ import * as GuestHttp from "./guest/http.ts";
 import * as EnvironmentWake from "./fork/wake/EnvironmentWake.ts";
 import * as WakeRelay from "./fork/wake/WakeRelay.ts";
 import * as WakeHttp from "./fork/wake/wakeHttp.ts";
+import * as GuideSnapshots from "./fork/snapshot/GuideSnapshots.ts";
 import * as ThreadSnapshotHttp from "./fork/snapshot/ThreadSnapshotHttp.ts";
 import * as ThreadSnapshots from "./fork/snapshot/ThreadSnapshots.ts";
 import * as LinkThreadHttp from "./peer/linkThreadHttp.ts";
@@ -1093,6 +1094,7 @@ const layerMakeRoutes = Layer.mergeAll(
   // Shares the WebSocket's ProviderMaintenanceRunner, so its updates queue behind manual ones.
   ProviderAutoUpdate.layer,
 ).pipe(
+  Layer.provideMerge(GuideSnapshots.layerLive),
   Layer.provide(
     PullRequestReviewGuideService.layer.pipe(Layer.provide(PullRequestReviewGuides.layer)),
   ),

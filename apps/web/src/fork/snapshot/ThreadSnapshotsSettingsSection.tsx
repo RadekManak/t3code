@@ -1,6 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { ThreadSnapshotPublished } from "@t3tools/contracts/threadSnapshot";
 import { T, useGT, Var } from "gt-react";
 import { ChevronDownIcon, ChevronRightIcon, XIcon } from "lucide-react";
 import { useState } from "react";
@@ -12,23 +11,27 @@ import { Button } from "../../components/ui/button";
 import { useSettingsScope } from "../../components/settings/SettingsScopeContext";
 import { settingsScopeEnvironmentLabels } from "../../components/settings/settingsScopeAxis";
 import { SettingsRow, SettingsSection } from "../../components/settings/settingsLayout";
+import { canShareGuideAtom } from "./guideSnapshots";
 import { canShareSnapshotListAtom } from "./threadSnapshots";
 import {
   SHARED_SNAPSHOTS_SECTION_ID,
   sharedSnapshotsThreadFilterAtom,
 } from "./threadSnapshotDialogState";
 import {
+  isGuideLink,
   SnapshotRowActions,
   useDescribeSnapshot,
+  useGuideSnapshotList,
   useRevokeSnapshots,
   useSnapshotLinks,
   useSnapshotList,
+  type SharedLink,
 } from "./threadSnapshotShared";
 
 /**
- * Every read-only link on the environments in scope, whatever became of its thread: a snapshot
- * of an archived or deleted thread still serves its link. An environment with none shows
- * nothing.
+ * Every read-only link on the environments in scope, of threads and of review guides, whatever
+ * became of what it copies: a snapshot of a deleted thread still serves its link. An environment
+ * with none shows nothing.
  */
 export function ThreadSnapshotsSettingsSection() {
   const { scope, environments } = useSettingsScope();
@@ -59,25 +62,40 @@ export function ThreadSnapshotsSettingsSection() {
   });
 }
 
-interface ThreadSnapshots {
-  readonly threadId: string;
+interface LinkGroup {
+  readonly key: string;
   readonly title: string;
-  readonly snapshots: ReadonlyArray<ThreadSnapshotPublished>;
+  readonly guide: boolean;
+  readonly snapshots: ReadonlyArray<SharedLink>;
 }
 
-/** Newest first, so a thread's first snapshot is its latest link. */
-function groupByThread(snapshots: ReadonlyArray<ThreadSnapshotPublished>) {
-  const groups = new Map<string, Array<ThreadSnapshotPublished>>();
-  for (const snapshot of snapshots) {
-    const group = groups.get(snapshot.threadId) ?? [];
-    group.push(snapshot);
-    groups.set(snapshot.threadId, group);
+/** By thread or pull request, newest first, so a group's first link is its latest. */
+function groupLinks(links: ReadonlyArray<SharedLink>): ReadonlyArray<LinkGroup> {
+  const groups = new Map<string, Array<SharedLink>>();
+  for (const link of links.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt))) {
+    const key = isGuideLink(link)
+      ? `guide:${link.pullRequest.host ?? ""}/${link.pullRequest.repository}#${link.pullRequest.number}`
+      : `thread:${link.threadId}`;
+    groups.set(key, [...(groups.get(key) ?? []), link]);
   }
-  return [...groups].map(([threadId, group]): ThreadSnapshots => ({
-    threadId,
-    title: group[0]?.title ?? "",
-    snapshots: group,
-  }));
+  return [...groups].map(([key, group]): LinkGroup => {
+    const latest = group[0];
+    const reference =
+      latest !== undefined && isGuideLink(latest)
+        ? `${latest.pullRequest.repository}#${latest.pullRequest.number}`
+        : null;
+    return {
+      key,
+      title:
+        reference === null
+          ? (latest?.title ?? "")
+          : latest?.title
+            ? `${latest.title} · ${reference}`
+            : reference,
+      guide: reference !== null,
+      snapshots: group,
+    };
+  });
 }
 
 function EnvironmentSnapshots({
@@ -93,20 +111,31 @@ function EnvironmentSnapshots({
 }) {
   const gt = useGT();
   const list = useSnapshotList(environmentId);
+  const guides = useGuideSnapshotList(
+    environmentId,
+    undefined,
+    useAtomValue(canShareGuideAtom(environmentId)),
+  );
   const linkFor = useSnapshotLinks(environmentId);
   const { revoking, revoke } = useRevokeSnapshots(environmentId);
-  const groups = groupByThread(list.snapshots).filter(
-    (group) => threadFilter === null || group.threadId === threadFilter,
-  );
-  // Mounting once the list is in lets a jump from the dialog land on the finished section.
-  if (list.status === "loading" && list.snapshots.length === 0) return null;
-  if (list.status !== "failed" && groups.length === 0 && threadFilter === null) return null;
+  const groups = groupLinks(
+    threadFilter === null ? [...list.snapshots, ...guides.snapshots] : list.snapshots,
+  ).filter((group) => threadFilter === null || group.key === `thread:${threadFilter}`);
+  // Mounting once the lists are in lets a jump from a dialog land on the finished section.
+  if (
+    (list.status === "loading" && list.snapshots.length === 0) ||
+    (guides.status === "loading" && guides.snapshots.length === 0)
+  ) {
+    return null;
+  }
+  const failed = list.status === "failed" || guides.status === "failed";
+  if (!failed && groups.length === 0 && threadFilter === null) return null;
   const title = gt`Shared read-only links`;
   return (
     <SettingsSection
       id={sectionId}
       title={label === null ? title : `${title} · ${label}`}
-      description={gt`Each link opens a fixed copy of its thread until you revoke it.`}
+      description={gt`Each link opens a fixed copy of its thread or review guide until you revoke it.`}
       headerAction={
         threadFilter === null ? null : (
           <Button
@@ -120,14 +149,14 @@ function EnvironmentSnapshots({
         )
       }
     >
-      {list.status === "failed" && groups.length === 0 ? (
+      {failed && groups.length === 0 ? (
         <SettingsRow title={gt`Could not load read-only links`} />
       ) : groups.length === 0 ? (
         <SettingsRow title={gt`This thread has no read-only links`} />
       ) : (
         groups.map((group) => (
           <ThreadGroup
-            key={group.threadId}
+            key={group.key}
             group={group}
             linkFor={linkFor}
             revoking={revoking}
@@ -145,18 +174,28 @@ function ThreadGroup({
   revoking,
   onRevoke,
 }: {
-  readonly group: ThreadSnapshots;
+  readonly group: LinkGroup;
   readonly linkFor: ReturnType<typeof useSnapshotLinks>;
   readonly revoking: ReadonlySet<string>;
-  readonly onRevoke: (snapshots: ReadonlyArray<ThreadSnapshotPublished>) => void;
+  readonly onRevoke: (snapshots: ReadonlyArray<SharedLink>) => void;
 }) {
   const gt = useGT();
   const describe = useDescribeSnapshot();
   const [expanded, setExpanded] = useState(false);
   const [latest, ...older] = group.snapshots;
   if (latest === undefined) return null;
-  const title = group.title === "" ? gt`Untitled thread` : group.title;
-  const row = (snapshot: ThreadSnapshotPublished) => (
+  const named = group.title === "" ? gt`Untitled thread` : group.title;
+  const title = group.guide ? (
+    <span className="flex min-w-0 items-center gap-1.5">
+      <Badge variant="outline" size="sm">
+        <T>Guide</T>
+      </Badge>
+      <span className="truncate">{named}</span>
+    </span>
+  ) : (
+    named
+  );
+  const row = (snapshot: SharedLink) => (
     <SnapshotRowActions
       snapshot={snapshot}
       linkFor={linkFor}
