@@ -14005,7 +14005,6 @@
   "dab91bc4ce2ed777": "Wcześniejsze linki do tego wątku",
   "72cfc2a155fcd7a8": "Zarządzaj w ustawieniach",
   "65cca909191794f9": "Udostępnione linki tylko do odczytu",
-  "e40439f25a230758": "Każdy link otwiera stałą kopię swojego wątku, dopóki go nie cofniesz.",
   "b7e003017dff1284": "Nie udało się wczytać linków tylko do odczytu",
   "fbe83e6061bcc7c3": "Ten wątek nie ma linków tylko do odczytu",
   "acf61e222a12bbef": "Pokaż wszystkie wątki",
@@ -14030,5 +14029,18 @@
   "a61658b28e8d94b6": "Nie można otworzyć tej migawki",
   "81946a95029f859a": "Pobierz",
   "a45aa8dbcaf28629": "Ten link używa własnego adresu tego serwera, więc mogą go otworzyć tylko osoby, które mają dostęp do tego serwera. Połącz serwer z T3 Connect, aby uzyskać adres publiczny.",
-  "dd310e2af5439ecc": [["kept"], " z ", ["total"]]
+  "dd310e2af5439ecc": [["kept"], " z ", ["total"]],
+  "51578ec6dcc3b51b": "Udostępnij przewodnik jako HTML…",
+  "ca1e2f6a4767373f": ["napisany dla ", ["commit"]],
+  "842ced6f4ffb6e4f": [["count", "plural", { "one": [["count"], " przystanek"], "few": [["count"], " przystanki"], "many": [["count"], " przystanków"], "other": [["count"], " przystanku"] }]],
+  "ccdb785dfc66e60f": "Udostępnij przewodnik jako HTML",
+  "75a72524af71c1f3": "Każdy, kto ma link, może czytać tę kopię przewodnika, dopóki go nie cofniesz.",
+  "575c05bad6618942": "Stała kopia tego przewodnika, którą może przeczytać każdy, kto ma link. Późniejsze przepisanie przewodnika jej nie zmienia.",
+  "dceeedf6b8e10566": "Czytanie przewodnika i jego diffu…",
+  "79c14a0610631578": "Wcześniejsze linki do tego przewodnika",
+  "c4404ac2a8b460e5": [{ "t": "a", "i": 1, "c": { "i": 2, "v": "v" } }, " ", "· ", { "i": 3, "v": "v" }, " · napisany dla", " ", { "t": "span", "i": 4, "c": { "i": 5, "v": "v" } }],
+  "e74bfcd3aab59e37": "Każdy link otwiera stałą kopię swojego wątku lub przewodnika po przeglądzie, dopóki go nie cofniesz.",
+  "fc3031aa1fe798f2": "Przewodnik",
+  "804ab599feca0cdd": ["Przewodnik po przeglądzie: ", ["title"]],
+  "b2eeb4136e11af8c": "Nie udało się przygotować przewodnika."
 }
