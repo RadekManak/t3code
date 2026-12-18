@@ -38,6 +38,8 @@
     "./git": "./src/git.ts",
     "./guestShare": "./src/guestShare.ts",
     "./guestStream": "./src/guestStream.ts",
+    "./guideSnapshot": "./src/fork/guideSnapshot.ts",
+    "./guideSnapshotRpc": "./src/fork/guideSnapshotRpc.ts",
     "./homeWidget": "./src/homeWidget.ts",
     "./ipc": "./src/ipc.ts",
     "./issue": "./src/issue.ts",
