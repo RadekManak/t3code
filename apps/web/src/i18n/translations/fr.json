@@ -13266,7 +13266,6 @@
   "dab91bc4ce2ed777": "Liens précédents vers ce fil",
   "72cfc2a155fcd7a8": "Gérer dans les paramètres",
   "65cca909191794f9": "Liens en lecture seule partagés",
-  "e40439f25a230758": "Chaque lien ouvre une copie figée de son fil jusqu'à ce que vous le révoquiez.",
   "b7e003017dff1284": "Impossible de charger les liens en lecture seule",
   "fbe83e6061bcc7c3": "Ce fil n'a aucun lien en lecture seule",
   "acf61e222a12bbef": "Afficher tous les fils",
@@ -13287,5 +13286,18 @@
   "a61658b28e8d94b6": "Impossible d'ouvrir cet instantané",
   "81946a95029f859a": "Télécharger",
   "a45aa8dbcaf28629": "Ce lien utilise l'adresse propre de ce serveur : seules les personnes pouvant joindre ce serveur peuvent l'ouvrir. Associez le serveur à T3 Connect pour obtenir une adresse publique.",
-  "dd310e2af5439ecc": [["kept"], " sur ", ["total"]]
+  "dd310e2af5439ecc": [["kept"], " sur ", ["total"]],
+  "51578ec6dcc3b51b": "Partager le guide en HTML…",
+  "ca1e2f6a4767373f": ["rédigé pour ", ["commit"]],
+  "842ced6f4ffb6e4f": [["count", "plural", { "one": [["count"], " étape"], "other": [["count"], " étapes"] }]],
+  "ccdb785dfc66e60f": "Partager le guide en HTML",
+  "75a72524af71c1f3": "Toute personne disposant du lien peut lire cette copie du guide jusqu'à ce que vous le révoquiez.",
+  "575c05bad6618942": "Une copie figée de ce guide que toute personne disposant du lien peut lire. Réécrire le guide plus tard ne la modifie pas.",
+  "dceeedf6b8e10566": "Lecture du guide et de son diff…",
+  "79c14a0610631578": "Liens précédents vers ce guide",
+  "c4404ac2a8b460e5": [{ "t": "a", "i": 1, "c": { "i": 2, "v": "v" } }, " ", "· ", { "i": 3, "v": "v" }, " · rédigé pour", " ", { "t": "span", "i": 4, "c": { "i": 5, "v": "v" } }],
+  "e74bfcd3aab59e37": "Chaque lien ouvre une copie figée de son fil ou de son guide de revue jusqu'à ce que vous le révoquiez.",
+  "fc3031aa1fe798f2": "Guide",
+  "804ab599feca0cdd": ["Guide de revue : ", ["title"]],
+  "b2eeb4136e11af8c": "Le guide n'a pas pu être préparé."
 }

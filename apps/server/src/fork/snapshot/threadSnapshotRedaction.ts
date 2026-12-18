@@ -93,6 +93,85 @@ const TAILNET_HOST = /(?<![\w.-])[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.ts\.net(?![\
 // Earlier rules win where matches overlap: a credential inside a path stays one finding.
 const PRIORITY = { credential: 0, root: 1, home: 2, email: 3, ip: 4, hostname: 5 } as const;
 
+interface LocalPathMatch {
+  readonly rule: "workspace-root" | "home-directory";
+  readonly start: number;
+  readonly end: number;
+}
+
+/**
+ * Where `text` names this machine's checkouts or home directories. A checkout match takes the
+ * separator after the root with it; a home match is the home directory alone.
+ */
+function localPathMatches(
+  text: string,
+  context: Pick<RedactionContext, "homeDirectory" | "workspaceRoots">,
+): ReadonlyArray<LocalPathMatch> {
+  const found: Array<LocalPathMatch> = [];
+  for (const root of context.workspaceRoots) {
+    const pattern = new RegExp(`${escapeRegExp(root)}(?:[/\\\\]|(?![\\w.-]))`, "g");
+    for (const match of matches(pattern, text)) {
+      found.push({
+        rule: "workspace-root",
+        start: match.index,
+        end: match.index + match[0].length,
+      });
+    }
+  }
+  const homes = [HOME_UNIX, HOME_WINDOWS].flatMap((pattern) => [...matches(pattern, text)]);
+  for (const match of homes) {
+    found.push({ rule: "home-directory", start: match.index, end: match.index + match[0].length });
+  }
+  const home = context.homeDirectory.replace(/[/\\]+$/, "");
+  if (home.length > 1) {
+    const pattern = new RegExp(`${escapeRegExp(home)}(?![\\w.-])`, "g");
+    for (const match of matches(pattern, text)) {
+      found.push({
+        rule: "home-directory",
+        start: match.index,
+        end: match.index + match[0].length,
+      });
+    }
+  }
+  return found;
+}
+
+/**
+ * What a checkout root match becomes. The root and its separator go, leaving a path relative to
+ * the checkout. Where no path follows (the bare root, or one with a trailing slash), it becomes
+ * `.`, so no path or code span is left empty.
+ */
+function checkoutRelative(text: string, start: number, end: number): string {
+  return /[/\\]$/.test(text.slice(start, end)) && PATH_CONTINUES.test(text[end] ?? "") ? "" : ".";
+}
+
+/**
+ * `text` with this machine's local paths rewritten and nothing else touched: a path in a
+ * checkout reads relative to it and any other home directory `~`.
+ */
+export function scrubLocalPaths(
+  text: string,
+  context: Pick<RedactionContext, "homeDirectory" | "workspaceRoots">,
+): string {
+  const kept = nonOverlapping(
+    localPathMatches(text, context).map(({ rule, start, end }) => ({
+      kind: "path" as const,
+      rule,
+      priority: rule === "workspace-root" ? PRIORITY.root : PRIORITY.home,
+      start,
+      end,
+      replacement: rule === "workspace-root" ? checkoutRelative(text, start, end) : "~",
+    })),
+  );
+  let result = "";
+  let at = 0;
+  for (const candidate of kept) {
+    result += text.slice(at, candidate.start) + candidate.replacement;
+    at = candidate.end;
+  }
+  return result + text.slice(at);
+}
+
 function candidatesIn(text: string, context: RedactionContext): ReadonlyArray<Candidate> {
   const found: Array<Candidate> = [];
   const add = (
@@ -111,35 +190,12 @@ function candidatesIn(text: string, context: RedactionContext): ReadonlyArray<Ca
     }
   }
 
-  for (const root of context.workspaceRoots) {
-    const pattern = new RegExp(`${escapeRegExp(root)}(?:[/\\\\]|(?![\\w.-]))`, "g");
-    for (const match of matches(pattern, text)) {
-      const start = match.index;
-      const end = start + match[0].length;
-      // The root and its separator go, leaving a path relative to the checkout. Where no path
-      // follows (the bare root, or one with a trailing slash), it becomes `.`, so no path or
-      // code span is left empty.
-      const separated = /[/\\]$/.test(match[0]);
-      add(
-        "path",
-        "workspace-root",
-        PRIORITY.root,
-        start,
-        end,
-        separated && PATH_CONTINUES.test(text[end] ?? "") ? "" : ".",
-      );
+  for (const { rule, start, end } of localPathMatches(text, context)) {
+    if (rule === "home-directory") {
+      add("path", rule, PRIORITY.home, start, end, "~");
+      continue;
     }
-  }
-
-  const homes = [HOME_UNIX, HOME_WINDOWS].flatMap((pattern) => [...matches(pattern, text)]);
-  for (const match of homes)
-    add("path", "home-directory", PRIORITY.home, match.index, match.index + match[0].length, "~");
-  const home = context.homeDirectory.replace(/[/\\]+$/, "");
-  if (home.length > 1) {
-    const pattern = new RegExp(`${escapeRegExp(home)}(?![\\w.-])`, "g");
-    for (const match of matches(pattern, text)) {
-      add("path", "home-directory", PRIORITY.home, match.index, match.index + match[0].length, "~");
-    }
+    add("path", rule, PRIORITY.root, start, end, checkoutRelative(text, start, end));
   }
 
   for (const match of matches(EMAIL, text)) {

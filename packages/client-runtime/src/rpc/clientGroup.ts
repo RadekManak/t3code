@@ -7,6 +7,7 @@ import {
   RpcScopeAuthorization,
 =======
   RpcScopeAuthorization,
+  GuideSnapshotRpcGroup,
   ThreadSnapshotRpcGroup,
 >>>>>>> 34574126ea2d fork: share threads as read-only snapshots
   withCompactShellStreamItemWire,
@@ -83,4 +84,4 @@ export const WsRpcClientGroup = WsRpcGroup.omit(ORCHESTRATION_V2_WS_METHODS.subs
     ),
   )
   .middleware(RpcScopeAuthorization)
-  .merge(ThreadSnapshotRpcGroup);
+  .merge(ThreadSnapshotRpcGroup, GuideSnapshotRpcGroup);
