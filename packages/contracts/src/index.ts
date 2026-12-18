@@ -47,6 +47,8 @@ export * from "./guestShare.ts";
 export * from "./guestStream.ts";
 export * from "./fork/threadSnapshot.ts";
 export * from "./fork/threadSnapshotRpc.ts";
+export * from "./fork/guideSnapshot.ts";
+export * from "./fork/guideSnapshotRpc.ts";
 export * from "./applicationEvent.ts";
 export * from "./orchestratorMcp.ts";
 export * from "./peerLink.ts";
