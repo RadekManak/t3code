@@ -42,7 +42,7 @@ export function GuideFileDiff({
   path: string;
   file: FileDiffMetadata;
   commenting: ExcerptCommenting | null;
-  loadDiffFiles: FileDiffContentsLoader;
+  loadDiffFiles: FileDiffContentsLoader | null;
 }) {
   const m = useMessages();
   const resolvedTheme = useRenderedAppearance();
@@ -102,7 +102,7 @@ export function GuideFileDiff({
     enableLineSelection: interactive,
     onGutterUtilityClick: (range: SelectedLineRange | null) => beginComment(range),
     onLineSelectionEnd: (range: SelectedLineRange | null) => beginComment(range, true),
-    loadDiffFiles,
+    ...(loadDiffFiles === null ? { hunkSeparators: "simple" as const } : { loadDiffFiles }),
   };
   return (
     <div className="border-t border-border/60">
