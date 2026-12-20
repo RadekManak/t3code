@@ -59,7 +59,6 @@ import { PullRequestGlyph } from "./pullRequestIcons";
 import type { PickableEnvironment } from "./pullRequestProjectAssignment.logic";
 import { PullRequestThreadLinks } from "./PullRequestThreadLinks";
 import { useInlineActionConfirm } from "./useInlineActionConfirm";
-import { ShareGuideMenuItem } from "../../fork/snapshot/ShareGuideMenuItem";
 
 import { changeRequestTermKind } from "./changeRequestTerm";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -342,9 +341,6 @@ export function PullRequestActionsMenu({
                 : gt`Rewrite guide`}
           </MenuItem>
         ) : null}
-        {guideWritten ? (
-          <ShareGuideMenuItem environmentId={environmentId} reference={reference} />
-        ) : null}
         {pickableEnvironments.length > 0 ? (
           <ActOnEnvironmentPicker
             environments={pickableEnvironments}
@@ -524,7 +520,7 @@ export function PullRequestActionsMenu({
             {shortcutLabelForCommand(keybindings, "pullRequest.copyNumber")}
           </MenuShortcut>
         </MenuItem>
-        {detail.state === "open" && can("close") ? (
+        {can("close") ? (
           <>
             <MenuSeparator />
             <MenuItem
@@ -558,7 +554,7 @@ export function PullRequestActionsMenu({
                   )}`}
             </MenuItem>
           </>
-        ) : detail.state === "closed" && can("reopen") ? (
+        ) : can("reopen") ? (
           <>
             <MenuSeparator />
             <MenuItem disabled={actionPending} onClick={() => void perform("reopen")}>
@@ -575,7 +571,7 @@ export function PullRequestActionsMenu({
               </T>
             </MenuItem>
           </>
-        ) : detail.state === "merged" && can("revert") ? (
+        ) : can("revert") ? (
           <>
             <MenuSeparator />
             <MenuItem

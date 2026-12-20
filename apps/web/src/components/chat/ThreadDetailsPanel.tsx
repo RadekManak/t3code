@@ -1,5 +1,3 @@
-import { ThreadDetailsCost } from "../../fork/cost/ThreadDetailsCost";
-import { ThreadDetailsSnapshots } from "../../fork/snapshot/ThreadDetailsSnapshots";
 import type {
   EditorId,
   EnvironmentId,
@@ -51,6 +49,7 @@ import { filesystemEnvironment } from "../../state/filesystem";
 import { useEnvironmentQuery } from "../../state/query";
 import { ThreadDetailsThreadIssueRows } from "./ThreadDetailsIssueRows";
 import { ThreadDetailsThreadPrRows } from "./ThreadDetailsPrRows";
+import { shortcutLabelForCommand } from "../../keybindings";
 import { cn } from "../../lib/utils";
 import { SlidersHorizontalIcon } from "lucide-react";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
@@ -85,6 +84,7 @@ interface ThreadDetailsPanelProps extends Pick<
   /** False when no worktree can come from this folder, so it offers no workspace modes. */
   offersWorkspaceModes: boolean;
   envLocked: boolean;
+  machineLocked?: boolean;
   availableEnvironments: readonly EnvironmentOption[];
   autoEnvironmentLabel?: string | undefined;
   onAutoEnvironment?: (() => void) | undefined;
@@ -164,6 +164,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
       ? { onActiveThreadBranchOverrideChange: props.onActiveThreadBranchOverrideChange }
       : {}),
     envLocked: props.envLocked,
+    machineLocked: props.machineLocked ?? props.envLocked,
     forceNewWorktree: props.forceNewWorktree ?? false,
     onComposerFocusRequest: props.onComposerFocusRequest,
     composerTarget: props.composerDraftTarget,
@@ -245,7 +246,10 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           ) : null,
           openIn: show.openIn ? (
             <OpenInPicker
-              keybindings={props.keybindings}
+              openFavoriteEditorShortcutLabel={shortcutLabelForCommand(
+                props.keybindings,
+                "editor.openFavorite",
+              )}
               environmentId={props.environmentId}
               availableEditors={props.availableEditors}
               openInCwd={props.gitCwd}
@@ -334,30 +338,20 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 showSideChats={visible.sideChats}
               />
             ) : null,
-          cost:
-            props.isServerThread && visible.cost ? (
-              <ThreadDetailsCost environmentId={props.environmentId} threadId={props.threadId} />
-            ) : null,
-          shared:
-            props.isServerThread && visible.shared ? (
-              <ThreadDetailsSnapshots
-                environmentId={props.environmentId}
-                threadId={props.threadId}
-              />
-            ) : null,
           tasks:
             visible.tasks && props.taskList ? (
               <ThreadDetailsTasks plan={props.taskList} compact={density !== "full"} />
             ) : null,
           usage: visible.usage ? (
-            <ThreadDetailsUsage {...props.usage} environmentId={props.environmentId} />
+            <ThreadDetailsUsage
+              {...props.usage}
+              environmentId={props.environmentId}
+              cwd={props.gitCwd}
+            />
           ) : null,
           context:
             visible.context && props.usage.contextWindow ? (
-              <ThreadDetailsContext
-                usage={props.usage.contextWindow}
-                promptCacheDeadline={props.usage.promptCacheDeadline}
-              />
+              <ThreadDetailsContext usage={props.usage.contextWindow} />
             ) : null,
           machineLoad: visible.machineLoad ? (
             <ThreadDetailsMachineLoad environmentId={props.environmentId} />

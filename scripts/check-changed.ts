@@ -12,7 +12,6 @@
 //   vp run check:changed --compact        only print failing/timed-out step output plus summary
 //   vp run check:changed --format         format changed files before running checks (opt-in)
 //   vp run check:changed --concurrency 1  run the steps one at a time
-//   vp run check:changed --no-browser     leave the *.browser.test.* files to CI
 //
 // Uncommitted and untracked files count. Affected packages come from
 // .github/scripts/ci-changes.cjs, the same mapping CI uses to gate its jobs.
@@ -307,7 +306,6 @@ const CODE = /\.(?:[cm]?[jt]sx?|astro)$/;
 const TEST = /\.(?:test|spec|story)\.[cm]?[jt]sx?$/;
 // CI runs the .github/scripts tests with `node --test`; vitest passes a failing node:test file.
 const NODE_TEST = /^\.github\/scripts\//;
-const isBrowserTest = (file: string) => /\.browser\.test\.[cm]?[jt]sx?$/.test(file);
 export const splitTests = (tests: Iterable<string>, platform: NodeJS.Platform) => {
   const paths =
     platform === "win32" ? Array.from(tests, (file) => file.replaceAll("\\", "/")) : tests;
@@ -346,7 +344,6 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   readonly timeout: Option.Option<number>;
   readonly compact: boolean;
   readonly format: boolean;
-  readonly noBrowser: boolean;
 }) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
@@ -443,7 +440,6 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
     const keyHash = NodeCrypto.createHash("sha256");
     // CI changes test behavior (vite.config.ts rejects .only under CI).
     keyHash.update(`${process.version}\0${base}\0${ci}\0`);
-    if (input.noBrowser) keyHash.update("no-browser\0");
     for (const category of Object.keys(INPUT_CATEGORY_LABELS) as ReadonlyArray<InputCategory>) {
       keyHash.update(`${category}:${categories[category]}\0`);
     }
@@ -523,8 +519,19 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   // 406 server test files and took 7 minutes. CI runs the rest.
   const tests = new Set(code.filter((file) => TEST.test(file)));
   const listings = new Map<string, ReadonlyArray<string>>();
-  for (const file of code) {
+  const presentCode = new Set(code);
+  const deletedSources = files.filter(
+    (file) => CODE.test(file) && !TEST.test(file) && !presentCode.has(file),
+  );
+  for (const file of [...code, ...deletedSources]) {
     const dir = path.dirname(file);
+    if (!presentCode.has(file) && !listings.has(dir)) {
+      // A removed source can have a surviving sibling test, but the parent
+      // may have been deleted or replaced by a non-directory in the same diff.
+      const absoluteDir = inRoot(dir);
+      if (!(yield* fs.exists(absoluteDir))) continue;
+      if ((yield* fs.stat(absoluteDir)).type !== "Directory") continue;
+    }
     const prefix = `${path.basename(file).replace(CODE, "")}.`;
     const entries = listings.get(dir) ?? (yield* fs.readDirectory(inRoot(dir)));
     listings.set(dir, entries);
@@ -537,10 +544,7 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   for (const test of docReaderTests(files)) tests.add(test);
   // It reads files other than the ones beside it, so no changed file selects it.
   if (affected.includes("t3")) tests.add("apps/server/src/provider/AgentContextBudget.test.ts");
-  const split = splitTests(tests, platform);
-  const { nodeTests } = split;
-  const browserTests = input.noBrowser ? split.vitestTests.filter(isBrowserTest) : [];
-  const vitestTests = split.vitestTests.filter((file) => !browserTests.includes(file));
+  const { vitestTests, nodeTests } = splitTests(tests, platform);
 
   // React Compiler coverage compiles every client source file, so run only the
   // changed files' cases, in one extra step: a -t filter in the main test step
@@ -756,9 +760,6 @@ const checkChanged = Effect.fn("checkChanged")(function* (input: {
   if (ciOnly.length > 0) summary.push(`  CI also runs: ${ciOnly.join(", ")}`);
   if (!runPatchCheck) summary.push("  unused patch check skipped: no dependency files changed");
   if (!runKnip) summary.push("  knip skipped: no code or manifest changed");
-  if (browserTests.length > 0) {
-    summary.push(`  browser tests left to CI (--no-browser): ${browserTests.length} files`);
-  }
   yield* Console.log(`\n${summary.join("\n")}`);
 
   if (results.some((result) => result.outcome !== "pass")) return false;
@@ -814,10 +815,6 @@ export const checkChangedCommand = Command.make(
       Flag.withDescription(
         "Format changed files before running checks (opt-in; default is read-only).",
       ),
-      Flag.withDefault(false),
-    ),
-    noBrowser: Flag.Boolean("no-browser").pipe(
-      Flag.withDescription("Skip the *.browser.test.* files and leave them to CI."),
       Flag.withDefault(false),
     ),
   },
