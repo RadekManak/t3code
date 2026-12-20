@@ -165,7 +165,7 @@ const MODEL_IDS: Record<number, string> = {
 // Gemini-only: LiteLLM prices other `-h` ids (e.g. glm-4.7-h) separately.
 export const antigravityRateModel = (model: string) => {
   const base =
-    model.startsWith("gemini-") && model.endsWith("-h")
+    model.startsWith("gemini-") && /-[bh]$/.test(model)
       ? model.slice(0, -2)
       : model.replace(
           /-(?:extra-low|low|medium|high|tiered|control|thinking|agent|orchestrator|trial|n|r)$/,
@@ -230,8 +230,6 @@ interface Metadata {
   model: string;
   modelId: number;
   timestampMs: number | null;
-  startedAtMs?: number | null;
-  endedAtMs?: number | null;
   usages: Fields[];
 }
 
@@ -261,12 +259,6 @@ function metadata(bytes: Uint8Array, step: boolean): Metadata {
       ? (timestamp(nested(data, 8, TIMESTAMP_FIELDS)) ??
         timestamp(nested(data, 1, TIMESTAMP_FIELDS)))
       : timestamp(nested(nested(data, 9, TIME_WRAPPER_FIELDS), 4, TIMESTAMP_FIELDS)),
-    ...(step
-      ? {
-          startedAtMs: timestamp(nested(data, 1, TIMESTAMP_FIELDS)),
-          endedAtMs: timestamp(nested(data, 8, TIMESTAMP_FIELDS)),
-        }
-      : {}),
     usages,
   };
 }
@@ -282,7 +274,6 @@ export interface UsageCandidate {
   modelQuality: number;
   keys: readonly string[];
   timestampQuality: number;
-  requestWindow?: { readonly startedAtMs: number; readonly endedAtMs: number };
 }
 
 class AntigravityDatabaseDecodeError extends Schema.TaggedError<AntigravityDatabaseDecodeError>()(
@@ -294,15 +285,27 @@ class AntigravityDatabaseDecodeError extends Schema.TaggedError<AntigravityDatab
   }
 }
 
-/** Batch rows while capping per-page blob bytes so multi-MB rows cannot stall the event loop. */
-const GENERATION_PAGE_ROWS = 1;
-const STEP_PAGE_ROWS = 256;
+/** Bound each turn by rows and blob bytes; blobs over INLINE_BLOB_BYTES are fetched alone by rowid. */
+const GENERATION_BATCH_ROWS = 64;
+const STEP_BATCH_ROWS = 256;
+const BATCH_BYTES = 512 * 1024;
+const INLINE_BLOB_BYTES = 128 * 1024;
 
-export const readDatabase = Effect.fn("readDatabase")(function* (
+// typeof() and length() read only SQLite's record header, keeping oversized blobs and non-blob text unread.
+// Return 1 for oversized blobs and 0 for other non-blob/non-null types so JS distinguishes them without an extra column.
+const metadataScan = (table: "gen_metadata" | "steps", column: "data" | "metadata") =>
+  `SELECT rowid AS row_id, idx,
+    CASE typeof(${column})
+      WHEN 'null' THEN NULL
+      WHEN 'blob' THEN CASE WHEN length(${column}) > ${INLINE_BLOB_BYTES} THEN 1 ELSE ${column} END
+      ELSE 0
+    END AS data
+  FROM ${table} ORDER BY rowid`;
+
+const readDatabase = Effect.fn("readDatabase")(function* (
   path: string,
   sessionId: string,
   fallbackTimestamp: number,
-  stepsAfter?: number,
 ) {
   const decode = <A>(evaluate: () => A) =>
     Effect.try({
@@ -336,62 +339,75 @@ export const readDatabase = Effect.fn("readDatabase")(function* (
         );
         // Not a conversation store, e.g. agy's conversation_summaries.db index.
         if (!tables.has("gen_metadata") && !tables.has("steps")) return null;
-        // Seek by rowid regardless of indexes; idx normally aliases rowid, but sort for layouts where it does not.
+        // Stream in rowid order regardless of indexes; idx normally aliases rowid, but sort for layouts where it does not.
+        // Both table scans share the readDatabase span.
         const readMetadata = Effect.fnUntraced(function* (
-          query: string,
-          pageRows: number,
+          table: "gen_metadata" | "steps",
+          column: "data" | "metadata",
+          batchRows: number,
           step: boolean,
         ) {
-          const statement = yield* decode(() => db.prepare(query));
-          const entries: Array<{ idx: number; entry: Metadata }> = [];
-          let after = -Infinity;
-          while (true) {
-            const page = yield* decode(() => {
-              const rows =
-                stepsAfter === undefined
-                  ? statement.all(after, pageRows)
-                  : statement.all(after, stepsAfter, pageRows);
-              let lastRowId = after;
-              for (const row of rows) {
-                const rowId = row["row_id"];
-                if (typeof rowId === "number") lastRowId = rowId;
-                // Filter outside SQL to bound scans to one page, including rows without metadata.
-                const data = row["data"];
-                if (step && data === null) continue;
-                const idx = row["idx"];
-                if (typeof idx !== "number") {
-                  throw new Error("Invalid Antigravity metadata idx");
+          return yield* Effect.acquireUseRelease(
+            decode(() => db.prepare(metadataScan(table, column)).iterate()),
+            (rows) =>
+              Effect.gen(function* () {
+                const entries: Array<{ idx: number; entry: Metadata }> = [];
+                let lookup: NodeSqlite.StatementSync | undefined;
+                const push = (idx: unknown, data: unknown) => {
+                  if (step && data === null) return;
+                  if (typeof idx !== "number") throw new Error("Invalid Antigravity metadata idx");
+                  entries.push({ idx, entry: metadata(blob(data), step) });
+                };
+                while (true) {
+                  const batch = yield* decode(() => {
+                    let count = 0;
+                    let bytes = 0;
+                    while (count < batchRows && bytes + INLINE_BLOB_BYTES <= BATCH_BYTES) {
+                      const next = rows.next();
+                      if (next.done) return { count, done: true, oversized: undefined };
+                      count += 1;
+                      const row = next.value;
+                      const data = row["data"];
+                      if (data === 1) {
+                        if (typeof row["idx"] !== "number") {
+                          throw new Error("Invalid Antigravity metadata idx");
+                        }
+                        return { count, done: false, oversized: row };
+                      }
+                      if (data instanceof Uint8Array) bytes += data.byteLength;
+                      push(row["idx"], data);
+                    }
+                    return { count, done: false, oversized: undefined };
+                  });
+                  if (batch.count > 0) yield* Effect.yieldNow;
+                  if (batch.done) break;
+                  const oversized = batch.oversized;
+                  if (oversized === undefined) continue;
+                  yield* decode(() => {
+                    lookup ??= db.prepare(`SELECT ${column} AS data FROM ${table} WHERE rowid = ?`);
+                    const rowId = oversized["row_id"];
+                    push(
+                      oversized["idx"],
+                      lookup.get(typeof rowId === "number" ? rowId : null)?.["data"],
+                    );
+                  });
+                  yield* Effect.yieldNow;
                 }
-                entries.push({ idx, entry: metadata(blob(data), step) });
-              }
-              return { count: rows.length, lastRowId };
-            });
-            if (page.count < pageRows) break;
-            after = page.lastRowId;
-            yield* Effect.yieldNow;
-          }
-          return entries.sort((a, b) => a.idx - b.idx);
+                return entries.sort((a, b) => a.idx - b.idx);
+              }),
+            (rows) =>
+              Effect.sync(() => {
+                try {
+                  rows.return?.();
+                } catch {}
+              }),
+          );
         });
-        const generations =
-          stepsAfter === undefined && tables.has("gen_metadata")
-            ? yield* readMetadata(
-                "SELECT rowid AS row_id, idx, data FROM gen_metadata WHERE rowid > ? ORDER BY rowid LIMIT ?",
-                GENERATION_PAGE_ROWS,
-                false,
-              )
-            : [];
-        // Steps name their model only by id; the newest generation maps it to a name.
-        const latestGeneration =
-          stepsAfter !== undefined && tables.has("gen_metadata")
-            ? yield* decode(() =>
-                db
-                  .prepare("SELECT data FROM gen_metadata ORDER BY rowid DESC LIMIT 1")
-                  .all()
-                  .map((row) => ({ entry: metadata(blob(row["data"]), false) })),
-              )
-            : [];
+        const generations = tables.has("gen_metadata")
+          ? yield* readMetadata("gen_metadata", "data", GENERATION_BATCH_ROWS, false)
+          : [];
         let trajectoryTimestamp: number | null = null;
-        if (stepsAfter === undefined && tables.has("trajectory_metadata_blob")) {
+        if (tables.has("trajectory_metadata_blob")) {
           const rows = yield* decode(() =>
             db.prepare("SELECT data FROM trajectory_metadata_blob").all(),
           );
@@ -407,17 +423,11 @@ export const readDatabase = Effect.fn("readDatabase")(function* (
           }
         }
         const steps = tables.has("steps")
-          ? yield* readMetadata(
-              stepsAfter === undefined
-                ? "SELECT rowid AS row_id, idx, metadata AS data FROM steps WHERE rowid > ? ORDER BY rowid LIMIT ?"
-                : "SELECT rowid AS row_id, idx, metadata AS data FROM steps WHERE rowid > ? AND idx > ? ORDER BY rowid LIMIT ?",
-              STEP_PAGE_ROWS,
-              true,
-            )
+          ? yield* readMetadata("steps", "metadata", STEP_BATCH_ROWS, true)
           : [];
         return yield* decode(() => {
           const models = new Map<number, string | null>();
-          for (const { entry } of [...generations, ...latestGeneration, ...steps]) {
+          for (const { entry } of [...generations, ...steps]) {
             if (entry.modelId > 0 && isConcreteModel(entry.model))
               rememberModel(models, entry.modelId, entry.model);
           }
@@ -506,11 +516,6 @@ function usageCandidates(
           modelQuality: isConcreteModel(model) ? 4 : model ? 1 : 0,
           keys,
           timestampQuality: entry.timestampMs !== null ? 2 : trajectoryTimestamp !== null ? 1 : 0,
-          ...(entry.startedAtMs != null &&
-          entry.endedAtMs != null &&
-          entry.endedAtMs >= entry.startedAtMs
-            ? { requestWindow: { startedAtMs: entry.startedAtMs, endedAtMs: entry.endedAtMs } }
-            : {}),
         });
       }
     }
@@ -563,7 +568,7 @@ export const makeAntigravityUsageCache = (): AntigravityUsageCache => ({
 });
 
 export const ANTIGRAVITY_CACHE_FILE_NAME = "usage-antigravity-cache-v1.json";
-const ANTIGRAVITY_CACHE_VERSION = 2 as const;
+const ANTIGRAVITY_CACHE_VERSION = 3 as const;
 
 type SerializedCandidate = readonly [
   timestampMs: number,
