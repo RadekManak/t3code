@@ -1,0 +1,9 @@
+rebasebot: Proposed 2622944aeb34 · fork: skip idle compaction for signed-in Codex sessions
+session 46ec9b8e2819 onto 4c66f86f102f
+evidence: resolved by Radek Maňák in a repair worktree (decision d7, carried forward from parent 240c195745e4)
+conflict: apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts (CONFLICT (contents))
+decision d7: resolve, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d8: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved fb33b7a6f9f: The carry's usage lines are present as tokenUsage under b02d's rename, with the same values.
+decision d9: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for upstream-preserved f82092458cf: Upstream's two firstCacheRequest lines are present, one indent deeper inside the carry's cacheRoute gate, which the carry applies on purpose.
+accepted intent-preserved fb33b7a6f9f apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts by Radek Maňák: The carry's usage lines are present as tokenUsage under b02d's rename, with the same values.
+accepted upstream-preserved f82092458cf apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts by Radek Maňák: Upstream's two firstCacheRequest lines are present, one indent deeper inside the carry's cacheRoute gate, which the carry applies on purpose.

@@ -1,0 +1,41 @@
+rebasebot: Proposed b02d0284178c · fork: compact every provider at its threshold and before its cache expires
+session 46ec9b8e2819 onto 4c66f86f102f
+evidence: resolved by Radek Maňák in a repair worktree (decision d33)
+conflict: apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts (CONFLICT (contents))
+conflict: apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts (CONFLICT (contents))
+conflict: apps/server/src/provider/Drivers/antigravityUsageReader.ts (CONFLICT (contents))
+conflict: apps/web/src/components/chat/ChatComposer.tsx (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/de.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/en.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/es.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/fr.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/ja.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/ko.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/pl.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/pt-BR.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/ru.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/sv.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/zh.json (CONFLICT (contents))
+rule: driver on apps/web/src/i18n/translations/de.json, applied true
+rule: driver on apps/web/src/i18n/translations/en.json, applied true
+rule: driver on apps/web/src/i18n/translations/es.json, applied true
+rule: driver on apps/web/src/i18n/translations/fr.json, applied true
+rule: driver on apps/web/src/i18n/translations/ja.json, applied true
+rule: driver on apps/web/src/i18n/translations/ko.json, applied true
+rule: driver on apps/web/src/i18n/translations/pl.json, applied true
+rule: driver on apps/web/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/web/src/i18n/translations/ru.json, applied true
+rule: driver on apps/web/src/i18n/translations/sv.json, applied true
+rule: driver on apps/web/src/i18n/translations/zh.json, applied true
+decision d1: resolve, superseded by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d2: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved f29dfd5410a: The carry's lastCacheRequestEndedAt line is present, merged into the same message_stop branch as upstream's abandonedMessageIds check; the merge placed it there on purpose.
+decision d3: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved fd8c8a0f8f0: The carry's usage block is present under upstream's name tokenUsage: renamed, same value from one computation, used in the cache block and the provider_turn event.
+decision d4: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved f0bfa71d058: Upstream's streamed reader replaced the carry's paged rowid queries. The carry's stepsAfter cursor survives as an idx > ? filter on step scans in metadataScan; generation reads still skip on incremental reads and latestGeneration still supplies model names.
+decision d5: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for upstream-preserved fd13b88a474: Upstream's metadataScan and generation read are kept; the carry's stepsAfter gating is added on top, so incremental reads skip generations and steps at or before the cursor, and latestGeneration still reads model names.
+decision d33: resolve, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d34: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for intent-preserved f85aaca28ad: Intended test change: the carry's test mocked orchestrator.streamDomainEvents, but IdleCompactionService.start() subscribes through streamReactorEvents since upstream changed that, so the completed-run event never reached it and the test waited for its 120000 ms timeout. The mock now provides streamReactorEvents with the same event. The flagged lines are that old mock, replaced on purpose.
+accepted intent-preserved f85aaca28ad apps/server/src/fork/compaction/compaction.test.ts by Radek Maňák: Intended test change: the carry's test mocked orchestrator.streamDomainEvents, but IdleCompactionService.start() subscribes through streamReactorEvents since upstream changed that, so the completed-run event never reached it and the test waited for its 120000 ms timeout. The mock now provides streamReactorEvents with the same event. The flagged lines are that old mock, replaced on purpose.
+accepted intent-preserved f29dfd5410a apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts by Radek Maňák: The carry's lastCacheRequestEndedAt line is present, merged into the same message_stop branch as upstream's abandonedMessageIds check; the merge placed it there on purpose.
+accepted intent-preserved fd8c8a0f8f0 apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts by Radek Maňák: The carry's usage block is present under upstream's name tokenUsage: renamed, same value from one computation, used in the cache block and the provider_turn event.
+accepted intent-preserved f0bfa71d058 apps/server/src/provider/Drivers/antigravityUsageReader.ts by Radek Maňák: Upstream's streamed reader replaced the carry's paged rowid queries. The carry's stepsAfter cursor survives as an idx > ? filter on step scans in metadataScan; generation reads still skip on incremental reads and latestGeneration still supplies model names.
+accepted upstream-preserved fd13b88a474 apps/server/src/provider/Drivers/antigravityUsageReader.ts by Radek Maňák: Upstream's metadataScan and generation read are kept; the carry's stepsAfter gating is added on top, so incremental reads skip generations and steps at or before the cursor, and latestGeneration still reads model names.

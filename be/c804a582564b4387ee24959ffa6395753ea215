@@ -1,0 +1,10 @@
+rebasebot: Proposed 402766df9990 · fork: treat sleeping machines as wakeable and keep busy machines awake
+session 46ec9b8e2819 onto 4c66f86f102f
+evidence: resolved by Radek Maňák in a repair worktree (decision d29, carried forward from parent 4dcc37140e61)
+conflict: apps/mobile-nitro/src/features/thread/LinkedThreadScreen.tsx (CONFLICT (contents))
+conflict: apps/server/src/peer/handoff/HandoffImport.ts (CONFLICT (contents))
+conflict: apps/web/src/components/settings/EnvironmentsMap.tsx (CONFLICT (contents))
+decision d13: resolve, superseded by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d29: resolve, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
+decision d30: accept, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person) for upstream-preserved f3ba264b103: LinkedThreadPane.tsx line 10 is the environments import. The fix adds useEnvironment to it on purpose, because line 107 calls useEnvironment and the carry's original commit never imported it. Upstream's useEnvironmentLabel stays in the same import.
+accepted upstream-preserved f3ba264b103 apps/web/src/components/chat/LinkedThreadPane.tsx by Radek Maňák: LinkedThreadPane.tsx line 10 is the environments import. The fix adds useEnvironment to it on purpose, because line 107 calls useEnvironment and the carry's original commit never imported it. Upstream's useEnvironmentLabel stays in the same import.

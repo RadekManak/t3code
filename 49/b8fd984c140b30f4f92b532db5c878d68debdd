@@ -1,0 +1,6 @@
+rebasebot: Proposed b70edb4ec1ef · fork: share threads as read-only snapshots
+session 46ec9b8e2819 onto 4c66f86f102f
+evidence: resolved by Radek Maňák in a repair worktree (decision d14, carried forward from parent 7b7f7bdb715c)
+conflict: apps/web/src/hooks/useThreadActionMenu.ts (CONFLICT (contents))
+conflict: packages/shared/package.json (CONFLICT (contents))
+decision d14: resolve, active by Radek Maňák <30719917+RadekManak@users.noreply.github.com> (person)
