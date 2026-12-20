@@ -115,8 +115,20 @@ const namesUnitTest = namedTestFiles?.some((file) => !/\.browser\.test\.tsx?$/.t
 // Stay below ephemeral ranges: Windows reserves Hyper-V/WSL blocks there and EACCES is not skipped.
 const browserTestApiPort = 20_000 + ((Hash.string(import.meta.dirname) >>> 0) % 4_000);
 
+// Requests under this path never answer, so a test can hold a download open without CDP Fetch
+// interception (Fetch.enable can reply before the test frame's requests pass through it).
+function pendingResponsePlugin(): Plugin {
+  return {
+    name: "t3code:test-pending-response",
+    configureServer(server) {
+      server.middlewares.use("/__test-pending/", () => {});
+    },
+  };
+}
+
 const browserTestProject = {
   extends: true,
+  plugins: [pendingResponsePlugin()],
   // Pre-bundle lazy browser and worker dependencies to avoid mid-run reloads.
   optimizeDeps: {
     include: [
@@ -502,8 +514,7 @@ export default defineConfig(({ command, mode }) => {
         ? {
             // Share prefixes with the backend catch-all so the proxy and 404 lists cannot drift.
             proxy: Object.fromEntries(
-              // A bare "/s" would also catch /settings and /src; the regex key matches only /s/<code>.
-              [...DEV_PROXIED_PATH_PREFIXES, "^/s/"].map((prefix) => [
+              DEV_PROXIED_PATH_PREFIXES.map((prefix) => [
                 prefix,
                 {
                   target: devProxyTarget,
