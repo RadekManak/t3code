@@ -1,4 +1,4 @@
-import { graphemeSegmenter } from "../utils/graphemePrefix.ts";
+import { graphemePrefix, graphemeSegmenter } from "../utils/graphemePrefix.ts";
 
 import {
   CommandId,
@@ -90,6 +90,7 @@ import {
 } from "../sourceControl/threadPullRequests.ts";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
+import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
@@ -160,6 +161,7 @@ import {
   MAX_WAIT_TIMEOUT_MS,
   assertTargetWithinLimits,
   isLiveCallerShell,
+  launchCommandId,
   readableDelegatedTaskId,
   threadNotFound,
   validateThreadWaitTimeoutMs,
@@ -280,11 +282,6 @@ export interface OrchestratorMcpServiceShape {
     scope: McpInvocationScope,
     input: OrchestratorMcpThreadForceStopInput,
   ) => Effect.Effect<OrchestrationV2ForceStopThreadResult, OrchestratorMcpFailure>;
-  /** fork: `consult_advisor` waits on a task it started like a `mode=wait` delegation; see fork/advisor. */
-  readonly awaitTaskFor?: (
-    scope: McpInvocationScope,
-    taskId: NodeId,
-  ) => Effect.Effect<OrchestratorMcpDelegateTaskResult, OrchestratorMcpFailure>;
 }
 
 export class OrchestratorMcpService extends Context.Service<
@@ -1047,6 +1044,12 @@ function threadSnooze(
   };
 }
 
+// Providers report whole shell commands here; uncut, one row can outgrow THREAD_RESULT_MAX_BYTES.
+function backgroundTaskDescription(description: string): string {
+  if (description.length <= DEFAULT_THREAD_ITEM_MAX_CHARS) return description;
+  return `${graphemePrefix(description, DEFAULT_THREAD_ITEM_MAX_CHARS - 3).trimEnd()}...`;
+}
+
 // Provider-internal links (parentTaskId, providerInstanceId) stay out of agent results.
 function threadBackgroundWork(
   thread: Pick<OrchestrationV2ThreadShell, "blockedOnThreadWait" | "pendingBackgroundTasks">,
@@ -1057,7 +1060,9 @@ function threadBackgroundWork(
       taskId: task.taskId,
       ...(task.runId === undefined ? {} : { runId: task.runId }),
       kind: task.kind,
-      ...(task.description === undefined ? {} : { description: task.description }),
+      ...(task.description === undefined
+        ? {}
+        : { description: backgroundTaskDescription(task.description) }),
       ...(task.awaited === undefined ? {} : { awaited: task.awaited }),
       ...(task.kind === "subagent" && task.childThreadId !== undefined
         ? { childThreadId: task.childThreadId }
@@ -1599,6 +1604,7 @@ function threadListRowsWithinBudget(
 const make = Effect.gen(function* () {
   const observe = yield* HistoryReads.HistoryReads;
   const random = yield* SecureRandom.SecureRandom;
+  const digest = yield* Digest.Digest;
   const threadManagement = yield* ThreadManagementService.ThreadManagementService;
   const providerRegistry = yield* ProviderRegistry.ProviderRegistry;
   const providerAdapters = yield* ProviderAdapterRegistry.ProviderAdapterRegistryV2;
@@ -1898,12 +1904,16 @@ const make = Effect.gen(function* () {
           Effect.orElseSucceed(() => undefined),
         );
 
-  const scanWorkspace = (instanceId: ServerProvider["instanceId"], cwd: string, fresh = false) =>
+  const scanWorkspace = (
+    instanceId: ServerProvider["instanceId"],
+    cwd: string,
+    options?: { readonly fresh?: boolean; readonly modelsOnly?: boolean },
+  ) =>
     projects
       .workspaceScanDirectory(cwd)
       .pipe(
         Effect.flatMap((scanCwd) =>
-          providerRegistry.refreshWorkspaceSnapshot({ instanceId, cwd, scanCwd, fresh }),
+          providerRegistry.refreshWorkspaceSnapshot({ instanceId, cwd, scanCwd, ...options }),
         ),
       );
 
@@ -3227,22 +3237,18 @@ const make = Effect.gen(function* () {
           // `fresh: true` drops sibling snapshots for `cwd`; run it once first so concurrent scans don't drop each other.
           const [first, ...rest] = toScan;
           if (first !== undefined) {
-            yield* scanWorkspace(first.instanceId, cwd, true);
+            yield* scanWorkspace(first.instanceId, cwd, { fresh: true });
           }
           if (rest.length > 0) {
-            yield* Effect.forEach(
-              rest,
-              (provider) => scanWorkspace(provider.instanceId, cwd, false),
-              {
-                concurrency: "unbounded",
-                discard: true,
-              },
-            );
+            yield* Effect.forEach(rest, (provider) => scanWorkspace(provider.instanceId, cwd), {
+              concurrency: "unbounded",
+              discard: true,
+            });
           }
         } else {
           yield* Effect.forEach(
             toScan,
-            (provider) => scanWorkspace(provider.instanceId, cwd, false),
+            (provider) => scanWorkspace(provider.instanceId, cwd, { modelsOnly: true }),
             {
               concurrency: "unbounded",
               discard: true,
@@ -3411,7 +3417,12 @@ const make = Effect.gen(function* () {
               ),
             ),
           );
-        return repositories === undefined ? {} : { repositories };
+        if (repositories === undefined) return {};
+        // At the project root these are every repository, picked because the agent cannot name
+        // them; a parent's task folder holds ones someone chose.
+        return parent.thread.worktreePath === null
+          ? { repositories, discoveredOptional: true }
+          : { repositories };
       });
       if (
         input.isolation === "worktree" &&
@@ -3544,20 +3555,6 @@ const make = Effect.gen(function* () {
             : restore(readTask(scope, taskId, false, true));
         }),
       );
-    }),
-    // fork: the task delivers through this call until the wait ends, like a `mode=wait` delegation.
-    awaitTaskFor: Effect.fn("OrchestratorMcpService.awaitTaskFor")(function* (callerScope, taskId) {
-      const scope = yield* requireThreadScope(callerScope, "consult_advisor");
-      yield* threadManagement
-        .dispatch({
-          type: "delegated_task.wake-policy",
-          commandId: stableCommandId({ scope, requestKey: taskId, operation: "advisor-wake" }),
-          parentThreadId: scope.thread.threadId,
-          taskId,
-          completionWake: "settled_only",
-        })
-        .pipe(Effect.ignore);
-      return yield* awaitTask(scope, taskId, taskId, MAX_WAIT_TIMEOUT_MS);
     }),
     taskStatus: Effect.fn("OrchestratorMcpService.taskStatus")(function* (callerScope, taskId) {
       const scope = yield* requireThreadScope(callerScope, "task_status");
@@ -4026,8 +4023,17 @@ const make = Effect.gen(function* () {
         input.statuses === undefined || input.statuses.length === 0
           ? null
           : new Set(input.statuses);
+      const threadId =
+        input.clientRequestId === undefined
+          ? undefined
+          : ThreadId.make(
+              yield* launchCommandId(scope.requestNamespace, input.clientRequestId).pipe(
+                Effect.provideService(Digest.Digest, digest),
+              ),
+            );
       const projectThreads = yield* threadManagement
         .listProjectThreads({
+          threadId,
           projectId: projectId ?? undefined,
           includeSubagents: input.includeSubagents !== false,
           // The index can rule out inactive threads. Shells still determine the exact status.
@@ -4520,6 +4526,7 @@ export const layer: Layer.Layer<
   OrchestratorMcpService,
   never,
   | SecureRandom.SecureRandom
+  | Digest.Digest
   | ThreadManagementService.ThreadManagementService
   | ThreadLaunchService.ThreadLaunchService
   | GitVcsDriver.GitVcsDriver

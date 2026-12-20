@@ -181,12 +181,6 @@ interface ActiveTurn {
   steps: number;
   readonly models: Set<string>;
   lastStep: Tokens | undefined;
-  firstCacheRequest?: NonNullable<
-    import("@t3tools/contracts").OrchestrationV2ProviderTurnTokenUsage["firstCacheRequest"]
-  >;
-  lastCacheStep?: Tokens;
-  firstCacheStep?: { startedAt: string; model: string; route: string };
-  lastCacheRequestEndedAt?: string;
   before: string | null | undefined;
   compaction: { readonly nativeId: string; readonly startedAt: DateTime.Utc } | undefined;
   compactions: number;
@@ -199,6 +193,8 @@ interface ActiveTurn {
       }
     | undefined;
   interrupted: boolean;
+  interruptAttempts: number;
+  interruptConfirmed: boolean;
   unsent: boolean;
   readonly steers: Map<
     string,
@@ -1850,6 +1846,8 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       todoPlanId: undefined,
       retry: undefined,
       interrupted: false,
+      interruptAttempts: 0,
+      interruptConfirmed: false,
       unsent: false,
       steers: new Map(),
       settledInbox: new Set(),
@@ -2598,7 +2596,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       const turn = state.active;
       if (turn === undefined) return;
       const directory = directoryOf(turn.input.runtimePolicy.cwd);
-      const lastStep = turn.lastStep ?? turn.lastCacheStep;
+      const lastStep = turn.lastStep;
       let window = windowOf(turn.input.runtimePolicy.cwd, turn.input.modelSelection.model);
       // Await any cold-start catalog refresh before clearing state.active so interruption keeps the turn recoverable.
       const waitedForModels =
@@ -2685,23 +2683,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         turnTokenUsage: turnTokenUsage(turn, terminal.status),
         ...(lastStep === undefined
           ? {}
-          : {
-              tokenUsage: {
-                ...stepTokenUsage(lastStep, window, completedAt),
-                updatedAt:
-                  turn.lastStep === undefined
-                    ? (turn.lastCacheRequestEndedAt ?? DateTime.formatIso(completedAt))
-                    : DateTime.formatIso(completedAt),
-                ...(!turn.missedEvents &&
-                turn.models.size === 1 &&
-                turn.firstCacheRequest !== undefined
-                  ? { firstCacheRequest: turn.firstCacheRequest }
-                  : {}),
-                ...(!turn.missedEvents && turn.lastCacheRequestEndedAt !== undefined
-                  ? { lastCacheRequestEndedAt: turn.lastCacheRequestEndedAt }
-                  : {}),
-              },
-            }),
+          : { tokenUsage: stepTokenUsage(lastStep, window, completedAt) }),
       });
       // Subagent turns are runless; their calls own settlement.
       if (state.subagent !== undefined) {
@@ -3278,29 +3260,12 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
           return yield* emitCompaction(state, turn, "failed");
         case "session.step.started":
           turn.startedSteps += 1;
-          delete turn.lastCacheRequestEndedAt;
-          if (turn.startedSteps === 1) {
-            turn.firstCacheStep = {
-              startedAt: DateTime.formatIso(DateTime.makeUnsafe(event.created)),
-              model: event.data.model.id,
-              route: event.data.model.providerID,
-            };
-          }
           turn.models.add(`${event.data.model.providerID}/${event.data.model.id}`);
           return;
         case "session.step.ended":
         case "session.step.failed": {
           const tokens = event.data.tokens;
           if (tokens === undefined) return;
-          if (turn.startedSteps === 1 && turn.steps === 0 && turn.firstCacheStep !== undefined) {
-            turn.firstCacheRequest = {
-              ...turn.firstCacheStep,
-              inputTokens: tokens.input + tokens.cache.read + tokens.cache.write,
-              cacheReadTokens: tokens.cache.read,
-            };
-          }
-          turn.lastCacheRequestEndedAt = DateTime.formatIso(DateTime.makeUnsafe(event.created));
-          turn.lastCacheStep = tokens;
           turn.steps += 1;
           turn.lastStep = tokens;
           turn.usage.input += tokens.input + tokens.cache.read + tokens.cache.write;
@@ -4959,6 +4924,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       sessionId: string,
       state: ThreadState,
       turnInput: ProviderAdapter.ProviderAdapterTurnInput,
+      variant: string | undefined,
     ) {
       const mcpSession = yield* mcpSessions.read(turnInput.threadId);
       const directory = turnInput.runtimePolicy.cwd ?? host.paths.cwd;
@@ -5014,6 +4980,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
           agentFeedback: mcpAvailable ? (turnInput.agentFeedback ?? "off") : "off",
           harness: "OpenCode",
           model: turnInput.modelSelection.model,
+          reasoningEffort: variant,
           runtimePolicy: turnInput.runtimePolicy,
         }),
         t3OrchestrationSystemPrompt(
@@ -5697,7 +5664,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
               // Old undelivered steers would run first; failed rollback stages would commit on this prompt.
               yield* cancelStrandedSteers(state);
               if (stagedReverts.has(sessionId)) yield* clearRevert(sessionId);
-              yield* prepareTurn(sessionId, state, turnInput);
+              yield* prepareTurn(sessionId, state, turnInput, model.variant);
               const turn = yield* begin;
               turn.unsent = true;
               yield* lock.withPermit(takeRunningWake(state));
@@ -5898,16 +5865,19 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
           if (turn === undefined || turn.providerTurn.id !== interruptInput.providerTurnId) {
             return;
           }
+          turn.interruptAttempts += 1;
           turn.interrupted = true;
+          const releaseInterruptAttempt = () => {
+            turn.interruptAttempts -= 1;
+            if (!turn.interruptConfirmed && turn.interruptAttempts === 0) {
+              turn.interrupted = false;
+            }
+          };
           const reply = yield* client.session
             .interrupt({ sessionID: Session.ID.make(sessionId) })
             .pipe(
               Effect.timeoutOption(INTERRUPT_TIMEOUT),
-              Effect.tapError(() =>
-                Effect.sync(() => {
-                  turn.interrupted = false;
-                }),
-              ),
+              Effect.tapError(() => Effect.sync(releaseInterruptAttempt)),
             );
           if (reply._tag === "None") {
             if (state.active !== turn) return;
@@ -5918,6 +5888,9 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
               providerTurnId: interruptInput.providerTurnId,
               timeoutMs: INTERRUPT_TIMEOUT,
             });
+          }
+          if (reply.value.interrupted) {
+            turn.interruptConfirmed = true;
           }
           // Recovery may hold the terminal event behind a blocked history read.
           if (reply.value.interrupted && streamFailure !== undefined) {
@@ -5931,15 +5904,21 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
           }
           // Stop between steer executions retracts pending steers and skips any run they already started.
           if (!reply.value.interrupted && state.active === turn && turn.heldEnd !== undefined) {
-            markUnsettled(state);
-            yield* lock.withPermit(finishTurn(state, { status: "interrupted" }));
-            return yield* cancelStrandedSteers(state);
+            const settledHeldEnd = yield* lock.withPermit(
+              Effect.gen(function* () {
+                if (state.active !== turn || turn.heldEnd === undefined) return false;
+                markUnsettled(state);
+                yield* finishTurn(state, { status: "interrupted" });
+                return true;
+              }),
+            );
+            if (settledHeldEnd) return yield* cancelStrandedSteers(state);
           }
           if (!reply.value.interrupted && state.active === turn && turn.unsent) {
             return yield* lock.withPermit(finishTurn(state, { status: "interrupted" }));
           }
           if (!reply.value.interrupted && state.active === turn) {
-            turn.interrupted = false;
+            releaseInterruptAttempt();
             return yield* new ProviderAdapter.ProviderAdapterProtocolError({
               driver: OPENCODE_PROVIDER,
               detail: `OpenCode session ${sessionId} had nothing running to stop`,
