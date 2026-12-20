@@ -1,0 +1,22 @@
+rebasebot: Pending b02d0284178c · fork: compact every provider at its threshold and before its cache expires
+session 46ec9b8e2819 onto 4c66f86f102f
+evidence: .rebasebot.yaml rules settled 11 conflicted paths (driver apps/web/src/i18n/translations/de.json, line 10; driver apps/web/src/i18n/translations/en.json, line 10; driver apps/web/src/i18n/translations/es.json, line 10; driver apps/web/src/i18n/translations/fr.json, line 10; driver apps/web/src/i18n/translations/ja.json, line 10; driver apps/web/src/i18n/translations/ko.json, line 10; driver apps/web/src/i18n/translations/pl.json, line 10; driver apps/web/src/i18n/translations/pt-BR.json, line 10; driver apps/web/src/i18n/translations/ru.json, line 10; driver apps/web/src/i18n/translations/sv.json, line 10; driver apps/web/src/i18n/translations/zh.json, line 10); 4 conflicted paths still need a resolver, and git_tree a756a719fd15 is Git's own merge
+conflict: apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts (CONFLICT (contents))
+conflict: apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts (CONFLICT (contents))
+conflict: apps/server/src/provider/Drivers/antigravityUsageReader.ts (CONFLICT (contents))
+conflict: apps/web/src/components/chat/ChatComposer.tsx (CONFLICT (contents))
+rule: driver on apps/web/src/i18n/translations/de.json, applied true
+rule: driver on apps/web/src/i18n/translations/en.json, applied true
+rule: driver on apps/web/src/i18n/translations/es.json, applied true
+rule: driver on apps/web/src/i18n/translations/fr.json, applied true
+rule: driver on apps/web/src/i18n/translations/ja.json, applied true
+rule: driver on apps/web/src/i18n/translations/ko.json, applied true
+rule: driver on apps/web/src/i18n/translations/pl.json, applied true
+rule: driver on apps/web/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/web/src/i18n/translations/ru.json, applied true
+rule: driver on apps/web/src/i18n/translations/sv.json, applied true
+rule: driver on apps/web/src/i18n/translations/zh.json, applied true
+fail no-new-markers fc12504560d apps/server/src/orchestration-v2/Adapters/ClaudeAdapter.ts
+fail no-new-markers f4c8fe81f79 apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts
+fail no-new-markers f2a20fe38fa apps/server/src/provider/Drivers/antigravityUsageReader.ts
+fail no-new-markers fa637eb5ee7 apps/web/src/components/chat/ChatComposer.tsx

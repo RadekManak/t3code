@@ -1,0 +1,7 @@
+rebasebot: Pending b70edb4ec1ef · fork: share threads as read-only snapshots
+session 46ec9b8e2819 onto 4c66f86f102f
+conflict: apps/web/src/hooks/useThreadActionMenu.ts (CONFLICT (contents))
+conflict: packages/shared/package.json (CONFLICT (contents))
+fail no-new-markers f6a74ea15a8 apps/web/src/hooks/useThreadActionMenu.ts
+fail no-new-markers ff6c6e391d8 packages/shared/package.json
+flag dependencies-resolved ff6ee7fb460 

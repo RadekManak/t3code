@@ -1,0 +1,13 @@
+rebasebot: Pending 402766df9990 · fork: treat sleeping machines as wakeable and keep busy machines awake
+session 46ec9b8e2819 onto 4c66f86f102f
+conflict: apps/mobile-nitro/src/features/thread/LinkedThreadScreen.tsx (CONFLICT (contents))
+conflict: apps/server/src/environment/ServerEnvironment.ts (CONFLICT (contents))
+conflict: apps/server/src/peer/handoff/HandoffImport.ts (CONFLICT (contents))
+conflict: apps/web/src/components/settings/EnvironmentsMap.tsx (CONFLICT (contents))
+conflict: packages/contracts/src/environment.ts (CONFLICT (contents))
+fail no-new-markers f3ecf523038 apps/mobile-nitro/src/features/thread/LinkedThreadScreen.tsx
+fail no-new-markers ffb2261d97c apps/server/src/environment/ServerEnvironment.ts
+fail no-new-markers f14fabc9fbc apps/server/src/peer/handoff/HandoffImport.ts
+fail no-new-markers f65e351d640 apps/web/src/components/settings/EnvironmentsMap.tsx
+fail no-new-markers f8efbf7c041 packages/contracts/src/environment.ts
+flag dependencies-resolved f22cdd62c01 
