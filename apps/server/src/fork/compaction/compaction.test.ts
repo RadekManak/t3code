@@ -513,12 +513,13 @@ it.effect("idle compaction does not dispatch ahead of a queued run", () =>
       const service = yield* IdleCompactionService.make.pipe(
         Effect.provideService(Orchestrator.OrchestratorV2, {
           ...orchestrator,
-          streamDomainEvents: Stream.make({
-            ...envelope,
-            id: EventId.make("run-completed"),
-            type: "run.updated",
-            payload: run,
-          }),
+          streamReactorEvents: () =>
+            Stream.make({
+              ...envelope,
+              id: EventId.make("run-completed"),
+              type: "run.updated",
+              payload: run,
+            }),
         }),
       );
       yield* service.start();
