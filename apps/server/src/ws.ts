@@ -1,6 +1,4 @@
-import * as ForkThreadCost from "./fork/cost/ForkThreadCost.ts";
 import {
-  FORK_THREAD_COST_METHODS,
   AgentToolsListError,
   GitCommandError,
   OrchestrationDispatchCommandError,
@@ -23,7 +21,6 @@ import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import { CanRememberProjectApproval } from "./orchestration-v2/CommandPolicy.ts";
 import * as PeerClientPairing from "./peer/PeerClientPairing.ts";
 import * as PeerLinkRequests from "./peer/PeerLinkRequests.ts";
-import { captureWakeRpcHandlers, wakeRpcHandlers } from "./fork/wake/wakeRpc.ts";
 import * as PeerLinks from "./peer/PeerLinks.ts";
 import * as PeerThreadRelay from "./peer/PeerThreadRelay.ts";
 import * as ThreadHandoff from "./peer/handoff/ThreadHandoff.ts";
@@ -308,7 +305,6 @@ import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import { requiredScopeForDeviceList, rpcAuthorizationError } from "./auth/RpcAuthorization.ts";
 import * as RpcAuthorization from "./auth/RpcAuthorization.ts";
 import * as RpcInstrumentation from "./observability/RpcInstrumentation.ts";
-import * as ThreadSnapshotRpc from "./fork/snapshot/ThreadSnapshotRpc.ts";
 import * as ProcessDiagnostics from "./diagnostics/ProcessDiagnostics.ts";
 import * as ProcessResourceMonitor from "./diagnostics/ProcessResourceMonitor.ts";
 import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
@@ -2251,7 +2247,7 @@ export const runGitStackedActionStream = (
 export const layerServerConfigWsRpc = (options: {
   readonly currentSession: EnvironmentAuth.AuthenticatedSession;
   readonly settingsClient: ServerSettings.SettingsClient;
-  /** Set for a socket from this machine or over Tailscale: its uploads may pass the usual cap. */
+  /** A direct connection can upload files above the usual limit. */
   readonly directFileAttachments?: ExecutionEnvironmentCapabilities["fileAttachments"] | undefined;
 }) =>
   ServerConfigWsRpcGroup.toLayer(
@@ -3343,9 +3339,8 @@ const layerWsRpc = (
   serverBrowser: ServerBrowser.ServerBrowser["Service"],
   reportProfiles: ServerBrowser.ProfileReporter,
   settingsClient: ServerSettings.SettingsClient,
-  /** Set for a socket from this machine or over Tailscale: its uploads may pass the usual cap. */
+  /** A direct connection can upload files above the usual limit. */
   directFileAttachments?: ExecutionEnvironmentCapabilities["fileAttachments"],
-  forkWake = wakeRpcHandlers(),
 ) =>
   Layer.mergeAll(
     layerServerConfigWsRpc({
@@ -3425,7 +3420,6 @@ const layerWsRpc = (
                 Effect.orElseSucceed(() => null),
               );
         const usage = yield* UsageService.UsageService;
-        const forkThreadCost = yield* ForkThreadCost.make;
         const worktreeSetupTracker = yield* WorktreeSetupTracker.WorktreeSetupTracker;
         const projectCloneTracker = yield* ProjectCloneTracker.ProjectCloneTracker;
         const repositoryIdentityResolver =
@@ -3636,7 +3630,6 @@ const layerWsRpc = (
         });
 
         const handlers = RemainingWsRpcGroup.of({
-          ...forkWake,
           [WS_METHODS.issuesList]: (input) => issues.list(input),
           [WS_METHODS.issuesSummaries]: (input) => issues.summaries(input),
           [WS_METHODS.issuesDetail]: (input) => issues.detail(input),
@@ -4390,9 +4383,6 @@ const layerWsRpc = (
             processResourceMonitor.readHistory(input),
           [WS_METHODS.serverGetUsageSummary]: (input) => usage.readSummary(input),
           [WS_METHODS.serverRefreshUsageRates]: (_input) => usage.refreshRates,
-          [FORK_THREAD_COST_METHODS.summaries]: (input) =>
-            forkThreadCost.summaries(input.threadIds),
-          [FORK_THREAD_COST_METHODS.detail]: (input) => forkThreadCost.detail(input.threadId),
           [WS_METHODS.serverCheckOtlpEndpoint]: (input) => otlpEndpointCheck.check(input),
           [WS_METHODS.serverListTextGeneratorModels]: (input) => textGenerators.listModels(input),
           [WS_METHODS.serverPrepareTriage]: (input) => triage.prepare(input),
@@ -5207,7 +5197,6 @@ export const makeWsRoute = <E, R>(
 
 export const layer = Layer.unwrap(
   Effect.gen(function* () {
-    const forkWake = yield* captureWakeRpcHandlers;
     const serverBrowser = yield* ServerBrowser.ServerBrowser;
     const serverSelfUpdate = yield* ServerSelfUpdate.ServerSelfUpdate;
     const providerMaintenanceRunner = yield* ProviderMaintenanceRunner.ProviderMaintenanceRunner;
@@ -5224,10 +5213,7 @@ export const layer = Layer.unwrap(
     const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
     const sql = yield* SqlClient.SqlClient;
     return makeWsRoute((connection) =>
-      RpcServer.make(
-        ServerWsRpcGroup.merge(ThreadSnapshotRpc.ForkWsRpcGroup),
-        WS_RPC_SERVER_OPTIONS,
-      ).pipe(
+      RpcServer.make(ServerWsRpcGroup, WS_RPC_SERVER_OPTIONS).pipe(
         Effect.provide(
           Layer.merge(
             connection.middleware,
@@ -5240,11 +5226,9 @@ export const layer = Layer.unwrap(
                   reportProfiles,
                   connection.settingsClient,
                   connection.directFileAttachments,
-                  forkWake,
                 ),
               ),
             ).pipe(
-              Layer.provideMerge(ThreadSnapshotRpc.layerHandlers),
               // Handler-context reporters see only request defects, not server-wide defects.
               Layer.provide(DefectReporter.layer),
               Layer.provide(AcpRegistrySessions.layer),

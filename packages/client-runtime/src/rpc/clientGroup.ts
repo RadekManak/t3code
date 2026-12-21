@@ -3,8 +3,6 @@ import {
   OrchestrationV2ThreadShell,
   ORCHESTRATION_V2_WS_METHODS,
   RpcScopeAuthorization,
-  GuideSnapshotRpcGroup,
-  ThreadSnapshotRpcGroup,
   withCompactShellStreamItemWire,
   WsOrchestrationV2SubscribeShellRpc,
   WsRpcGroup,
@@ -40,7 +38,11 @@ const ThreadShellReusingUnchanged = Schema.declareConstructor<
   () => (wire, _ast, options) => {
     const id = Predicate.hasProperty(wire, "id") ? wire.id : undefined;
     const last = lastDecodedThreadShells.get(id);
-    if (last !== undefined && sameData(last.wire, wire)) return Effect.succeed(last.thread);
+    if (last !== undefined && sameData(last.wire, wire)) {
+      lastDecodedThreadShells.delete(id);
+      lastDecodedThreadShells.set(id, last);
+      return Effect.succeed(last.thread);
+    }
     return Effect.map(decodeThreadShell(wire, options), (thread) => {
       lastDecodedThreadShells.delete(id);
       lastDecodedThreadShells.set(id, { wire, thread });
@@ -71,5 +73,4 @@ export const WsRpcClientGroup = WsRpcGroup.omit(ORCHESTRATION_V2_WS_METHODS.subs
       RpcSchema.Stream(ShellStreamItem, WsOrchestrationV2SubscribeShellRpc.successSchema.error),
     ),
   )
-  .middleware(RpcScopeAuthorization)
-  .merge(ThreadSnapshotRpcGroup, GuideSnapshotRpcGroup);
+  .middleware(RpcScopeAuthorization);

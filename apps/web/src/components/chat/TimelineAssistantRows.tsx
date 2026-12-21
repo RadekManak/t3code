@@ -1,4 +1,3 @@
-import { TurnModelChip, useTurnCostPinned } from "../../fork/cost/TurnModelChip";
 import { ReadAloudButton, toastReadAloudError } from "./ReadAloudButton";
 import {
   clearReadAloudHover,
@@ -274,13 +273,12 @@ function AssistantMessageMeta({
 }) {
   const ctx = use(TimelineRowCtx);
   const m = useMessages();
-  const showsTurnCost = useTurnCostPinned(message, ctx.forkFoldedRunIds);
 
   return (
     <div
       className={cn(
         "flex items-center gap-2 text-xs tabular-nums transition-opacity duration-200",
-        alwaysVisible || showsTurnCost
+        alwaysVisible
           ? "opacity-100"
           : "opacity-0 pointer-coarse:opacity-100 focus-within:opacity-100 group-hover/assistant:opacity-100",
         className,
@@ -301,7 +299,11 @@ function AssistantMessageMeta({
         <AssistantReplyButton message={message} itemId={projectedItem.sourceItemId} />
       ) : null}
       {!copyStreaming && message.text?.trim() && (
-        <ReadAloudButton id={`${ctx.routeThreadKey}:${message.id}`} text={message.text} />
+        <ReadAloudButton
+          id={`${ctx.routeThreadKey}:${message.id}`}
+          text={message.text}
+          windowsDrivePaths={ctx.windowsDrivePaths}
+        />
       )}
       {!message.streaming && (
         <SharedTooltipTrigger
@@ -311,9 +313,6 @@ function AssistantMessageMeta({
           {formatDayAwareTimestamp(message.updatedAt, ctx.timestampFormat, undefined, undefined, m)}
         </SharedTooltipTrigger>
       )}
-      {!message.streaming && message.runId && !ctx.forkFoldedRunIds?.has(message.runId) ? (
-        <TurnModelChip runId={message.runId} />
-      ) : null}
     </div>
   );
 }

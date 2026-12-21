@@ -230,8 +230,6 @@ interface Metadata {
   model: string;
   modelId: number;
   timestampMs: number | null;
-  startedAtMs?: number | null;
-  endedAtMs?: number | null;
   usages: Fields[];
 }
 
@@ -261,12 +259,6 @@ function metadata(bytes: Uint8Array, step: boolean): Metadata {
       ? (timestamp(nested(data, 8, TIMESTAMP_FIELDS)) ??
         timestamp(nested(data, 1, TIMESTAMP_FIELDS)))
       : timestamp(nested(nested(data, 9, TIME_WRAPPER_FIELDS), 4, TIMESTAMP_FIELDS)),
-    ...(step
-      ? {
-          startedAtMs: timestamp(nested(data, 1, TIMESTAMP_FIELDS)),
-          endedAtMs: timestamp(nested(data, 8, TIMESTAMP_FIELDS)),
-        }
-      : {}),
     usages,
   };
 }
@@ -282,7 +274,6 @@ export interface UsageCandidate {
   modelQuality: number;
   keys: readonly string[];
   timestampQuality: number;
-  requestWindow?: { readonly startedAtMs: number; readonly endedAtMs: number };
 }
 
 class AntigravityDatabaseDecodeError extends Schema.TaggedError<AntigravityDatabaseDecodeError>()(
@@ -302,24 +293,19 @@ const INLINE_BLOB_BYTES = 128 * 1024;
 
 // typeof() and length() read only SQLite's record header, keeping oversized blobs and non-blob text unread.
 // Return 1 for oversized blobs and 0 for other non-blob/non-null types so JS distinguishes them without an extra column.
-const metadataScan = (
-  table: "gen_metadata" | "steps",
-  column: "data" | "metadata",
-  filtered: boolean,
-) =>
+const metadataScan = (table: "gen_metadata" | "steps", column: "data" | "metadata") =>
   `SELECT rowid AS row_id, idx,
     CASE typeof(${column})
       WHEN 'null' THEN NULL
       WHEN 'blob' THEN CASE WHEN length(${column}) > ${INLINE_BLOB_BYTES} THEN 1 ELSE ${column} END
       ELSE 0
     END AS data
-  FROM ${table}${filtered ? " WHERE idx > ?" : ""} ORDER BY rowid`;
+  FROM ${table} ORDER BY rowid`;
 
-export const readDatabase = Effect.fn("readDatabase")(function* (
+const readDatabase = Effect.fn("readDatabase")(function* (
   path: string,
   sessionId: string,
   fallbackTimestamp: number,
-  stepsAfter?: number,
 ) {
   const decode = <A>(evaluate: () => A) =>
     Effect.try({
@@ -362,11 +348,7 @@ export const readDatabase = Effect.fn("readDatabase")(function* (
           step: boolean,
         ) {
           return yield* Effect.acquireUseRelease(
-            decode(() => {
-              const after = step ? stepsAfter : undefined;
-              const scan = db.prepare(metadataScan(table, column, after !== undefined));
-              return after === undefined ? scan.iterate() : scan.iterate(after);
-            }),
+            decode(() => db.prepare(metadataScan(table, column)).iterate()),
             (rows) =>
               Effect.gen(function* () {
                 const entries: Array<{ idx: number; entry: Metadata }> = [];
@@ -421,22 +403,11 @@ export const readDatabase = Effect.fn("readDatabase")(function* (
               }),
           );
         });
-        const generations =
-          stepsAfter === undefined && tables.has("gen_metadata")
-            ? yield* readMetadata("gen_metadata", "data", GENERATION_BATCH_ROWS, false)
-            : [];
-        // Steps name their model only by id; the newest generation maps it to a name.
-        const latestGeneration =
-          stepsAfter !== undefined && tables.has("gen_metadata")
-            ? yield* decode(() =>
-                db
-                  .prepare("SELECT data FROM gen_metadata ORDER BY rowid DESC LIMIT 1")
-                  .all()
-                  .map((row) => ({ entry: metadata(blob(row["data"]), false) })),
-              )
-            : [];
+        const generations = tables.has("gen_metadata")
+          ? yield* readMetadata("gen_metadata", "data", GENERATION_BATCH_ROWS, false)
+          : [];
         let trajectoryTimestamp: number | null = null;
-        if (stepsAfter === undefined && tables.has("trajectory_metadata_blob")) {
+        if (tables.has("trajectory_metadata_blob")) {
           const rows = yield* decode(() =>
             db.prepare("SELECT data FROM trajectory_metadata_blob").all(),
           );
@@ -456,7 +427,7 @@ export const readDatabase = Effect.fn("readDatabase")(function* (
           : [];
         return yield* decode(() => {
           const models = new Map<number, string | null>();
-          for (const { entry } of [...generations, ...latestGeneration, ...steps]) {
+          for (const { entry } of [...generations, ...steps]) {
             if (entry.modelId > 0 && isConcreteModel(entry.model))
               rememberModel(models, entry.modelId, entry.model);
           }
@@ -545,11 +516,6 @@ function usageCandidates(
           modelQuality: isConcreteModel(model) ? 4 : model ? 1 : 0,
           keys,
           timestampQuality: entry.timestampMs !== null ? 2 : trajectoryTimestamp !== null ? 1 : 0,
-          ...(entry.startedAtMs != null &&
-          entry.endedAtMs != null &&
-          entry.endedAtMs >= entry.startedAtMs
-            ? { requestWindow: { startedAtMs: entry.startedAtMs, endedAtMs: entry.endedAtMs } }
-            : {}),
         });
       }
     }
@@ -973,6 +939,24 @@ async function statDatabases(discovered: readonly DiscoveredDb[]): Promise<reado
   return results as readonly StattedDb[];
 }
 
+const isWithin = (pathService: Path.Path, filePath: string, root: string) => {
+  const relative = pathService.relative(root, filePath);
+  return (
+    relative !== ".." &&
+    !relative.startsWith(`..${pathService.sep}`) &&
+    !pathService.isAbsolute(relative)
+  );
+};
+
+const compareSegments = (a: readonly string[], b: readonly string[]) => {
+  const min = Math.min(a.length, b.length);
+  for (let index = 0; index < min; index += 1) {
+    const cmp = a[index]!.localeCompare(b[index]!);
+    if (cmp !== 0) return cmp;
+  }
+  return a.length - b.length;
+};
+
 export const readAntigravityUsageFromCache = Effect.fn("readAntigravityUsageFromCache")(function* (
   roots: readonly string[],
   sinceMs: number,
@@ -988,14 +972,6 @@ export const readAntigravityUsageFromCache = Effect.fn("readAntigravityUsageFrom
     };
   }
   // Build a provisional view from disk-loaded databases without touching the filesystem.
-  const isWithin = (filePath: string, root: string) => {
-    const relative = pathService.relative(root, filePath);
-    return (
-      relative !== ".." &&
-      !relative.startsWith(`..${pathService.sep}`) &&
-      !pathService.isAbsolute(relative)
-    );
-  };
   const pending: Array<{
     root: string;
     path: string;
@@ -1003,21 +979,13 @@ export const readAntigravityUsageFromCache = Effect.fn("readAntigravityUsageFrom
   }> = [];
   const existingDirs = new Set<string>();
   const visited = new Set<string>();
-  const compareSegments = (a: readonly string[], b: readonly string[]) => {
-    const min = Math.min(a.length, b.length);
-    for (let index = 0; index < min; index += 1) {
-      const cmp = a[index]!.localeCompare(b[index]!);
-      if (cmp !== 0) return cmp;
-    }
-    return a.length - b.length;
-  };
   for (const root of roots) {
     // Match readAntigravityUsage's depth-first entry-name walk order so equal-quality dedupe
     // tie-breaks assign the exact same owner model and session as a fresh disk scan.
     const withinRoot: Array<{ readonly canonical: string; readonly segments: readonly string[] }> =
       [];
     for (const canonical of cache.databases.keys()) {
-      if (visited.has(canonical) || !isWithin(canonical, root)) continue;
+      if (visited.has(canonical) || !isWithin(pathService, canonical, root)) continue;
       withinRoot.push({
         canonical,
         segments: pathService.relative(root, canonical).split(pathService.sep),
@@ -1052,6 +1020,7 @@ export const readAntigravityUsage = Effect.fn("readAntigravityUsage")(function* 
   conversationsDirectories: string | readonly string[],
   sinceMs: number,
   cache?: AntigravityUsageCache,
+  retentionCutoffMs = 0,
 ) {
   const fileSystem = yield* FileSystem.FileSystem;
   const pathService = yield* Path.Path;
@@ -1167,12 +1136,26 @@ export const readAntigravityUsage = Effect.fn("readAntigravityUsage")(function* 
 
   const statted = yield* Effect.promise(() => statDatabases(discovered));
 
+  const retained: Array<{
+    root: string;
+    canonical: string;
+    data: NonNullable<AntigravityDatabaseData>;
+  }> = [];
   if (cache !== undefined) {
-    for (const key of cache.databases.keys()) {
-      if (!visited.has(key)) {
-        cache.databases.delete(key);
-        cache.dirty = true;
+    for (const [canonical, entry] of cache.databases) {
+      if (visited.has(canonical)) continue;
+      // Like a deleted Claude or Codex transcript, a deleted database keeps counting
+      // until none of its usage is inside the retention window.
+      const root = roots.find((candidate) => isWithin(pathService, canonical, candidate));
+      if (
+        root !== undefined &&
+        entry.data?.candidates.some(({ record }) => record.timestampMs >= retentionCutoffMs)
+      ) {
+        retained.push({ root, canonical, data: entry.data });
+        continue;
       }
+      cache.databases.delete(canonical);
+      cache.dirty = true;
     }
   }
 
@@ -1184,6 +1167,7 @@ export const readAntigravityUsage = Effect.fn("readAntigravityUsage")(function* 
   const pending: Array<{
     root: string;
     path: string;
+    canonical: string;
     data: NonNullable<AntigravityDatabaseData>;
   }> = [];
 
@@ -1225,17 +1209,33 @@ export const readAntigravityUsage = Effect.fn("readAntigravityUsage")(function* 
       signatureParts.push(`${item.root}\0${item.canonical}\0${item.fingerprint}`);
     }
     if (data !== null) {
-      pending.push({ root: item.root, path: item.path, data });
+      pending.push({ root: item.root, path: item.path, canonical: item.canonical, data });
     }
   }
+  if (retained.length > 0) {
+    for (const { root, canonical, data } of retained) {
+      existingDirs.add(root);
+      pending.push({ root, path: canonical, canonical, data });
+    }
+    // Same order as the walk and readAntigravityUsageFromCache, so dedupe tie-breaks agree.
+    const segments = (item: (typeof pending)[number]) =>
+      pathService.relative(item.root, item.canonical).split(pathService.sep);
+    pending.sort(
+      (a, b) =>
+        roots.indexOf(a.root) - roots.indexOf(b.root) || compareSegments(segments(a), segments(b)),
+    );
+  }
 
+  const retainedSignature = retained
+    .map(({ root, canonical }) => `${root}\0${canonical}`)
+    .join("\u0002");
   const signature =
     signatureParts !== undefined
-      ? `${errors.join("\0")}\u0001${signatureParts.join("\u0002")}`
+      ? `${errors.join("\0")}\u0001${signatureParts.join("\u0002")}\u0003${retainedSignature}`
       : `${errors.join("\0")}\u0001${statted
           .filter((item) => item.fingerprint !== null)
           .map((item) => `${item.root}\0${item.canonical}\0${item.fingerprint}`)
-          .join("\u0002")}`;
+          .join("\u0002")}\u0003${retainedSignature}`;
 
   const provisional = cache?.provisional;
   if (cache !== undefined) cache.provisional = undefined;

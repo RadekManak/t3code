@@ -1,5 +1,4 @@
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
-import { TurnModelChip } from "../../fork/cost/TurnModelChip";
 import { readAloudController } from "../../speech/readAloud";
 import { setReadAloudRevealer } from "../../speech/readAloudHighlight";
 import { readAloudSourceAt } from "../../speech/readAloudHighlight";
@@ -504,6 +503,10 @@ const ConversationTimeline = memo(function ConversationTimeline({
     serverEnvironment.configValueAtom(activeThreadEnvironmentId),
     (config) => config?.environment.platform.os === "windows",
   );
+  const windowsDrivePaths = useAtomValue(
+    serverEnvironment.configValueAtom(activeThreadEnvironmentId),
+    (config) => config?.environment.capabilities.windowsDrivePaths,
+  );
   const gt = useGT();
   const canvas = use(ChatCanvasTimelineContext);
   const previewEndInset = canvas?.previewEndInset;
@@ -854,11 +857,11 @@ const ConversationTimeline = memo(function ConversationTimeline({
             if (markdown === null) return;
             const id = `${routeThreadKey}:${messageId}`;
             const from = readAloudSourceAt(id, markdown, node, offset);
-            void (
-              from === null
-                ? readAloudController.start(id, markdown, readAloudSettings)
-                : readAloudController.start(id, markdown, readAloudSettings, from, true)
-            ).then(() => toastReadAloudError(id, gt`Could not read aloud`));
+            void readAloudController
+              .start(id, markdown, readAloudSettings, from ?? undefined, from !== null, undefined, {
+                windowsDrivePaths,
+              })
+              .then(() => toastReadAloudError(id, gt`Could not read aloud`));
           },
         };
   const matchedApprovalRequestIds = new Set<string>();
@@ -1503,7 +1506,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
       .map((approval) => [approval.requestId, approval]),
   );
   const sharedState: TimelineRowSharedState = {
-    forkFoldedRunIds: new Set(rows.flatMap((row) => (row.kind === "turn-fold" ? [row.runId] : []))),
     pendingApprovals: pendingApprovalsByRequestId,
     respondingRequestIds,
     canOperateThread,
@@ -1519,6 +1521,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     resolvedTheme,
     workspaceRoot,
     windowsHost,
+    windowsDrivePaths,
     skills,
     runs,
     activeThreadEnvironmentId,
@@ -2414,7 +2417,6 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
           agents={row.agents}
           label={error ? `${row.label} · ${error}` : row.label}
         />
-        <TurnModelChip runId={row.runId} />
         <TimelineRowTimestamp
           createdAt={row.createdAt}
           timestampFormat={ctx.timestampFormat}

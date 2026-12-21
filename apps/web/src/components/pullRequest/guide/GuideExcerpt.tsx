@@ -38,13 +38,10 @@ import { excerptRows, fileDiffRows, rowsToPatch } from "@t3tools/client-runtime/
 import type { PullRequestCompletionScope } from "../PullRequestMarkdownTextarea";
 import { excerptLoader } from "./GuideExcerpt.logic";
 import { GuideNoteMarker } from "./GuideNotes";
+import guideExcerptCss from "./guideExcerpt.css?inline";
 import { GuideProse } from "./GuideProse";
 
-const EXCERPT_UNSAFE_CSS = `${DIFF_VIEW_UNSAFE_CSS}
-[data-code]::-webkit-scrollbar-thumb {
-  background-color: var(--diffs-bg-context);
-}
-`;
+const EXCERPT_UNSAFE_CSS = DIFF_VIEW_UNSAFE_CSS + "\n" + guideExcerptCss;
 
 export interface ExcerptNoteMarker {
   readonly line: number;
@@ -116,8 +113,8 @@ export function GuideExcerpt({
   loading: boolean;
   notes: ReadonlyArray<ExcerptNoteMarker>;
   commenting: ExcerptCommenting | null;
-  loadDiffFiles: FileDiffContentsLoader | null;
-  onOpenFile: ((path: string) => void) | null;
+  loadDiffFiles: FileDiffContentsLoader;
+  onOpenFile: (path: string) => void;
 }) {
   const m = useMessages();
   // Keep selections outside ExcerptDiff to survive head reloads.
@@ -159,11 +156,9 @@ export function GuideExcerpt({
               lines <Var>{excerpt.start}</Var>-<Var>{excerpt.end}</Var> are not in the loaded diff.
             </T>
           </span>
-          {onOpenFile !== null ? (
-            <Button size="xs" variant="outline" onClick={() => onOpenFile(excerpt.path)}>
-              <T>Open in Code</T>
-            </Button>
-          ) : null}
+          <Button size="xs" variant="outline" onClick={() => onOpenFile(excerpt.path)}>
+            <T>Open in Code</T>
+          </Button>
         </div>
       )}
     </figure>
@@ -186,16 +181,15 @@ function ExcerptDiff({
   slice: ExcerptSlice;
   draft: CommentDraft | null;
   setDraft: (draft: CommentDraft | null) => void;
-  loadDiffFiles: FileDiffContentsLoader | null;
+  loadDiffFiles: FileDiffContentsLoader;
   notes: ReadonlyArray<ExcerptNoteMarker>;
   commenting: ExcerptCommenting | null;
-  onOpenFile: ((path: string) => void) | null;
+  onOpenFile: (path: string) => void;
 }) {
   const m = useMessages();
   const resolvedTheme = useRenderedAppearance();
   const diffThemeName = useDiffThemeName(resolvedTheme);
-  const loadExcerptFiles =
-    loadDiffFiles === null ? null : excerptLoader(excerpt, file, slice.rows, loadDiffFiles);
+  const loadExcerptFiles = excerptLoader(excerpt, file, slice.rows, loadDiffFiles);
 
   const annotations = (() => {
     const groups = new Map<string, DiffLineAnnotation<ExcerptAnnotation>>();
@@ -324,16 +318,14 @@ function ExcerptDiff({
                     },
                   )}`}
             </span>
-            {onOpenFile !== null ? (
-              <Button
-                size="icon-xs"
-                variant="ghost-muted"
-                aria-label={gt`Open ${{ path: excerpt.path }} in Code`}
-                onClick={() => onOpenFile(excerpt.path)}
-              >
-                <ArrowUpRightIcon aria-hidden />
-              </Button>
-            ) : null}
+            <Button
+              size="icon-xs"
+              variant="ghost-muted"
+              aria-label={gt`Open ${{ path: excerpt.path }} in Code`}
+              onClick={() => onOpenFile(excerpt.path)}
+            >
+              <ArrowUpRightIcon aria-hidden />
+            </Button>
           </span>
         )}
       />
