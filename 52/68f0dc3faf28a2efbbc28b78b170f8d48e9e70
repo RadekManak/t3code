@@ -1,0 +1,5 @@
+rebasebot: Proposed 39904f14aa7d · fork: treat sleeping machines as wakeable and keep busy machines awake
+session 3893b4827c51 onto dae274ea78fb
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d8, carried forward from parent c7ee505b2597)
+conflict: apps/server/src/project/ProjectCloneTracker.ts (CONFLICT (contents))
+decision d8: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)

@@ -1,0 +1,7 @@
+rebasebot: Proposed 6ad20834a906 · fork: compact every provider at its threshold and before its cache expires
+session 3893b4827c51 onto dae274ea78fb
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d1)
+conflict: apps/server/src/orchestration-v2/Orchestrator.ts (CONFLICT (contents))
+conflict: apps/web/src/components/chat/MessagesTimeline.logic.ts (CONFLICT (contents))
+conflict: packages/provider-acp/src/server/adapter.ts (CONFLICT (contents))
+decision d1: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)

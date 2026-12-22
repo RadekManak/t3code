@@ -1,0 +1,37 @@
+rebasebot: Proposed d4a4c0e03e98 · fork: wake sleeping machines and deliver messages to them
+session 3893b4827c51 onto dae274ea78fb
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d90)
+conflict: apps/mobile-nitro/src/features/thread/Composer.tsx (CONFLICT (contents))
+conflict: apps/mobile-nitro/src/state/threads.ts (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/de.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/en.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/es.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/fr.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/ja.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/ko.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/pl.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/pt-BR.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/sv.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/zh.json (CONFLICT (contents))
+rule: driver on apps/web/src/i18n/translations/de.json, applied true
+rule: driver on apps/web/src/i18n/translations/en.json, applied true
+rule: driver on apps/web/src/i18n/translations/es.json, applied true
+rule: driver on apps/web/src/i18n/translations/fr.json, applied true
+rule: driver on apps/web/src/i18n/translations/ja.json, applied true
+rule: driver on apps/web/src/i18n/translations/ko.json, applied true
+rule: driver on apps/web/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/web/src/i18n/translations/sv.json, applied true
+rule: driver on apps/web/src/i18n/translations/zh.json, applied true
+decision d5: resolve, superseded by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d6: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for upstream-preserved f051d28a384: Both upstream lines are present in the carry's restructured compact()/send() helpers, re-indented to the new nesting; the content is unchanged.
+decision d7: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved fc95d2bd666: Intended: the direct startTurn input now spreads the message and adds upstream's onSent and waitForSession (e8625480aa7). The relay path still passes the message unchanged.
+decision d39: resolve, superseded by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d53: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved fc95d2bd666: Intended: the direct startTurn input is now the message spread plus the onSent hook (waitForSession, onSent), so upstream's onSent and waitForSession reach the direct send path. The relay path still passes the message unchanged.
+decision d54: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for upstream-preserved f051d28a384: Both upstream lines are present: waitForSession on the compaction command and the onSent spread on the direct send. They are re-indented inside the carry's compact() and send() helpers, so the exact-text match fails. Same content.
+decision d90: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d91: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for upstream-preserved f699a06ff16: Layout only: pl.json entries are in the formatter's expanded form. Each flagged line is present in the file ignoring whitespace, and every key shared with the pre-fix replay has an identical value (see notes.md, d4a4 section).
+decision d92: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for upstream-preserved feb1262e84d: Layout only: pl.json entries are in the formatter's expanded form. Each flagged line is present in the file ignoring whitespace, and every key shared with the pre-fix replay has an identical value (see notes.md, d4a4 section).
+accepted intent-preserved fc95d2bd666 apps/mobile-nitro/src/state/threads.ts by fork-sync repair (claude-haiku-5-5): Intended: the direct startTurn input is now the message spread plus the onSent hook (waitForSession, onSent), so upstream's onSent and waitForSession reach the direct send path. The relay path still passes the message unchanged.
+accepted upstream-preserved f051d28a384 apps/mobile-nitro/src/state/threads.ts by fork-sync repair (claude-haiku-5-5): Both upstream lines are present: waitForSession on the compaction command and the onSent spread on the direct send. They are re-indented inside the carry's compact() and send() helpers, so the exact-text match fails. Same content.
+accepted upstream-preserved f699a06ff16 apps/web/src/i18n/translations/pl.json by fork-sync repair (claude-haiku-5-5): Layout only: pl.json entries are in the formatter's expanded form. Each flagged line is present in the file ignoring whitespace, and every key shared with the pre-fix replay has an identical value (see notes.md, d4a4 section).
+accepted upstream-preserved feb1262e84d apps/web/src/i18n/translations/pl.json by fork-sync repair (claude-haiku-5-5): Layout only: pl.json entries are in the formatter's expanded form. Each flagged line is present in the file ignoring whitespace, and every key shared with the pre-fix replay has an identical value (see notes.md, d4a4 section).
