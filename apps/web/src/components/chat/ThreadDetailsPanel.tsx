@@ -1,5 +1,3 @@
-import { ThreadDetailsCost } from "../../fork/cost/ThreadDetailsCost";
-import { ThreadDetailsSnapshots } from "../../fork/snapshot/ThreadDetailsSnapshots";
 import type {
   EditorId,
   EnvironmentId,
@@ -340,17 +338,6 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 showSideChats={visible.sideChats}
               />
             ) : null,
-          cost:
-            props.isServerThread && visible.cost ? (
-              <ThreadDetailsCost environmentId={props.environmentId} threadId={props.threadId} />
-            ) : null,
-          shared:
-            props.isServerThread && visible.shared ? (
-              <ThreadDetailsSnapshots
-                environmentId={props.environmentId}
-                threadId={props.threadId}
-              />
-            ) : null,
           tasks:
             visible.tasks && props.taskList ? (
               <ThreadDetailsTasks plan={props.taskList} compact={density !== "full"} />
@@ -364,10 +351,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           ) : null,
           context:
             visible.context && props.usage.contextWindow ? (
-              <ThreadDetailsContext
-                usage={props.usage.contextWindow}
-                promptCacheDeadline={props.usage.promptCacheDeadline}
-              />
+              <ThreadDetailsContext usage={props.usage.contextWindow} />
             ) : null,
           machineLoad: visible.machineLoad ? (
             <ThreadDetailsMachineLoad environmentId={props.environmentId} />
@@ -378,8 +362,9 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
             <div className="group/details-items">
               <ThreadDetailsBlocks order={order} blocks={blocks} density={density} />
 
-              {/* Shown only when no section above has content, so an emptied card can be refilled. */}
-              <div className="p-2 group-has-[[data-thread-details-block]:not(:empty)]/details-items:hidden">
+              {/* Shown only when no section above has content, so an emptied card can be refilled.
+                  `:not(:empty)` instead of `>*` makes WebKit restyle the page for each added icon. */}
+              <div className="p-2 group-has-[[data-thread-details-block]>*]/details-items:hidden">
                 <ThreadDetailsControl
                   size="xs"
                   variant="ghost"
