@@ -1,0 +1,5 @@
+rebasebot: Pending 39904f14aa7d · fork: treat sleeping machines as wakeable and keep busy machines awake
+session 3893b4827c51 onto dae274ea78fb
+conflict: apps/server/src/project/ProjectCloneTracker.ts (CONFLICT (contents))
+fail no-new-markers fb841e3f915 apps/server/src/project/ProjectCloneTracker.ts
+flag dependencies-resolved ff88cd7708a 

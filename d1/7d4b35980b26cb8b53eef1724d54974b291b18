@@ -1,0 +1,8 @@
+rebasebot: Pending 6ad20834a906 · fork: compact every provider at its threshold and before its cache expires
+session 3893b4827c51 onto dae274ea78fb
+conflict: apps/server/src/orchestration-v2/Orchestrator.ts (CONFLICT (contents))
+conflict: apps/web/src/components/chat/MessagesTimeline.logic.ts (CONFLICT (contents))
+conflict: packages/provider-acp/src/server/adapter.ts (CONFLICT (contents))
+fail no-new-markers f28da6106ca apps/server/src/orchestration-v2/Orchestrator.ts
+fail no-new-markers ff57434dce3 apps/web/src/components/chat/MessagesTimeline.logic.ts
+fail no-new-markers f965ea97ede packages/provider-acp/src/server/adapter.ts

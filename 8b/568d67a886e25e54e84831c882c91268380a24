@@ -1,0 +1,5 @@
+rebasebot: Pending e59dadff6bd4 · fork: share threads as read-only snapshots
+session 3893b4827c51 onto dae274ea78fb
+conflict: packages/shared/package.json (CONFLICT (contents))
+fail no-new-markers f5e7ac804bd packages/shared/package.json
+flag dependencies-resolved fce387654da 
