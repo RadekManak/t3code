@@ -1,7 +1,3 @@
-import {
-  PromptCacheStatus,
-  type PromptCacheDeadline,
-} from "../../fork/compaction/PromptCacheStatus";
 import { copySnapshot } from "./copySnapshot";
 import { composerRequiresModifier } from "@t3tools/client-runtime/composer-shortcut-context";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
@@ -72,7 +68,10 @@ import {
   PROVIDER_SEND_TURN_MAX_IMAGE_BYTES,
   PRIMARY_LOCAL_ENVIRONMENT_ID,
 } from "@t3tools/contracts";
-import type { EnvironmentConnectionPresentation } from "@t3tools/client-runtime/connection";
+import type {
+  EnvironmentConnectionPresentation,
+  IndirectUploadRoute,
+} from "@t3tools/client-runtime/connection";
 import {
   executeAtomQuery,
   isAtomCommandInterrupted,
@@ -439,7 +438,10 @@ export interface ChatComposerHandle {
   attachmentLimitFor: (
     threadRef: ScopedThreadRef,
     file: Pick<File, "name" | "type">,
-  ) => { readonly maxBytes: number } | { readonly error: string } | null;
+  ) =>
+    | { readonly maxBytes: number; readonly indirectRoute: IndirectUploadRoute | null }
+    | { readonly error: string }
+    | null;
   /**
    * Adds a file on this machine by its path, only where the agent may read this machine's files
    * and its backend is known to share this disk. Null for another thread.
@@ -516,6 +518,7 @@ export interface ChatComposerProps {
   supportsAttachmentUploads: boolean;
   supportsQuestionAttachments: boolean;
   maxFileAttachmentBytes: number | null;
+  indirectUploadRoute: IndirectUploadRoute | null;
   routeKind: "server" | "draft";
   routeThreadRef: ScopedThreadRef;
   draftId: DraftId | null;
@@ -544,7 +547,6 @@ export interface ChatComposerProps {
   /** The Scroll to end button is showing just above the composer, where the level pill floats. */
   scrollToEndShown?: boolean;
   resumeCompactionTokens: number | null;
-  promptCacheDeadline?: PromptCacheDeadline;
   keepFullHistory: boolean;
   onToggleKeepFullHistory: () => void;
   onUsageLimitsCommand?: (() => void) | undefined;
@@ -749,6 +751,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     supportsAttachmentUploads,
     supportsQuestionAttachments,
     maxFileAttachmentBytes,
+    indirectUploadRoute,
     routeKind,
     routeThreadRef,
     draftId,
@@ -832,9 +835,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     canMoveEditingQueuedMessageToStash,
     onMoveEditingQueuedMessageToStash,
   } = props;
-  // canOperateThread stays true for a sleeping machine that wakes on send; these act on it live.
-  const canOperateLive =
-    useEnvironmentScope(environmentId, AuthOrchestrationOperateScope) && canOperateThread;
   const {
     activePendingProgress: incomingPendingProgress,
     activePendingResolvedAnswers,
@@ -1036,7 +1036,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       if (queuedFile && isQueuedFileAttachment(queuedFile)) onFileOpen(queuedFile);
     },
     // Without it a failed file's name keeps opening its preview, as it did before the retry.
-    ...(canOperateLive
+    ...(canOperateThread
       ? {
           retryFileUpload: (fileId: string) => {
             const file = composerFiles.find((candidate) => candidate.id === fileId);
@@ -1109,6 +1109,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       attachmentUploadsCapabilityKnown,
       supportsAttachmentUploads,
       maxFileAttachmentBytes,
+      indirectRoute: indirectUploadRoute,
     },
     m,
   );
@@ -2353,7 +2354,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const readComposerSnapshotStable = useStableCallback(readComposerSnapshot);
 
   const dictationDisabled =
-    !canOperateLive ||
+    !canOperateThread ||
     environmentUnavailable !== null ||
     projectSelectionRequired ||
     isComposerApprovalState ||
@@ -3043,8 +3044,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (
       (activePendingProgress?.isLastQuestion && otherQuestionVoiceActive) ||
       submissionBlocked ||
-      // canOperateThread also covers a sleeping machine that wakes when you send.
-      (!canOperateThread && !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope))
+      !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)
     ) {
       event?.preventDefault();
       return false;
@@ -3856,6 +3856,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       attachmentTargetKey,
       attachmentDraftTarget,
       fileStagingLimit,
+      indirectUploadRoute,
       existingAttachmentNames: activeEditingQueuedAttachments?.map(
         ({ attachment }) => attachment.name,
       ),
@@ -4429,7 +4430,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (records.length === 0) return;
     if (questionAttachmentTarget !== null) {
       const canAnswer =
-        canOperateLive &&
+        canOperateThread &&
         !activePendingIsResponding &&
         activePendingProgress?.activeQuestion?.allowCustomAnswer !== false;
       const text = `${records
@@ -4580,11 +4581,11 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         if (!composerBelongsToThread(threadRef)) return null;
         // Images are compressed during intake, so only the app ceiling applies before reading.
         if (classifyComposerAttachmentFile(file) !== "file") {
-          return { maxBytes: PROVIDER_SEND_TURN_MAX_FILE_BYTES };
+          return { maxBytes: PROVIDER_SEND_TURN_MAX_FILE_BYTES, indirectRoute: null };
         }
         return fileStagingLimit === null
           ? { error: gt`This server does not support file attachments.` }
-          : { maxBytes: fileStagingLimit };
+          : { maxBytes: fileStagingLimit, indirectRoute: indirectUploadRoute };
       },
       attachLocalFilePathToThread: (threadRef, path) => {
         if (speechInput.freezesEditor || !composerBelongsToThread(threadRef)) return null;
@@ -4856,6 +4857,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       addComposerAttachments,
       stageComposerAttachments,
       fileStagingLimit,
+      indirectUploadRoute,
       gt,
       addComposerFoldersStable,
       canInsertComposerText,
@@ -5068,7 +5070,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     pendingUserInputs={pendingUserInputs}
                     cwd={gitCwd ?? undefined}
                     threadRef={routeThreadRef}
-                    disabled={!canOperateLive}
+                    disabled={!canOperateThread}
                     respondingRequestIds={
                       activePendingIsResponding && activePendingUserInput
                         ? [...respondingRequestIds, activePendingUserInput.requestId]
@@ -5220,6 +5222,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
               {isStashMenuOpen && !composerMenuOpen && (
                 <ComposerCommandMenuLayer anchor={composerMenuAnchor} canOverflowTop>
                   <ComposerStashMenu
+                    environmentId={environmentId}
                     composerFormRef={composerFormRef}
                     entries={stashQueue}
                     stashShortcutLabel={shortcutLabelForCommand(keybindings, "composer.stash", {
@@ -5460,7 +5463,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       : gt`Secure all (${{ count: keys.length }})`}
                   </Button>
                 ) : null}
-                <PromptCacheStatus deadline={props.promptCacheDeadline} mode="beforeExpiry" />
                 <div
                   data-chat-composer-actions="right"
                   data-chat-composer-transition-actions="true"

@@ -23,7 +23,7 @@ type Thread = NonNullable<
 
 interface CompactionInputs {
   readonly selection: ModelSelection | null;
-  readonly config: Pick<ServerConfig, "providers" | "settings" | "environment"> | null;
+  readonly config: Pick<ServerConfig, "providers" | "settings"> | null;
   /** No run, queued message or compaction is under way. */
   readonly idle: boolean;
 }
@@ -41,7 +41,6 @@ function tokensFor(
     selection: inputs.selection,
     providers: inputs.config.providers,
     settings: inputs.config.settings,
-    providerCompaction: inputs.config.environment.capabilities.providerCompaction,
     text,
     threadIdle: inputs.idle,
     now,
@@ -69,8 +68,10 @@ export function useCompactBeforeSend(
   return {
     tokens,
     keepFullHistory,
+    /** The opt-out as it stands now; the composer stays up during uploads, so it can change. */
+    readKeepFullHistory: (): boolean => appAtomRegistry.get(keepFullHistoryAtom(composerKey)),
     /** Whether sending `text` now compacts first; checked at the exact send time. */
-    compactsOnSend: (text: string): boolean =>
+    compactsOnSend: (text: string, keepFullHistory: boolean): boolean =>
       tokens !== null &&
       !keepFullHistory &&
       tokensFor(
