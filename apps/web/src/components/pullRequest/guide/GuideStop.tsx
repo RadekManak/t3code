@@ -18,6 +18,7 @@ import type { ReactNode } from "react";
 
 import { getDiffLineStat } from "~/lib/diffRendering";
 import { cn } from "~/lib/utils";
+import { textDirection } from "~/textDirection";
 
 import { DiffWorkerPoolProvider } from "../../DiffWorkerPoolProvider";
 import { Alert, AlertDescription, AlertTitle } from "../../ui/alert";
@@ -65,13 +66,13 @@ export function GuideStop({
   stopList: ReactNode;
   nextTitle: string | null;
   files: ReadonlyMap<string, FileDiffMetadata>;
-  loadDiffFiles: FileDiffContentsLoader | null;
+  loadDiffFiles: FileDiffContentsLoader;
   diffLoading: boolean;
   commenting: ExcerptCommenting | null;
   onStep: (delta: 1 | -1) => void;
   onAsk: ((question: string) => void) | null;
   onFinish: (() => void) | null;
-  onOpenFile: ((path: string) => void) | null;
+  onOpenFile: (path: string) => void;
 }) {
   const gt = useGT();
   const resolve = useMessages();
@@ -211,7 +212,10 @@ export function GuideStop({
                             <TooltipPath>{file.path}</TooltipPath>
                           </span>
                           {file.note !== undefined && file.note.trim() !== "" ? (
-                            <span className="ml-auto min-w-0 truncate text-muted-foreground group-data-panel-open:order-last group-data-panel-open:basis-full group-data-panel-open:pl-11 group-data-panel-open:whitespace-normal group-data-panel-open:wrap-anywhere @max-[30rem]/guide:not-group-data-panel-open:hidden">
+                            <span
+                              dir={textDirection(file.note)}
+                              className="ml-auto min-w-0 truncate text-muted-foreground group-data-panel-open:order-last group-data-panel-open:basis-full group-data-panel-open:pl-11 group-data-panel-open:whitespace-normal group-data-panel-open:wrap-anywhere @max-[30rem]/guide:not-group-data-panel-open:hidden"
+                            >
                               <GuideProse text={file.note} plain />
                             </span>
                           ) : null}
