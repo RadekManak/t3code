@@ -1,6 +1,5 @@
 import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
 import * as DatabaseMigrationProgress from "./persistence/DatabaseMigrationProgress.ts";
-import type { RelayManagedEndpointRuntimeConfig } from "@t3tools/contracts/relay";
 import * as Random from "effect/Random";
 import * as EnvironmentKeys from "./cloud/environmentKeys.ts";
 import * as AssetSigner from "./assets/AssetSigner.ts";
@@ -197,8 +196,10 @@ import * as WorktreeSetupTracker from "./project/WorktreeSetupTracker.ts";
 import * as Observability from "./observability/Observability.ts";
 import * as HeapSnapshot from "./observability/HeapSnapshot.ts";
 import * as EventLoopMonitor from "./observability/EventLoopMonitor.ts";
+import * as HealthTelemetry from "./telemetry/HealthTelemetry.ts";
 import * as ServerEnvironment from "./environment/ServerEnvironment.ts";
 import * as DirectEndpoints from "./environment/DirectEndpoints.ts";
+import * as PrivateNetworkListener from "./environment/PrivateNetworkListener.ts";
 import * as RemoteOpenTargets from "./environment/RemoteOpenTargets.ts";
 import * as AuthHttp from "./auth/http.ts";
 import * as ReplayMarkers from "./auth/replayMarkers.ts";
@@ -222,12 +223,6 @@ import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import * as EnvironmentAuthPolicy from "./auth/EnvironmentAuthPolicy.ts";
 import * as CloudHttp from "./cloud/http.ts";
 import * as GuestHttp from "./guest/http.ts";
-import * as EnvironmentWake from "./fork/wake/EnvironmentWake.ts";
-import * as WakeRelay from "./fork/wake/WakeRelay.ts";
-import * as WakeHttp from "./fork/wake/wakeHttp.ts";
-import * as GuideSnapshots from "./fork/snapshot/GuideSnapshots.ts";
-import * as ThreadSnapshotHttp from "./fork/snapshot/ThreadSnapshotHttp.ts";
-import * as ThreadSnapshots from "./fork/snapshot/ThreadSnapshots.ts";
 import * as LinkThreadHttp from "./peer/linkThreadHttp.ts";
 import * as CloudLink from "./cloud/CloudLink.ts";
 import * as HostEnrollment from "./cloud/HostEnrollment.ts";
@@ -300,8 +295,7 @@ const HTTP_ROUTER_CONFIG = {
 // Skip Effect's default 20 s grace; WebSocket scope finalizers already close connections gracefully.
 const HTTP_PREEMPTIVE_SHUTDOWN_GRACE_MS = 0;
 const layerResourceAttribution = ResourceAttribution.layer;
-const layerApplicationObservability = EventLoopMonitor.layer.pipe(
-  Layer.provideMerge(Observability.layer),
+const layerApplicationObservability = Observability.layer.pipe(
   Layer.provideMerge(layerResourceAttribution),
 );
 
@@ -463,7 +457,11 @@ const layerHttpServer = Layer.unwrap(
           Layer.provideMerge(layerListen),
         )
       : layerListen;
-    return layerServe.pipe(Layer.merge(layerSpawner), Layer.merge(layerFileSystem));
+    return PrivateNetworkListener.layer(() => httpServer!).pipe(
+      Layer.provideMerge(layerServe),
+      Layer.merge(layerSpawner),
+      Layer.merge(layerFileSystem),
+    );
   }),
 ).pipe(
   Layer.provide(ManagedPolicy.layer),
@@ -978,10 +976,31 @@ const layerRuntimeDependencies = layerRuntimeCoreDependencies.pipe(
   Layer.provideMerge(TraceDiagnostics.layer),
   Layer.provideMerge(TriageService.layer.pipe(Layer.provide(GitVcsDriver.layer))),
   // Layers memoize by reference, so this is the same policy the settings layer reads.
-  Layer.provideMerge(AnalyticsService.layer.pipe(Layer.provide(ManagedPolicy.layer))),
+  // The event loop monitor reports stalls to analytics, so it is built over it.
+  Layer.provideMerge(
+    Layer.merge(
+      EventLoopMonitor.layer,
+      // The receiver is the one the other layers share: a layer is built once per reference.
+      HealthTelemetry.layer.pipe(Layer.provide(layerDesktopTelemetryReceiver)),
+    ).pipe(
+      Layer.provideMerge(
+        // The secret store lets analytics read the linked account again after an opt-in.
+        AnalyticsService.layer.pipe(
+          Layer.provide(ManagedPolicy.layer),
+          Layer.provide(layerServerSettings),
+          Layer.provide(ServerSecretStore.layer),
+        ),
+      ),
+    ),
+  ),
   Layer.provideMerge(layerExternalLauncher),
   Layer.provideMerge(RemoteOpenTargets.layer.pipe(Layer.provide(ProcessRunner.layer))),
-  Layer.provideMerge(DirectEndpoints.layer.pipe(Layer.provide(layerServerEnvironment))),
+  Layer.provideMerge(
+    DirectEndpoints.layer.pipe(
+      Layer.provide(layerServerEnvironment),
+      Layer.provide(layerCloudManagedEndpointRuntime.pipe(Layer.provide(ManagedPolicy.layer))),
+    ),
+  ),
   Layer.provideMerge(ServerLifecycleEvents.layer),
   // GitVcsDriver.layer is memoized and some of its build sites live outside this file, so the
   // fetch interval goes in context here, before the first build captures it.
@@ -1019,9 +1038,7 @@ const layerMakeRoutes = Layer.mergeAll(
     ServerHttp.layerAssetRoute,
     ServerHttp.layerAttachmentUploadRoute,
     GuestHttp.layer,
-    ThreadSnapshotHttp.layer,
     LinkThreadHttp.layer,
-    WakeHttp.layer,
     DeviceHubProxy.layer,
     ServerBrowserStream.routeLayer,
     PreviewTunnel.routeLayer,
@@ -1058,7 +1075,6 @@ const layerMakeRoutes = Layer.mergeAll(
   // Shares the WebSocket's ProviderMaintenanceRunner, so its updates queue behind manual ones.
   ProviderAutoUpdate.layer,
 ).pipe(
-  Layer.provideMerge(GuideSnapshots.layerLive),
   Layer.provide(
     PullRequestReviewGuideService.layer.pipe(Layer.provide(PullRequestReviewGuides.layer)),
   ),
@@ -1088,8 +1104,7 @@ const layerMakeRoutes = Layer.mergeAll(
   // Links to other environments, shared by clients (WebSocket) and agents (/mcp).
   Layer.provide(
     Layer.mergeAll(PeerForwarding.layer, PeerThreadRelay.layer, PeerClientPairing.layer).pipe(
-      Layer.provideMerge(Layer.merge(PeerMcpClient.layer, WakeRelay.layer)),
-      Layer.provideMerge(EnvironmentWake.layer),
+      Layer.provideMerge(PeerMcpClient.layer),
       Layer.provideMerge(PeerLinks.layer),
     ),
   ),
@@ -1115,7 +1130,12 @@ const layerMakeRoutes = Layer.mergeAll(
   ),
   Layer.provide(layerServerSettings),
   Layer.provide(PreviewAutomationBroker.layer),
-  Layer.provide(ServerSelfUpdate.layer.pipe(Layer.provide(layerDesktopAppUpdate))),
+  Layer.provide(
+    ServerSelfUpdate.layer.pipe(
+      Layer.provide(layerDesktopAppUpdate),
+      Layer.provide(ServerSecretStore.layer),
+    ),
+  ),
   Layer.provide(ProviderMaintenanceRunner.layer),
   Layer.provide(layerCommandReadiness),
   Layer.provide(ServerHttp.layerBrowserApiCors),
@@ -1274,8 +1294,10 @@ const layerMakeServer = Layer.unwrap(
                 CloudLink.shouldRetryCloudLink(error) &&
                 error._tag !== "CloudLinkEndpointUnavailableError",
             });
-            const recoverManagedTunnel = (config: RelayManagedEndpointRuntimeConfig) =>
-              runManagedTunnelRecovery(config).pipe(
+            const recoverManagedTunnel = (
+              request: CloudManagedEndpointRuntime.CloudManagedEndpointRecoveryRequest,
+            ) =>
+              runManagedTunnelRecovery(request.config, request).pipe(
                 Effect.tap((recovered) =>
                   recovered ? Effect.logInfo("T3 Connect managed tunnel recovered") : Effect.void,
                 ),
@@ -1483,7 +1505,6 @@ const layerMakeServer = Layer.unwrap(
 
     return layerServerApplication.pipe(
       Layer.provide(CloudLink.layer.pipe(Layer.provideMerge(ConnectReachability.layer))),
-      Layer.provideMerge(ThreadSnapshots.layerLive),
       Layer.provideMerge(layerRuntimeServices),
       // Serve and session recovery can shut down together while the HTTP listener still owns its port.
       Layer.merge(layerTailscaleServe),
@@ -1498,7 +1519,10 @@ const layerMakeServer = Layer.unwrap(
       Layer.provideMerge(McpSessionRegistry.layer.pipe(Layer.provide(layerServerEnvironment))),
       Layer.provide(layerActivation),
       Layer.provideMerge(
-        RelayTracing.layerServerRelayBroker.pipe(Layer.provide(ManagedPolicy.layer)),
+        RelayTracing.layerServerRelayBroker.pipe(
+          Layer.provide(ManagedPolicy.layer),
+          Layer.provide(layerServerSettings),
+        ),
       ),
       Layer.provideMerge(
         Layer.merge(layerHttpServer, ServiceLauncherClient.layerReportTrialMigrations),

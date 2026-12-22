@@ -32,8 +32,7 @@ import * as Stream from "effect/Stream";
 
 import * as SourceControlRepositoryService from "../sourceControl/SourceControlRepositoryService.ts";
 import type { ProjectConflictError } from "./ProjectService.ts";
-import { cutGraphemes } from "./WorktreeSetupTracker.ts";
-import { holdingAwake } from "../fork/keepAwake/KeepAwakeHolds.ts";
+import { graphemePrefix } from "@t3tools/shared/graphemes";
 
 export class ProjectCloneTracker extends Context.Service<
   ProjectCloneTracker,
@@ -78,7 +77,7 @@ const STALL_AFTER = "20 seconds";
 
 function clampText(text: string, maxLength: number): string {
   if (text.length <= maxLength) return text;
-  return `${cutGraphemes(text, maxLength - 1)}…`;
+  return `${graphemePrefix(text, maxLength - 1)}…`;
 }
 
 const nowIso = Effect.map(DateTime.now, DateTime.formatIso);
@@ -218,26 +217,25 @@ export const make = Effect.gen(function* () {
     if (phase === "done") yield* scheduleRemoval(projectId);
   });
 
-  const cloneWatchingForStall = Effect.fn("ProjectCloneTracker.cloneWatchingForStall")(
-    function* (projectId: ProjectId, tracked: TrackedClone) {
-      const pulses = yield* Queue.sliding<void>(1);
-      yield* watchForStall(projectId, pulses).pipe(Effect.forkScoped);
-      return yield* repositories.cloneRepository(
-        {
-          remoteUrl: tracked.input.cloneUrl,
-          destinationPath: tracked.input.destinationPath,
-          protocol: tracked.input.protocol,
-        },
-        {
-          onProgress: (update) =>
-            Queue.offer(pulses, undefined).pipe(Effect.andThen(progress(projectId, update))),
-          timeoutMs: null,
-        },
-      );
-    },
-    Effect.scoped,
-    (effect, projectId) => holdingAwake(`clone:${projectId}`)(effect),
-  );
+  const cloneWatchingForStall = Effect.fn("ProjectCloneTracker.cloneWatchingForStall")(function* (
+    projectId: ProjectId,
+    tracked: TrackedClone,
+  ) {
+    const pulses = yield* Queue.sliding<void>(1);
+    yield* watchForStall(projectId, pulses).pipe(Effect.forkScoped);
+    return yield* repositories.cloneRepository(
+      {
+        remoteUrl: tracked.input.cloneUrl,
+        destinationPath: tracked.input.destinationPath,
+        protocol: tracked.input.protocol,
+      },
+      {
+        onProgress: (update) =>
+          Queue.offer(pulses, undefined).pipe(Effect.andThen(progress(projectId, update))),
+        timeoutMs: null,
+      },
+    );
+  }, Effect.scoped);
 
   /**
    * `onExit` records outcomes even on interruption; `matchCause` would be skipped.
