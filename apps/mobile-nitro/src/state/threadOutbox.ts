@@ -1,4 +1,3 @@
-import { sendWake, wakeEnvironment } from "../fork/wake/wakeState.ts";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
@@ -36,7 +35,7 @@ import { OutboxPairings } from "../connection/storage.ts";
 import { m as mNow } from "../i18n/messages.ts";
 import { t3Platform } from "../platform/native.ts";
 import { discardAttachmentFiles, SavedDraftAttachment } from "./attachmentCache.ts";
-import { uploadAttachmentsForSend } from "./composerAttachments.ts";
+import { unsentAttachmentsAtom, uploadAttachmentsForSend } from "./composerAttachments.ts";
 import { environmentShell } from "./environments.ts";
 import { alert } from "../ui/uikit.ts";
 import { appAtomRegistry } from "./registry.ts";
@@ -138,16 +137,19 @@ export function readEnvironmentReady(environmentId: EnvironmentId): boolean {
   return appAtomRegistry.get(environmentReadyAtom(environmentId));
 }
 
+/** The chats whose message and uploads may go out: neither refused nor held. */
+const sendableChatsAtom = Atom.make((get) => {
+  const held = get(heldAtom);
+  return get(threadOutboxAtom).filter(
+    (chat) => chat.failure === undefined && held[chat.messageId] !== true,
+  );
+});
+
 /** The chats the outbox is sending now; the list shows them as launching threads. */
 export const launchingChatsAtom = Atom.make((get) => {
   const retrying = get(retryingAtom);
-  const held = get(heldAtom);
-  return get(threadOutboxAtom).filter(
-    (chat) =>
-      chat.failure === undefined &&
-      retrying[chat.messageId] !== true &&
-      held[chat.messageId] !== true &&
-      get(environmentReadyAtom(chat.environmentId)),
+  return get(sendableChatsAtom).filter(
+    (chat) => retrying[chat.messageId] !== true && get(environmentReadyAtom(chat.environmentId)),
   );
 }).pipe(Atom.withLabel("nitro:thread-outbox:sending"));
 
@@ -488,24 +490,6 @@ function drain(sending: ReadonlyArray<QueuedNewChat>) {
   }
 }
 
-const newChatWakeRoutes = Atom.make((get) =>
-  get(threadOutboxAtom).flatMap((chat) => {
-    if (chat.failure !== undefined) return [];
-    const waker = get(wakeEnvironment.choiceAtom(chat.environmentId)).waker;
-    return waker === null ? [] : [{ waker: waker.environmentId, target: chat.environmentId }];
-  }),
-);
-
-let wakingNewChatHosts = new Map<EnvironmentId, EnvironmentId>();
-function wakeNewChatHosts(routes: Atom.Type<typeof newChatWakeRoutes>) {
-  const next = new Map<EnvironmentId, EnvironmentId>();
-  for (const { waker, target } of routes) {
-    if (!next.has(target) && wakingNewChatHosts.get(target) !== waker) void sendWake(waker, target);
-    next.set(target, waker);
-  }
-  wakingNewChatHosts = next;
-}
-
 let started: Promise<boolean> | undefined;
 
 function readPairings() {
@@ -545,8 +529,12 @@ export function startThreadOutbox(): Promise<boolean> {
           if (pendingDiskCleanup) await writeOutbox(restored).catch(() => undefined);
           if (restored.length > outbox.length) publishOutbox(restored);
         }
+        appAtomRegistry.subscribe(
+          sendableChatsAtom,
+          (chats) => appAtomRegistry.set(unsentAttachmentsAtom, chats),
+          { immediate: true },
+        );
         appAtomRegistry.subscribe(launchingChatsAtom, drain, { immediate: true });
-        appAtomRegistry.subscribe(newChatWakeRoutes, wakeNewChatHosts, { immediate: true });
         return true;
       },
       () => {
