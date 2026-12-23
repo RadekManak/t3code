@@ -1,5 +1,5 @@
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
-import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+import { errorDisplayMessage, gitCommandErrorDetail } from "@t3tools/client-runtime/errors";
 import { Button } from "../../components/ui/Button";
 import * as Dialog from "../../components/ui/Dialog";
 import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
@@ -53,7 +53,6 @@ import {
   useConnectionDiagnosis,
 } from "../connection/ConnectionDiagnosisDetails";
 import { environmentStatusText } from "../connection/environmentStatusText";
-import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread";
 
 const BRANCH_SEARCH_DEBOUNCE_MS = 150;
 
@@ -74,9 +73,7 @@ function EnvironmentPickerRow(props: {
   const { diagnosis, state } = useConnectionDiagnosis(props.environmentId, presentation);
   const { onReconnectEnvironment } = useRemoteConnections();
   const connection = presentation?.connection;
-  const wakePresence = useWakePresence(props.environmentId);
   const status =
-    (wakePresence?.state === "asleep" ? gt`Asleep, wakes when you send.` : null) ??
     diagnosis?.headline ??
     (connection ? environmentStatusText({ ...connection, error: null }, messages) : gt`Offline`);
   return (
@@ -99,20 +96,12 @@ function EnvironmentPickerRow(props: {
             <Text className="text-base font-t3-medium text-foreground" numberOfLines={1}>
               {props.title}
             </Text>
-            {wakePresence === null ? (
-              <View className="flex-row items-center gap-1.5">
-                <ConnectionStatusDot
-                  state={connection?.phase ?? "offline"}
-                  pulse={false}
-                  size={6}
-                />
-                <Text className="shrink text-xs text-foreground-muted" numberOfLines={2}>
-                  {status}
-                </Text>
-              </View>
-            ) : (
-              <WakePresenceLine presence={wakePresence} />
-            )}
+            <View className="flex-row items-center gap-1.5">
+              <ConnectionStatusDot state={connection?.phase ?? "offline"} pulse={false} size={6} />
+              <Text className="shrink text-xs text-foreground-muted" numberOfLines={2}>
+                {status}
+              </Text>
+            </View>
           </View>
           {props.selected ? (
             <SymbolView name="checkmark" size={16} tintColorClassName="accent-icon" />
@@ -266,15 +255,17 @@ export function NewTaskEnvironmentPickerRouteScreen() {
           {pinnedEnvironments.length > 0 ? (
             <>
               <View className="gap-2">
-                <Text className="px-1 text-xs font-t3-bold uppercase text-foreground-muted">
-                  <T context="section heading for pinned environments">Pinned</T>
+                <Text className="px-1 text-xs font-t3-bold text-foreground-muted">
+                  {gt({ context: "section heading for pinned environments" })`Pinned`.toUpperCase()}
                 </Text>
                 {renderRows(pinnedEnvironments)}
               </View>
               {otherEnvironments.length > 0 ? (
                 <View className="gap-2">
-                  <Text className="px-1 text-xs font-t3-bold uppercase text-foreground-muted">
-                    <T context="section heading for unpinned environments">Other environments</T>
+                  <Text className="px-1 text-xs font-t3-bold text-foreground-muted">
+                    {gt({
+                      context: "section heading for unpinned environments",
+                    })`Other environments`.toUpperCase()}
                   </Text>
                   {renderRows(otherEnvironments)}
                 </View>
@@ -356,7 +347,9 @@ export function NewTaskBranchPickerRouteScreen() {
         const error = squashAtomCommandFailure(result);
         Dialog.alert(
           gt`Could not switch branch`,
-          errorDisplayMessage(error, m) ?? gt`The branch could not be checked out.`,
+          gitCommandErrorDetail(error) ??
+            errorDisplayMessage(error, m) ??
+            gt`The branch could not be checked out.`,
         );
       }
       return;

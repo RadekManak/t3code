@@ -1,4 +1,3 @@
-import { ADVISOR_SETTINGS_SEARCH_ITEMS } from "../../fork/advisor/advisorSettingsSearch";
 import { HOSTED_APP_CHANNEL } from "~/branding";
 import { isElectron } from "~/env";
 import { isMacPlatform, isWindowsPlatform, normalizeSearchText } from "~/lib/utils";
@@ -77,6 +76,7 @@ export interface SettingsSearchItem {
   readonly managedTunnelOnly?: boolean;
   readonly peerLinksOnly?: boolean;
   readonly fastWorktreeCheckoutOnly?: boolean;
+  readonly deleteOldToolCallsOnly?: boolean;
   readonly agentFeedbackOnly?: boolean;
   readonly textGeneratorsOnly?: boolean;
   readonly secondary?: boolean;
@@ -94,6 +94,7 @@ export interface SettingsSearchAvailability {
   readonly managedTunnelActive?: boolean;
   readonly hasPeerLinkHost?: boolean;
   readonly hasFastWorktreeCheckoutEnvironment?: boolean;
+  readonly hasDeleteOldToolCallsEnvironment?: boolean;
   readonly hasAgentFeedbackEnvironment?: boolean;
   /** An environment without a provider allow-list, which hides text generators. */
   readonly hasTextGeneratorsEnvironment?: boolean;
@@ -447,12 +448,6 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("reasoning effort thinking bars graph word label level composer")],
   },
   {
-    id: "show-turn-cost",
-    title: msg("Show turn cost"),
-    to: "/settings/appearance",
-    searchTerms: [msg("price dollars usd api spend tokens turn chip model")],
-  },
-  {
     id: "math-rendering",
     title: msg("Render math"),
     to: "/settings/appearance",
@@ -706,6 +701,14 @@ const SETTINGS_SEARCH_ITEMS = [
     scope: "environment",
     fastWorktreeCheckoutOnly: true,
     searchTerms: [msg("beta fast worktree checkout clone apfs copy-on-write cache macos speed")],
+  },
+  {
+    id: "delete-old-tool-calls",
+    title: msg("Delete old tool calls"),
+    to: "/settings/labs",
+    scope: "environment-defaults",
+    deleteOldToolCallsOnly: true,
+    searchTerms: [msg("beta database size disk storage cleanup retention tool output reasoning")],
   },
   {
     id: "voice-transcription-destination",
@@ -993,11 +996,6 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("composer rich text tiptap bold italic markdown styled wysiwyg")],
   },
   {
-    id: "prompt-cache-status",
-    title: msg("Show prompt cache status"),
-    to: "/settings/chat",
-  },
-  {
     id: "send-shortcut",
     title: msg("Send shortcut"),
     to: "/settings/chat",
@@ -1030,7 +1028,12 @@ const SETTINGS_SEARCH_ITEMS = [
       ),
     ],
   },
-  ...ADVISOR_SETTINGS_SEARCH_ITEMS, // fork: consult_advisor
+  {
+    id: "file-link-open-target",
+    title: msg("Open file links in"),
+    to: "/settings/chat",
+    searchTerms: [msg("click file path chip preview dialog popup modal right panel side panel")],
+  },
   {
     id: "provider-update-checks",
     title: msg("Provider update checks"),
@@ -1736,10 +1739,7 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Linked environments"),
     to: "/settings/connections",
     targetId: "linked-environments",
-    searchTerms: [
-      msg("link peer another machine vps agents work there handoff pairing code"),
-      msg("wake sleeping machine wake-on-lan magic packet"),
-    ],
+    searchTerms: [msg("link peer another machine vps agents work there handoff pairing code")],
   },
   {
     id: "remote-environments",
@@ -1953,6 +1953,7 @@ export function filterAvailableSettingsSearchItems(
       (!item.peerLinksOnly || availability.hasPeerLinkHost === true) &&
       (!item.fastWorktreeCheckoutOnly ||
         availability.hasFastWorktreeCheckoutEnvironment === true) &&
+      (!item.deleteOldToolCallsOnly || availability.hasDeleteOldToolCallsEnvironment === true) &&
       (!item.agentFeedbackOnly || availability.hasAgentFeedbackEnvironment === true) &&
       (!item.textGeneratorsOnly || availability.hasTextGeneratorsEnvironment === true) &&
       (!item.secretProvidersOnly || availability.hasSecretProvidersEnvironment === true) &&

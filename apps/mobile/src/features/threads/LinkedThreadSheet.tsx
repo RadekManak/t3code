@@ -47,10 +47,8 @@ import { useMarkdownPreviewStyles } from "../files/FileMarkdownPreview";
 import type { LinkedThreadRouteParams } from "./linkedThreadRoute";
 import { ReadOnlyComposerBar } from "./ReadOnlyComposerBar";
 import { ThreadInspectorHeader, type ThreadInspectorPresentation } from "./thread-inspector-header";
+import { CommandOutputNotice } from "./thread-command-output";
 import { useOpenLinkedThread } from "./useOpenLinkedThread";
-import { wakeMachine } from "../../fork/wake/WakeHandoff";
-import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread";
-import { useEnvironmentPresentation } from "../../state/presentation";
 
 function ActivityRow(props: {
   readonly activity: ThreadFeedActivity;
@@ -115,19 +113,21 @@ function ActivityRow(props: {
             ? gt`Output is no longer available.`
             : gt`Loading output…`;
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ expanded: open }}
-      disabled={!activity.canExpand}
-      onPress={() => setOpen(!open)}
-      className="active:opacity-70"
-    >
-      <Text
-        numberOfLines={open ? undefined : 1}
-        className={`font-mono text-xs ${activity.status === "failure" ? "text-danger-foreground" : "text-foreground-muted"}`}
+    <View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        disabled={!activity.canExpand}
+        onPress={() => setOpen(!open)}
+        className={open ? "min-h-[44px] justify-center active:opacity-70" : "active:opacity-70"}
       >
-        {activity.summary}
-      </Text>
+        <Text
+          numberOfLines={open ? undefined : 1}
+          className={`font-mono text-xs ${activity.status === "failure" ? "text-danger-foreground" : "text-foreground-muted"}`}
+        >
+          {activity.summary}
+        </Text>
+      </Pressable>
       {body ? (
         <View className="mt-1 rounded-lg bg-subtle p-2">
           <Text selectable className="font-mono text-xs text-foreground-muted">
@@ -142,12 +142,15 @@ function ActivityRow(props: {
           </Text>
         </View>
       ) : null}
+      {open && shownItem.type === "command_execution" && shownItem.savedOutputPath !== undefined ? (
+        <CommandOutputNotice path={shownItem.savedOutputPath} />
+      ) : null}
       {open && fetched.error ? (
         <View className="mt-1.5 self-start">
           <Button size="compact" tone="secondary" label={gt`Try again`} onPress={fetched.refresh} />
         </View>
       ) : null}
-    </Pressable>
+    </View>
   );
 }
 
@@ -281,7 +284,7 @@ export function LinkedThreadView(props: {
   const { view, error, retry } = useLinkedThreadView(target, focused && appActive);
   const projection = view?.thread.projection ?? null;
   const label = target.label;
-  const readFailure = error === null ? null : linkedThreadFailure(error, { via, label }, m);
+  const failure = error === null ? null : linkedThreadFailure(error, { via, label }, m);
   const [feedCache] = useState(() => createThreadFeedCache());
   const feed =
     projection === null
@@ -410,12 +413,6 @@ export function LinkedThreadView(props: {
   const working = projection !== null && isLinkedThreadWorking(projection);
   const connection = useConnectLinkedEnvironment(target);
   const connectState = connection.state;
-  // Only a machine saved here can show as awake again, so only it reads as asleep.
-  const savedHere = useEnvironmentPresentation(target.environmentId).presentation !== null;
-  const presence = useWakePresence(target.environmentId);
-  const wakePresence = savedHere ? presence : null;
-  // A sleeping machine can't be read; the notice below says so instead of an error.
-  const failure = wakePresence === null ? readFailure : null;
   const openThread = useOpenLinkedThread();
   const shown = useRef(true);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- records unmount, so a connect that resolves after the view is gone navigates nowhere
@@ -430,10 +427,6 @@ export function LinkedThreadView(props: {
     };
   }, []);
   const connect = async () => {
-    if (wakePresence !== null) {
-      wakeMachine(target.environmentId);
-      return;
-    }
     const outcome = await connection.connect();
     if (outcome.type === "unreachable" || !shown.current) return;
     // The read-only view gives way either way: the thread opens where the app is now connected,
@@ -553,7 +546,7 @@ export function LinkedThreadView(props: {
           }}
         >
           {view === null || projection === null ? (
-            wakePresence !== null ? null : failure === null ? (
+            failure === null ? (
               <View className="flex-row items-center gap-2 pt-6">
                 <AppActivityIndicator size="small" />
                 <Text className="text-sm text-foreground-muted">
@@ -612,17 +605,13 @@ export function LinkedThreadView(props: {
             action={
               <Button
                 tone="secondary"
-                label={wakePresence === null ? gt`Connect to interact` : gt`Wake to interact`}
-                loading={connectState.phase === "connecting" || wakePresence?.state === "waking"}
+                label={gt`Connect to interact`}
+                loading={connectState.phase === "connecting"}
                 onPress={() => void connect()}
               />
             }
             notice={
-              wakePresence !== null ? (
-                <View className="px-2">
-                  <WakePresenceLine presence={wakePresence} />
-                </View>
-              ) : connectState.phase === "connecting" ? (
+              connectState.phase === "connecting" ? (
                 <Text
                   accessibilityLiveRegion="polite"
                   className="px-2 text-xs text-foreground-muted"
