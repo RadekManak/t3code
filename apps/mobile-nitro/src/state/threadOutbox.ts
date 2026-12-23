@@ -1,3 +1,4 @@
+import { sendWake, wakeEnvironment } from "../fork/wake/wakeState.ts";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
@@ -490,6 +491,24 @@ function drain(sending: ReadonlyArray<QueuedNewChat>) {
   }
 }
 
+const newChatWakeRoutes = Atom.make((get) =>
+  get(threadOutboxAtom).flatMap((chat) => {
+    if (chat.failure !== undefined) return [];
+    const waker = get(wakeEnvironment.choiceAtom(chat.environmentId)).waker;
+    return waker === null ? [] : [{ waker: waker.environmentId, target: chat.environmentId }];
+  }),
+);
+
+let wakingNewChatHosts = new Map<EnvironmentId, EnvironmentId>();
+function wakeNewChatHosts(routes: Atom.Type<typeof newChatWakeRoutes>) {
+  const next = new Map<EnvironmentId, EnvironmentId>();
+  for (const { waker, target } of routes) {
+    if (!next.has(target) && wakingNewChatHosts.get(target) !== waker) void sendWake(waker, target);
+    next.set(target, waker);
+  }
+  wakingNewChatHosts = next;
+}
+
 let started: Promise<boolean> | undefined;
 
 function readPairings() {
@@ -535,6 +554,7 @@ export function startThreadOutbox(): Promise<boolean> {
           { immediate: true },
         );
         appAtomRegistry.subscribe(launchingChatsAtom, drain, { immediate: true });
+        appAtomRegistry.subscribe(newChatWakeRoutes, wakeNewChatHosts, { immediate: true });
         return true;
       },
       () => {

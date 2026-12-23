@@ -7605,5 +7605,20 @@
   "9e2a4250338e7b0b": "Si elle ne se charge toujours pas, reconnectez-vous à T3 Connect dans les Paramètres.",
   "69b9a667f6add019": ["Référence dans ", ["source"]],
   "3577edc7f922cdce": "Coût",
-  "0daa9d17b82c8db1": "Modèles"
+  "0daa9d17b82c8db1": "Modèles",
+  "406524b012e5efdb": "L’environnement est toujours hors ligne. Essayez de le réveiller à nouveau.",
+  "4fc5025f51a397c8": ["Signal de réveil envoyé via ", ["waker"], "."],
+  "488d1f5d485c8150": "Le signal de réveil n’a pas pu être envoyé.",
+  "cc17e398f5d89f8e": "Cet environnement est hors ligne.",
+  "0a839ec20c1432b9": "Réveil en cours…",
+  "f4fcd5a64406c211": "Réveiller",
+  "93d09b982a05c1cd": "Remis",
+  "3200f408c440fc9c": "L’environnement de réveil n’a pas pu remettre ce message.",
+  "4405cbf936b65de4": "Toujours en veille",
+  "f15406b56ac4afcf": ["Réveil de ", ["environment"], "… via ", ["waker"]],
+  "5abff5a0c9ec0fc8": "Réessayer le réveil",
+  "2b8ab35a78c98dd0": "Restaurer comme brouillon",
+  "a98a0a23e1aab4ff": "Ce message a expiré.",
+  "02da35530eecabd3": "Envoi de votre message précédent en cours.",
+  "1ce5ffa024fe9e79": "Ce message attend qu’un autre environnement réveille sa machine. Modifiez-le lorsque cet environnement sera joignable."
 }
