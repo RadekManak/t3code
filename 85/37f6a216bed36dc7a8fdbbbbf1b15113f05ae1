@@ -1,0 +1,5 @@
+rebasebot: Pending 5268f0dc3faf · fork: treat sleeping machines as wakeable and keep busy machines awake
+session 15fafb6462f7 onto 5af8b66ed9da
+conflict: apps/web/src/components/chat/ChatComposer.tsx (CONFLICT (contents))
+fail no-new-markers f34ac7d326c apps/web/src/components/chat/ChatComposer.tsx
+flag dependencies-resolved fa447e63388 
