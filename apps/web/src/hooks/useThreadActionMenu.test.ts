@@ -42,6 +42,13 @@ vi.mock("gt-react", async (importOriginal) => {
 vi.mock("../components/customSnoozeDialogStore", () => ({
   requestCustomSnooze: async () => ({ snoozedUntil: "2099-01-02T00:00:00Z" }),
 }));
+vi.mock("../fork/snapshot/threadSnapshotDialogState", () => ({
+  openThreadSnapshotDialog: vi.fn(),
+}));
+vi.mock("../fork/snapshot/threadSnapshots", () => ({
+  canShareSnapshotAtom: () => "snapshot-capability",
+}));
+vi.mock("../rpc/atomRegistry", () => ({ appAtomRegistry: { get: () => false, set: () => {} } }));
 vi.mock("../components/ThreadGroupDialog", () => ({
   joinableGroups: () => [],
   openThreadGroupDialog: vi.fn(),
