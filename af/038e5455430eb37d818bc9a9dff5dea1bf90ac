@@ -1,0 +1,9 @@
+rebasebot: Proposed 5268f0dc3faf · fork: treat sleeping machines as wakeable and keep busy machines awake
+session 15fafb6462f7 onto 5af8b66ed9da
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d5)
+conflict: apps/web/src/components/chat/ChatComposer.tsx (CONFLICT (contents))
+decision d5: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d6: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f4fd7682d7d: re-indented inside upstream's FileLinkOpenerContext wrapper; the same disabled={!canOperateLive} line is kept, only its indent changed
+decision d7: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for upstream-preserved fa442497360: carry replaces upstream's disabled={!canOperateThread} with canOperateLive on purpose, so a sleeping machine stays operable while it wakes on send; upstream's FileLinkOpenerContext wrapper is kept
+accepted intent-preserved f4fd7682d7d apps/web/src/components/chat/ChatComposer.tsx by fork-sync repair (claude-haiku-5-5): re-indented inside upstream's FileLinkOpenerContext wrapper; the same disabled={!canOperateLive} line is kept, only its indent changed
+accepted upstream-preserved fa442497360 apps/web/src/components/chat/ChatComposer.tsx by fork-sync repair (claude-haiku-5-5): carry replaces upstream's disabled={!canOperateThread} with canOperateLive on purpose, so a sleeping machine stays operable while it wakes on send; upstream's FileLinkOpenerContext wrapper is kept

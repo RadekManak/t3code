@@ -1,0 +1,31 @@
+rebasebot: Proposed d9a9f8ce644a · fork: show model and API cost on turns, threads, and the sidebar
+session 15fafb6462f7 onto 5af8b66ed9da
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d1)
+conflict: apps/mobile/src/i18n/translations/de.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/en.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/es.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/fr.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ja.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ko.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/pl.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/pt-BR.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ru.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/sv.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/zh.json (CONFLICT (contents))
+conflict: apps/server/src/observability/RpcInstrumentation.ts (CONFLICT (contents))
+rule: driver on apps/mobile/src/i18n/translations/de.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/en.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/es.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/fr.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ja.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ko.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pl.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ru.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/sv.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/zh.json, applied true
+decision d1: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d2: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved fb62b123116: upstream 62c9ccb57dd uses WsRpcGroup as a value (STREAMING_RPC_METHODS), so the carry's type-only import cannot stay; the value import is kept
+decision d3: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for upstream-preserved f1a6b0bba4c: upstream's one-line import reflowed to multi-line to add FORK_THREAD_COST_METHODS; ORCHESTRATION_V2_WS_METHODS, WS_METHODS and WsRpcGroup are all still imported
+accepted intent-preserved fb62b123116 apps/server/src/observability/RpcInstrumentation.ts by fork-sync repair (claude-haiku-5-5): upstream 62c9ccb57dd uses WsRpcGroup as a value (STREAMING_RPC_METHODS), so the carry's type-only import cannot stay; the value import is kept
+accepted upstream-preserved f1a6b0bba4c apps/server/src/observability/RpcInstrumentation.ts by fork-sync repair (claude-haiku-5-5): upstream's one-line import reflowed to multi-line to add FORK_THREAD_COST_METHODS; ORCHESTRATION_V2_WS_METHODS, WS_METHODS and WsRpcGroup are all still imported
