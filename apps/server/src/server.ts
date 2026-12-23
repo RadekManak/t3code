@@ -39,7 +39,6 @@ import * as BackgroundPolicy from "./background/BackgroundPolicy.ts";
 import * as HostPowerMonitor from "./background/HostPowerMonitor.ts";
 import * as KeepAwake from "./background/KeepAwake.ts";
 import * as ServerConfig from "./config.ts";
-import packageJson from "../package.json" with { type: "json" };
 import { withRootRequestSpans, withUntracedRequests } from "./http.ts";
 import * as ServerHttp from "./http.ts";
 import {
@@ -48,9 +47,7 @@ import {
   keepIdleConnections,
   rejectRequestsUntilServing,
 } from "./httpResponseErrorGuard.ts";
-import { pointServicePathAtRuntime, resolveLauncherPath } from "./cloud/pinnedRuntime.ts";
 import { claimLoopback, needsLoopbackClaim } from "./loopbackClaim.ts";
-import { fixPath } from "./os-jank.ts";
 import * as Ws from "./ws.ts";
 import * as AgentScopeLive from "./process/agentScope.ts";
 import * as ExternalLauncher from "./process/externalLauncher.ts";
@@ -223,12 +220,6 @@ import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import * as EnvironmentAuthPolicy from "./auth/EnvironmentAuthPolicy.ts";
 import * as CloudHttp from "./cloud/http.ts";
 import * as GuestHttp from "./guest/http.ts";
-import * as EnvironmentWake from "./fork/wake/EnvironmentWake.ts";
-import * as WakeRelay from "./fork/wake/WakeRelay.ts";
-import * as WakeHttp from "./fork/wake/wakeHttp.ts";
-import * as GuideSnapshots from "./fork/snapshot/GuideSnapshots.ts";
-import * as ThreadSnapshotHttp from "./fork/snapshot/ThreadSnapshotHttp.ts";
-import * as ThreadSnapshots from "./fork/snapshot/ThreadSnapshots.ts";
 import * as LinkThreadHttp from "./peer/linkThreadHttp.ts";
 import * as CloudLink from "./cloud/CloudLink.ts";
 import * as HostEnrollment from "./cloud/HostEnrollment.ts";
@@ -415,7 +406,6 @@ const layerRelayClient = Layer.unwrap(
 
 // NodeServices and NodeHttpServer each output Node's own spawner and file system, so each is
 // followed by these.
-const layerSpawner = SpawnWorker.layerServer.pipe(Layer.provide(NodeServices.layer));
 const layerFileSystem = AsarSafeFileSystem.layer.pipe(Layer.provide(NodeServices.layer));
 
 const layerHttpServer = Layer.unwrap(
@@ -465,7 +455,7 @@ const layerHttpServer = Layer.unwrap(
       : layerListen;
     return PrivateNetworkListener.layer(() => httpServer!).pipe(
       Layer.provideMerge(layerServe),
-      Layer.merge(layerSpawner),
+      Layer.merge(SpawnWorker.layerServer),
       Layer.merge(layerFileSystem),
     );
   }),
@@ -478,7 +468,7 @@ const layerHttpServer = Layer.unwrap(
 const layerPlatformServices = DocumentText.layer.pipe(
   Layer.provideMerge(ProcessLauncher.layerServer),
   Layer.provideMerge(
-    Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, layerSpawner, layerFileSystem),
+    Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, SpawnWorker.layerServer, layerFileSystem),
   ),
 );
 
@@ -1044,9 +1034,7 @@ const layerMakeRoutes = Layer.mergeAll(
     ServerHttp.layerAssetRoute,
     ServerHttp.layerAttachmentUploadRoute,
     GuestHttp.layer,
-    ThreadSnapshotHttp.layer,
     LinkThreadHttp.layer,
-    WakeHttp.layer,
     DeviceHubProxy.layer,
     ServerBrowserStream.routeLayer,
     PreviewTunnel.routeLayer,
@@ -1083,7 +1071,6 @@ const layerMakeRoutes = Layer.mergeAll(
   // Shares the WebSocket's ProviderMaintenanceRunner, so its updates queue behind manual ones.
   ProviderAutoUpdate.layer,
 ).pipe(
-  Layer.provideMerge(GuideSnapshots.layerLive),
   Layer.provide(
     PullRequestReviewGuideService.layer.pipe(Layer.provide(PullRequestReviewGuides.layer)),
   ),
@@ -1113,8 +1100,7 @@ const layerMakeRoutes = Layer.mergeAll(
   // Links to other environments, shared by clients (WebSocket) and agents (/mcp).
   Layer.provide(
     Layer.mergeAll(PeerForwarding.layer, PeerThreadRelay.layer, PeerClientPairing.layer).pipe(
-      Layer.provideMerge(Layer.merge(PeerMcpClient.layer, WakeRelay.layer)),
-      Layer.provideMerge(EnvironmentWake.layer),
+      Layer.provideMerge(PeerMcpClient.layer),
       Layer.provideMerge(PeerLinks.layer),
     ),
   ),
@@ -1152,12 +1138,11 @@ const layerMakeRoutes = Layer.mergeAll(
   Layer.provide(ServerHttp.layerHttpCompression),
 );
 
-const layerMakeServer = Layer.unwrap(
+/** `serverStartup.ts` provides the ownership and prepares the environment these services copy. */
+export const layerApplication = Layer.unwrap(
   Effect.gen(function* () {
     const config = yield* ServerConfig.ServerConfig;
-    // Before anything opens the database: one server per T3 home.
-    const ownership = yield* ServerOwnership.acquireServerOwnership(config.serverRuntimeStatePath);
-    yield* ServerOwnership.claimServerOwnerMachine(config.serverRuntimeStatePath);
+    const ownership = yield* ServerOwnership.ServerOwnership;
     const activation = yield* Deferred.make<void>();
     const awaitActivation = Deferred.await(activation);
     const layerActivation = Layer.succeed(ServerActivation.ServerActivation, awaitActivation);
@@ -1167,12 +1152,6 @@ const layerMakeServer = Layer.unwrap(
     const cloudLinkParked = yield* Deferred.make<void>();
     const routesReady = yield* Deferred.make<void>();
     const layerLauncher = ServiceLauncherClient.layer;
-
-    // fixPath rewrites PATH, so pin the launcher the shell chose before it does.
-    const invokedAs = (yield* resolveLauncherPath) ?? (yield* HostProcess.InvokedAs);
-    // Before fixPath: its login shell probe inherits PATH.
-    yield* pointServicePathAtRuntime(config.baseDir, packageJson.version);
-    yield* fixPath({ shellEnvironmentPrepared: config.shellEnvironmentPrepared });
 
     const layerHttpListening = Layer.effectDiscard(
       Effect.gen(function* () {
@@ -1515,7 +1494,6 @@ const layerMakeServer = Layer.unwrap(
 
     return layerServerApplication.pipe(
       Layer.provide(CloudLink.layer.pipe(Layer.provideMerge(ConnectReachability.layer))),
-      Layer.provideMerge(ThreadSnapshots.layerLive),
       Layer.provideMerge(layerRuntimeServices),
       // Serve and session recovery can shut down together while the HTTP listener still owns its port.
       Layer.merge(layerTailscaleServe),
@@ -1545,14 +1523,6 @@ const layerMakeServer = Layer.unwrap(
       Layer.provideMerge(AgentScopeLive.layer),
       Layer.provideMerge(layerPlatformServices),
       Layer.provideMerge(FeatureFlags.layer),
-      Layer.provide(Layer.succeed(HostProcess.InvokedAs, invokedAs)),
     );
   }),
-).pipe(Layer.provide(ProcessRunner.layer));
-
-export const runServer = Layer.launch(
-  // For the layers above whose spawner requirement is not met by one of them.
-  layerMakeServer.pipe(
-    Layer.provide(ProcessLauncher.layerServer.pipe(Layer.provide(layerSpawner))),
-  ),
 );

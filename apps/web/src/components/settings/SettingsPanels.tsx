@@ -1,5 +1,3 @@
-import { PromptCacheStatusSelect } from "../../fork/compaction/PromptCacheStatus";
-import { AdvisorSettingsSection } from "../../fork/advisor/AdvisorSettingsSection";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { useAtomValue } from "@effect/atom-react";
@@ -610,6 +608,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.sideThreadOpenTarget !== DEFAULT_UNIFIED_SETTINGS.sideThreadOpenTarget
       ? [gt`Open subagents and side chats in`]
       : []),
+    ...(settings.fileLinkOpenTarget !== DEFAULT_UNIFIED_SETTINGS.fileLinkOpenTarget
+      ? [gt`Open file links in`]
+      : []),
     ...(settings.toolCallVisibility !== DEFAULT_UNIFIED_SETTINGS.toolCallVisibility
       ? [gt`Tool calls in chat`]
       : []),
@@ -751,6 +752,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       sendShortcut: DEFAULT_UNIFIED_SETTINGS.sendShortcut,
       followUpBehavior: DEFAULT_UNIFIED_SETTINGS.followUpBehavior,
       sideThreadOpenTarget: DEFAULT_UNIFIED_SETTINGS.sideThreadOpenTarget,
+      fileLinkOpenTarget: DEFAULT_UNIFIED_SETTINGS.fileLinkOpenTarget,
       toolCallVisibility: DEFAULT_UNIFIED_SETTINGS.toolCallVisibility,
       openThreadsAtLastUserMessage: DEFAULT_UNIFIED_SETTINGS.openThreadsAtLastUserMessage,
       screenReaderAnnouncements: DEFAULT_UNIFIED_SETTINGS.screenReaderAnnouncements,
@@ -1347,26 +1349,9 @@ export function ChatSettingsPanel() {
   const updateSettings = useUpdateScopedSettings();
   const [resizeImageAttachments, setResizeImageAttachments] = useResizeImageAttachments();
 
-  const { connectedEnvironments } = useSettingsScope();
-  const showPromptCacheSettings = connectedEnvironments.some(
-    ({ serverConfig }) => serverConfig?.environment.capabilities.providerCompaction === true,
-  );
-
   return (
     <SettingsPageContainer>
       <SettingsSection id="composer" title={gt`Composer`}>
-        {showPromptCacheSettings ? (
-          <SettingsRow
-            {...setting("prompt-cache-status")}
-            description={gt`Show when a thread's prompt cache expires: in the context window tooltip, or in the message box during its last 10 minutes.`}
-            control={
-              <PromptCacheStatusSelect
-                value={settings.promptCacheStatus}
-                onChange={(promptCacheStatus) => updateSettings({ promptCacheStatus })}
-              />
-            }
-          />
-        ) : null}
         <SettingsRow
           {...setting("composer-rich-text")}
           description={gt`Show formatted Markdown as you type.`}
@@ -1592,6 +1577,53 @@ export function ChatSettingsPanel() {
         />
       </SettingsSection>
 
+      <SettingsSection id="file-links" title={gt`File links`}>
+        <SettingsRow
+          {...setting("file-link-open-target")}
+          description={gt`Where a click on a file in the chat opens it. The dialog leaves the side panel as it is.`}
+          resetAction={
+            settings.fileLinkOpenTarget !== DEFAULT_UNIFIED_SETTINGS.fileLinkOpenTarget ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset where file links open to default`}
+                onClick={() =>
+                  updateSettings({
+                    fileLinkOpenTarget: DEFAULT_UNIFIED_SETTINGS.fileLinkOpenTarget,
+                  })
+                }
+              />
+            ) : null
+          }
+          control={
+            <Select
+              value={settings.fileLinkOpenTarget}
+              onValueChange={(value) => {
+                if (value === "dialog" || value === "panel") {
+                  updateSettings({ fileLinkOpenTarget: value });
+                }
+              }}
+            >
+              <SelectTrigger
+                size="sm"
+                className="w-auto min-w-0"
+                aria-label={gt`Open file links in`}
+              >
+                <SelectValue>
+                  {settings.fileLinkOpenTarget === "dialog" ? gt`Dialog` : gt`Side panel`}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectPopup align="end" alignItemWithTrigger={false}>
+                <SelectItem value="dialog">
+                  <T>Dialog</T>
+                </SelectItem>
+                <SelectItem value="panel">
+                  <T>Side panel</T>
+                </SelectItem>
+              </SelectPopup>
+            </Select>
+          }
+        />
+      </SettingsSection>
+
       <SettingsSection id="opening-threads" title={gt`Opening threads`}>
         <SettingsRow
           {...setting("open-threads-at-last-user-message")}
@@ -1621,7 +1653,6 @@ export function ChatSettingsPanel() {
           }
         />
       </SettingsSection>
-      <AdvisorSettingsSection />
 
       <SettingsSection id="activity" title={gt`Activity`}>
         <ToolCallVisibilityRow />
@@ -2046,12 +2077,7 @@ function ScopedCompactIdleThreadsRow() {
   const messages = useMessages();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
-  const { targets, connectedEnvironments } = useSettingsScope();
-  const supportsProviderCompaction =
-    connectedEnvironments.length > 0 &&
-    connectedEnvironments.every(
-      ({ serverConfig }) => serverConfig?.environment.capabilities.providerCompaction === true,
-    );
+  const { targets } = useSettingsScope();
   const idleCompaction = scopedIdleCompaction(targets.length > 0 ? targets : [{ settings }]);
 
   return (
@@ -2060,11 +2086,7 @@ function ScopedCompactIdleThreadsRow() {
       settingKeys={["idleCompaction", "compactIdleThreads"]}
       mixed={idleCompaction.mixed}
       {...setting("compact-idle-threads")}
-      description={
-        supportsProviderCompaction
-          ? gt`Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.`
-          : gt`When to compact an idle Claude thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Each Claude provider can override this.`
-      }
+      description={gt`When to compact an idle Claude thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Each Claude provider can override this.`}
       resetAction={
         globalIdleCompaction(settings) !== globalIdleCompaction(DEFAULT_UNIFIED_SETTINGS) ? (
           <SettingResetButton
