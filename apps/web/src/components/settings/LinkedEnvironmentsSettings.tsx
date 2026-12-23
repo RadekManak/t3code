@@ -1,3 +1,5 @@
+import { useLinkWakePresence, WakeGroupedLinks, WakeLinkAction } from "~/fork/wake/WakeLinks";
+import { wakeDotClassName, WakeStatusText } from "~/fork/wake/WakePresence";
 import { RemovedWakeLinks, WakeSettingsAction } from "~/fork/wake/WakeSettings";
 import { useAtomValue } from "@effect/atom-react";
 import {
@@ -169,13 +171,11 @@ export function LinkedEnvironmentsSettings({
           description={gt`Link another machine running T3 Code, such as a VPS, so agents here can launch and drive threads there.`}
         />
       ) : (
-        links.data.links.map((link) => (
-          <LinkedEnvironmentRow
-            key={link.environmentId}
-            environmentId={environmentId}
-            link={link}
-          />
-        ))
+        <WakeGroupedLinks
+          waker={environmentId}
+          links={links.data.links}
+          renderRow={(link) => <LinkedEnvironmentRow environmentId={environmentId} link={link} />}
+        />
       )}
       {links.data ? <RemovedWakeLinks waker={environmentId} linked={links.data.links} /> : null}
     </SettingsSection>
@@ -195,6 +195,7 @@ function LinkedEnvironmentRow({
   const health = peerLinkHealth(link, DateTime.makeUnsafe(nowMinute));
   const canUnlink = useAtomValue(peerLinkEnvironment.unlink.permissionAtom(environmentId));
   const { busy, forget } = useForgetPeerLink(environmentId, link);
+  const wake = useLinkWakePresence(link.environmentId, health.kind === "reachable");
   const status = peerLinkStatusText(health, gt);
   return (
     <div className={ITEM_ROW_CLASSNAME}>
@@ -204,13 +205,15 @@ function LinkedEnvironmentRow({
             <ConnectionStatusDot
               tooltipText={status}
               dotClassName={
-                health.kind === "reachable"
-                  ? health.expiresInDays === null
-                    ? "bg-success"
-                    : "bg-warning"
-                  : health.kind === "expired" || health.kind === "failing"
-                    ? "bg-destructive"
-                    : "bg-muted-foreground/30"
+                wake
+                  ? wakeDotClassName(wake.state)
+                  : health.kind === "reachable"
+                    ? health.expiresInDays === null
+                      ? "bg-success"
+                      : "bg-warning"
+                    : health.kind === "expired" || health.kind === "failing"
+                      ? "bg-destructive"
+                      : "bg-muted-foreground/30"
               }
               pingClassName={null}
             />
@@ -219,11 +222,13 @@ function LinkedEnvironmentRow({
             </h3>
           </div>
           <p className="text-xs text-muted-foreground">
-            {m(accessConfig[link.access].label)} · {status}
+            {m(accessConfig[link.access].label)} ·{" "}
+            {wake ? <WakeStatusText presence={wake} dot={false} /> : status}
           </p>
           <p className="truncate text-xs text-muted-foreground/80">{link.urls.join(", ")}</p>
         </div>
         <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
+          <WakeLinkAction waker={environmentId} target={link.environmentId} presence={wake} />
           <WakeSettingsAction
             waker={environmentId}
             target={link.environmentId}

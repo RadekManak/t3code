@@ -49,6 +49,9 @@ import { ReadOnlyComposerBar } from "./ReadOnlyComposerBar";
 import { ThreadInspectorHeader, type ThreadInspectorPresentation } from "./thread-inspector-header";
 import { CommandOutputNotice } from "./thread-command-output";
 import { useOpenLinkedThread } from "./useOpenLinkedThread";
+import { wakeMachine } from "../../fork/wake/WakeHandoff";
+import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread";
+import { useEnvironmentPresentation } from "../../state/presentation";
 
 function ActivityRow(props: {
   readonly activity: ThreadFeedActivity;
@@ -284,7 +287,7 @@ export function LinkedThreadView(props: {
   const { view, error, retry } = useLinkedThreadView(target, focused && appActive);
   const projection = view?.thread.projection ?? null;
   const label = target.label;
-  const failure = error === null ? null : linkedThreadFailure(error, { via, label }, m);
+  const readFailure = error === null ? null : linkedThreadFailure(error, { via, label }, m);
   const [feedCache] = useState(() => createThreadFeedCache());
   const feed =
     projection === null
@@ -413,6 +416,12 @@ export function LinkedThreadView(props: {
   const working = projection !== null && isLinkedThreadWorking(projection);
   const connection = useConnectLinkedEnvironment(target);
   const connectState = connection.state;
+  // Only a machine saved here can show as awake again, so only it reads as asleep.
+  const savedHere = useEnvironmentPresentation(target.environmentId).presentation !== null;
+  const presence = useWakePresence(target.environmentId);
+  const wakePresence = savedHere ? presence : null;
+  // A sleeping machine can't be read; the notice below says so instead of an error.
+  const failure = wakePresence === null ? readFailure : null;
   const openThread = useOpenLinkedThread();
   const shown = useRef(true);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- records unmount, so a connect that resolves after the view is gone navigates nowhere
@@ -427,6 +436,10 @@ export function LinkedThreadView(props: {
     };
   }, []);
   const connect = async () => {
+    if (wakePresence !== null) {
+      wakeMachine(target.environmentId);
+      return;
+    }
     const outcome = await connection.connect();
     if (outcome.type === "unreachable" || !shown.current) return;
     // The read-only view gives way either way: the thread opens where the app is now connected,
@@ -546,7 +559,7 @@ export function LinkedThreadView(props: {
           }}
         >
           {view === null || projection === null ? (
-            failure === null ? (
+            wakePresence !== null ? null : failure === null ? (
               <View className="flex-row items-center gap-2 pt-6">
                 <AppActivityIndicator size="small" />
                 <Text className="text-sm text-foreground-muted">
@@ -605,13 +618,17 @@ export function LinkedThreadView(props: {
             action={
               <Button
                 tone="secondary"
-                label={gt`Connect to interact`}
-                loading={connectState.phase === "connecting"}
+                label={wakePresence === null ? gt`Connect to interact` : gt`Wake to interact`}
+                loading={connectState.phase === "connecting" || wakePresence?.state === "waking"}
                 onPress={() => void connect()}
               />
             }
             notice={
-              connectState.phase === "connecting" ? (
+              wakePresence !== null ? (
+                <View className="px-2">
+                  <WakePresenceLine presence={wakePresence} />
+                </View>
+              ) : connectState.phase === "connecting" ? (
                 <Text
                   accessibilityLiveRegion="polite"
                   className="px-2 text-xs text-foreground-muted"

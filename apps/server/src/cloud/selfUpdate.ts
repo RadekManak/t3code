@@ -55,6 +55,7 @@ import {
   decodeServiceUnit,
   isExactServiceVersion,
 } from "./serviceProtocol.ts";
+import { holdingAwake } from "../fork/keepAwake/KeepAwakeHolds.ts";
 
 const isPreflightBlocked = Schema.is(PinnedRuntimePreflightBlockedError);
 
@@ -309,7 +310,7 @@ export const make = Effect.fn("cloud.server_self_update.make")(function* () {
       });
       return { targetVersion, method: "boot-service" as const, updateId };
     }).pipe(Effect.onError(() => (stageOnly ? Effect.void : Ref.set(installing, false))));
-  });
+  }, holdingAwake("server-update"));
 
   const channel = cliReleaseChannelOf(packageJson.version);
   if (
