@@ -384,6 +384,8 @@ export async function sendMessage(
     readonly compactFirst?: boolean;
     /** The model the composer shows; without it, the composer's pick. */
     readonly modelSelection?: ModelSelection | null;
+    /** For a sender that keeps the text until then: the message may wait for a reconnect. */
+    readonly onSent?: () => void;
   },
 ) {
   const thread = appAtomRegistry.get(environmentThreadDetails.threadAtom(input));
@@ -423,6 +425,7 @@ export async function sendMessage(
             runtimeMode,
             interactionMode,
             dispatchMode: "queue",
+            waitForSession: input.onSent !== undefined,
           },
         })
       : null;
@@ -466,7 +469,10 @@ export async function sendMessage(
         )
       : runAtomCommand(appAtomRegistry, threadEnvironment.startTurn, {
           environmentId: input.environmentId,
-          input: message,
+          input: {
+            ...message,
+            ...(input.onSent ? { waitForSession: true, onSent: input.onSent } : {}),
+          },
         });
   const prepared = await compact();
   const result = prepared?._tag === "Failure" ? prepared : await send();

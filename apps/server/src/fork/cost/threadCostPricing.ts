@@ -12,7 +12,22 @@ import {
 import type { UsageRecord } from "@t3tools/provider-core/server/usage";
 import * as DateTime from "effect/DateTime";
 
-import { lookupRate, priceUsage, type RateTable } from "../../usage/usagePricing.ts";
+import {
+  lookupRate,
+  priceUsageWithCacheSavings,
+  type PricedRecord,
+  type RateTable,
+} from "../../usage/usagePricing.ts";
+
+// Upstream folded cache savings into priceUsageWithCacheSavings; the cost views show only the price.
+function priceUsage(table: RateTable, record: PricedRecord, overrides?: RateTable) {
+  const { cacheSavingsUsd: _savings, ...priced } = priceUsageWithCacheSavings(
+    table,
+    record,
+    overrides,
+  );
+  return priced;
+}
 
 export interface CostRates {
   readonly rates: RateTable;
