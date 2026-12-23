@@ -1,0 +1,236 @@
+import {
+  ThreadCostError,
+  type ThreadCostDetail,
+  type ThreadCostSummary,
+  type ThreadId,
+  type RunId,
+} from "@t3tools/contracts";
+import * as DateTime from "effect/DateTime";
+import * as Effect from "effect/Effect";
+
+import * as ThreadManagementService from "../../orchestration-v2/ThreadManagementService.ts";
+import * as UsageService from "../../usage/UsageService.ts";
+import type { RateTable } from "../../usage/usagePricing.ts";
+import {
+  addTally,
+  emptyTally,
+  mainModel,
+  makerMix,
+  priceThreadOwn,
+  tallyFlags,
+  type CostRates,
+  type CostTally,
+  type ModelCost,
+  type ThreadOwnCost,
+} from "./threadCostPricing.ts";
+
+const MAX_DELEGATE_DEPTH = 8;
+const MAX_CACHED_THREADS = 2_000;
+const READ_CONCURRENCY = 4;
+
+interface ThreadTotal {
+  readonly title: string;
+  readonly own: ThreadOwnCost;
+  readonly delegates: ReadonlyArray<{
+    readonly threadId: ThreadId;
+    readonly runId: RunId | null;
+    readonly model: string | null;
+    readonly total: ThreadTotal;
+  }>;
+  readonly delegatesTally: CostTally;
+  readonly tally: CostTally;
+  readonly byModel: ReadonlyMap<string, ModelCost>;
+}
+
+const nonEmpty = (value: string | null | undefined) =>
+  value === null || value === undefined || value.trim().length === 0 ? null : value.trim();
+
+// Priced own cost per thread, shared by every connection and reused until the thread or the
+// price table changes. Module scope keeps it out of the server's layer graph.
+const cache = new Map<ThreadId, { readonly key: string; readonly own: ThreadOwnCost }>();
+const tableIds = new WeakMap<RateTable, number>();
+let nextTableId = 0;
+
+export const make = Effect.gen(function* () {
+  const threads = yield* ThreadManagementService.ThreadManagementService;
+  const usage = yield* UsageService.UsageService;
+
+  const readFailed = () => new ThreadCostError({ detail: "Thread cost could not be read." });
+
+  const readRates = usage.readRates.pipe(
+    Effect.orElseSucceed((): CostRates => ({ rates: new Map(), overrides: new Map() })),
+    Effect.map((rates) => {
+      let id = tableIds.get(rates.rates);
+      if (id === undefined) {
+        id = nextTableId++;
+        tableIds.set(rates.rates, id);
+      }
+      return { rates, key: `${id}:${JSON.stringify([...rates.overrides])}` };
+    }),
+  );
+
+  const ownCost = Effect.fn("ForkThreadCost.ownCost")(function* (
+    threadId: ThreadId,
+    rates: CostRates,
+    ratesKey: string,
+  ) {
+    const shell = yield* threads.getThreadShell(threadId);
+    if (shell === null) return null;
+    const key = `${DateTime.formatIso(shell.updatedAt)}|${ratesKey}`;
+    const cached = cache.get(threadId);
+    if (cached?.key === key) return { title: shell.title, own: cached.own };
+    const records = yield* threads.getThreadRecords(threadId, [
+      "runs",
+      "attempts",
+      "providerTurns",
+      "subagents",
+    ]);
+    const own = priceThreadOwn(records, rates);
+    cache.delete(threadId);
+    cache.set(threadId, { key, own });
+    if (cache.size > MAX_CACHED_THREADS) {
+      const oldest = cache.keys().next().value;
+      if (oldest !== undefined) cache.delete(oldest);
+    }
+    return { title: shell.title, own };
+  }, Effect.mapError(readFailed));
+
+  const threadTotal: (
+    threadId: ThreadId,
+    rates: CostRates,
+    ratesKey: string,
+    visiting: ReadonlySet<ThreadId>,
+  ) => Effect.Effect<ThreadTotal | null, ThreadCostError> = Effect.fn("ForkThreadCost.threadTotal")(
+    function* (threadId, rates, ratesKey, visiting) {
+      const loaded = yield* ownCost(threadId, rates, ratesKey);
+      if (loaded === null) return null;
+      const nextVisiting = new Set(visiting).add(threadId);
+      const delegatesTally = emptyTally();
+      const pending = loaded.own.delegates.filter(
+        (delegate) => !nextVisiting.has(delegate.threadId),
+      );
+      if (visiting.size >= MAX_DELEGATE_DEPTH && pending.length > 0) {
+        delegatesTally.missingAny = true;
+      }
+      const children = visiting.size >= MAX_DELEGATE_DEPTH ? [] : pending;
+      const delegates = (yield* Effect.forEach(
+        children,
+        (delegate) =>
+          threadTotal(delegate.threadId, rates, ratesKey, nextVisiting).pipe(
+            Effect.map((total) =>
+              total === null
+                ? null
+                : {
+                    threadId: delegate.threadId,
+                    runId: delegate.runId,
+                    model: nonEmpty(delegate.model) ?? mainModel(total.own),
+                    total,
+                  },
+            ),
+          ),
+        { concurrency: READ_CONCURRENCY },
+      )).filter((delegate) => delegate !== null);
+
+      const byModel = new Map<string, ModelCost>();
+      const mergeModels = (source: ReadonlyMap<string, ModelCost>) => {
+        for (const [model, cost] of source) {
+          const entry = byModel.get(model) ?? { usd: 0, turns: 0, unpricedTurns: 0 };
+          entry.usd += cost.usd;
+          entry.turns += cost.turns;
+          entry.unpricedTurns += cost.unpricedTurns;
+          byModel.set(model, entry);
+        }
+      };
+      mergeModels(loaded.own.byModel);
+      for (const delegate of delegates) {
+        addTally(delegatesTally, delegate.total.tally);
+        mergeModels(delegate.total.byModel);
+      }
+      const tally = emptyTally();
+      addTally(tally, loaded.own.tally);
+      addTally(tally, delegatesTally);
+      return { title: loaded.title, own: loaded.own, delegates, delegatesTally, tally, byModel };
+    },
+  );
+
+  const summaries = Effect.fn("ForkThreadCost.summaries")(function* (
+    threadIds: ReadonlyArray<ThreadId>,
+  ) {
+    const { rates, key } = yield* readRates;
+    const totals = yield* Effect.forEach(
+      [...new Set(threadIds)],
+      (threadId) =>
+        threadTotal(threadId, rates, key, new Set()).pipe(
+          Effect.map((total) => (total === null ? null : { threadId, total })),
+        ),
+      { concurrency: READ_CONCURRENCY },
+    );
+    return totals.flatMap((entry): ThreadCostSummary[] => {
+      if (entry === null) return [];
+      const { threadId, total } = entry;
+      const main = mainModel(total.own);
+      return [
+        {
+          threadId,
+          ownUsd: total.own.tally.usd,
+          delegatesUsd: total.delegatesTally.usd,
+          ...tallyFlags(total.tally),
+          ...(main === null || main.length === 0 ? {} : { mainModel: main }),
+          modelCount: total.byModel.size,
+          makerMix: makerMix(total.byModel),
+        },
+      ];
+    });
+  });
+
+  const detail = Effect.fn("ForkThreadCost.detail")(function* (threadId: ThreadId) {
+    const { rates, key } = yield* readRates;
+    const total = yield* threadTotal(threadId, rates, key, new Set());
+    if (total === null) return yield* new ThreadCostError({ detail: "Thread not found." });
+    const delegateUsdByRun = new Map<RunId, number>();
+    for (const delegate of total.delegates) {
+      if (delegate.runId === null) continue;
+      delegateUsdByRun.set(
+        delegate.runId,
+        (delegateUsdByRun.get(delegate.runId) ?? 0) + delegate.total.tally.usd,
+      );
+    }
+    return {
+      threadId,
+      runs: total.own.runs.map((run) => {
+        const { unpriced, partial } = tallyFlags(run.tally);
+        return {
+          runId: run.runId,
+          usd: run.tally.usd,
+          approximateUsd: run.tally.approximateUsd,
+          unpriced,
+          partial,
+          model: nonEmpty(run.model),
+          delegatesUsd: delegateUsdByRun.get(run.runId) ?? 0,
+        };
+      }),
+      byModel: [...total.own.byModel]
+        .filter(([model]) => model.length > 0)
+        .map(([model, cost]) => ({
+          model,
+          usd: cost.usd,
+          turns: cost.turns,
+          unpriced: cost.unpricedTurns === cost.turns,
+          partial: cost.unpricedTurns > 0 && cost.unpricedTurns < cost.turns,
+        }))
+        .sort((a, b) => b.usd - a.usd),
+      delegates: total.delegates.map((delegate) => ({
+        threadId: delegate.threadId,
+        title: delegate.total.title,
+        usd: delegate.total.tally.usd,
+        model: nonEmpty(delegate.model),
+        ...tallyFlags(delegate.total.tally),
+      })),
+      ownUsd: total.own.tally.usd,
+      delegatesUsd: total.delegatesTally.usd,
+      ...tallyFlags(total.tally),
+    } satisfies ThreadCostDetail;
+  });
+
+  return { summaries, detail };
+});
