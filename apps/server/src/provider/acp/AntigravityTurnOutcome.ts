@@ -31,8 +31,9 @@ const MAX_PLANNER_PAYLOAD_BYTES = 1024 * 1024;
 // stops at the next error, so each start scans its own span and the match stays linear.
 const API_ERROR =
   /Error (\d{3}), Message: ((?:(?!, Status: |Error \d{3}, Message: ).)+), Status: ([A-Z_]+|\d{3}[^,\n]*)/s;
-// Antigravity 1.5 with a Google account writes "STATUS (code NNN): message".
-const STATUS_ERROR = /(?<![A-Z_])([A-Z_]+) \(code (\d{3})\): (\P{Cc}+)/u;
+// Antigravity 1.5 writes "STATUS (code NNN): message". A gateway can use the HTTP code as STATUS.
+// The protobuf length byte before a numeric STATUS can itself be an ASCII letter.
+const STATUS_ERROR = /((?<![A-Z_])[A-Z_]+|\d{3}) \(code (\d{3})\): (\P{Cc}+)/u;
 // Newer Antigravity builds attach the HTTP JSON body (pretty-printed or compact) to the error step.
 const ERROR_JSON_START = /\{\s*"error"\s*:/g;
 const decodeVerificationError = Schema.decodeUnknownOption(
@@ -428,11 +429,7 @@ interface PromptBaseline {
 }
 
 // Where each check's prompt started, so a prompt-steer can read the whole turn.
-const promptBaselines = new WeakMap<object, PromptBaseline>();
-
-export function antigravityPromptBaseline(check: object) {
-  return promptBaselines.get(check);
-}
+const promptBaselines = new WeakMap<PromptOutcomeCheck, PromptBaseline>();
 
 /**
  * Antigravity reports an upstream API failure as a chat message and `end_turn`. Its
