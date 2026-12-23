@@ -1,6 +1,8 @@
 import {
   CLIENT_GUARDED_RPC_SCOPES,
   FORK_THREAD_COST_RPC_SCOPES,
+  FORK_WAKE_READ_RPC_SCOPES,
+  wakeReadRpcRequiredScopes,
   type DeviceListInput,
   clientRpcRequiredScopes,
   containsSecretReference,
@@ -47,6 +49,7 @@ type WsRpcMethod = RpcGroup.Rpcs<typeof WsRpcGroup>["_tag"];
 export const RPC_REQUIRED_SCOPES = {
   ...CLIENT_GUARDED_RPC_SCOPES,
   ...FORK_THREAD_COST_RPC_SCOPES,
+  ...FORK_WAKE_READ_RPC_SCOPES,
   [ORCHESTRATION_V2_WS_METHODS.dispatchCommand]: AuthOrchestrationOperateScope,
   [ORCHESTRATION_V2_WS_METHODS.getWorkflowScript]: AuthOrchestrationReadScope,
   [ORCHESTRATION_V2_WS_METHODS.getNativeChildWork]: AuthOrchestrationReadScope,
@@ -383,7 +386,10 @@ const requiredScopesForRpcCall = (
     return requiredScopesForProjectMutation(decodeProjectMutation(payload));
   }
   const guarded = clientRpcRequiredScopes(method, payload);
-  const scopes = guarded.length > 0 ? guarded : [requiredScopeForRpcMethod(method)];
+  const scopes =
+    guarded.length > 0
+      ? guarded
+      : (wakeReadRpcRequiredScopes(method) ?? [requiredScopeForRpcMethod(method)]);
   return sendsProviderSignOutPrompt(method, payload)
     ? [...scopes, AuthProvidersManageScope]
     : scopes;
