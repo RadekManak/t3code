@@ -1,0 +1,22 @@
+rebasebot: Pending 1f5c7829f186 · fork: show model and API cost on turns, threads, and the sidebar
+session b8c08f544661 onto 283517ffbe88
+evidence: .rebasebot.yaml rules settled 11 conflicted paths (driver apps/mobile/src/i18n/translations/de.json, line 10; driver apps/mobile/src/i18n/translations/en.json, line 10; driver apps/mobile/src/i18n/translations/es.json, line 10; driver apps/mobile/src/i18n/translations/fr.json, line 10; driver apps/mobile/src/i18n/translations/ja.json, line 10; driver apps/mobile/src/i18n/translations/ko.json, line 10; driver apps/mobile/src/i18n/translations/pl.json, line 10; driver apps/mobile/src/i18n/translations/pt-BR.json, line 10; driver apps/mobile/src/i18n/translations/ru.json, line 10; driver apps/mobile/src/i18n/translations/sv.json, line 10; driver apps/mobile/src/i18n/translations/zh.json, line 10); 4 conflicted paths still need a resolver, and git_tree 2858f91a1f96 is Git's own merge
+conflict: apps/server/src/auth/RpcAuthorization.ts (CONFLICT (contents))
+conflict: apps/server/src/observability/RpcInstrumentation.ts (CONFLICT (contents))
+conflict: apps/server/src/ws.ts (CONFLICT (contents))
+conflict: apps/web/src/components/chat/ThreadDetailsPanel.tsx (CONFLICT (contents))
+rule: driver on apps/mobile/src/i18n/translations/de.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/en.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/es.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/fr.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ja.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ko.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pl.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ru.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/sv.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/zh.json, applied true
+fail no-new-markers fa5f7f0a63f apps/server/src/auth/RpcAuthorization.ts
+fail no-new-markers ffb67973032 apps/server/src/observability/RpcInstrumentation.ts
+fail no-new-markers f605a2fb542 apps/server/src/ws.ts
+fail no-new-markers faba0b7a8a0 apps/web/src/components/chat/ThreadDetailsPanel.tsx

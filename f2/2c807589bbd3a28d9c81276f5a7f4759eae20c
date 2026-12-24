@@ -1,0 +1,16 @@
+rebasebot: Pending c6ca8a807fc3 · fork: wake sleeping machines and deliver messages to them
+session b8c08f544661 onto 283517ffbe88
+conflict: apps/mobile-nitro/src/state/threads.ts (CONFLICT (contents))
+conflict: apps/mobile/src/state/thread-outbox-model.ts (CONFLICT (contents))
+conflict: apps/web/src/components/chat/useSystemComposerBanners.tsx (CONFLICT (contents))
+conflict: apps/web/src/components/settings/ConnectionsSettings.tsx (CONFLICT (contents))
+conflict: packages/client-runtime/package.json (CONFLICT (contents))
+conflict: packages/client-runtime/src/rpc/client.ts (CONFLICT (contents))
+fail no-new-markers f15c9743359 apps/mobile-nitro/src/state/threads.ts
+fail no-new-markers f5ee9b85567 apps/mobile/src/state/thread-outbox-model.ts
+fail no-new-markers f7a5020608c apps/web/src/components/chat/useSystemComposerBanners.tsx
+fail no-new-markers fbd6720205f apps/web/src/components/settings/ConnectionsSettings.tsx
+fail no-new-markers f3f4aabd747 packages/client-runtime/package.json
+fail no-new-markers fbff4f97648 packages/client-runtime/src/rpc/client.ts
+flag intent-preserved f9e7e7a9166 apps/server/src/ws.ts
+flag dependencies-resolved f9892c4e2ad 

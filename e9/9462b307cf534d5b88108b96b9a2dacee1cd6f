@@ -1,0 +1,4 @@
+rebasebot: Pending 0e2574aeb340 · fork: skip idle compaction for signed-in Codex sessions
+session b8c08f544661 onto 283517ffbe88
+conflict: apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts (CONFLICT (contents))
+fail no-new-markers f8bc2b3898c apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts

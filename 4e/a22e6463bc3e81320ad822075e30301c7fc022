@@ -1,0 +1,5 @@
+rebasebot: Pending 1573e85cdbd9 · fork: treat sleeping machines as wakeable and keep busy machines awake
+session b8c08f544661 onto 283517ffbe88
+conflict: apps/web/src/components/ChatView.tsx (CONFLICT (contents))
+fail no-new-markers f73a98179ee apps/web/src/components/ChatView.tsx
+flag dependencies-resolved faafba7e0d2 

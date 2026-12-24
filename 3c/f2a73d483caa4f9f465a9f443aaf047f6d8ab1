@@ -1,0 +1,4 @@
+rebasebot: Pending b9887346680a · fork: let agents consult another model as an advisor
+session b8c08f544661 onto 283517ffbe88
+conflict: packages/shared/src/serverSettings.ts (CONFLICT (contents))
+fail no-new-markers f613ca2a561 packages/shared/src/serverSettings.ts
