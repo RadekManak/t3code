@@ -5,10 +5,11 @@ import { ConnectionTraceId } from "./ConnectionTraceId";
 import { SymbolView } from "../../components/ui/AppSymbol";
 import { hasSavedBearerRoute, hostFreezeNotice } from "@t3tools/client-runtime/connection";
 import type { AtomCommandResult } from "@t3tools/client-runtime/state/runtime";
-import { type EnvironmentId, resolveEnvironmentMachineKind } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import { useAtomValue } from "@effect/atom-react";
 import * as Cause from "effect/Cause";
-import { AsyncResult } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState } from "react";
 import { Platform, Pressable, View } from "react-native";
 
@@ -25,7 +26,6 @@ import { ConnectionDiagnosisDetails, useConnectionDiagnosis } from "./Connection
 import { ConnectionFormField } from "./ConnectionFormField";
 import { ConnectionStatusDot } from "./ConnectionStatusDot";
 import { environmentStatusText } from "./environmentStatusText";
-import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread";
 import type { MessageResolver } from "../../i18n/messages";
 
 function connectionStatusLabel(
@@ -80,13 +80,7 @@ export function ConnectionEnvironmentRow(props: {
     environmentPresentations.presentationAtom(props.environment.environmentId),
   );
   const canRetry = presentation !== null && hasSavedBearerRoute(presentation.entry);
-  const { diagnosis: connectionDiagnosis } = useConnectionDiagnosis(
-    props.environment.environmentId,
-    presentation,
-  );
-  // A machine that can be woken is asleep, not failing.
-  const wakePresence = useWakePresence(props.environment.environmentId);
-  const diagnosis = wakePresence === null ? connectionDiagnosis : null;
+  const { diagnosis } = useConnectionDiagnosis(props.environment.environmentId, presentation);
   const enabled = props.environment.isEnabled && !unsupported;
   const statusLabel = connectionStatusLabel(props.environment, m);
   const statusTraceId = enabled ? props.environment.connectionErrorTraceId : null;
@@ -96,7 +90,6 @@ export function ConnectionEnvironmentRow(props: {
     : null;
   const isRetrying =
     enabled &&
-    wakePresence === null &&
     (props.environment.connectionState === "connecting" ||
       props.environment.connectionState === "reconnecting");
   const handleSave = async () => {
@@ -136,11 +129,7 @@ export function ConnectionEnvironmentRow(props: {
         >
           <View className="flex-row items-center gap-1.5">
             <ConnectionStatusDot
-              state={
-                (enabled || unsupported) && wakePresence === null
-                  ? props.environment.connectionState
-                  : "available"
-              }
+              state={enabled || unsupported ? props.environment.connectionState : "available"}
               pulse={isRetrying}
               size={8}
             />
@@ -161,9 +150,7 @@ export function ConnectionEnvironmentRow(props: {
               {props.environment.displayUrl}
             </Text>
           ) : null}
-          {wakePresence !== null ? (
-            <WakePresenceLine presence={wakePresence} />
-          ) : diagnosis ? (
+          {diagnosis ? (
             <>
               <Text className="text-xs text-danger-foreground">{diagnosis.headline}</Text>
               {diagnosis.retryAttempt !== null ? (
