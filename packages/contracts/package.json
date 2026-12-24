@@ -86,6 +86,8 @@
     "./threadSearch": "./src/threadSearch.ts",
     "./threadSnapshot": "./src/fork/threadSnapshot.ts",
     "./threadSnapshotRpc": "./src/fork/threadSnapshotRpc.ts",
+    "./guideSnapshot": "./src/fork/guideSnapshot.ts",
+    "./guideSnapshotRpc": "./src/fork/guideSnapshotRpc.ts",
     "./threadTitle": "./src/threadTitle.ts",
     "./usage": "./src/usage.ts",
     "./usageLimitSourceId": "./src/usageLimitSourceId.ts",
