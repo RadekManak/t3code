@@ -18,7 +18,8 @@ import * as NodeHttp from "node:http";
 import * as NodeHttpServer from "@effect/platform-node/NodeHttpServer";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { EnvironmentHttpApi, type RepositoryIdentity } from "@t3tools/contracts";
+import type { RepositoryIdentity } from "@t3tools/contracts/environment";
+import { EnvironmentHttpApi } from "@t3tools/contracts/environmentHttp";
 import { isAgentMcpServerOff } from "@t3tools/shared/agentTools";
 import * as FeatureFlags from "@t3tools/shared/FeatureFlags";
 import * as HostProcess from "@t3tools/shared/HostProcess";
@@ -32,7 +33,9 @@ import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
-import { FetchHttpClient, HttpRouter, HttpServer } from "effect/http";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import * as HttpRouter from "effect/http/HttpRouter";
+import * as HttpServer from "effect/http/HttpServer";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 
 import * as BackgroundPolicy from "./background/BackgroundPolicy.ts";
@@ -123,6 +126,7 @@ import * as PeerMcpClient from "./peer/PeerMcpClient.ts";
 import * as PeerThreadRelay from "./peer/PeerThreadRelay.ts";
 import * as McpSessionRegistry from "./mcp/McpSessionRegistry.ts";
 import * as McpClientOAuth from "./mcp/McpClientOAuth.ts";
+import * as CommandRelay from "./mcp/CommandRelay.ts";
 import * as McpGateway from "./mcp/McpGateway.ts";
 import * as AgentMcpServers from "./mcp/AgentMcpServers.ts";
 import * as McpServerIcons from "./mcp/McpServerIcons.ts";
@@ -220,12 +224,6 @@ import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import * as EnvironmentAuthPolicy from "./auth/EnvironmentAuthPolicy.ts";
 import * as CloudHttp from "./cloud/http.ts";
 import * as GuestHttp from "./guest/http.ts";
-import * as EnvironmentWake from "./fork/wake/EnvironmentWake.ts";
-import * as WakeRelay from "./fork/wake/WakeRelay.ts";
-import * as WakeHttp from "./fork/wake/wakeHttp.ts";
-import * as GuideSnapshots from "./fork/snapshot/GuideSnapshots.ts";
-import * as ThreadSnapshotHttp from "./fork/snapshot/ThreadSnapshotHttp.ts";
-import * as ThreadSnapshots from "./fork/snapshot/ThreadSnapshots.ts";
 import * as LinkThreadHttp from "./peer/linkThreadHttp.ts";
 import * as CloudLink from "./cloud/CloudLink.ts";
 import * as HostEnrollment from "./cloud/HostEnrollment.ts";
@@ -1040,9 +1038,7 @@ const layerMakeRoutes = Layer.mergeAll(
     ServerHttp.layerAssetRoute,
     ServerHttp.layerAttachmentUploadRoute,
     GuestHttp.layer,
-    ThreadSnapshotHttp.layer,
     LinkThreadHttp.layer,
-    WakeHttp.layer,
     DeviceHubProxy.layer,
     ServerBrowserStream.routeLayer,
     PreviewTunnel.routeLayer,
@@ -1079,7 +1075,6 @@ const layerMakeRoutes = Layer.mergeAll(
   // Shares the WebSocket's ProviderMaintenanceRunner, so its updates queue behind manual ones.
   ProviderAutoUpdate.layer,
 ).pipe(
-  Layer.provideMerge(GuideSnapshots.layerLive),
   Layer.provide(
     PullRequestReviewGuideService.layer.pipe(Layer.provide(PullRequestReviewGuides.layer)),
   ),
@@ -1109,8 +1104,7 @@ const layerMakeRoutes = Layer.mergeAll(
   // Links to other environments, shared by clients (WebSocket) and agents (/mcp).
   Layer.provide(
     Layer.mergeAll(PeerForwarding.layer, PeerThreadRelay.layer, PeerClientPairing.layer).pipe(
-      Layer.provideMerge(Layer.merge(PeerMcpClient.layer, WakeRelay.layer)),
-      Layer.provideMerge(EnvironmentWake.layer),
+      Layer.provideMerge(PeerMcpClient.layer),
       Layer.provideMerge(PeerLinks.layer),
     ),
   ),
@@ -1504,13 +1498,13 @@ export const layerApplication = Layer.unwrap(
 
     return layerServerApplication.pipe(
       Layer.provide(CloudLink.layer.pipe(Layer.provideMerge(ConnectReachability.layer))),
-      Layer.provideMerge(ThreadSnapshots.layerLive),
       Layer.provideMerge(layerRuntimeServices),
       // Serve and session recovery can shut down together while the HTTP listener still owns its port.
       Layer.merge(layerTailscaleServe),
       // One gateway for the sessions that route through it and the /mcp/up route that serves them.
       Layer.provideMerge(
-        McpGateway.layer.pipe(
+        CommandRelay.layer.pipe(
+          Layer.provideMerge(McpGateway.layer),
           Layer.provideMerge(McpClientOAuth.layer.pipe(Layer.provide(ServerSecretStore.layer))),
         ),
       ),

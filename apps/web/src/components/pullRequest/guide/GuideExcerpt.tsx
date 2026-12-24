@@ -5,7 +5,8 @@ import type {
   SelectedLineRange,
 } from "@pierre/diffs";
 import { FileDiff } from "@pierre/diffs/react";
-import type { PullRequestReviewGuideExcerpt, PullRequestReviewPosition } from "@t3tools/contracts";
+import type { PullRequestReviewPosition } from "@t3tools/contracts/pullRequest";
+import type { PullRequestReviewGuideExcerpt } from "@t3tools/contracts/pullRequestReviewGuide";
 import { ArrowUpRightIcon } from "lucide-react";
 import { type M, useMessages, T, useGT, Var, plural, part } from "gt-react";
 import { useState } from "react";
@@ -113,8 +114,8 @@ export function GuideExcerpt({
   loading: boolean;
   notes: ReadonlyArray<ExcerptNoteMarker>;
   commenting: ExcerptCommenting | null;
-  loadDiffFiles: FileDiffContentsLoader | null;
-  onOpenFile: ((path: string) => void) | null;
+  loadDiffFiles: FileDiffContentsLoader;
+  onOpenFile: (path: string) => void;
 }) {
   const m = useMessages();
   // Keep selections outside ExcerptDiff to survive head reloads.
@@ -156,11 +157,9 @@ export function GuideExcerpt({
               lines <Var>{excerpt.start}</Var>-<Var>{excerpt.end}</Var> are not in the loaded diff.
             </T>
           </span>
-          {onOpenFile !== null ? (
-            <Button size="xs" variant="outline" onClick={() => onOpenFile(excerpt.path)}>
-              <T>Open in Code</T>
-            </Button>
-          ) : null}
+          <Button size="xs" variant="outline" onClick={() => onOpenFile(excerpt.path)}>
+            <T>Open in Code</T>
+          </Button>
         </div>
       )}
     </figure>
@@ -183,16 +182,15 @@ function ExcerptDiff({
   slice: ExcerptSlice;
   draft: CommentDraft | null;
   setDraft: (draft: CommentDraft | null) => void;
-  loadDiffFiles: FileDiffContentsLoader | null;
+  loadDiffFiles: FileDiffContentsLoader;
   notes: ReadonlyArray<ExcerptNoteMarker>;
   commenting: ExcerptCommenting | null;
-  onOpenFile: ((path: string) => void) | null;
+  onOpenFile: (path: string) => void;
 }) {
   const m = useMessages();
   const resolvedTheme = useRenderedAppearance();
   const diffThemeName = useDiffThemeName(resolvedTheme);
-  const loadExcerptFiles =
-    loadDiffFiles === null ? null : excerptLoader(excerpt, file, slice.rows, loadDiffFiles);
+  const loadExcerptFiles = excerptLoader(excerpt, file, slice.rows, loadDiffFiles);
 
   const annotations = (() => {
     const groups = new Map<string, DiffLineAnnotation<ExcerptAnnotation>>();
@@ -321,16 +319,14 @@ function ExcerptDiff({
                     },
                   )}`}
             </span>
-            {onOpenFile !== null ? (
-              <Button
-                size="icon-xs"
-                variant="ghost-muted"
-                aria-label={gt`Open ${{ path: excerpt.path }} in Code`}
-                onClick={() => onOpenFile(excerpt.path)}
-              >
-                <ArrowUpRightIcon aria-hidden />
-              </Button>
-            ) : null}
+            <Button
+              size="icon-xs"
+              variant="ghost-muted"
+              aria-label={gt`Open ${{ path: excerpt.path }} in Code`}
+              onClick={() => onOpenFile(excerpt.path)}
+            >
+              <ArrowUpRightIcon aria-hidden />
+            </Button>
           </span>
         )}
       />
