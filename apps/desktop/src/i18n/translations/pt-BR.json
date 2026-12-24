@@ -24,6 +24,7 @@
   "2a1bb6d6e945a5e9": "Copiar detalhes",
   "36376190a4b2e0fa": "Sair",
   "8ac85f6f6b935f15": "O servidor não gerou saída.",
+  "7ac6c5e098aabe51": "O tempo de espera do wslpath pela resposta do WSL se esgotou.",
   "4b99117c06a10209": ["Versão ", ["version"], ". Logs: ", ["logDir"]],
   "c7854618856ecd2f": ["Versão ", ["version"], ". O T3 Code tenta novamente em segundo plano. Logs: ", ["logDir"]],
   "4f12f349194f1c68": "O backend do WSL continua indisponível",
@@ -54,13 +55,6 @@
     ["port"],
     "). Se um app do T3 Code em outra máquina o iniciou por SSH, esse app o reinicia: remova ou desconecte esse ambiente SSH lá ou feche esse app. Depois, pare o servidor e reabra o T3 Code. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
   ],
-  "b753bdf0d79a837f": "Porta em uso",
-  "ec76acf57685f31b": [
-    "Outro programa está usando a porta ",
-    ["port"],
-    ". O T3 Code mantém o servidor do Windows nesta porta e o servidor do WSL na seguinte para que os dispositivos vinculados sempre consigam acessá-los. Feche esse programa e abra o T3 Code novamente, ou defina T3CODE_PORT para escolher outra porta."
-  ],
-  "77c4a5331855b995": ["Outro programa está usando a porta ", ["port"], ", que o T3 Code reserva para o servidor do WSL para que os dispositivos vinculados sempre consigam acessá-lo. Feche esse programa e abra o T3 Code novamente."],
   "8d0e24a49eef1cd1": "Verifique o servidor de desenvolvimento e tente novamente.",
   "84da4a267b180590": "Compile o app web nesta pasta. A janela recarrega quando o index.html aparecer.",
   "248cca9d2ff58753": "Frontend personalizado indisponível",
