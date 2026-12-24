@@ -1,5 +1,3 @@
-import { PromptCacheDeadline, PromptCacheRequest } from "./fork/promptCache.ts";
-import { AntigravityCompactionState } from "./fork/antigravityCompactionState.ts";
 import { OrchestrationMessageContext } from "./composerContext.ts";
 import { withRecordIdTable } from "./orchestrationV2IdTable.ts";
 import { withCompactShellWire } from "./orchestrationV2ShellWire.ts";
@@ -338,9 +336,6 @@ export const OrchestrationV2ProviderTurnTokenUsage = Schema.Struct({
   cachedInputTokens: Schema.optional(NonNegativeInt),
   outputTokens: Schema.optional(NonNegativeInt),
   reasoningOutputTokens: Schema.optional(NonNegativeInt),
-  firstCacheRequest: Schema.optionalKey(PromptCacheRequest),
-  lastCacheRequestEndedAt: Schema.optionalKey(Schema.String),
-  promptCacheDeadline: Schema.optionalKey(PromptCacheDeadline),
   promptCacheTtlMs: Schema.optional(PositiveInt),
   autoCompactThreshold: Schema.optional(PositiveInt),
   promptCacheExpiresAt: Schema.optional(Schema.String),
@@ -1406,7 +1401,6 @@ export const OrchestrationV2PendingBackgroundTask = kindUnionWithFallback(
 export type OrchestrationV2PendingBackgroundTask = typeof OrchestrationV2PendingBackgroundTask.Type;
 
 export const OrchestrationV2ProviderThreadNativeMetadata = Schema.Struct({
-  antigravityCompaction: Schema.optionalKey(AntigravityCompactionState),
   cursorStoreCwd: Schema.optional(TrimmedNonEmptyString),
   modelSelection: Schema.optional(ModelSelection),
   title: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
@@ -3833,13 +3827,8 @@ export const OrchestrationV2Command = Schema.Union([
     worktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
     expectedWorktreePath: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
     expectedBranch: Schema.optional(Schema.NullOr(GitRefName)),
-    /** Queue the next run in the same commit as the workspace change. */
-    continuation: Schema.optional(
-      Schema.Union([
-        Schema.Struct({ messageId: MessageId, text: Schema.String }),
-        Schema.Struct({ messageId: MessageId, resumeRunId: RunId }),
-      ]),
-    ),
+    /** Resume this run's task in the same commit as the workspace change. */
+    continuation: Schema.optional(Schema.Struct({ messageId: MessageId, resumeRunId: RunId })),
     /** Reject unless no message or run has landed on this thread. */
     expectedEmpty: Schema.optional(Schema.Boolean),
     limitRecovery: Schema.optional(Schema.NullOr(OrchestrationV2LimitRecoveryUpdate)),
