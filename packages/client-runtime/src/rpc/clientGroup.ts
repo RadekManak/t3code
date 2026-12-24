@@ -1,3 +1,4 @@
+import { GuideSnapshotRpcGroup } from "@t3tools/contracts/guideSnapshotRpc";
 import {
   OrchestrationV2ShellStreamItemBase,
   OrchestrationV2ThreadShell,
@@ -77,4 +78,4 @@ export const WsRpcClientGroup = WsRpcGroup.omit(ORCHESTRATION_V2_WS_METHODS.subs
     ),
   )
   .middleware(RpcScopeAuthorization)
-  .merge(ThreadSnapshotRpcGroup);
+  .merge(ThreadSnapshotRpcGroup, GuideSnapshotRpcGroup);
