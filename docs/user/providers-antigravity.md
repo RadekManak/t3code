@@ -8,7 +8,7 @@ Click **Set up** next to Antigravity on the Welcome page. It turns Antigravity o
 
 To set it up from Settings:
 
-1. Open **Settings → Providers** (web or desktop), choose your environment, and enable **Antigravity**.
+1. Open **Settings → Providers**, choose your environment, and enable **Antigravity**.
 2. If you do not already have a compatible `agy` on `PATH`, install the managed runtime (requires 1.25+ GiB free disk space; supports macOS Apple Silicon/Intel, Linux x64/ARM64 glibc/musl, and Windows x64/ARM64). Skip this step when a compatible `PATH` runtime is active.
 3. Click **Sign in** and complete browser sign-in. Wait for T3 Code to confirm access and load models. (Once installed, you can also sign in from mobile.)
 
@@ -33,7 +33,6 @@ API keys are stored outside `settings.json`, and ambient `GEMINI_API_KEY` / Goog
 
 - Models (including Claude and GPT when included in your plan) and thinking levels come from your Antigravity account.
 - Use `/plan` for planning, `/compact` to summarize (if supported by your runtime), or `/clear` for a fresh session.
-- In the fork, set **Auto-compact after** in the Antigravity instance settings to compact after a turn reaches your token threshold. **Compact idle threads → Before the cache expires** compacts idle sessions over 200,000 tokens about two minutes before the cache expires, once T3 Code has learned a lifetime from your threads.
 - **Edit from here** starts a fresh Antigravity session with the kept conversation history.
 - **Native goals**: Send `/goal <objective>` when supported by your runtime. Use **Stop** to interrupt, then tell Antigravity to stop pursuing it before starting new work (`pause`/`resume`/`clear` are not supported).
 - **Subagents**: Batched subagent activity is inspectable read-only via **Subagent work** (**Work** on mobile).
