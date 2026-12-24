@@ -8,18 +8,11 @@ import {
   EnvironmentId,
   MessageId,
   ProjectId,
-  ProviderInstanceId,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { describe, expect, it } from "@effect/vitest";
 import { afterEach, beforeEach, vi } from "vite-plus/test";
-
-vi.mock("../fork/wake/wakeState", async () => {
-  const { Atom } = await import("effect/reactivity");
-  const unavailable = Atom.make({ waker: null, relay: null, setup: null, pending: false });
-  const rows = Atom.make([]);
-  return { wakeEnvironment: { threadChoiceAtom: () => unavailable, messagesAtom: () => rows } };
-});
 
 const harness = vi.hoisted(() => ({
   canOperate: true,
