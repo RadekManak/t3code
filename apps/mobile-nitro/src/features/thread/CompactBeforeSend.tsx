@@ -1,8 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
 import { compactBeforeSendTokens } from "@t3tools/client-runtime/state/context-window";
-import type { ModelSelection, ScopedThreadRef, ServerConfig } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ServerConfig } from "@t3tools/contracts/server";
 import { formatTokens } from "@t3tools/shared/usageFormat";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { Text } from "nitro-ui-renderer";
 
 import { keepFullHistoryAtom, setKeepFullHistory } from "../../state/composerDrafts.ts";
@@ -23,7 +25,7 @@ type Thread = NonNullable<
 
 interface CompactionInputs {
   readonly selection: ModelSelection | null;
-  readonly config: Pick<ServerConfig, "providers" | "settings" | "environment"> | null;
+  readonly config: Pick<ServerConfig, "providers" | "settings"> | null;
   /** No run, queued message or compaction is under way. */
   readonly idle: boolean;
 }
@@ -41,7 +43,6 @@ function tokensFor(
     selection: inputs.selection,
     providers: inputs.config.providers,
     settings: inputs.config.settings,
-    providerCompaction: inputs.config.environment.capabilities.providerCompaction,
     text,
     threadIdle: inputs.idle,
     now,
