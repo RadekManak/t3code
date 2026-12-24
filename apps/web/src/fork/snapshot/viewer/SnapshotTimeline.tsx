@@ -2,7 +2,7 @@ import type { OrchestrationV2ProjectedTurnItem, ThreadSnapshotDocument } from "@
 import {
   HTML_RENDER_COLUMN_WIDTH,
   HTML_RENDER_CONTAIN_SCROLL_FRAGMENT,
-  htmlRenderFrameHeight,
+  htmlRenderFitHeight,
   htmlRenderThemeMessage,
   readHtmlRenderContentHeight,
 } from "@t3tools/shared/htmlRender";
@@ -95,7 +95,7 @@ function SnapshotHtmlRender({
   return (
     <div
       style={{
-        height: htmlRenderFrameHeight(row.htmlRender, HTML_RENDER_COLUMN_WIDTH, contentHeight),
+        height: htmlRenderFitHeight(row.htmlRender, HTML_RENDER_COLUMN_WIDTH, contentHeight),
       }}
     >
       <iframe
