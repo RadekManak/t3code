@@ -1,0 +1,34 @@
+rebasebot: Pending e6d07b9f55ea · fork: compact every provider at its threshold and before its cache expires
+session 3ed31f7b1a01 onto 75f4e27f75b6
+evidence: .rebasebot.yaml rules settled 11 conflicted paths (driver apps/web/src/i18n/translations/de.json, line 10; driver apps/web/src/i18n/translations/en.json, line 10; driver apps/web/src/i18n/translations/es.json, line 10; driver apps/web/src/i18n/translations/fr.json, line 10; driver apps/web/src/i18n/translations/ja.json, line 10; driver apps/web/src/i18n/translations/ko.json, line 10; driver apps/web/src/i18n/translations/pl.json, line 10; driver apps/web/src/i18n/translations/pt-BR.json, line 10; driver apps/web/src/i18n/translations/ru.json, line 10; driver apps/web/src/i18n/translations/sv.json, line 10; driver apps/web/src/i18n/translations/zh.json, line 10); 10 conflicted paths still need a resolver, and git_tree ca5d1324e6b8 is Git's own merge
+conflict: apps/server/src/orchestration-v2/Adapters/AntigravityAdapter.ts (CONFLICT (contents))
+conflict: apps/server/src/orchestration-v2/IdleCompaction.ts (CONFLICT (contents))
+conflict: apps/server/src/orchestration-v2/IdleCompactionService.ts (CONFLICT (contents))
+conflict: apps/server/src/orchestration-v2/Orchestrator.ts (CONFLICT (contents))
+conflict: apps/web/src/components/ChatView.tsx (CONFLICT (contents))
+conflict: apps/web/src/components/chat/ThreadDetailsUsage.tsx (CONFLICT (contents))
+conflict: apps/web/src/components/settings/ProviderSettingsForm.tsx (CONFLICT (contents))
+conflict: apps/web/src/components/settings/SettingsPanels.tsx (CONFLICT (contents))
+conflict: packages/client-runtime/src/state/contextWindow.ts (CONFLICT (contents))
+conflict: packages/provider-acp/src/server/adapter.ts (CONFLICT (contents))
+rule: driver on apps/web/src/i18n/translations/de.json, applied true
+rule: driver on apps/web/src/i18n/translations/en.json, applied true
+rule: driver on apps/web/src/i18n/translations/es.json, applied true
+rule: driver on apps/web/src/i18n/translations/fr.json, applied true
+rule: driver on apps/web/src/i18n/translations/ja.json, applied true
+rule: driver on apps/web/src/i18n/translations/ko.json, applied true
+rule: driver on apps/web/src/i18n/translations/pl.json, applied true
+rule: driver on apps/web/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/web/src/i18n/translations/ru.json, applied true
+rule: driver on apps/web/src/i18n/translations/sv.json, applied true
+rule: driver on apps/web/src/i18n/translations/zh.json, applied true
+fail no-new-markers fbdfb444151 apps/server/src/orchestration-v2/Adapters/AntigravityAdapter.ts
+fail no-new-markers f2377d0af34 apps/server/src/orchestration-v2/IdleCompaction.ts
+fail no-new-markers facbc67ad09 apps/server/src/orchestration-v2/IdleCompactionService.ts
+fail no-new-markers f77254d0b6b apps/server/src/orchestration-v2/Orchestrator.ts
+fail no-new-markers f92394a33a3 apps/web/src/components/ChatView.tsx
+fail no-new-markers f274272149c apps/web/src/components/chat/ThreadDetailsUsage.tsx
+fail no-new-markers fa92b60538b apps/web/src/components/settings/ProviderSettingsForm.tsx
+fail no-new-markers f47ec4cc8af apps/web/src/components/settings/SettingsPanels.tsx
+fail no-new-markers f6a484f8c6f packages/client-runtime/src/state/contextWindow.ts
+fail no-new-markers fcee39459c5 packages/provider-acp/src/server/adapter.ts

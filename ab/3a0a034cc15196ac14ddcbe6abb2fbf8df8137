@@ -1,0 +1,24 @@
+rebasebot: Pending 1f5c7829f186 · fork: show model and API cost on turns, threads, and the sidebar
+session 3ed31f7b1a01 onto 75f4e27f75b6
+evidence: .rebasebot.yaml rules settled 11 conflicted paths (driver apps/mobile/src/i18n/translations/de.json, line 10; driver apps/mobile/src/i18n/translations/en.json, line 10; driver apps/mobile/src/i18n/translations/es.json, line 10; driver apps/mobile/src/i18n/translations/fr.json, line 10; driver apps/mobile/src/i18n/translations/ja.json, line 10; driver apps/mobile/src/i18n/translations/ko.json, line 10; driver apps/mobile/src/i18n/translations/pl.json, line 10; driver apps/mobile/src/i18n/translations/pt-BR.json, line 10; driver apps/mobile/src/i18n/translations/ru.json, line 10; driver apps/mobile/src/i18n/translations/sv.json, line 10; driver apps/mobile/src/i18n/translations/zh.json, line 10); 5 conflicted paths still need a resolver, and git_tree 195ec98436e6 is Git's own merge
+conflict: apps/server/src/auth/RpcAuthorization.ts (CONFLICT (contents))
+conflict: apps/server/src/observability/RpcInstrumentation.ts (CONFLICT (contents))
+conflict: apps/server/src/ws.ts (CONFLICT (contents))
+conflict: apps/web/src/components/chat/ThreadDetailsPanel.tsx (CONFLICT (contents))
+conflict: apps/web/src/components/chat/TimelineAssistantRows.tsx (CONFLICT (contents))
+rule: driver on apps/mobile/src/i18n/translations/de.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/en.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/es.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/fr.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ja.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ko.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pl.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ru.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/sv.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/zh.json, applied true
+fail no-new-markers faf3f7ccd1f apps/server/src/auth/RpcAuthorization.ts
+fail no-new-markers fd1a0a8ddac apps/server/src/observability/RpcInstrumentation.ts
+fail no-new-markers f9444af8fff apps/server/src/ws.ts
+fail no-new-markers ff96096f397 apps/web/src/components/chat/ThreadDetailsPanel.tsx
+fail no-new-markers f75d7d6830c apps/web/src/components/chat/TimelineAssistantRows.tsx

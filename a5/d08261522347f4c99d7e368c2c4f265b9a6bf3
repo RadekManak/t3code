@@ -1,0 +1,7 @@
+rebasebot: Pending b9887346680a · fork: let agents consult another model as an advisor
+session 3ed31f7b1a01 onto 75f4e27f75b6
+conflict: apps/web/src/components/settings/SettingsPanels.tsx (CONFLICT (contents))
+conflict: packages/shared/src/serverSettings.ts (CONFLICT (contents))
+fail no-new-markers fafd1ad50a9 apps/web/src/components/settings/SettingsPanels.tsx
+fail no-new-markers f9f65f0f633 packages/shared/src/serverSettings.ts
+flag dependencies-resolved f5e82cb6593 

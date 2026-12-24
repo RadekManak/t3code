@@ -1,0 +1,18 @@
+rebasebot: Pending c6ca8a807fc3 · fork: wake sleeping machines and deliver messages to them
+session 3ed31f7b1a01 onto 75f4e27f75b6
+conflict: apps/mobile-nitro/src/features/thread/Composer.tsx (CONFLICT (contents))
+conflict: apps/mobile-nitro/src/state/threads.ts (CONFLICT (contents))
+conflict: apps/mobile/src/state/thread-outbox-model.ts (CONFLICT (contents))
+conflict: apps/web/src/components/chat/useSystemComposerBanners.tsx (CONFLICT (contents))
+conflict: apps/web/src/components/settings/ConnectionsSettings.tsx (CONFLICT (contents))
+conflict: packages/client-runtime/package.json (CONFLICT (contents))
+conflict: packages/client-runtime/src/rpc/client.ts (CONFLICT (contents))
+fail no-new-markers fe25bc80166 apps/mobile-nitro/src/features/thread/Composer.tsx
+fail no-new-markers faeec069321 apps/mobile-nitro/src/state/threads.ts
+fail no-new-markers fd18a5f96e2 apps/mobile/src/state/thread-outbox-model.ts
+fail no-new-markers f6e5276a4dc apps/web/src/components/chat/useSystemComposerBanners.tsx
+fail no-new-markers f89dbb338d5 apps/web/src/components/settings/ConnectionsSettings.tsx
+fail no-new-markers f3b28c2398f packages/client-runtime/package.json
+fail no-new-markers f743d2fcd58 packages/client-runtime/src/rpc/client.ts
+flag intent-preserved f069c4698ea apps/server/src/ws.ts
+flag dependencies-resolved fec8981f180 
