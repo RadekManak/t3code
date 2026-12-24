@@ -117,7 +117,7 @@ apps/web/src/components/settings/ConnectionsSettings.tsx                        
 apps/web/src/components/settings/EnvironmentsMapDetails.tsx                          # fork: wake sleeping machines and deliver messages to them
 apps/web/src/components/chat/useSystemComposerBanners.tsx                            # fork: wake sleeping machines and deliver messages to them
 apps/web/src/components/CommandPalette.tsx                                           # fork: wake sleeping machines and deliver messages to them
-apps/web/src/components/chat/useComposerSend.ts                                     # fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
+apps/web/src/components/chat/useComposerSend.ts                                     # fork: wake sleeping machines and deliver messages to them; fork: hold a new thread's first message until its sleeping machine connects
 apps/web/src/components/chat/preparingComposerImages.ts                             # fork: wake sleeping machines and deliver messages to them
 apps/mobile-nitro/src/features/thread/Composer.tsx                                  # fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
 apps/mobile-nitro/src/features/thread/ThreadScreen.tsx                              # fork: wake sleeping machines and deliver messages to them
