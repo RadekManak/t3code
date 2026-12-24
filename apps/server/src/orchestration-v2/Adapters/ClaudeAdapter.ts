@@ -6208,9 +6208,16 @@ interface ActiveClaudeTurnContext {
   // `requestedAt` starts the request's prompt cache lifetime.
   streamUsage: {
     readonly messageId: string;
+    readonly model?: string;
     requestedAt?: DateTime.Utc;
     usage: ClaudeMessageUsage | null;
   } | null;
+  latestCacheUsage?: import("@t3tools/contracts").OrchestrationV2ProviderTurnTokenUsage;
+  firstCacheMessageId?: string;
+  firstCacheRequest?: NonNullable<
+    import("@t3tools/contracts").OrchestrationV2ProviderTurnTokenUsage["firstCacheRequest"]
+  >;
+  lastCacheRequestEndedAt?: string;
   compactionTokens: number | undefined;
   readonly toolCalls: Map<string, ActiveClaudeToolCall>;
   readonly streamToolBlocks: Map<
@@ -8132,7 +8139,26 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               )
                 adoptedCompactions.delete(context.nativeThreadId);
             }
+            const stream = context.streamUsage;
+            if (
+              context.firstCacheRequest === undefined &&
+              stream !== null &&
+              stream.messageId === context.firstCacheMessageId &&
+              stream.requestedAt !== undefined &&
+              stream.model !== undefined &&
+              typeof usage !== "number" &&
+              usage.cache_read_input_tokens != null
+            ) {
+              context.firstCacheRequest = {
+                startedAt: DateTime.formatIso(stream.requestedAt),
+                inputTokens: tokenUsage.inputTokens,
+                cacheReadTokens: tokenUsage.cachedInputTokens,
+                model: stream.model,
+                route: context.input.modelSelection.instanceId,
+              };
+            }
           }
+          context.latestCacheUsage = tokenUsage;
           // Marked before any await, so concurrent usage updates start one read.
           if (!("autoCompactThreshold" in tokenUsage) && !autoCompactThresholdReads.has(context)) {
             autoCompactThresholdReads.add(context);
@@ -12049,6 +12075,18 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                     completedAt: input.completedAt,
                   }),
                   ...(promptDropped ? { promptDropped: true as const } : {}),
+                  ...(input.context.latestCacheUsage === undefined ||
+                  input.context.firstCacheRequest === undefined
+                    ? {}
+                    : {
+                        tokenUsage: {
+                          ...input.context.latestCacheUsage,
+                          firstCacheRequest: input.context.firstCacheRequest,
+                          ...(input.context.lastCacheRequestEndedAt === undefined
+                            ? {}
+                            : { lastCacheRequestEndedAt: input.context.lastCacheRequestEndedAt }),
+                        },
+                      }),
                   turnTokenUsage: normalizeClaudeTurnTokenUsage(
                     input.result,
                     input.context.subagentsByTaskId.size > 0 ||
@@ -13557,7 +13595,13 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                 for (const c of abandoned) context.toolCalls.delete(c.nativeItemId);
               }
               const usage: ClaudeMessageUsage = event.message.usage ?? {};
-              context.streamUsage = { messageId: event.message.id, usage };
+              context.firstCacheMessageId ??= event.message.id;
+              delete context.lastCacheRequestEndedAt;
+              context.streamUsage = {
+                messageId: event.message.id,
+                model: event.message.model,
+                usage,
+              };
               yield* emitContextUsage(context, usage, true);
             } else if (event.type === "message_stop") {
               if (reasoning.messageId !== null) {
@@ -13565,6 +13609,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                 reasoning.messageId = null;
                 yield* scheduleSteerBackgroundMoves(context, liveQuery);
               }
+              context.lastCacheRequestEndedAt = DateTime.formatIso(yield* DateTime.now);
             } else if (event.type === "message_delta") {
               const usage: typeof event.usage | null | undefined = event.usage;
               const stream = context.streamUsage;
