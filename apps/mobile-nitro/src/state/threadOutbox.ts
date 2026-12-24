@@ -1,4 +1,3 @@
-import { sendWake, wakeEnvironment } from "../fork/wake/wakeState.ts";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
@@ -10,25 +9,24 @@ import {
   shouldRetryThreadOutboxDelivery,
   threadOutboxRetryDelayMs,
 } from "@t3tools/client-runtime/state/thread-outbox";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import {
-  AuthOrchestrationOperateScope,
-  type ChatAttachment,
   CommandId,
   EnvironmentId,
   MessageId,
-  ModelSelection,
-  OrchestrationMessageContext,
   ProjectId,
-  ProviderInteractionMode,
-  RuntimeMode,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
+import { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
+import { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { restoreAttachmentOnlyBootstrapPrompt } from "@t3tools/shared/composerContextReferences";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { msg } from "gt-i18n";
 
 import { connectionAtomRuntime } from "../connection/runtime.ts";
@@ -491,24 +489,6 @@ function drain(sending: ReadonlyArray<QueuedNewChat>) {
   }
 }
 
-const newChatWakeRoutes = Atom.make((get) =>
-  get(threadOutboxAtom).flatMap((chat) => {
-    if (chat.failure !== undefined) return [];
-    const waker = get(wakeEnvironment.choiceAtom(chat.environmentId)).waker;
-    return waker === null ? [] : [{ waker: waker.environmentId, target: chat.environmentId }];
-  }),
-);
-
-let wakingNewChatHosts = new Map<EnvironmentId, EnvironmentId>();
-function wakeNewChatHosts(routes: Atom.Type<typeof newChatWakeRoutes>) {
-  const next = new Map<EnvironmentId, EnvironmentId>();
-  for (const { waker, target } of routes) {
-    if (!next.has(target) && wakingNewChatHosts.get(target) !== waker) void sendWake(waker, target);
-    next.set(target, waker);
-  }
-  wakingNewChatHosts = next;
-}
-
 let started: Promise<boolean> | undefined;
 
 function readPairings() {
@@ -554,7 +534,6 @@ export function startThreadOutbox(): Promise<boolean> {
           { immediate: true },
         );
         appAtomRegistry.subscribe(launchingChatsAtom, drain, { immediate: true });
-        appAtomRegistry.subscribe(newChatWakeRoutes, wakeNewChatHosts, { immediate: true });
         return true;
       },
       () => {

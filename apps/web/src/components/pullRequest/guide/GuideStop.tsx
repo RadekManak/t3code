@@ -2,7 +2,7 @@ import type { FileDiffContentsLoader, FileDiffMetadata } from "@pierre/diffs";
 import type {
   PullRequestReviewGuideAttention,
   PullRequestReviewGuideStop,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/pullRequestReviewGuide";
 import {
   ArrowRightIcon,
   ChevronDownIcon,
@@ -66,13 +66,13 @@ export function GuideStop({
   stopList: ReactNode;
   nextTitle: string | null;
   files: ReadonlyMap<string, FileDiffMetadata>;
-  loadDiffFiles: FileDiffContentsLoader | null;
+  loadDiffFiles: FileDiffContentsLoader;
   diffLoading: boolean;
   commenting: ExcerptCommenting | null;
   onStep: (delta: 1 | -1) => void;
   onAsk: ((question: string) => void) | null;
   onFinish: (() => void) | null;
-  onOpenFile: ((path: string) => void) | null;
+  onOpenFile: (path: string) => void;
 }) {
   const gt = useGT();
   const resolve = useMessages();
