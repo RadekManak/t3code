@@ -1,19 +1,19 @@
-import { SourceControlProviderKind } from "@t3tools/contracts";
-import type {
-  ProjectCloneSnapshot,
-  ProjectCloneStage,
-  ProjectCloneStartInput,
-  ProjectCloneStartResult,
-  ProjectId,
-  SourceControlCloneProtocol,
-  SourceControlRepositoryInfo,
-} from "@t3tools/contracts";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import { OrchestrationDispatchCommandError } from "@t3tools/contracts/orchestrationDispatch";
 import {
-  OrchestrationDispatchCommandError,
+  type ProjectCloneSnapshot,
+  type ProjectCloneStage,
+  type ProjectCloneStartInput,
+  type ProjectCloneStartResult,
   PROJECT_CLONE_DETAIL_MAX_LENGTH,
   PROJECT_CLONE_ERROR_MAX_LENGTH,
+} from "@t3tools/contracts/projectClone";
+import {
+  SourceControlProviderKind,
   SourceControlRepositoryError,
-} from "@t3tools/contracts";
+  type SourceControlCloneProtocol,
+  type SourceControlRepositoryInfo,
+} from "@t3tools/contracts/sourceControl";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -33,7 +33,6 @@ import * as Stream from "effect/Stream";
 import * as SourceControlRepositoryService from "../sourceControl/SourceControlRepositoryService.ts";
 import type { ProjectConflictError } from "./ProjectService.ts";
 import { graphemePrefix } from "@t3tools/shared/graphemes";
-import { holdingAwake } from "../fork/keepAwake/KeepAwakeHolds.ts";
 
 export class ProjectCloneTracker extends Context.Service<
   ProjectCloneTracker,
@@ -218,26 +217,25 @@ export const make = Effect.gen(function* () {
     if (phase === "done") yield* scheduleRemoval(projectId);
   });
 
-  const cloneWatchingForStall = Effect.fn("ProjectCloneTracker.cloneWatchingForStall")(
-    function* (projectId: ProjectId, tracked: TrackedClone) {
-      const pulses = yield* Queue.sliding<void>(1);
-      yield* watchForStall(projectId, pulses).pipe(Effect.forkScoped);
-      return yield* repositories.cloneRepository(
-        {
-          remoteUrl: tracked.input.cloneUrl,
-          destinationPath: tracked.input.destinationPath,
-          protocol: tracked.input.protocol,
-        },
-        {
-          onProgress: (update) =>
-            Queue.offer(pulses, undefined).pipe(Effect.andThen(progress(projectId, update))),
-          timeoutMs: null,
-        },
-      );
-    },
-    Effect.scoped,
-    (effect, projectId) => holdingAwake(`clone:${projectId}`)(effect),
-  );
+  const cloneWatchingForStall = Effect.fn("ProjectCloneTracker.cloneWatchingForStall")(function* (
+    projectId: ProjectId,
+    tracked: TrackedClone,
+  ) {
+    const pulses = yield* Queue.sliding<void>(1);
+    yield* watchForStall(projectId, pulses).pipe(Effect.forkScoped);
+    return yield* repositories.cloneRepository(
+      {
+        remoteUrl: tracked.input.cloneUrl,
+        destinationPath: tracked.input.destinationPath,
+        protocol: tracked.input.protocol,
+      },
+      {
+        onProgress: (update) =>
+          Queue.offer(pulses, undefined).pipe(Effect.andThen(progress(projectId, update))),
+        timeoutMs: null,
+      },
+    );
+  }, Effect.scoped);
 
   /**
    * `onExit` records outcomes even on interruption; `matchCause` would be skipped.
