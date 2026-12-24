@@ -3,7 +3,7 @@ import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Haptics from "expo-haptics";
 import { msg, T, useGT, useMessages } from "gt-react-native";
 import { useState } from "react";
@@ -22,12 +22,6 @@ import { useEnvironmentQuery } from "../../state/query";
 import { threadHandoffEnvironment } from "../../state/threadHandoff";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useQueuedThreadKeys } from "../../state/use-thread-outbox";
-import {
-  AsleepOptionLabel,
-  useAsleepHandoffTargets,
-  wakeMachine,
-  WakeHandoffStep,
-} from "../../fork/wake/WakeHandoff";
 
 const TITLE = msg("Continue on another machine");
 
@@ -74,22 +68,8 @@ export function ThreadHandoffSheet({ route }: StaticScreenProps<HandoffTarget>) 
   };
 
   const options = targets.data?.options ?? [];
-  const asleep = useAsleepHandoffTargets(
-    // The server lists a target it can wake with no reason; any reason is a real refusal.
-    options.flatMap((option) =>
-      option.projectId === null && !option.projectSelectionRequired && option.reason === null
-        ? [option.environmentId]
-        : [],
-    ),
-  );
-  const [waking, setWaking] = useState<EnvironmentId | null>(null);
-  const wakingOption = options.find((option) => option.environmentId === waking);
-  const wakingReady =
-    wakingOption !== undefined &&
-    (wakingOption.projectId !== null || wakingOption.projectSelectionRequired === true);
   const chosen = options.find((option) => option.environmentId === picked);
-  const needsProject =
-    chosen?.projectSelectionRequired === true && (waking === null || wakingReady);
+  const needsProject = chosen?.projectSelectionRequired === true;
   const project = useHandoffProject(
     { environmentId, threadId },
     picked,
@@ -97,45 +77,6 @@ export function ThreadHandoffSheet({ route }: StaticScreenProps<HandoffTarget>) 
     starting !== null || outboxWaiting,
     chosen?.projectChoices,
   );
-  const moveButton =
-    needsProject && picked !== undefined && (project.clone || project.projectId) ? (
-      <Button
-        label={project.clone ? gt`Add project and move` : gt`Move`}
-        tone="primary"
-        disabled={starting !== null || outboxWaiting}
-        onPress={() => {
-          if (project.clone) project.clone();
-          else void choose(picked, project.projectId);
-        }}
-      />
-    ) : null;
-  const wakingStep =
-    waking === null ? null : (
-      <WakeHandoffStep
-        source={environmentId}
-        target={waking}
-        label={wakingOption?.label ?? waking}
-        ready={wakingReady}
-        refusal={wakingOption?.reason ?? null}
-        refresh={targets.refresh}
-        onBack={() => setWaking(null)}
-      >
-        {wakingOption?.projectSelectionRequired === true ? (
-          <>
-            {project.picker}
-            {moveButton}
-          </>
-        ) : (
-          <Button
-            label={gt`Move to ${{ machine: wakingOption?.label ?? waking }}`}
-            tone="primary"
-            loading={starting === waking}
-            disabled={starting !== null || outboxWaiting}
-            onPress={() => void choose(waking)}
-          />
-        )}
-      </WakeHandoffStep>
-    );
   const content = (
     <ScrollView
       className="flex-1"
@@ -143,75 +84,67 @@ export function ThreadHandoffSheet({ route }: StaticScreenProps<HandoffTarget>) 
       contentContainerClassName="px-5 pt-4"
       contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 8 }}
     >
-      {wakingStep ?? (
-        <>
-          <Text className="pb-2 text-sm leading-normal text-foreground-secondary">
-            <T>
-              The thread moves with its conversation and its code, including commits you have not
-              pushed and uncommitted changes. This copy becomes read-only.
-            </T>
-          </Text>
-          {outboxWaiting ? (
-            <Text accessibilityRole="alert" className="pt-2 text-sm text-danger-foreground">
-              <T>A message is still waiting to send from this device. Send or discard it first.</T>
-            </Text>
-          ) : null}
-          {targets.data === null ? (
-            <Text className="pt-4 text-sm text-foreground-muted">
-              {targets.error ?? gt`Asking linked machines…`}
-            </Text>
-          ) : options.length === 0 ? (
-            <Text className="pt-4 text-sm text-foreground-muted">
-              <T>This machine has no linked machines. Link one in Settings on desktop or web.</T>
-            </Text>
-          ) : (
-            options.map((option) => {
-              const disabled =
-                (option.reason !== null && !option.projectSelectionRequired) ||
-                starting !== null ||
-                outboxWaiting;
-              return (
-                <Pressable
-                  key={option.environmentId}
-                  accessibilityRole="button"
-                  accessibilityState={{ disabled, busy: starting === option.environmentId }}
-                  disabled={disabled}
-                  onPress={() => {
-                    if (option.projectSelectionRequired || asleep.has(option.environmentId))
-                      setPicked(option.environmentId);
-                    else void choose(option.environmentId);
-                  }}
-                  className="border-b border-border py-3.5 active:opacity-70 disabled:opacity-50"
-                >
-                  <Text className="text-base font-t3-bold text-foreground">
-                    {starting === option.environmentId
-                      ? gt`Moving to ${{ machine: option.label }}…`
-                      : option.label}
-                  </Text>
-                  {asleep.has(option.environmentId) ? (
-                    <AsleepOptionLabel target={option.environmentId} />
-                  ) : option.reason === null ? null : (
-                    <Text className="text-xs text-foreground-muted">{option.reason}</Text>
-                  )}
-                </Pressable>
-              );
-            })
-          )}
-          {project.picker}
-          {moveButton}
-          {picked !== undefined && asleep.has(picked) ? (
-            <Button
-              label={gt`Continue`}
-              tone="primary"
-              disabled={outboxWaiting}
+      <Text className="pb-2 text-sm leading-normal text-foreground-secondary">
+        <T>
+          The thread moves with its conversation and its code, including commits you have not pushed
+          and uncommitted changes. This copy becomes read-only.
+        </T>
+      </Text>
+      {outboxWaiting ? (
+        <Text accessibilityRole="alert" className="pt-2 text-sm text-danger-foreground">
+          <T>A message is still waiting to send from this device. Send or discard it first.</T>
+        </Text>
+      ) : null}
+      {targets.data === null ? (
+        <Text className="pt-4 text-sm text-foreground-muted">
+          {targets.error ?? gt`Asking linked machines…`}
+        </Text>
+      ) : options.length === 0 ? (
+        <Text className="pt-4 text-sm text-foreground-muted">
+          <T>This machine has no linked machines. Link one in Settings on desktop or web.</T>
+        </Text>
+      ) : (
+        options.map((option) => {
+          const disabled =
+            (option.reason !== null && !option.projectSelectionRequired) ||
+            starting !== null ||
+            outboxWaiting;
+          return (
+            <Pressable
+              key={option.environmentId}
+              accessibilityRole="button"
+              accessibilityState={{ disabled, busy: starting === option.environmentId }}
+              disabled={disabled}
               onPress={() => {
-                setWaking(picked);
-                wakeMachine(picked);
+                if (option.projectSelectionRequired) setPicked(option.environmentId);
+                else void choose(option.environmentId);
               }}
-            />
-          ) : null}
-        </>
+              className="border-b border-border py-3.5 active:opacity-70 disabled:opacity-50"
+            >
+              <Text className="text-base font-t3-bold text-foreground">
+                {starting === option.environmentId
+                  ? gt`Moving to ${{ machine: option.label }}…`
+                  : option.label}
+              </Text>
+              {option.reason === null ? null : (
+                <Text className="text-xs text-foreground-muted">{option.reason}</Text>
+              )}
+            </Pressable>
+          );
+        })
       )}
+      {project.picker}
+      {needsProject && picked !== undefined && (project.clone || project.projectId) ? (
+        <Button
+          label={project.clone ? gt`Add project and move` : gt`Move`}
+          tone="primary"
+          disabled={starting !== null || outboxWaiting}
+          onPress={() => {
+            if (project.clone) project.clone();
+            else void choose(picked, project.projectId);
+          }}
+        />
+      ) : null}
       {error === null ? null : (
         <Text accessibilityRole="alert" className="pt-3 text-sm text-danger-foreground">
           {error}
