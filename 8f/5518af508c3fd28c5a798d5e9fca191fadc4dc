@@ -1,0 +1,5 @@
+rebasebot: Proposed 31579474021b · fork: read in-app update versions from the fork's releases
+session de124e374fd1 onto 283517ffbe88
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d1)
+conflict: apps/server/src/cloud/npmRelease.ts (CONFLICT (contents))
+decision d1: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)

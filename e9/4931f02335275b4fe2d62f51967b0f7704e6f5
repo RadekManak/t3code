@@ -1,0 +1,12 @@
+rebasebot: Proposed 0f0c3b7d87e5 · fork: price thread cost from the Usage page's per-request records
+session de124e374fd1 onto 283517ffbe88
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d54, carried forward from parent 55f4a9cb2b7b)
+conflict: apps/server/src/fork/cost/ForkThreadCost.ts (CONFLICT (contents))
+conflict: apps/server/src/fork/cost/threadCostPricing.test.ts (CONFLICT (contents))
+conflict: apps/server/src/fork/cost/threadCostPricing.ts (CONFLICT (contents))
+conflict: apps/web/src/fork/cost/TurnModelChip.tsx (CONFLICT (contents))
+decision d54: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d55: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved ff0da8e6502: Intended rewrite: UsageDay (value) and UsageProviderKind (type-only) moved from the contracts barrel to @t3tools/contracts/usage, where both are exported.
+decision d56: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved ffa5f2e545b: Intended rewrite: UsageDay (value) and UsageProviderKind (type-only) moved from the contracts barrel to @t3tools/contracts/usage, where both are exported.
+accepted intent-preserved ff0da8e6502 apps/server/src/fork/cost/ForkThreadCost.ts by fork-sync repair (claude-haiku-5-5): Intended rewrite: UsageDay (value) and UsageProviderKind (type-only) moved from the contracts barrel to @t3tools/contracts/usage, where both are exported.
+accepted intent-preserved ffa5f2e545b apps/server/src/fork/cost/threadCostPricing.ts by fork-sync repair (claude-haiku-5-5): Intended rewrite: UsageDay (value) and UsageProviderKind (type-only) moved from the contracts barrel to @t3tools/contracts/usage, where both are exported.

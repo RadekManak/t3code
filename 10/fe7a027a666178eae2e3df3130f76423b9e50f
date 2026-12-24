@@ -1,0 +1,15 @@
+rebasebot: Proposed 2ac1054680d5 · fork: hold a new thread's first message until its sleeping machine connects
+session de124e374fd1 onto 283517ffbe88
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d115, carried forward from parent b66b52fab699)
+conflict: apps/server/src/fork/wake/WakeMessageDelivery.ts (CONFLICT (contents))
+conflict: apps/web/src/fork/wake/wakeSend.ts (CONFLICT (contents))
+conflict: packages/client-runtime/src/fork/wake/messageDispatch.ts (CONFLICT (contents))
+decision d115: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d116: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f2c85eab756: The carry's barrel import is rewritten to per-module subpaths; CommandId, OrchestrationV2Command and WakeRelayDelivery are still imported from baseSchemas, orchestrationV2 and rpc.
+decision d117: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for upstream-preserved fd2b3098360: Upstream's multi-line rpc import collapses to one line; WakeRelayCommand and WakeRelayLaunch are dropped because this carry removes the relayed launch path, and WakeRelayDelivery stays.
+decision d118: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f1d8f597340: AuthOrchestrationOperateScope is still imported, now as a value from the auth subpath, and is used by canSendTo.
+decision d119: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for upstream-preserved ff93bd284ca: WakeRelayLaunch is dropped because this carry removes it from the contracts; WakeRelayCommand stays imported from rpc.
+accepted intent-preserved f2c85eab756 apps/server/src/fork/wake/WakeMessageDelivery.ts by fork-sync repair (claude-haiku-5-5): The carry's barrel import is rewritten to per-module subpaths; CommandId, OrchestrationV2Command and WakeRelayDelivery are still imported from baseSchemas, orchestrationV2 and rpc.
+accepted intent-preserved f1d8f597340 apps/web/src/fork/wake/wakeSend.ts by fork-sync repair (claude-haiku-5-5): AuthOrchestrationOperateScope is still imported, now as a value from the auth subpath, and is used by canSendTo.
+accepted upstream-preserved fd2b3098360 apps/server/src/fork/wake/WakeMessageDelivery.ts by fork-sync repair (claude-haiku-5-5): Upstream's multi-line rpc import collapses to one line; WakeRelayCommand and WakeRelayLaunch are dropped because this carry removes the relayed launch path, and WakeRelayDelivery stays.
+accepted upstream-preserved ff93bd284ca packages/client-runtime/src/fork/wake/messageDispatch.ts by fork-sync repair (claude-haiku-5-5): WakeRelayLaunch is dropped because this carry removes it from the contracts; WakeRelayCommand stays imported from rpc.

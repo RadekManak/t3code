@@ -1,0 +1,5 @@
+rebasebot: Proposed 19b23fea17d1 · fork: count each delegate once and show its cost in lineage
+session de124e374fd1 onto 283517ffbe88
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d114, carried forward from parent 3a846d830ef5)
+conflict: apps/web/src/fork/cost/DelegateCost.tsx (CONFLICT (contents))
+decision d114: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
