@@ -417,7 +417,21 @@ export default defineConfig(({ command, mode }) => {
       : pkg.version);
   return {
     run: {
-      tasks: {},
+      tasks: {
+        test: {
+          command: "vp test run --passWithNoTests --project unit --project browser",
+          cache: {
+            // Vitest reads and rewrites these caches while running otherwise unchanged tests.
+            input: [
+              { auto: true },
+              "!**/node_modules/.vite/**",
+              "!**/node_modules/.vitest-cache/**",
+            ],
+            output: [],
+            untrackedEnv: ["GITHUB_ACTIONS", "GITHUB_STEP_SUMMARY"],
+          },
+        },
+      },
     },
     assetsInclude: ["**/*.wasm"],
     plugins: [
@@ -514,8 +528,7 @@ export default defineConfig(({ command, mode }) => {
         ? {
             // Share prefixes with the backend catch-all so the proxy and 404 lists cannot drift.
             proxy: Object.fromEntries(
-              // A bare "/s" would also catch /settings and /src; the regex key matches only /s/<code>.
-              [...DEV_PROXIED_PATH_PREFIXES, "^/s/"].map((prefix) => [
+              DEV_PROXIED_PATH_PREFIXES.map((prefix) => [
                 prefix,
                 {
                   target: devProxyTarget,

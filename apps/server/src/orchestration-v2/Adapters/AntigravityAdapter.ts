@@ -1,15 +1,8 @@
-import { readAntigravityTurnCacheUsage } from "../../fork/compaction/antigravityCacheUsage.ts";
-import { antigravityCompactionMetadata } from "../../fork/compaction/antigravityCompactionState.ts";
-import { antigravityCompactThreshold } from "../../fork/compaction/providerCompactionPolicy.ts";
-import {
-  ANTIGRAVITY_DEFAULT_MODEL,
-  type AntigravitySettings,
-  ProviderDriverKind,
-  ProviderInstanceId,
-  type ModelSelection,
-  type ProviderSetupError,
-  type ServerProviderModel,
-} from "@t3tools/contracts";
+import { ANTIGRAVITY_DEFAULT_MODEL } from "@t3tools/contracts/model";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ProviderSetupError } from "@t3tools/contracts/providerSetup";
+import type { ServerProviderModel } from "@t3tools/contracts/server";
 import type { SelfInvocation } from "@t3tools/shared/nodeRuntime";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Deferred from "effect/Deferred";
@@ -132,7 +125,7 @@ function subagentModelSelection(
 export interface AntigravityAdapterOptions {
   readonly instanceId: ProviderInstanceId;
   readonly selfInvocation: SelfInvocation;
-  readonly autoCompactWindow?: AntigravitySettings["autoCompactWindow"];
+  readonly environment?: NodeJS.ProcessEnv;
   readonly makeRuntime: (
     input: AntigravityAdapterRuntimeInput,
   ) => Effect.Effect<
@@ -496,18 +489,6 @@ export function makeAntigravityAcpAdapterFlavor(
     extractSubagentUpdate: extractAntigravitySubagentUpdate,
     supportsImagePrompts: true,
     compactViaAdvertisedCommand: true,
-    updateNativeMetadata: antigravityCompactionMetadata,
-    readTurnCacheUsage: (input) => readAntigravityTurnCacheUsage(options.instanceId, input),
-    decorateContextUsage: (usage) => {
-      const autoCompactThreshold = antigravityCompactThreshold(
-        options.autoCompactWindow,
-        usage.maxTokens,
-      );
-      return autoCompactThreshold !== undefined &&
-        (usage.maxTokens == null || autoCompactThreshold < usage.maxTokens)
-        ? { ...usage, autoCompactThreshold }
-        : usage;
-    },
     requiresSignIn: isAntigravitySignInRequiredError,
     promptFailure: antigravityPromptFailure,
     checksVersionAtHandshake: true,
@@ -587,6 +568,7 @@ export const makeAntigravityAdapter = Effect.fn("makeAntigravityAdapter")(functi
     instanceId: options.instanceId,
     flavor: makeAntigravityAcpAdapterFlavor({ ...options, ...services }),
     selfInvocation: options.selfInvocation,
+    ...(options.environment === undefined ? {} : { environment: options.environment }),
     ...(options.nativeLogging === undefined ? {} : { nativeLogging: options.nativeLogging }),
     ...(options.continuationRequests === undefined
       ? {}
