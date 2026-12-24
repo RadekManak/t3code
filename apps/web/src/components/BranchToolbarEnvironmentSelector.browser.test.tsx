@@ -1,4 +1,4 @@
-import { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { useState } from "react";
 import { expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
@@ -32,11 +32,6 @@ vi.mock(
     ({
       environmentCatalog: { setPinned: {} },
     }) as never,
-);
-
-vi.mock(
-  import("~/fork/wake/WakePresence"),
-  () => ({ AsleepMoon: () => null, AsleepHint: () => null }) as never,
 );
 
 vi.mock(import("~/state/use-atom-command"), () => ({
