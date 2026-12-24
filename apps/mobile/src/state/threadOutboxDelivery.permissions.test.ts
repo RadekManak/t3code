@@ -1,26 +1,20 @@
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import {
-  AuthOrchestrationOperateScope,
   CommandId,
   EnvironmentId,
   MessageId,
   ProjectId,
-  ProviderInstanceId,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Effect from "effect/Effect";
 import * as Cause from "effect/Cause";
-import { AsyncResult, type Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import type * as Atom from "effect/reactivity/Atom";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { threadOutboxRetryDelayMs, type QueuedThreadMessage } from "./thread-outbox-model";
-
-vi.mock("../fork/wake/wakeState", async () => {
-  const { Atom } = await import("effect/reactivity");
-  const unavailable = Atom.make({ waker: null, relay: null, setup: null, pending: false });
-  const rows = Atom.make([]);
-  return { wakeEnvironment: { threadChoiceAtom: () => unavailable, messagesAtom: () => rows } };
-});
 
 const state = vi.hoisted(() => ({
   draftText: "Keep this draft separate",
@@ -408,39 +402,6 @@ afterEach(() => {
 });
 
 describe("queued task operation access", () => {
-  it("uses the original message and command IDs when the target reconnects without its waker", async () => {
-    setOperateGrant("secondary", true);
-    const queued = message();
-    await state.manager.enqueue({
-      ...queued,
-      wakeRelay: {
-        environmentId: EnvironmentId.make("offline-waker"),
-        command: {
-          type: "message.dispatch",
-          commandId: queued.commandId,
-          threadId: queued.threadId,
-          messageId: queued.messageId,
-          text: queued.text,
-          attachments: [],
-          createdBy: "user",
-          creationSource: "mobile",
-          dispatchMode: { type: "start_immediately" },
-        },
-      },
-    });
-    await runDrain();
-    expect(state.start).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        environmentId: queued.environmentId,
-        input: expect.objectContaining({
-          commandId: queued.commandId,
-          message: expect.objectContaining({ messageId: queued.messageId, text: queued.text }),
-        }),
-      }),
-    );
-    expect(remaining()).toEqual([]);
-  });
-
   it("parks a connected read-only target, then delivers its unchanged queue after a grant", async () => {
     const queued = message();
     await state.manager.enqueue(queued);
