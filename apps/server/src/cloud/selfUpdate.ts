@@ -1,12 +1,12 @@
+import { DESKTOP_UPDATE_IN_PROGRESS_MARKER_FILE } from "@t3tools/contracts/desktopBootstrap";
+import type { ServerSelfUpdateCapability } from "@t3tools/contracts/environment";
 import {
-  DESKTOP_UPDATE_IN_PROGRESS_MARKER_FILE,
   ServerSelfUpdateError,
-  type ServerSelfUpdateCapability,
   type ServerSelfUpdateInput,
   type ServerSelfUpdateProgressEvent,
   type ServerSelfUpdateProgressStage,
   type ServerSelfUpdateResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/server";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Config from "effect/Config";
 import * as Context from "effect/Context";
@@ -20,7 +20,7 @@ import * as Path from "effect/Path";
 import * as Queue from "effect/Queue";
 import * as Schedule from "effect/Schedule";
 import * as Stream from "effect/Stream";
-import { HttpClient } from "effect/http";
+import * as HttpClient from "effect/http/HttpClient";
 
 import {
   CLI_RELEASE_BASE_URL_ENV,
@@ -55,7 +55,6 @@ import {
   decodeServiceUnit,
   isExactServiceVersion,
 } from "./serviceProtocol.ts";
-import { holdingAwake } from "../fork/keepAwake/KeepAwakeHolds.ts";
 
 const isPreflightBlocked = Schema.is(PinnedRuntimePreflightBlockedError);
 
@@ -310,7 +309,7 @@ export const make = Effect.fn("cloud.server_self_update.make")(function* () {
       });
       return { targetVersion, method: "boot-service" as const, updateId };
     }).pipe(Effect.onError(() => (stageOnly ? Effect.void : Ref.set(installing, false))));
-  }, holdingAwake("server-update"));
+  });
 
   const channel = cliReleaseChannelOf(packageJson.version);
   if (
