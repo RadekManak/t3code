@@ -1,4 +1,3 @@
-import { TurnModelChip } from "../../fork/cost/TurnModelChip";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
 import {
   type WorkEntryIconName,
@@ -6,8 +5,8 @@ import {
   workEntryIconName,
 } from "@t3tools/client-runtime/work-log/entry-icon";
 import { WorkLogButton, WorkLogList, WorkLogRow } from "./WorkLog";
-import type { WorktreeSetupSnapshot } from "@t3tools/contracts";
-import { type ToolActivityIcon } from "@t3tools/contracts";
+import type { ToolActivityIcon } from "@t3tools/contracts/providerRuntime";
+import type { WorktreeSetupSnapshot } from "@t3tools/contracts/worktreeSetup";
 import {
   liveThoughtLine,
   resolveViewedImageAsset,
@@ -442,7 +441,6 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
             {shimmer ? <ActivityShimmerOverlay>{label}</ActivityShimmerOverlay> : null}
           </span>
         )}
-        {shimmer ? null : <TurnModelChip runId={null} />}
         {backgroundWorktreeSetup ? (
           <BackgroundWorktreeSetupChip snapshot={backgroundWorktreeSetup} />
         ) : null}
@@ -669,11 +667,14 @@ function LiveActivityContent({
           className={cn(
             "block truncate",
             highlighted && "text-foreground",
-            active && "live-tool-shine",
+            active && "live-tool-shine relative",
           )}
           dir={dir}
         >
           {label}
+          {active ? (
+            <ActivityShimmerOverlay className="truncate">{label}</ActivityShimmerOverlay>
+          ) : null}
         </span>
       }
       trailing={
