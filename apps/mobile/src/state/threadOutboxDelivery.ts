@@ -1,15 +1,8 @@
-import {
-  hasOutboxRelayReceipt,
-  planOutboxWake,
-  readOutboxWakeState,
-  titleWakeRelay,
-} from "../fork/wake/wakeOutbox";
-import { wakeEnvironment } from "../fork/wake/wakeState";
-import { wakeErrorReason } from "@t3tools/client-runtime/fork/wake";
 import { sourceControlClients } from "@t3tools/client-runtime/source-control-clients";
 import { trimMessageText } from "@t3tools/shared/model";
 import { changeRequestTermKind } from "../lib/changeRequestTerm";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+import { isBackgroundWorkRefusal } from "@t3tools/client-runtime/state/thread-execution";
 import * as Dialog from "../components/ui/Dialog";
 import {
   type EnvironmentProject,
@@ -20,20 +13,17 @@ import {
   type AtomCommandResult,
   awaitAtomResult,
   reportAtomCommandResult,
-  squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import { threadFamilyRead, type ThreadFamilyRead } from "@t3tools/client-runtime/state/threads";
 import { deriveThreadTitleSeed } from "@t3tools/client-runtime/operations";
 import { managedRuntimeModeDenial } from "@t3tools/client-runtime/contract-labels";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { CommandId, MessageId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";
 import {
-  AuthOrchestrationOperateScope,
-  CommandId,
   DEFAULT_PROVIDER_INTERACTION_MODE,
   DEFAULT_RUNTIME_MODE,
-  MessageId,
-  PROVIDER_SEND_TURN_MAX_ATTACHMENTS,
-  type EnvironmentId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/providerPolicy";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
@@ -41,7 +31,8 @@ import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
 import * as Latch from "effect/Latch";
 import * as Schema from "effect/Schema";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { type M, getMessages, msg, select } from "gt-react-native";
 
 import { createDebugLogger } from "../lib/debugLog";
@@ -229,7 +220,6 @@ class ThreadOutboxStorageError extends Schema.TaggedError<ThreadOutboxStorageErr
   {
     operation: Schema.Literals([
       "forget-sign-out-snapshot",
-      "update-wake-relay",
       "remove-delivered",
       "remove-acknowledged",
       "remove-unsendable",
@@ -481,7 +471,7 @@ export const recoverEditedCreationAfterDelivery = Effect.fn("ThreadOutbox.recove
  * cannot take it yet (attachment cap); "deferred" means an editor or newer write owns it.
  */
 export const restoreRejectedQueuedMessage = Effect.fn("ThreadOutbox.restoreRejectedMessage")(
-  function* (queuedMessage: QueuedThreadMessage, message: string) {
+  function* (queuedMessage: QueuedThreadMessage, message: string, blockedByBackgroundWork = false) {
     const draftKey = recoveryDraftKey(queuedMessage);
     const threadKey = scopedThreadKey(queuedMessage.environmentId, queuedMessage.threadId);
     const editing = () => isEditingQueuedMessage(queuedMessage.messageId);
@@ -503,7 +493,12 @@ export const restoreRejectedQueuedMessage = Effect.fn("ThreadOutbox.restoreRejec
           removeThreadOutboxMessage(queuedMessage, revision, () => !editing()),
         );
         if (!removed) return "deferred" as const;
-        setThreadComposerError(threadKey, message, queuedMessage.messageId);
+        setThreadComposerError(
+          threadKey,
+          message,
+          queuedMessage.messageId,
+          blockedByBackgroundWork,
+        );
         return "restored" as const;
       }
       yield* storage("load-drafts", queuedMessage.messageId, () => waitForComposerDraftsLoaded());
@@ -532,7 +527,12 @@ export const restoreRejectedQueuedMessage = Effect.fn("ThreadOutbox.restoreRejec
           Effect.as("deferred" as const),
         );
       if (!queuedMessage.creation) {
-        setThreadComposerError(threadKey, message, queuedMessage.messageId);
+        setThreadComposerError(
+          threadKey,
+          message,
+          queuedMessage.messageId,
+          blockedByBackgroundWork,
+        );
       }
       stampRecoveryDraftProject(queuedMessage, draftKey);
       // The merge publishes even when persisting it fails, so the rollback is captured either way.
@@ -695,11 +695,9 @@ const deliveryInputsAtom = Atom.make((get) => {
       operableEnvironments.add(environmentId);
     }
   }
-  const queuedMessagesByThreadKey = get(threadOutboxManager.queuedMessagesByThreadKeyAtom);
   return {
-    wakeChoices: readOutboxWakeState(get, queuedMessagesByThreadKey),
     editingQueuedMessageIds: get(editingQueuedMessageIdsAtom),
-    queuedMessagesByThreadKey,
+    queuedMessagesByThreadKey: get(threadOutboxManager.queuedMessagesByThreadKeyAtom),
     shellStatuses: get(threadOutboxShellStatusesAtom),
     threads: get(environmentThreadShells.threadShellsAtom),
     projects: get(environmentProjects.projectsAtom),
@@ -753,7 +751,11 @@ function reportCommandFailure(
   commandResult: AtomCommandResult<unknown, unknown>,
   stage: ThreadOutboxCommandStage,
   m: M,
-): { readonly action: "retry" | "restore"; readonly message: string } | null {
+): {
+  readonly action: "retry" | "restore";
+  readonly message: string;
+  readonly blockedByBackgroundWork: boolean;
+} | null {
   if (!AsyncResult.isFailure(commandResult)) {
     return null;
   }
@@ -772,6 +774,7 @@ function reportCommandFailure(
   return {
     action,
     message: errorDisplayMessage(error, m) ?? m(msg("The message could not be sent.")),
+    blockedByBackgroundWork: isBackgroundWorkRefusal(error),
   };
 }
 
@@ -813,7 +816,6 @@ export function createThreadOutboxDelivery(): {
   let disposed = false;
   const retries = new Map<MessageId, ThreadOutboxRetry>();
   let readyEnvironmentIds = new Set<EnvironmentId>();
-  const wakeSignals = new Map<MessageId, EnvironmentId>();
   // Existing-thread turns the server accepted but whose outbox removal has
   // not landed; the next pass retries only the removal, never the send.
   const acknowledgedExistingThreadMessageIds = new Set<MessageId>();
@@ -853,8 +855,13 @@ export function createThreadOutboxDelivery(): {
   const restoreQueuedMessage = Effect.fn("ThreadOutbox.restoreQueuedMessage")(function* (
     queuedMessage: QueuedThreadMessage,
     message: string,
+    blockedByBackgroundWork = false,
   ) {
-    const result = yield* restoreRejectedQueuedMessage(queuedMessage, message);
+    const result = yield* restoreRejectedQueuedMessage(
+      queuedMessage,
+      message,
+      blockedByBackgroundWork,
+    );
     if (result === "retry") return yield* retryDelivery;
     if (result !== "blocked" || disposed || blockedRecoveries.has(queuedMessage.messageId)) {
       return;
@@ -933,7 +940,11 @@ export function createThreadOutboxDelivery(): {
         if (!hasAccess()) return;
         const failure = reportCommandFailure(queuedMessage, runtimeResult, "settings-sync", m);
         if (failure?.action === "restore") {
-          return yield* restoreQueuedMessage(queuedMessage, failure.message);
+          return yield* restoreQueuedMessage(
+            queuedMessage,
+            failure.message,
+            failure.blockedByBackgroundWork,
+          );
         }
         return yield* retryDelivery;
       }
@@ -1041,7 +1052,11 @@ export function createThreadOutboxDelivery(): {
       );
       if (compactionFailure?.action === "retry") return yield* retryDelivery;
       if (compactionFailure?.action === "restore") {
-        return yield* restoreQueuedMessage(persistedMessage, compactionFailure.message);
+        return yield* restoreQueuedMessage(
+          persistedMessage,
+          compactionFailure.message,
+          compactionFailure.blockedByBackgroundWork,
+        );
       }
       if (!isQueuedMessagePayloadCurrent(persistedMessage, deliveryRevision)) return;
     }
@@ -1084,7 +1099,11 @@ export function createThreadOutboxDelivery(): {
       return yield* retryDelivery;
     }
     if (failure?.action === "restore") {
-      return yield* restoreQueuedMessage(persistedMessage, failure.message);
+      return yield* restoreQueuedMessage(
+        persistedMessage,
+        failure.message,
+        failure.blockedByBackgroundWork,
+      );
     }
     acknowledgedExistingThreadMessageIds.add(persistedMessage.messageId);
     const outcome = yield* completeQueuedMessageDelivery(
@@ -1293,56 +1312,6 @@ export function createThreadOutboxDelivery(): {
     if (outcome !== "removed") return yield* retryDelivery;
   });
 
-  const relayQueuedMessage = Effect.fn("ThreadOutbox.relayMessage")(function* (
-    message: QueuedThreadMessage,
-    relay: NonNullable<QueuedThreadMessage["wakeRelay"]>,
-  ) {
-    const m = yield* Effect.promise(() => getMessages());
-    if (!(yield* confirmQueued(message)) || isEditingQueuedMessage(message.messageId)) return;
-    let pinned = message;
-    if (message.wakeRelay === undefined) {
-      const revision = threadOutboxRevision(message.messageId);
-      relay = titleWakeRelay(message, relay, m);
-      pinned = { ...message, wakeRelay: relay };
-      const updated = yield* storage("update-wake-relay", message.messageId, () =>
-        updateThreadOutboxMessage(pinned, revision),
-      ).pipe(Effect.catch(() => retryDelivery));
-      if (!updated || isEditingQueuedMessage(message.messageId)) return;
-    }
-    const { environmentId, ...delivery } = relay;
-    const result = yield* deliveryCommand(wakeEnvironment.enqueueOnce, {
-      environmentId,
-      input: {
-        targetEnvironmentId: message.environmentId,
-        ...delivery,
-        rawDraftText: message.text,
-      },
-    });
-    if (AsyncResult.isFailure(result)) {
-      const reason = wakeErrorReason(squashAtomCommandFailure(result));
-      const targetConnected = appAtomRegistry
-        .get(workspaceConnections.environmentsAtom)
-        .some(
-          (candidate) =>
-            candidate.environmentId === message.environmentId &&
-            candidate.connectionState === "connected",
-        );
-      if (targetConnected && (reason === "link-unavailable" || reason === "not-configured")) {
-        const { wakeRelay: _, ...direct } = pinned;
-        const revision = threadOutboxRevision(pinned.messageId);
-        yield* storage("update-wake-relay", pinned.messageId, () =>
-          updateThreadOutboxMessage(direct, revision),
-        ).pipe(Effect.catch(() => retryDelivery));
-        return;
-      }
-    }
-    const failure = reportCommandFailure(pinned, result, "start-turn", m);
-    if (failure?.action === "retry") return yield* retryDelivery;
-    if (failure?.action === "restore") return yield* restoreQueuedMessage(pinned, failure.message);
-    acknowledgedExistingThreadMessageIds.add(message.messageId);
-    yield* removeAcknowledgedExistingThreadMessage(pinned, acknowledgedExistingThreadMessageIds);
-  });
-
   /** The head of one thread's queue, as the inputs stand now. */
   function nextStep(
     threadKey: string,
@@ -1357,18 +1326,15 @@ export function createThreadOutboxDelivery(): {
       serverConfigs,
       connectedEnvironments,
       operableEnvironments,
-      wakeChoices,
     } = inputs;
     const nextQueuedMessage = queuedMessages[0];
     if (!nextQueuedMessage) {
       return { _tag: "Wait" };
     }
     const messageId = nextQueuedMessage.messageId;
-    const relayState = wakeChoices.get(threadKey);
     if (
       nextQueuedMessage.creation === undefined &&
-      (acknowledgedExistingThreadMessageIds.has(messageId) ||
-        hasOutboxRelayReceipt(nextQueuedMessage, relayState))
+      acknowledgedExistingThreadMessageIds.has(messageId)
     ) {
       if (retryNotBefore(messageId) > Date.now()) {
         return { _tag: "Wait", until: retryNotBefore(messageId) };
@@ -1407,40 +1373,6 @@ export function createThreadOutboxDelivery(): {
     );
     const shellStatus = shellStatuses.get(nextQueuedMessage.environmentId) ?? "empty";
     const serverConfig = serverConfigs.get(nextQueuedMessage.environmentId);
-    const wake = planOutboxWake(
-      nextQueuedMessage,
-      relayState,
-      (environmentId) =>
-        connectedEnvironments.some(
-          (candidate) =>
-            candidate.environmentId === environmentId && candidate.connectionState === "connected",
-        ),
-      thread,
-      serverConfig,
-    );
-    if (wake.kind === "relay") {
-      return {
-        _tag: "Dispatch",
-        messageId,
-        run: relayQueuedMessage(nextQueuedMessage, wake.relay),
-      };
-    }
-    if (wake.kind === "wait") return { _tag: "Wait" };
-    if (wake.kind === "wake" && wakeSignals.get(messageId) !== wake.waker) {
-      return {
-        _tag: "Dispatch",
-        messageId,
-        run: Effect.gen(function* () {
-          if (!(yield* confirmQueued(nextQueuedMessage)) || isEditingQueuedMessage(messageId))
-            return;
-          wakeSignals.set(messageId, wake.waker);
-          yield* deliveryCommand(wakeEnvironment.send, {
-            environmentId: wake.waker,
-            input: { environmentId: nextQueuedMessage.environmentId },
-          });
-        }),
-      };
-    }
     let familyRead: ThreadFamilyRead | undefined;
     if (
       thread === undefined &&
@@ -1689,9 +1621,6 @@ export function createThreadOutboxDelivery(): {
     const queuedMessageIds = new Set(queued.map((message) => message.messageId));
     for (const messageId of acknowledgedExistingThreadMessageIds) {
       if (!queuedMessageIds.has(messageId)) acknowledgedExistingThreadMessageIds.delete(messageId);
-    }
-    for (const messageId of wakeSignals.keys()) {
-      if (!queuedMessageIds.has(messageId)) wakeSignals.delete(messageId);
     }
     for (const messageId of launchedCreations.keys()) {
       if (!queuedMessageIds.has(messageId)) launchedCreations.delete(messageId);

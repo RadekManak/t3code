@@ -1,3 +1,4 @@
+import { MACHINE_SYMBOLS } from "@t3tools/client-runtime/machine-symbols";
 import { useAtomValue } from "@effect/atom-react";
 import {
   connectionCatalogDisplayUrl,
@@ -13,11 +14,9 @@ import {
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { Discovery, relayOfflineReasonMessage } from "@t3tools/client-runtime/relay";
 import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import {
-  type EnvironmentId,
-  type EnvironmentMachineKind,
-  resolveEnvironmentMachineKind,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
+import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import * as Option from "effect/Option";
 import { msg, type Msg } from "gt-i18n";
 import { useState } from "react";
@@ -36,13 +35,12 @@ import {
   environmentPresentations,
   updateBearerConnection,
 } from "../../state/environments.ts";
-import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread.tsx";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
+import { Switch } from "../../ui/Switch.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { showAlert } from "../../ui/uikit.ts";
-import { Switch } from "./controls.tsx";
 import {
   connectionDiagnosis,
   connectionState,
@@ -50,16 +48,6 @@ import {
   phaseColor,
 } from "./environmentStatus.ts";
 import { openAccount } from "./T3ConnectProfilePage.tsx";
-
-export const MACHINE_SYMBOLS: Record<EnvironmentMachineKind, string> = {
-  server: "server.rack",
-  cloud: "cloud",
-  linux: "terminal",
-  desktop: "desktopcomputer",
-  laptop: "laptopcomputer",
-  "mac-mini": "macmini",
-  "mac-studio": "macstudio",
-};
 
 export function StatusDot(props: {
   readonly phase: EnvironmentConnectionPhase;
@@ -305,15 +293,12 @@ function useConnectionStatus(presentation: EnvironmentPresentation) {
   const phase = presentation.connection.phase;
   const unsupported = phase === "unsupported";
   const enabled = presentation.entry.enabled && !unsupported;
-  // A machine that can be woken is asleep, not failing.
-  const wake = useWakePresence(environmentId);
   return {
     unsupported,
     enabled,
-    wake,
-    diagnosis: wake === null ? connectionDiagnosis(presentation, state, m) : null,
+    diagnosis: connectionDiagnosis(presentation, state, m),
     canRetry: hasSavedBearerRoute(presentation.entry),
-    dotPhase: (enabled || unsupported) && wake === null ? phase : ("available" as const),
+    dotPhase: enabled || unsupported ? phase : ("available" as const),
   };
 }
 
@@ -402,9 +387,7 @@ export function ConnectionEnvironmentRow(props: {
               {displayUrl}
             </Text>
           ) : null}
-          {status.wake !== null ? (
-            <WakePresenceLine presence={status.wake} />
-          ) : status.diagnosis !== null ? (
+          {status.diagnosis !== null ? (
             <>
               <Text fontSize={12} color={theme.danger} numberOfLines={0}>
                 {status.diagnosis.headline}
@@ -453,6 +436,7 @@ export function ConnectionEnvironmentRow(props: {
         <Switch
           value={status.enabled}
           disabled={status.unsupported && !status.canRetry}
+          accessibilityTitle={label}
           onChange={(next) => setEnvironmentEnabled(environmentId, next)}
         />
         {!props.opensDetails ? (
@@ -547,6 +531,8 @@ function CloudRowShell(props: {
   readonly traceId: string | null;
   readonly value: boolean;
   readonly disabled: boolean;
+  /** Ignores taps while the switch already shows the new value. */
+  readonly saving?: boolean;
   readonly onValueChange: (enabled: boolean) => void;
   readonly pinned?: boolean;
   readonly onTogglePinned?: () => void;
@@ -616,7 +602,13 @@ function CloudRowShell(props: {
           style={{ background: theme.iconMuted, opacity: 0.6 }}
         />
       ) : null}
-      <Switch value={props.value} disabled={props.disabled} onChange={props.onValueChange} />
+      <Switch
+        value={props.value}
+        disabled={props.disabled}
+        saving={props.saving === true}
+        accessibilityTitle={props.label}
+        onChange={props.onValueChange}
+      />
     </View>
   );
 }
@@ -719,6 +711,8 @@ function availablePresentation(
 function AvailableCloudRow(props: { readonly entry: AvailableRelay }) {
   const m = useMessages();
   const { entry } = props;
+  // Until the environment moves to the connected ones, or fails.
+  const [connecting, setConnecting] = useState(false);
   const presented = availablePresentation(entry, m);
   const status = Option.getOrNull(entry.status);
   return (
@@ -731,20 +725,22 @@ function AvailableCloudRow(props: { readonly entry: AvailableRelay }) {
       statusText={presented.statusText}
       failed={presented.error !== null && presented.phase !== "unsupported"}
       traceId={presented.traceId}
-      value={false}
+      value={connecting}
+      saving={connecting}
       disabled={presented.phase === "unsupported"}
       onValueChange={(enabled) => {
-        if (!enabled) return;
+        if (!enabled || connecting) return;
+        setConnecting(true);
         void connectRelayEnvironment(
           entry.environment.environmentId,
           entry.environment.label,
-        ).catch(
-          (error: unknown) =>
-            void showAlert(
-              mNow(msg("Could not connect")),
-              error instanceof Error ? error.message : String(error),
-            ),
-        );
+        ).catch((error: unknown) => {
+          setConnecting(false);
+          void showAlert(
+            mNow(msg("Could not connect")),
+            error instanceof Error ? error.message : String(error),
+          );
+        });
       }}
     />
   );

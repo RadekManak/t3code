@@ -3,7 +3,7 @@ import * as NodeFS from "node:fs";
 import * as NodeFSP from "node:fs/promises";
 import * as NodeSqlite from "node:sqlite";
 import * as NodeUtil from "node:util";
-import { pipe } from "effect/Function";
+import * as Function from "effect/Function";
 
 import type { UsageRecord } from "@t3tools/provider-core/server/usage";
 import * as Effect from "effect/Effect";
@@ -230,8 +230,6 @@ interface Metadata {
   model: string;
   modelId: number;
   timestampMs: number | null;
-  startedAtMs?: number | null;
-  endedAtMs?: number | null;
   usages: Fields[];
 }
 
@@ -261,12 +259,6 @@ function metadata(bytes: Uint8Array, step: boolean): Metadata {
       ? (timestamp(nested(data, 8, TIMESTAMP_FIELDS)) ??
         timestamp(nested(data, 1, TIMESTAMP_FIELDS)))
       : timestamp(nested(nested(data, 9, TIME_WRAPPER_FIELDS), 4, TIMESTAMP_FIELDS)),
-    ...(step
-      ? {
-          startedAtMs: timestamp(nested(data, 1, TIMESTAMP_FIELDS)),
-          endedAtMs: timestamp(nested(data, 8, TIMESTAMP_FIELDS)),
-        }
-      : {}),
     usages,
   };
 }
@@ -282,7 +274,6 @@ export interface UsageCandidate {
   modelQuality: number;
   keys: readonly string[];
   timestampQuality: number;
-  requestWindow?: { readonly startedAtMs: number; readonly endedAtMs: number };
 }
 
 class AntigravityDatabaseDecodeError extends Schema.TaggedError<AntigravityDatabaseDecodeError>()(
@@ -302,24 +293,19 @@ const INLINE_BLOB_BYTES = 128 * 1024;
 
 // typeof() and length() read only SQLite's record header, keeping oversized blobs and non-blob text unread.
 // Return 1 for oversized blobs and 0 for other non-blob/non-null types so JS distinguishes them without an extra column.
-const metadataScan = (
-  table: "gen_metadata" | "steps",
-  column: "data" | "metadata",
-  filtered: boolean,
-) =>
+const metadataScan = (table: "gen_metadata" | "steps", column: "data" | "metadata") =>
   `SELECT rowid AS row_id, idx,
     CASE typeof(${column})
       WHEN 'null' THEN NULL
       WHEN 'blob' THEN CASE WHEN length(${column}) > ${INLINE_BLOB_BYTES} THEN 1 ELSE ${column} END
       ELSE 0
     END AS data
-  FROM ${table}${filtered ? " WHERE idx > ?" : ""} ORDER BY rowid`;
+  FROM ${table} ORDER BY rowid`;
 
-export const readDatabase = Effect.fn("readDatabase")(function* (
+const readDatabase = Effect.fn("readDatabase")(function* (
   path: string,
   sessionId: string,
   fallbackTimestamp: number,
-  stepsAfter?: number,
 ) {
   const decode = <A>(evaluate: () => A) =>
     Effect.try({
@@ -362,11 +348,7 @@ export const readDatabase = Effect.fn("readDatabase")(function* (
           step: boolean,
         ) {
           return yield* Effect.acquireUseRelease(
-            decode(() => {
-              const after = step ? stepsAfter : undefined;
-              const scan = db.prepare(metadataScan(table, column, after !== undefined));
-              return after === undefined ? scan.iterate() : scan.iterate(after);
-            }),
+            decode(() => db.prepare(metadataScan(table, column)).iterate()),
             (rows) =>
               Effect.gen(function* () {
                 const entries: Array<{ idx: number; entry: Metadata }> = [];
@@ -421,28 +403,17 @@ export const readDatabase = Effect.fn("readDatabase")(function* (
               }),
           );
         });
-        const generations =
-          stepsAfter === undefined && tables.has("gen_metadata")
-            ? yield* readMetadata("gen_metadata", "data", GENERATION_BATCH_ROWS, false)
-            : [];
-        // Steps name their model only by id; the newest generation maps it to a name.
-        const latestGeneration =
-          stepsAfter !== undefined && tables.has("gen_metadata")
-            ? yield* decode(() =>
-                db
-                  .prepare("SELECT data FROM gen_metadata ORDER BY rowid DESC LIMIT 1")
-                  .all()
-                  .map((row) => ({ entry: metadata(blob(row["data"]), false) })),
-              )
-            : [];
+        const generations = tables.has("gen_metadata")
+          ? yield* readMetadata("gen_metadata", "data", GENERATION_BATCH_ROWS, false)
+          : [];
         let trajectoryTimestamp: number | null = null;
-        if (stepsAfter === undefined && tables.has("trajectory_metadata_blob")) {
+        if (tables.has("trajectory_metadata_blob")) {
           const rows = yield* decode(() =>
             db.prepare("SELECT data FROM trajectory_metadata_blob").all(),
           );
           for (const row of rows) {
             trajectoryTimestamp ??= yield* decode(() =>
-              pipe(
+              Function.pipe(
                 blob(row["data"]),
                 (bytes) => fields(bytes, TRAJECTORY_FIELDS),
                 (message) => nested(message, 2, TIMESTAMP_FIELDS),
@@ -456,7 +427,7 @@ export const readDatabase = Effect.fn("readDatabase")(function* (
           : [];
         return yield* decode(() => {
           const models = new Map<number, string | null>();
-          for (const { entry } of [...generations, ...latestGeneration, ...steps]) {
+          for (const { entry } of [...generations, ...steps]) {
             if (entry.modelId > 0 && isConcreteModel(entry.model))
               rememberModel(models, entry.modelId, entry.model);
           }
@@ -545,11 +516,6 @@ function usageCandidates(
           modelQuality: isConcreteModel(model) ? 4 : model ? 1 : 0,
           keys,
           timestampQuality: entry.timestampMs !== null ? 2 : trajectoryTimestamp !== null ? 1 : 0,
-          ...(entry.startedAtMs != null &&
-          entry.endedAtMs != null &&
-          entry.endedAtMs >= entry.startedAtMs
-            ? { requestWindow: { startedAtMs: entry.startedAtMs, endedAtMs: entry.endedAtMs } }
-            : {}),
         });
       }
     }

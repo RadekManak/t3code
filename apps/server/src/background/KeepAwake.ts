@@ -11,14 +11,13 @@ import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as SqlClient from "effect/sql/SqlClient";
 
-import type { OrchestrationV2DomainEvent } from "@t3tools/contracts";
+import type { OrchestrationV2DomainEvent } from "@t3tools/contracts/orchestrationV2";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 
 import { PULL_REQUEST_WATCH_CANDIDATE_CONDITION } from "../orchestration-v2/pullRequestWatch.ts";
 import * as OrchestrationEventStore from "../persistence/OrchestrationEventStore.ts";
 import { windowsPowerShellPath } from "@t3tools/shared/windowsSystem";
-import { forkKeepAwakeWanted } from "../fork/keepAwake/KeepAwakeHolds.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as Settings from "../serverSettings.ts";
 import { holdWindowsSleepInhibitorNative } from "./windowsKeepAwake.ts";
@@ -233,6 +232,9 @@ export const hasProviderWork = Effect.gen(function* () {
       EXISTS (
         SELECT 1 FROM orchestration_v2_projection_runs
         WHERE status IN ('queued', 'preparing', 'starting', 'running', 'waiting')
+          -- A held message waits until the queue resumes.
+          AND NOT (status = 'queued' AND json_valid(payload_json)
+            AND json_extract(payload_json, '$.queueHeld') IS 1)
       )
       OR ${pendingBackgroundWork(sql)}
     ) AS active
@@ -352,14 +354,9 @@ export const layer = Layer.effectDiscard(
       Effect.ignore,
     );
 
-    const forkWanted = yield* forkKeepAwakeWanted;
     yield* forkParked(
       holdWhileWanted(
-        Stream.zipLatestWith(
-          enabled,
-          Stream.zipLatestWith(active, forkWanted, (busy, held) => busy || held),
-          (on, busy) => on && busy,
-        ),
+        Stream.zipLatestWith(enabled, active, (on, busy) => on && busy),
         hold,
       ).pipe(Effect.catchCause((cause) => Effect.logWarning("keep-awake stopped", { cause }))),
     );

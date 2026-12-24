@@ -1,6 +1,8 @@
+import { MACHINE_SYMBOLS } from "@t3tools/client-runtime/machine-symbols";
 import { useAtomValue } from "@effect/atom-react";
 import { readRefExists } from "@t3tools/client-runtime/state/vcs";
-import { type EnvironmentId, resolveEnvironmentMachineKind } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import { msg } from "gt-i18n";
 import { useState } from "react";
 import { useNavigation } from "nitro-ui-navigation";
@@ -18,7 +20,6 @@ import { NavigationBar } from "../../ui/NavigationBar.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { ScrollPage } from "../../ui/ScrollPage.tsx";
 import { useTheme } from "../../ui/theme.ts";
-import { ENVIRONMENT_MACHINE_SYMBOLS } from "../home/ThreadListRow.tsx";
 import {
   ConnectionDiagnosisDetails,
   reconnectEnvironment,
@@ -31,7 +32,6 @@ import {
   phaseColor,
 } from "../settings/environmentStatus.ts";
 import { useNewChatContext } from "./newChatContext.ts";
-import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread.tsx";
 
 function EnvironmentRow(props: {
   readonly environmentId: EnvironmentId;
@@ -47,9 +47,7 @@ function EnvironmentRow(props: {
   const state = connectionState(useAtomValue(environmentCatalog.stateAtom(props.environmentId)));
   const diagnosis = connectionDiagnosis(presentation, state, m);
   const connection = presentation?.connection;
-  const wakePresence = useWakePresence(props.environmentId);
   const status =
-    (wakePresence?.state === "asleep" ? m(msg("Asleep, wakes when you send.")) : null) ??
     diagnosis?.headline ??
     (connection === undefined
       ? m(msg("Offline"))
@@ -77,9 +75,7 @@ function EnvironmentRow(props: {
         >
           <Icon
             name={
-              ENVIRONMENT_MACHINE_SYMBOLS[
-                resolveEnvironmentMachineKind(presentation?.serverConfig ?? null)
-              ]
+              MACHINE_SYMBOLS[resolveEnvironmentMachineKind(presentation?.serverConfig ?? null)]
             }
             size={20}
             color={theme.iconMuted}
@@ -94,38 +90,39 @@ function EnvironmentRow(props: {
             >
               {props.title}
             </Text>
-            {wakePresence === null ? (
-              <View layout={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                <View
-                  layout={{ width: 6, height: 6 }}
-                  style={{
-                    background: phaseColor(theme, connection?.phase ?? "offline"),
-                    cornerRadius: 3,
-                  }}
-                />
-                <Text
-                  fontSize={12}
-                  color={theme.muted}
-                  numberOfLines={2}
-                  layout={{ flexShrink: 1 }}
-                >
-                  {status}
-                </Text>
-              </View>
-            ) : (
-              <WakePresenceLine presence={wakePresence} />
-            )}
+            <View layout={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <View
+                layout={{ width: 6, height: 6 }}
+                style={{
+                  background: phaseColor(theme, connection?.phase ?? "offline"),
+                  cornerRadius: 3,
+                }}
+              />
+              <Text fontSize={12} color={theme.muted} numberOfLines={2} layout={{ flexShrink: 1 }}>
+                {status}
+              </Text>
+            </View>
           </View>
           {props.selected ? <Icon name="checkmark" size={16} color={theme.foreground} /> : null}
         </Pressable>
         <Pressable
           onPress={() => setEnvironmentPinned(props.environmentId, !props.pinned)}
+          accessibilityTitle={
+            props.pinned
+              ? m(msg`Unpin ${{ title: props.title }}`)
+              : m(msg`Pin ${{ title: props.title }}`)
+          }
           layout={{ width: 40, minHeight: 44, alignItems: "center", justifyContent: "center" }}
         >
           <Icon name="pin" size={14} color={props.pinned ? theme.foreground : theme.iconMuted} />
         </Pressable>
         <Pressable
           onPress={() => setExpanded(!expanded)}
+          accessibilityTitle={
+            expanded
+              ? m(msg`Collapse details for ${{ environment: props.title }}`)
+              : m(msg`Expand details for ${{ environment: props.title }}`)
+          }
           layout={{ width: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }}
         >
           <Icon name={expanded ? "chevron.up" : "chevron.down"} size={13} color={theme.iconMuted} />
