@@ -1,0 +1,6 @@
+rebasebot: Proposed 4d08dad5061f · fork: resolve saved Tailscale peers by MagicDNS when linking
+session de124e374fd1 onto 283517ffbe88
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d372)
+decision d372: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d373: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f2be18aefe2: intended rewrite: the two missing lines are the named imports from @effect/platform-node and effect/ai, which became namespace imports of their subpaths (effecttsgo prefer-namespace-import). Same modules and names; usages unchanged.
+accepted intent-preserved f2be18aefe2 apps/server/src/peer/TailscalePeerUrls.test.ts by fork-sync repair (claude-haiku-5-5): intended rewrite: the two missing lines are the named imports from @effect/platform-node and effect/ai, which became namespace imports of their subpaths (effecttsgo prefer-namespace-import). Same modules and names; usages unchanged.

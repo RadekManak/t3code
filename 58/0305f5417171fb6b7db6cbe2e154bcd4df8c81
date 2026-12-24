@@ -1,0 +1,14 @@
+rebasebot: Proposed 0e2574aeb340 · fork: skip idle compaction for signed-in Codex sessions
+session de124e374fd1 onto 283517ffbe88
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d57, carried forward from parent 90441b6d32f5)
+conflict: apps/server/src/fork/advisor/transcript.ts (CONFLICT (contents))
+conflict: apps/server/src/fork/compaction/storedCacheLifetime.ts (CONFLICT (contents))
+conflict: apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts (CONFLICT (contents))
+conflict: packages/client-runtime/src/fork/promptCache.ts (CONFLICT (contents))
+decision d57: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d58: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f8de574dc9f: Intended rewrite: barrel imports moved to per-module subpaths, and upstream's TurnItem import is kept, merged into one multi-line orchestrationV2 import.
+decision d59: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f3905e2cd8a: Intended rewrite: barrel imports moved to per-module subpaths, and upstream's TurnItem import is kept, merged into one multi-line orchestrationV2 import.
+decision d60: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for upstream-preserved ff51cd2115d: Intended rewrite: barrel imports moved to per-module subpaths, and upstream's TurnItem import is kept, merged into one multi-line orchestrationV2 import.
+accepted intent-preserved f8de574dc9f apps/server/src/fork/advisor/transcript.ts by fork-sync repair (claude-haiku-5-5): Intended rewrite: barrel imports moved to per-module subpaths, and upstream's TurnItem import is kept, merged into one multi-line orchestrationV2 import.
+accepted intent-preserved f3905e2cd8a packages/shared/src/fork/compactionMessage.ts by fork-sync repair (claude-haiku-5-5): Intended rewrite: barrel imports moved to per-module subpaths, and upstream's TurnItem import is kept, merged into one multi-line orchestrationV2 import.
+accepted upstream-preserved ff51cd2115d apps/server/src/fork/advisor/transcript.ts by fork-sync repair (claude-haiku-5-5): Intended rewrite: barrel imports moved to per-module subpaths, and upstream's TurnItem import is kept, merged into one multi-line orchestrationV2 import.
