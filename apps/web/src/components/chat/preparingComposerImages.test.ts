@@ -1,5 +1,6 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { EnvironmentId, ProviderDriverKind, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import { expect, it } from "vite-plus/test";
 
 import { composerTargetKey, useComposerDraftStore } from "../../composerDraftStore";
@@ -64,37 +65,6 @@ it("holds a message send until its images join the draft, and cancels on edit, c
     await expect(cancelled).resolves.toEqual({ status: "cancelled" });
     cancelPreparingComposerImages(target);
   }
-});
-
-it("keeps an attachment send held until both the images and connection are ready", async () => {
-  const draft = scopeThreadRef(EnvironmentId.make("environment-waking"), ThreadId.make("waking"));
-  const target = composerTargetKey(draft);
-  const image = preparingImage("sleeping-host-attachment");
-  let connectionReady: (ready: boolean) => void = () => {};
-  let watching = false;
-  const watch = (ready: (ready: boolean) => void) => {
-    connectionReady = ready;
-    watching = true;
-    return () => {
-      watching = false;
-    };
-  };
-  addPreparingComposerImages(target, [image]);
-  const held = holdComposerSend(draft, watch);
-  removePreparingComposerImages(target, new Set([image.id]));
-  await Promise.resolve();
-  expect(watching).toBe(true);
-  connectionReady(true);
-  await expect(held).resolves.toEqual({ status: "ready" });
-  expect(watching).toBe(false);
-
-  const drafts = useComposerDraftStore.getState();
-  drafts.setPrompt(draft, "original");
-  const edited = holdComposerSend(draft, watch);
-  drafts.setPrompt(draft, "revised");
-  await expect(edited).resolves.toEqual({ status: "cancelled" });
-  expect(watching).toBe(false);
-  drafts.clearComposerContent(draft);
 });
 
 it("distinguishes draft edits from attachment progress while routing a send", () => {

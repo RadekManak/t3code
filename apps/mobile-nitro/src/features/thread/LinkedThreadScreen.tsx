@@ -10,7 +10,7 @@ import {
   createThreadFeedCache,
   type ThreadFeedEntry,
 } from "@t3tools/client-runtime/work-log/thread-feed";
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Cause from "effect/Cause";
 import { msg } from "gt-i18n";
 import { useState } from "react";
@@ -29,7 +29,6 @@ import { ScrollPage } from "../../ui/ScrollPage.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { Markdown } from "../markdown/Markdown.tsx";
 import { useFloatingBottom } from "../../ui/bottomInsets.ts";
-import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread.tsx";
 import { useSafeArea } from "../../ui/safeArea.ts";
 
 /** One feed entry, reading rows only: what needs the thread's environment is left out. */
@@ -147,17 +146,9 @@ export function LinkedThreadScreen(props?: { readonly inspector?: LinkedThreadIn
   const live = useAtomValue(peerLinkEnvironment.threadView(viewTarget));
   const retry = useAtomRefresh(peerLinkEnvironment.threadView(viewTarget));
   const view = useAtomValue(peerLinkEnvironment.lastThreadView(viewTarget));
-  // Only a machine saved here can show as awake again, so only it reads as asleep.
-  const savedHere =
-    useAtomValue(environmentPresentations.presentationAtom(target.environmentId)) !== null;
-  const presence = useWakePresence(target.environmentId);
-  const wakePresence = savedHere ? presence : null;
   const error = (live._tag === "Failure" ? Cause.squash(live.cause) : null) ?? view?.error ?? null;
-  // A sleeping machine can't be read; the footer says so instead of an error.
   const failure =
-    error === null || wakePresence !== null
-      ? null
-      : linkedThreadFailure(error, { via, label: target.label }, m);
+    error === null ? null : linkedThreadFailure(error, { via, label: target.label }, m);
   const projection = view?.thread.projection ?? null;
   const [feedCache] = useState(createThreadFeedCache);
   const feed =
@@ -208,7 +199,7 @@ export function LinkedThreadScreen(props?: { readonly inspector?: LinkedThreadIn
       )}
       <ScrollPage gap={12} paddingTop={12} paddingBottom={12} paddingHorizontal={20}>
         {view === null || projection === null ? (
-          wakePresence !== null ? null : failure === null ? (
+          failure === null ? (
             <View
               key="reading"
               layout={{ flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 24 }}
@@ -276,7 +267,6 @@ export function LinkedThreadScreen(props?: { readonly inspector?: LinkedThreadIn
             ? m(msg`On ${{ label: target.label }} via ${{ via }} · Working`)
             : m(msg`On ${{ label: target.label }} via ${{ via }}`)}
         </Text>
-        <WakePresenceLine presence={wakePresence} />
       </GlassSurface>
     </View>
   );
