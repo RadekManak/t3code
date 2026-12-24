@@ -121,10 +121,17 @@ jobs:
           status=$?
           set -e
           jq -r '"**rebasebot: \(.outcome)** \(.reason // "")", "", (.summary // [] | .[])' "$report" >> "$GITHUB_STEP_SUMMARY" || true
-          echo "outcome=$(jq -r '.outcome // "error"' "$report" 2>/dev/null || echo error)" >> "$GITHUB_OUTPUT"
-          # A PR left alone (resolver work, a hand push, or no rebasebot record) is
-          # not this run's result, whatever the replay's outcome.
-          echo "pr=$(jq -r 'select(.publish.action == "pushed" or .publish.action == "unchanged") | .publish.pr.number // empty' "$report" 2>/dev/null)" >> "$GITHUB_OUTPUT"
+          # No PR shows what waits here, so nobody would look at it.
+          jq -r 'select(.outcome == "needs-resolver" and .publish.pr == null)
+            | "::warning title=Fork sync needs a person::\(.reason | gsub("[\r\n]+"; " "))"' "$report" || true
+          # The PR and the head that may merge without a person. A PR left alone (a
+          # repair or a hand push) does not show this run's result, and publish.kept
+          # lists commits that somebody pushed and the PR lacks.
+          if [[ "$status" == 0 ]]; then
+            jq -rs 'select(length == 1) | .[0] | select(.outcome == "ready") | .publish
+              | select((.action == "pushed" or .action == "unchanged") and .kept == [])
+              | "merge=\(.pr.number) \(.head)"' "$report" >> "$GITHUB_OUTPUT" || true
+          fi
           # 2 and 3: rebasebot labeled the PR rebase/manual for the repair workflow.
           case "$status" in 0 | 2 | 3) ;; *) exit "$status" ;; esac
 
@@ -136,13 +143,23 @@ jobs:
           path: ${{ runner.temp }}/report.json
           if-no-files-found: ignore
 
-      - name: Enable auto-merge
-        if: steps.sync.outputs.outcome == 'ready' && steps.sync.outputs.pr != ''
+      # On for the PR and head above, unless the PR is paused, a draft or no longer
+      # goes into main by now. Off for any other PR from the branch, also when the
+      # sync failed: it may have pushed first. What a person turned on stays on.
+      - name: Turn auto-merge on or off
+        if: always() && steps.app.outcome == 'success'
+        shell: bash
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
           GH_REPO: ${{ github.repository }}
-          NUMBER: ${{ steps.sync.outputs.pr }}
-        run: gh pr merge "$NUMBER" --auto --merge
+          MERGE: ${{ steps.sync.outputs.merge }}
+        run: |
+          gh pr list --head "$SYNC_BRANCH" --state open --json number,headRefOid,baseRefName,isDraft,labels,autoMergeRequest --jq '.[]
+            | ("\(.number) \(.headRefOid)" == env.MERGE and .baseRefName == "main" and (.isDraft | not)
+                and all(.labels[]; .name != "rebase/agent")) as $may
+            | if $may and .autoMergeRequest == null then "\(.number) --auto --merge --match-head-commit \(.headRefOid)"
+              elif ($may | not) and .autoMergeRequest.enabledBy.is_bot then "\(.number) --disable-auto"
+              else empty end' | xargs -rL1 gh pr merge
 
       - name: Disable non-fork workflows
         if: always() && steps.app.outcome == 'success'
