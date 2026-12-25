@@ -7,7 +7,6 @@ import {
 import { AntigravitySettings, type ServerSettings } from "@t3tools/contracts/settings";
 import { COMPACTION_SUGGESTION_MIN_TOKENS } from "@t3tools/shared/claudeCompaction";
 import {
-  compactionCacheDeadline,
   ESTIMATED_IDLE_COMPACTION_PREFIX,
   THRESHOLD_COMPACTION_PREFIX,
 } from "@t3tools/shared/fork/compactionMessage";
@@ -41,7 +40,7 @@ export function idleWindowForProvider(
     )?.tokenUsage;
   const reportedExpiry =
     providerThread.driver === "claudeAgent" ? usage?.promptCacheExpiresAt : undefined;
-  const deadline = compactionCacheDeadline(providerThread.driver, usage);
+  const deadline = usage?.promptCacheDeadline;
   const endMs = Date.parse(deadline?.expiresAt ?? reportedExpiry ?? "");
   if (!Number.isFinite(endMs) || nowMs >= endMs) return null;
   if (deadline?.source === "learned" && providerThread.appThreadId !== latestRun.threadId)
