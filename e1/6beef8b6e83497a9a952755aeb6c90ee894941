@@ -1,0 +1,7 @@
+rebasebot: Pending 4997a5ae392d · fork: wake sleeping machines and deliver messages to them
+session 1ff7e88c4705 onto 5c6524073417
+conflict: apps/mobile-nitro/src/features/thread/Composer.tsx (CONFLICT (contents))
+conflict: apps/mobile/src/features/threads/ThreadDetailScreen.tsx (CONFLICT (contents))
+fail no-new-markers f6c1abb75e1 apps/mobile-nitro/src/features/thread/Composer.tsx
+fail no-new-markers fd4ca0fe12d apps/mobile/src/features/threads/ThreadDetailScreen.tsx
+flag dependencies-resolved f1f8715cc13 

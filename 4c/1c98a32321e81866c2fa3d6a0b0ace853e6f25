@@ -1,0 +1,48 @@
+rebasebot: Rule e6684363c929 · fork: keep retrying Codex Flex turns when capacity runs out
+session 1ff7e88c4705 onto 5c6524073417
+evidence: .rebasebot.yaml rules settled every conflicted path (driver apps/mobile/src/i18n/translations/de.json, line 10; driver apps/mobile/src/i18n/translations/en.json, line 10; driver apps/mobile/src/i18n/translations/es.json, line 10; driver apps/mobile/src/i18n/translations/fr.json, line 10; driver apps/mobile/src/i18n/translations/ja.json, line 10; driver apps/mobile/src/i18n/translations/ko.json, line 10; driver apps/mobile/src/i18n/translations/pl.json, line 10; driver apps/mobile/src/i18n/translations/pt-BR.json, line 10; driver apps/mobile/src/i18n/translations/ru.json, line 10; driver apps/mobile/src/i18n/translations/sv.json, line 10; driver apps/mobile/src/i18n/translations/zh.json, line 10; driver apps/web/src/i18n/translations/de.json, line 10; driver apps/web/src/i18n/translations/en.json, line 10; driver apps/web/src/i18n/translations/es.json, line 10; driver apps/web/src/i18n/translations/fr.json, line 10; driver apps/web/src/i18n/translations/ja.json, line 10; driver apps/web/src/i18n/translations/ko.json, line 10; driver apps/web/src/i18n/translations/pl.json, line 10; driver apps/web/src/i18n/translations/pt-BR.json, line 10; driver apps/web/src/i18n/translations/ru.json, line 10; driver apps/web/src/i18n/translations/sv.json, line 10; driver apps/web/src/i18n/translations/zh.json, line 10); git_tree 146519db1416 is Git's own merge, kept for comparison
+conflict: apps/mobile/src/i18n/translations/de.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/en.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/es.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/fr.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ja.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ko.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/pl.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/pt-BR.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ru.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/sv.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/zh.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/de.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/en.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/es.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/fr.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/ja.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/ko.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/pl.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/pt-BR.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/ru.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/sv.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/zh.json (CONFLICT (contents))
+rule: driver on apps/mobile/src/i18n/translations/de.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/en.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/es.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/fr.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ja.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ko.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pl.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ru.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/sv.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/zh.json, applied true
+rule: driver on apps/web/src/i18n/translations/de.json, applied true
+rule: driver on apps/web/src/i18n/translations/en.json, applied true
+rule: driver on apps/web/src/i18n/translations/es.json, applied true
+rule: driver on apps/web/src/i18n/translations/fr.json, applied true
+rule: driver on apps/web/src/i18n/translations/ja.json, applied true
+rule: driver on apps/web/src/i18n/translations/ko.json, applied true
+rule: driver on apps/web/src/i18n/translations/pl.json, applied true
+rule: driver on apps/web/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/web/src/i18n/translations/ru.json, applied true
+rule: driver on apps/web/src/i18n/translations/sv.json, applied true
+rule: driver on apps/web/src/i18n/translations/zh.json, applied true
+flag dependencies-resolved f9e876bd0e4 

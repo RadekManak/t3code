@@ -1,0 +1,22 @@
+rebasebot: Pending ffac331f4650 · fork: compact every provider at its threshold and before its cache expires
+session 1ff7e88c4705 onto 5c6524073417
+evidence: .rebasebot.yaml rules settled 11 conflicted paths (driver apps/mobile/src/i18n/translations/de.json, line 10; driver apps/mobile/src/i18n/translations/en.json, line 10; driver apps/mobile/src/i18n/translations/es.json, line 10; driver apps/mobile/src/i18n/translations/fr.json, line 10; driver apps/mobile/src/i18n/translations/ja.json, line 10; driver apps/mobile/src/i18n/translations/ko.json, line 10; driver apps/mobile/src/i18n/translations/pl.json, line 10; driver apps/mobile/src/i18n/translations/pt-BR.json, line 10; driver apps/mobile/src/i18n/translations/ru.json, line 10; driver apps/mobile/src/i18n/translations/sv.json, line 10; driver apps/mobile/src/i18n/translations/zh.json, line 10); 4 conflicted paths still need a resolver, and git_tree e1e3af97e76f is Git's own merge
+conflict: apps/server/src/orchestration-v2/IdleCompactionService.ts (CONFLICT (contents))
+conflict: apps/web/src/components/settings/ProviderSettingsForm.tsx (CONFLICT (contents))
+conflict: docs/user/providers-claude.md (CONFLICT (contents))
+conflict: packages/client-runtime/src/providerSettingsForm.ts (CONFLICT (contents))
+rule: driver on apps/mobile/src/i18n/translations/de.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/en.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/es.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/fr.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ja.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ko.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pl.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ru.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/sv.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/zh.json, applied true
+fail no-new-markers f3a8ae1f546 apps/server/src/orchestration-v2/IdleCompactionService.ts
+fail no-new-markers f20a81ef5be apps/web/src/components/settings/ProviderSettingsForm.tsx
+fail no-new-markers f2c62723f9b docs/user/providers-claude.md
+fail no-new-markers f229d475243 packages/client-runtime/src/providerSettingsForm.ts
