@@ -37,7 +37,6 @@ import {
 import { useSearchableSetting } from "./settingsSearch";
 import { PageEmptyState, PageEmptyTile, PageEmptyTiles } from "../PageEmptyState";
 import { ProjectFavicon } from "../ProjectFavicon";
-import { ThreadSnapshotsSettingsSection } from "../../fork/snapshot/ThreadSnapshotsSettingsSection";
 
 import { msg, T, useGT, useMessages, Var } from "gt-react";
 import { type ReactNode, useRef, useState } from "react";
@@ -390,7 +389,6 @@ export function ArchivedThreadsPanel() {
   const empty = archivedGroups.length === 0 && !isLoadingArchive && !archiveError;
   return (
     <SettingsPageContainer className={empty ? "min-h-full" : ""}>
-      <ThreadSnapshotsSettingsSection />
       {empty ? (
         <SettingsSection
           id={searchableSetting("archive").id}
