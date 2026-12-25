@@ -1,7 +1,5 @@
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
-import type { ExecutionEnvironmentCapabilities } from "@t3tools/contracts/environment";
-import type { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import type { SecretReference } from "@t3tools/contracts/secretReference";
 import {
   isSecretSetting,
@@ -28,6 +26,10 @@ export interface ProviderSettingsFieldModel {
   readonly descriptionLink?: ProviderSettingsFormAnnotation["descriptionLink"];
   readonly placeholder?: string | undefined;
   readonly clearWhenEmpty: "omit" | "persist";
+  /** Holds a short value such as a number, not a path or an address. */
+  readonly short?: boolean | undefined;
+  /** Decides how the provider signs in. */
+  readonly signIn?: boolean | undefined;
   /** Kept in the server's secret store: a saved value arrives as `SECRET_REDACTED` and never shows. */
   readonly secret?: boolean | undefined;
   /** Typed `SettingsSecretValue`: may name a secret provider reference instead of a value. */
@@ -92,38 +94,18 @@ function fieldAcceptsString(
 // Field text authored in contracts and the provider and source-control packages, which the server
 // also imports. Keyed by that English; text not listed here shows as authored.
 const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
-  ["Binary path", msg("Binary path")],
-  ["CODEX_HOME path", msg("CODEX_HOME path")],
-  ["Shadow home path", msg("Shadow home path")],
+  ["Command", msg({ context: "settings field, the program a provider runs" })`Command`],
+  ["Config folder", msg("Config folder")],
+  ["Account folder", msg("Account folder")],
   ["Launch arguments", msg("Launch arguments")],
-  ["CLAUDE_CONFIG_DIR path", msg("CLAUDE_CONFIG_DIR path")],
   ["Auto-compact after", msg("Auto-compact after")],
   ["Compact idle threads", msg("Compact idle threads")],
-  ["Flex retry window", msg("Flex retry window")],
-  [
-    "Minutes to keep retrying when OpenAI has no Flex capacity. 0 skips retrying. Leave empty for 20.",
-    msg(
-      "Minutes to keep retrying when OpenAI has no Flex capacity. 0 skips retrying. Leave empty for 20.",
-    ),
-  ],
-  ["When Flex stays unavailable", msg("When Flex stays unavailable")],
-  ["What happens after the retry window.", msg("What happens after the retry window.")],
-  ["Fail the turn", msg("Fail the turn")],
-  ["Run on the Standard tier", msg("Run on the Standard tier")],
-  [
-    "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.",
-    msg(
-      "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.",
-    ),
-  ],
   ["Sign-in method", msg("Sign-in method")],
   ["API key", msg("API key")],
-  ["GCP project", msg("GCP project")],
-  ["GCP location", msg("GCP location")],
-  ["ACP source", msg("ACP source")],
-  ["Registry agent ID", msg("Registry agent ID")],
-  ["Executable override", msg("Executable override")],
-  ["Authentication method", msg("Authentication method")],
+  ["Google Cloud project", msg("Google Cloud project")],
+  ["Google Cloud region", msg("Google Cloud region")],
+  ["Agent source", msg("Agent source")],
+  ["Agent ID", msg("Agent ID")],
   ["Server URL", msg("Server URL")],
   ["Server password", msg("Server password")],
   ["Access token", msg("Access token")],
@@ -131,107 +113,38 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
   ["Atlassian account email", msg("Atlassian account email")],
   ["API token", msg("API token")],
   ["Token", msg({ context: "settings field, an access token" })`Token`],
+  ["Program to run, as a name or a full path.", msg("Program to run, as a name or a full path.")],
   [
-    "Path to the Codex binary used by this instance.",
-    msg("Path to the Codex binary used by this instance."),
-  ],
-  ["Custom Codex home and config directory.", msg("Custom Codex home and config directory.")],
-  [
-    "Account-specific Codex home. Keeps auth.json separate while sharing state from CODEX_HOME.",
-    msg(
-      "Account-specific Codex home. Keeps auth.json separate while sharing state from CODEX_HOME.",
-    ),
+    "Where Codex keeps its settings, sign-in and sessions. Sets CODEX_HOME.",
+    msg("Where Codex keeps its settings, sign-in and sessions. Sets CODEX_HOME."),
   ],
   [
-    "Additional CLI arguments passed to codex app-server on session start.",
-    msg("Additional CLI arguments passed to codex app-server on session start."),
+    "Where Claude keeps its settings, sign-in and sessions. Sets CLAUDE_CONFIG_DIR.",
+    msg("Where Claude keeps its settings, sign-in and sessions. Sets CLAUDE_CONFIG_DIR."),
   ],
-  [
-    "Path to the Claude binary used by this instance.",
-    msg("Path to the Claude binary used by this instance."),
-  ],
-  [
-    "Custom Claude home and config directory. Keeps .claude.json and .claude separate.",
-    msg("Custom Claude home and config directory. Keeps .claude.json and .claude separate."),
-  ],
-  [
-    "Additional CLI arguments passed on session start.",
-    msg("Additional CLI arguments passed on session start."),
-  ],
-  [
-    "Compact after 100,000 to 1,000,000 tokens. Leave empty to use Claude's default.",
-    msg("Compact after 100,000 to 1,000,000 tokens. Leave empty to use Claude's default."),
-  ],
-  [
-    "Compact after 100,000 to 1,000,000 tokens. Leave empty to use the server environment override or Antigravity's default.",
-    msg(
-      "Compact after 100,000 to 1,000,000 tokens. Leave empty to use the server environment override or Antigravity's default.",
-    ),
-  ],
-  [
-    "When to compact an idle thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Overrides the default in Providers > Advanced.",
-    msg(
-      "When to compact an idle thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Overrides the default in Providers > Advanced.",
-    ),
-  ],
-  [
-    "Google account and Gemini Enterprise use your existing plan. Gemini API key and Agent Platform charge per use to your key or Google Cloud project.",
-    msg(
-      "Google account and Gemini Enterprise use your existing plan. Gemini API key and Agent Platform charge per use to your key or Google Cloud project.",
-    ),
-  ],
-  [
-    "Gemini or Vertex AI express key. Stored separately on the host.",
-    msg("Gemini or Vertex AI express key. Stored separately on the host."),
-  ],
-  [
-    "Required for Gemini Enterprise. Agent Platform uses it when no API key is set.",
-    msg("Required for Gemini Enterprise. Agent Platform uses it when no API key is set."),
-  ],
-  [
-    "Region for Gemini Enterprise or Agent Platform.",
-    msg("Region for Gemini Enterprise or Agent Platform."),
-  ],
-  [
-    "Custom ACP executable. Leave empty to select automatically.",
-    msg("Custom ACP executable. Leave empty to select automatically."),
-  ],
-  [
-    "Agent identifier from the official ACP Registry, for example 'devin'.",
-    msg("Agent identifier from the official ACP Registry, for example 'devin'."),
-  ],
-  [
-    "Executable on this environment. For registry agents, this overrides the distribution executable while keeping its arguments and environment.",
-    msg(
-      "Executable on this environment. For registry agents, this overrides the distribution executable while keeping its arguments and environment.",
-    ),
-  ],
-  [
-    "Optional ACP authentication method ID. By default, the first agent-managed method is selected.",
-    msg(
-      "Optional ACP authentication method ID. By default, the first agent-managed method is selected.",
-    ),
-  ],
-  [
-    "Path to the fx binary. All fx instances on this machine share its fx login.",
-    msg("Path to the fx binary. All fx instances on this machine share its fx login."),
-  ],
-  ["Path to the Kiro CLI binary.", msg("Path to the Kiro CLI binary.")],
-  [
-    "Path to the Muse Code binary on this environment. Sign in with muse login on that host.",
-    msg("Path to the Muse Code binary on this environment. Sign in with muse login on that host."),
-  ],
-  ["Path to the OpenCode binary.", msg("Path to the OpenCode binary.")],
-  [
-    "Leave blank to let T3 Code spawn the server when needed.",
-    msg("Leave blank to let T3 Code spawn the server when needed."),
-  ],
-  ["Stored separately on the host.", msg("Stored separately on the host.")],
-  ["Path to the Pi coding agent binary.", msg("Path to the Pi coding agent binary.")],
-  [
-    "Additional CLI arguments passed to pi --mode rpc on session start.",
-    msg("Additional CLI arguments passed to pi --mode rpc on session start."),
-  ],
+  ["Separate sign-in for a second account.", msg("Separate sign-in for a second account.")],
+  ["Extra arguments for codex app-server.", msg("Extra arguments for codex app-server.")],
+  ["Extra arguments for claude.", msg("Extra arguments for claude.")],
+  ["From 100,000 to 1,000,000 tokens.", msg("From 100,000 to 1,000,000 tokens.")],
+  ["For idle threads over 200,000 tokens.", msg("For idle threads over 200,000 tokens.")],
+  ["API key and Agent Platform charge per use.", msg("API key and Agent Platform charge per use.")],
+  ["Gemini or Vertex AI express key.", msg("Gemini or Vertex AI express key.")],
+  ["The project's ID, not its name.", msg("The project's ID, not its name.")],
+  ["Needed together with the project.", msg("Needed together with the project.")],
+  ["From the ACP Registry, such as devin.", msg("From the ACP Registry, such as devin.")],
+  ["Runs instead of the registry's program.", msg("Runs instead of the registry's program.")],
+  ["ID of a sign-in method the agent offers.", msg("ID of a sign-in method the agent offers.")],
+  ["Leave empty and T3 Code starts one.", msg("Leave empty and T3 Code starts one.")],
+  ["Only if that server asks for one.", msg("Only if that server asks for one.")],
+  ["Extra arguments for pi --mode rpc.", msg("Extra arguments for pi --mode rpc.")],
+  ["Needs Kiro Pro or higher.", msg("Needs Kiro Pro or higher.")],
+  ["Use API key", msg("Use API key")],
+  ["Use GitHub token", msg("Use GitHub token")],
+  ["Sign in, or use an API key.", msg("Sign in, or use an API key.")],
+  ["Sign in, or use a GitHub token.", msg("Sign in, or use a GitHub token.")],
+  ["Paste API key", msg("Paste API key")],
+  ["GitHub token", msg("GitHub token")],
+  ["Paste token", msg("Paste token")],
   [
     "Scoped to one repository, project, or workspace. Create it in that item's Bitbucket settings.",
     msg(
@@ -277,7 +190,8 @@ const PACKAGE_FIELD_TEXT: ReadonlyMap<string, string | Msg> = new Map([
   ["Local command", msg("Local command")],
 ]);
 
-function packageFieldText(text: string, resolve: M): string {
+/** The translated copy of a label, description or placeholder a provider package authored. */
+export function packageFieldText(text: string, resolve: M): string {
   const entry = PACKAGE_FIELD_TEXT.get(text);
   return entry === undefined ? text : resolve(entry);
 }
@@ -297,20 +211,6 @@ function hasConfiguredValue(config: unknown, key: string): boolean {
   return value !== undefined && value !== "";
 }
 
-function showProviderCompactionField(
-  driver: ProviderDriverKind | undefined,
-  field: string,
-  capabilities: Pick<ExecutionEnvironmentCapabilities, "providerCompaction"> | undefined,
-) {
-  if (
-    (field === "idleCompaction" && driver !== "claudeAgent") ||
-    (field === "autoCompactWindow" && driver === "antigravity")
-  ) {
-    return capabilities?.providerCompaction === true;
-  }
-  return true;
-}
-
 /**
  * Without a `value`, lists every field. With one, a `visibleWhen` field is hidden only while empty:
  * a leftover value still reaches the server, so it stays visible and clearable.
@@ -319,7 +219,6 @@ export function deriveProviderSettingsFields(
   definition: SettingsFormDefinition,
   value?: unknown,
   resolve: M = mSource,
-  capabilities?: Pick<ExecutionEnvironmentCapabilities, "providerCompaction">,
 ): ReadonlyArray<ProviderSettingsFieldModel> {
   const isLocalAcp =
     definition.driverKind === "acpRegistry" &&
@@ -339,11 +238,7 @@ export function deriveProviderSettingsFields(
     .flatMap(({ key }) => {
       const fieldSchema = definition.settingsSchema.fields[key]!;
       const formAnnotation = readProviderSettingsFormAnnotation(fieldSchema);
-      if (
-        formAnnotation.hidden ||
-        !showProviderCompactionField(definition.driverKind, key, capabilities)
-      )
-        return [];
+      if (formAnnotation.hidden) return [];
       const visibleWhen = formAnnotation.visibleWhen;
       const controller =
         visibleWhen === undefined ? undefined : definition.settingsSchema.fields[visibleWhen.field];
@@ -361,26 +256,22 @@ export function deriveProviderSettingsFields(
       ) {
         return [];
       }
-      if (isLocalAcp && key !== "source" && key !== "commandPath" && key !== "idleCompaction")
-        return [];
+      if (isLocalAcp && key !== "source" && key !== "commandPath") return [];
 
       const annotatedTitle = readFieldAnnotationString(fieldSchema, "title");
-      const annotatedDescription =
-        key === "idleCompaction" && capabilities?.providerCompaction === true
-          ? "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone."
-          : readFieldAnnotationString(fieldSchema, "description");
+      const annotatedDescription = readFieldAnnotationString(fieldSchema, "description");
       return [
         {
           key,
           control: formAnnotation.control ?? "text",
           label:
             isLocalAcp && key === "commandPath"
-              ? resolve(msg("Executable"))
+              ? packageFieldText("Command", resolve)
               : annotatedTitle !== undefined
                 ? packageFieldText(annotatedTitle, resolve)
                 : titleizeFieldKey(key),
           ...(isLocalAcp && key === "commandPath"
-            ? { description: resolve(msg("Executable name or path on this environment.")) }
+            ? { description: resolve(msg("Program to run, as a name or a full path.")) }
             : annotatedDescription !== undefined
               ? { description: packageFieldText(annotatedDescription, resolve) }
               : {}),
@@ -390,6 +281,8 @@ export function deriveProviderSettingsFields(
               ? { placeholder: packageFieldText(formAnnotation.placeholder, resolve) }
               : {}),
           clearWhenEmpty: formAnnotation.clearWhenEmpty ?? "omit",
+          ...(formAnnotation.short ? { short: true } : {}),
+          ...(formAnnotation.signIn ? { signIn: true } : {}),
           ...(formAnnotation.descriptionLink
             ? {
                 descriptionLink: {
