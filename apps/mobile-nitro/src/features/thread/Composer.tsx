@@ -1,9 +1,14 @@
-import { noteWakeUse, wakeEnvironment, waitForWake } from "../../fork/wake/wakeState.ts";
+import { leadingBoundary } from "@t3tools/client-runtime/composer-editor/inline-context-references";
 import { useAtomValue } from "@effect/atom-react";
 import {
   formatComposerModelMention,
   type ComposerModelMentionOccurrence,
 } from "@t3tools/client-runtime/composer-model-mentions";
+import {
+  type ComposerTriggerSnapshot,
+  continueComposerTrigger,
+  sameComposerTrigger,
+} from "@t3tools/client-runtime/composer-editor/trigger-continuation";
 import {
   isProviderSkillUserInvocable,
   providerSkillInstructions,
@@ -56,7 +61,6 @@ import {
 } from "@t3tools/shared/composerInlineTokens";
 import {
   type ComposerTrigger,
-  detectComposerTrigger,
   isClearComposerCommand,
   isForkComposerCommand,
   isTriggerAtPromptStart,
@@ -154,7 +158,7 @@ import {
   useQueuedRunEditSaving,
 } from "../../state/threadRun.ts";
 import { pendingReviewCommentsAtom, takeReviewComments } from "../../state/reviewComments.ts";
-import { sendMessage } from "../../state/threads.ts";
+import { environmentThreadDetails, sendMessage } from "../../state/threads.ts";
 import {
   ComposerEditor,
   type ComposerEditorHandle,
@@ -188,6 +192,7 @@ import { nextComposerTextSize } from "./composerTextSize.logic.ts";
 import {
   ComposerCommandMenu,
   type ComposerMenuEdit,
+  type ComposerMenuSettle,
   type ComposerSkillExpand,
   useComposerWorkspace,
 } from "./ComposerCommandMenu.tsx";
@@ -227,22 +232,14 @@ const EDITOR_FILL_LAYOUT = { flex: 1 } as const;
 
 type Selection = { readonly start: number; readonly end: number };
 
-function triggerAt(text: string, selection: Selection | null): ComposerTrigger | null {
+function triggerAt(
+  text: string,
+  selection: Selection | null,
+  previous: ComposerTriggerSnapshot | null,
+): ComposerTrigger | null {
   if (selection === null || selection.start !== selection.end) return null;
-  const trigger = detectComposerTrigger(text, selection.end);
+  const trigger = continueComposerTrigger({ previous, text, cursor: selection.end });
   return trigger !== null && !isInsideMarkdownCode(text, selection.end) ? trigger : null;
-}
-
-function sameTrigger(a: ComposerTrigger | null, b: ComposerTrigger | null): boolean {
-  return (
-    a === b ||
-    (a !== null &&
-      b !== null &&
-      a.kind === b.kind &&
-      a.query === b.query &&
-      a.rangeStart === b.rangeStart &&
-      a.rangeEnd === b.rangeEnd)
-  );
 }
 
 function RoundButton(props: {
@@ -595,7 +592,7 @@ export function insertComposerCitation(ref: ScopedThreadRef, citation: Assistant
   const inserter = citationInserters.get(key);
   if (inserter) return inserter(citation);
   const current = readComposerDraft(key).text;
-  const prefix = current.length > 0 && !/\s$/.test(current) ? " " : "";
+  const prefix = leadingBoundary(current, current.length);
   const next = `${current}${prefix}${serializeAssistantCitation(citation)} `;
   if (!assistantCitationDraftWithinLimit(next)) return false;
   setComposerDraftText(key, next);
@@ -622,6 +619,8 @@ export const Composer = memo(function Composer(props: {
   /** Shown above the draft, like apps/mobile's new-task context controls. */
   readonly accessory?: React.ReactNode;
   readonly onFocusChange?: (focused: boolean) => void;
+  /** Runs on each edit of the message. */
+  readonly onEdit?: () => void;
   /** An existing thread's run: Stop, Resume, the send-mode menu and approvals a send declines. */
   readonly run?: {
     readonly controls: ThreadRunControls;
@@ -687,6 +686,10 @@ export const Composer = memo(function Composer(props: {
     };
   });
   const selection = useRef<Selection | null>(null);
+  const trackedTrigger = useRef<{
+    readonly draftKey: string;
+    readonly snapshot: ComposerTriggerSnapshot;
+  } | null>(null);
   // Changes only when the `/`, `$` or `@` word under the caret does, not on every keystroke.
   const [trigger, setTrigger] = useState<ComposerTrigger | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -774,8 +777,14 @@ export const Composer = memo(function Composer(props: {
 
   const track = (text: string, range: Selection | null) => {
     selection.current = range;
-    const next = triggerAt(text, range);
-    setTrigger((current) => (sameTrigger(current, next) ? current : next));
+    const previous =
+      trackedTrigger.current?.draftKey === draftKey ? trackedTrigger.current.snapshot : null;
+    const next = triggerAt(text, range, previous);
+    trackedTrigger.current = {
+      draftKey,
+      snapshot: { text, cursor: range?.end ?? 0, trigger: next },
+    };
+    setTrigger((current) => (sameComposerTrigger(current, next) ? current : next));
   };
 
   const showDraft = (text: string, selectionStart = text.length, selectionEnd = selectionStart) => {
@@ -822,7 +831,16 @@ export const Composer = memo(function Composer(props: {
         (draftKey !== expectedDraftKey ||
           !navigation.isFocused() ||
           menuTrigger !== trigger ||
-          !sameTrigger(triggerAt(draftRef.current, selection.current), menuTrigger))
+          !sameComposerTrigger(
+            triggerAt(
+              draftRef.current,
+              selection.current,
+              trackedTrigger.current?.draftKey === draftKey
+                ? trackedTrigger.current.snapshot
+                : null,
+            ),
+            menuTrigger,
+          ))
       )
         return false;
       const result = replaceTextRange(
@@ -838,6 +856,16 @@ export const Composer = memo(function Composer(props: {
   const [menuEdit] = useState(() => {
     const edit: ComposerMenuEdit = (...args) => latestMenuEdit.current(...args);
     return edit;
+  });
+
+  const [menuSettle] = useState(() => {
+    const settle: ComposerMenuSettle = (from, to) => {
+      const tracked = trackedTrigger.current;
+      if (tracked === null || !sameComposerTrigger(tracked.snapshot.trigger, from)) return;
+      trackedTrigger.current = { ...tracked, snapshot: { ...tracked.snapshot, trigger: to } };
+      setTrigger(to);
+    };
+    return settle;
   });
 
   const latestReplaceDraft = useRef(replaceDraft);
@@ -907,8 +935,7 @@ export const Composer = memo(function Composer(props: {
           if (latestDraftKey.current !== key) return;
           const current = draftRef.current;
           const position = current === captured ? at : current.length;
-          const before = current[position - 1];
-          const text = `${before !== undefined && !/\s/u.test(before) ? " " : ""}${reference} `;
+          const text = `${leadingBoundary(current, position)}${reference} `;
           latestReplaceDraft.current(
             current.slice(0, position) + text + current.slice(position),
             position + text.length,
@@ -960,8 +987,7 @@ export const Composer = memo(function Composer(props: {
         if (references.length === 0 || latestDraftKey.current !== key) return;
         const current = draftRef.current;
         const position = current === removed ? caret : current.length;
-        const before = current[position - 1];
-        const text = `${before !== undefined && !/\s/u.test(before) ? " " : ""}${references.join(" ")} `;
+        const text = `${leadingBoundary(current, position)}${references.join(" ")} `;
         latestReplaceDraft.current(
           current.slice(0, position) + text + current.slice(position),
           position + text.length,
@@ -1300,22 +1326,6 @@ export const Composer = memo(function Composer(props: {
       });
       return;
     }
-    if (!connected && props.onSend === undefined) {
-      const wake = appAtomRegistry.get(wakeEnvironment.choiceAtom(environmentId));
-      const needsTarget =
-        sending.length > 0 || queuedEdit !== null || sideChat !== null || approvals.length > 0;
-      if (wake.waker !== null && (needsTarget || wake.relay === null)) {
-        const draftBeforeWake = readComposerDraft(composerKey);
-        setUploading(true);
-        const ready = await waitForWake(wake.waker.environmentId, environmentId);
-        setUploading(false);
-        if (!ready) {
-          setError(m(msg("The environment is still offline. Try waking it again.")));
-          return;
-        }
-        if (readComposerDraft(composerKey) !== draftBeforeWake) return;
-      }
-    }
     if (queuedEdit !== null) {
       if (!isCurrentQueuedRunEdit(props.threadRef, queuedEdit)) return;
       const failure = await saveQueuedRunEdit(props.threadRef, text, sending, records);
@@ -1341,26 +1351,19 @@ export const Composer = memo(function Composer(props: {
       messageSent();
       releaseAttachments();
     };
-    const settle = (
-      failure: string | null,
-      restoreReviewComments?: () => void,
-      restoreText = true,
-    ) => {
+    const settle = (failure: string | null, restoreReviewComments?: () => void) => {
       release();
       // A message can wait while its server is removed, which cleared the drafts of its threads.
       const serverRemoved =
         appAtomRegistry.get(environmentPresentations.presentationAtom(environmentId)) === null;
       if (failure === null || serverRemoved) {
         discardAttachmentFiles(sending);
+        // A kill before the delayed save would bring the sent message back as a draft.
+        void flushComposerDrafts();
         return;
       }
       setError(failure);
-      if (restoreText) {
-        restoreDraft(text, records, sending, restoreReviewComments);
-      } else {
-        restoreDraftAttachments(draftKey, environmentId, sending);
-        restoreReviewComments?.();
-      }
+      restoreDraft(text, records, sending, restoreReviewComments);
     };
     const context: OrchestrationMessageContext | undefined =
       records.length > 0 ? { version: 1, records } : undefined;
@@ -1385,18 +1388,8 @@ export const Composer = memo(function Composer(props: {
       settle(failure);
       return;
     }
-    const relayRoute = appAtomRegistry.get(wakeEnvironment.threadChoiceAtom(props.threadRef));
-    const relayDraft =
-      (relayRoute.pending || relayRoute.relay !== null) &&
-      references.length === 0 &&
-      sideChat === null &&
-      approvals.length === 0
-        ? readComposerDraft(composerKey)
-        : null;
-    if (relayDraft === null) {
-      // A composer reopened during the upload, or text shared to this thread, may have saved a newer draft.
-      if (readComposerDraft(draftKey).text === typed) clearDraft();
-    } else setHandingOff(true);
+    // A composer reopened during the upload, or text shared to this thread, may have saved a newer draft.
+    if (readComposerDraft(draftKey).text === typed) clearDraft();
     editor.current?.blur();
     if (sideChat) {
       const reviewComments = takeReviewComments(
@@ -1482,16 +1475,14 @@ export const Composer = memo(function Composer(props: {
     });
     const failure =
       result === null
-        ? "This thread is still loading."
+        ? appAtomRegistry.get(environmentThreadDetails.errorAtom(props.threadRef)) === null
+          ? "This thread is still loading."
+          : m(msg("Could not load conversation"))
         : result._tag === "Failure"
           ? failureText(result.cause)
           : null;
     if (result?._tag === "Failure" && isBackgroundWorkRefusal(Cause.squash(result.cause))) {
       props.run?.onBackgroundWorkRefusal();
-    }
-    if (relayDraft !== null) {
-      setHandingOff(false);
-      if (failure === null && readComposerDraft(composerKey) === relayDraft) clearDraft();
     }
     if (failure !== null) {
       setSentOverSuggestion(composerKey, null);
@@ -1505,7 +1496,7 @@ export const Composer = memo(function Composer(props: {
         reviewComments.text.split("\n")[0]?.slice(0, 60) ?? "",
       );
     }
-    settle(failure, failure !== null ? reviewComments.restore : undefined, relayDraft === null);
+    settle(failure, failure !== null ? reviewComments.restore : undefined);
   };
   const send = async (followUp?: ActiveTurnComposerAction) => {
     if (!canSend || sendInFlightRef.current || !attachmentsCurrent()) return;
@@ -1689,7 +1680,7 @@ export const Composer = memo(function Composer(props: {
     }
     const current = draftRef.current;
     const range = selection.current ?? { start: current.length, end: current.length };
-    const prefix = range.start > 0 && !/\s/.test(current[range.start - 1]!) ? " " : "";
+    const prefix = leadingBoundary(current, range.start);
     const inserted = `${prefix}${serializeAssistantCitation(citation)} `;
     const next = current.slice(0, range.start) + inserted + current.slice(range.end);
     if (!assistantCitationDraftWithinLimit(next)) {
@@ -1930,6 +1921,7 @@ export const Composer = memo(function Composer(props: {
         project={project}
         cwd={cwd}
         onEdit={menuEdit}
+        onSettle={menuSettle}
         onExpandSkill={menuExpandSkill}
         onAddSecret={canAddSecret ? addSecret : null}
       />
@@ -2111,7 +2103,6 @@ export const Composer = memo(function Composer(props: {
                   };
                 }}
                 onChange={(state) => {
-                  noteWakeUse();
                   // Mobile has no Tab key; a leading space has no other use in an empty draft.
                   if (
                     offeredPromptSuggestion !== null &&
@@ -2127,6 +2118,7 @@ export const Composer = memo(function Composer(props: {
                   draftRef.current = state.text;
                   setDraft(state.text);
                   setComposerDraftText(draftKey, state.text);
+                  props.onEdit?.();
                   track(state.text, { start: state.selectionStart, end: state.selectionEnd });
                   editor.current?.setChips(state.text, chipsFor(state.text));
                   offerToSecurePastedKeys(previous, state.text);

@@ -12,11 +12,11 @@ import {
   ORCHESTRATION_V2_HANDOFF_BLOCKING_RUN_STATUSES,
   type OrchestrationV2AppThread,
   type OrchestrationV2ThreadHandoff,
-  type ThreadGroup,
 } from "@t3tools/contracts/orchestrationV2";
 import {
   OrchestratorMcpFailure,
   type OrchestratorMcpImportedMessage,
+  type OrchestratorMcpThreadImportInput,
 } from "@t3tools/contracts/orchestratorMcp";
 import { ThreadHandoffError } from "@t3tools/contracts/peerLink";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
@@ -37,8 +37,6 @@ import * as HttpBody from "effect/http/HttpBody";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 
-import { captureHandoffWake } from "../../fork/wake/peerWake.ts";
-import { holdingAwake } from "../../fork/keepAwake/KeepAwakeHolds.ts";
 import { runtimeModeRank } from "../../mcp/delegatedTaskModes.ts";
 import type * as McpInvocationContext from "../../mcp/McpInvocationContext.ts";
 import { AttachmentToolkit } from "../../mcp/toolkits/attachment/tools.ts";
@@ -155,7 +153,7 @@ const movedBranch = (handoffId: string, index: number, from: string | null) => {
   return `${HandoffGit.MOVED_BRANCH_PREFIX}${handoffId.slice(0, 8)}/${index + 1}-${slug || "subagent"}`;
 };
 
-// An older peer can omit the group, but must not silently lose the branches.
+// An older peer can omit the group or pin, but must not silently lose the branches.
 const refusesArgument = (failure: OrchestratorMcpFailure, name: string) =>
   failure.code === "invalid_request" &&
   /^Invalid parameters for tool 't3_thread_import': Unknown arguments? (.+?)\. Accepted arguments: /
@@ -237,7 +235,6 @@ const make = Effect.gen(function* () {
   const crypto = yield* Digest.Digest;
   const forwarding = yield* PeerForwarding.PeerForwarding;
   const links = yield* PeerLinks.PeerLinks;
-  const wake = yield* captureHandoffWake(links);
   const git = yield* HandoffGit.HandoffGit;
   const taskFolders = yield* TaskFolders.TaskFolders;
   const httpClient = yield* HttpClient.HttpClient;
@@ -684,7 +681,6 @@ const make = Effect.gen(function* () {
     const scope = scopeFor(thread);
     let replaceBundle = false;
     const attempt = Effect.gen(function* () {
-      yield* wake.beforeMove(thread, handoff.environmentId);
       const projectId =
         handoff.sentScratch !== undefined
           ? undefined
@@ -870,7 +866,13 @@ const make = Effect.gen(function* () {
         ...(subagentBranches.length === 0 ? {} : { subagentBranches }),
         ...(bundle === undefined ? {} : { bundle }),
       };
-      const importWith = (args: typeof importArgs & { readonly group?: ThreadGroup }) =>
+      const placement: Pick<OrchestratorMcpThreadImportInput, "group" | "pin"> = {
+        ...(thread.group ? { group: thread.group } : {}),
+        ...(thread.pinnedAt
+          ? { pin: { pinnedAt: thread.pinnedAt, orderKey: thread.pinOrderKey ?? null } }
+          : {}),
+      };
+      const importWith = (args: typeof importArgs & typeof placement) =>
         Effect.suspend(() =>
           forwarding.call(
             scope,
@@ -879,16 +881,21 @@ const make = Effect.gen(function* () {
             scratch === undefined ? args : { ...args, scratch },
           ),
         );
-      const group = thread.group;
-      const sendImport = group
-        ? importWith({ ...importArgs, group }).pipe(
-            Effect.catchIf(
-              (error) =>
-                refusesArgument(error, "group") && !refusesArgument(error, "subagentBranches"),
-              () => importWith(importArgs),
-            ),
-          )
-        : importWith(importArgs);
+      const sendImport = importWith({ ...importArgs, ...placement }).pipe(
+        Effect.catchIf(
+          (error) =>
+            (refusesArgument(error, "group") || refusesArgument(error, "pin")) &&
+            !refusesArgument(error, "subagentBranches"),
+          (error) => {
+            const { group, pin } = placement;
+            return importWith({
+              ...importArgs,
+              ...(group && !refusesArgument(error, "group") ? { group } : {}),
+              ...(pin && !refusesArgument(error, "pin") ? { pin } : {}),
+            });
+          },
+        ),
+      );
       // Older importers treated a failed shell lookup as absence. Their workspace
       // refusals need an independent read of this exact move before releasing the source.
       const importThere = sendImport.pipe(
@@ -1079,7 +1086,6 @@ const make = Effect.gen(function* () {
     departing.add(handoffId);
     return yield* departOnce(thread, handoff).pipe(
       Effect.ensuring(Effect.sync(() => departing.delete(handoffId))),
-      holdingAwake(`handoff:${handoffId}`),
     );
   });
 
@@ -1126,14 +1132,6 @@ const make = Effect.gen(function* () {
         (link) =>
           Effect.gen(function* () {
             const destination = { environmentId: link.environmentId, label: link.label };
-            if (
-              !notGit &&
-              link.status === "unreachable" &&
-              link.access !== "read-only" &&
-              (yield* wake.canWake(records.thread, link.environmentId))
-            ) {
-              return { ...destination, projectId: null, reason: null };
-            }
             if (link.status !== "reachable" || link.access === "read-only") {
               return {
                 ...destination,
@@ -1362,8 +1360,6 @@ const make = Effect.gen(function* () {
       const projectHint =
         input.projectId ??
         (request?.environmentId === input.environmentId ? request.projectId : undefined);
-      if (projectHint === undefined && link.status === "unreachable" && link.access !== "read-only")
-        yield* wake.beforeMove(thread, input.environmentId);
       // Resolved once and kept, so a restart mid-move lands in the same project.
       const projectId = yield* remoteProject(
         scopeFor(thread),

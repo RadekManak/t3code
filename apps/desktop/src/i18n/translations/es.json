@@ -55,13 +55,9 @@
     ["port"],
     "). Si lo inició por SSH una app de T3 Code en otra máquina, esa app lo reinicia: quita o desconecta allí ese entorno SSH, o cierra esa app. Después detén el servidor y vuelve a abrir T3 Code. También puedes definir otro T3CODE_HOME y emparejarte con el servidor en ejecución."
   ],
-  "b753bdf0d79a837f": "Puerto en uso",
-  "ec76acf57685f31b": [
-    "Otro programa está usando el puerto ",
-    ["port"],
-    ". T3 Code mantiene su servidor de Windows en este puerto y su servidor de WSL en el siguiente para que los dispositivos vinculados siempre puedan acceder a ellos. Cierra ese programa y vuelve a abrir T3 Code, o define T3CODE_PORT para elegir otro puerto."
-  ],
-  "77c4a5331855b995": ["Otro programa está usando el puerto ", ["port"], ", que T3 Code reserva para su servidor de WSL para que los dispositivos vinculados siempre puedan acceder a él. Cierra ese programa y vuelve a abrir T3 Code."],
+  "98f22d2462790e6b": "¿Desactivar el entorno local?",
+  "d477df43f982cd14": "El servicio en segundo plano ya está en ejecución, así que T3 Code no puede iniciar su propio servidor. El servicio seguirá en ejecución y puedes conectarte a él en Ajustes → Entornos.",
+  "ef38662af2745542": "Desactivar y abrir",
   "8d0e24a49eef1cd1": "Comprueba el servidor de desarrollo y vuelve a intentarlo.",
   "84da4a267b180590": "Compila la app web en esta carpeta. La ventana se recarga cuando aparece index.html.",
   "248cca9d2ff58753": "Frontend personalizado no disponible",
@@ -141,6 +137,7 @@
   "ed6261c81e85b1be": "Ocultar otros",
   "683ee862a8f20cb3": "Mostrar todo",
   "3b81d07d6c446645": ["Salir de ", ["appName"]],
+  "e7526290d42a763c": ["Abrir ", ["appName"]],
   "0d91c5bf1f88e860": "Archivo",
   "3d4f5cfdfbc1ee83": "Cerrar las herramientas de desarrollo",
   "2fc9e196cf9b50a6": "Cerrar ventana",
