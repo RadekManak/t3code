@@ -4,7 +4,6 @@
   "type": "module",
   "exports": {
     "./directoryEntries": "./src/directoryEntries.ts",
-    "./fork/compactionMessage": "./src/fork/compactionMessage.ts",
     "./read-aloud": "./src/readAloud.ts",
     "./formatBytes": "./src/formatBytes.ts",
     "./messageTimestamp": "./src/messageTimestamp.ts",
@@ -185,7 +184,6 @@
     "./threadFindText": "./src/threadFindText.ts",
     "./threadSearch": "./src/threadSearch.ts",
     "./markdownClipboard": "./src/markdownClipboard.ts",
-    "./fork/threadSnapshot": "./src/fork/threadSnapshot.ts",
     "./markdownLinks": "./src/markdownLinks.ts",
     "./markdownNativeAutolinks": "./src/markdownNativeAutolinks.ts",
     "./markdownScriptPunctuationAutolinks": "./src/markdownScriptPunctuationAutolinks.ts",
