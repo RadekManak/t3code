@@ -1,0 +1,13 @@
+rebasebot: Proposed 6cca5c751e36 · fork: show model and API cost on turns, threads, and the sidebar
+session 3f8a01d11650 onto b601fc057878
+evidence: resolved by carry restructure (claude-opus-5-6) in a repair worktree (decision d16)
+arranged: reworded as fork: show model and API cost on turns, threads, and the sidebar
+conflict: .github/fork/surface.txt (CONFLICT (modify/delete))
+decision d16: resolve, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d17: accept, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f9efd12b827: surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.
+accepted intent-preserved f9efd12b827 .github/fork/surface.txt by carry restructure (claude-opus-5-6): surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.
+folds in Rule eecc6350bbd2 · fork: price thread cost from the Usage page's per-request records (fixup)
+folds in Proposed 9b93efc27a1a · fork: count each delegate once and show its cost in lineage (fixup)
+  accepted intent-preserved fc50ca1d45b apps/web/src/i18n/translations/pl.json by carry restructure (claude-opus-5-6): The Polish entry keeps its text and gets back the line wrapping this carry gave it, which the catalog merge driver dropped.
+  accepted upstream-preserved fc9813dc70b apps/web/src/i18n/translations/pl.json by carry restructure (claude-opus-5-6): The Polish entry keeps its text and gets back the line wrapping this carry gave it, which the catalog merge driver dropped.
+  accepted upstream-preserved f61fa029eee apps/web/src/i18n/translations/pl.json by carry restructure (claude-opus-5-6): The Polish entry keeps its text and gets back the line wrapping this carry gave it, which the catalog merge driver dropped.

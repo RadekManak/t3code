@@ -1,0 +1,40 @@
+rebasebot: Proposed 4997a5ae392d · fork: wake sleeping machines and deliver messages to them
+session 3f8a01d11650 onto b601fc057878
+evidence: resolved by carry restructure (claude-opus-5-6) in a repair worktree (decision d22, carried forward from parent d6cbe484fd2a)
+arranged: reworded as fork: wake sleeping machines and deliver messages to them
+conflict: .github/fork/surface.txt (CONFLICT (modify/delete))
+conflict: apps/web/src/i18n/translations/de.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/en.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/es.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/fr.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/ja.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/ko.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/pl.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/pt-BR.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/ru.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/sv.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/zh.json (CONFLICT (contents))
+rule: driver on apps/web/src/i18n/translations/de.json, applied true
+rule: driver on apps/web/src/i18n/translations/en.json, applied true
+rule: driver on apps/web/src/i18n/translations/es.json, applied true
+rule: driver on apps/web/src/i18n/translations/fr.json, applied true
+rule: driver on apps/web/src/i18n/translations/ja.json, applied true
+rule: driver on apps/web/src/i18n/translations/ko.json, applied true
+rule: driver on apps/web/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/web/src/i18n/translations/ru.json, applied true
+rule: driver on apps/web/src/i18n/translations/sv.json, applied true
+rule: driver on apps/web/src/i18n/translations/zh.json, applied true
+decision d22: resolve, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d23: accept, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f5e5d32b062: surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.
+decision d49: accept, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved fd10ab16446: The Polish entry keeps its text; only the line wrapping its owning carry gives it is restored.
+decision d50: accept, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for upstream-preserved f558a3409c6: The Polish entry keeps its text; only the line wrapping its owning carry gives it is restored.
+decision d51: accept, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for upstream-preserved fbf1d26e801: The Polish entry keeps its text; only the line wrapping its owning carry gives it is restored.
+accepted intent-preserved f5e5d32b062 .github/fork/surface.txt by carry restructure (claude-opus-5-6): surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.
+accepted intent-preserved fd10ab16446 apps/web/src/i18n/translations/pl.json by carry restructure (claude-opus-5-6): The Polish entry keeps its text; only the line wrapping its owning carry gives it is restored.
+accepted upstream-preserved f558a3409c6 apps/web/src/i18n/translations/pl.json by carry restructure (claude-opus-5-6): The Polish entry keeps its text; only the line wrapping its owning carry gives it is restored.
+accepted upstream-preserved fbf1d26e801 apps/web/src/i18n/translations/pl.json by carry restructure (claude-opus-5-6): The Polish entry keeps its text; only the line wrapping its owning carry gives it is restored.
+folds in Proposed 133dfe1d9a08 · fork: treat sleeping machines as wakeable and keep busy machines awake (fixup)
+  accepted intent-preserved f83bf991afe .github/fork/surface.txt by carry restructure (claude-opus-5-6): surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.
+folds in Proposed 325a39c73d12 · fork: hold a new thread's first message until its sleeping machine connects (fixup)
+  accepted intent-preserved fe147ebfe5f .github/fork/surface.txt by carry restructure (claude-opus-5-6): surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.
+folds in Clean 35fba12d1cee · fork: translate the wake relay title seed on mobile (fixup)

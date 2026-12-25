@@ -1,0 +1,7 @@
+rebasebot: Proposed 5b5fc6c9b1ee · fork: keep the Windows and WSL servers on fixed ports
+session 3f8a01d11650 onto b601fc057878
+evidence: resolved by carry restructure (claude-opus-5-6) in a repair worktree (decision d28, carried forward from parent a619a2766417)
+conflict: .github/fork/surface.txt (CONFLICT (modify/delete))
+decision d28: resolve, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d29: accept, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f09ad7a2e7f: surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.
+accepted intent-preserved f09ad7a2e7f .github/fork/surface.txt by carry restructure (claude-opus-5-6): surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.
