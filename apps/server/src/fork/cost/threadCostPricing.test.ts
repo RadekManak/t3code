@@ -152,36 +152,4 @@ describe("threadCostPricing", () => {
     };
     expect(priceThreadOwn(records([local]), rates).runs).toEqual([]);
   });
-
-  it("lists a delegate once however many times its parent sent it work", () => {
-    const delegation = (runId: string, startedAt: string) => ({
-      origin: "app_owned",
-      childThreadId: "child",
-      runId,
-      title: "Review",
-      model: "m",
-      startedAt,
-    });
-    const own = priceThreadOwn(
-      {
-        ...records([]),
-        subagents: [
-          delegation("r2", "2026-12-01T11:00:00Z"),
-          delegation("r1", "2026-12-01T10:00:00Z"),
-        ],
-      } as unknown as CostRecords,
-      rates,
-    );
-    expect(own.delegates).toEqual([
-      {
-        threadId: "child",
-        title: "Review",
-        model: "m",
-        sends: [
-          { runId: "r1", atMs: Date.parse("2026-12-01T10:00:00Z") },
-          { runId: "r2", atMs: Date.parse("2026-12-01T11:00:00Z") },
-        ],
-      },
-    ]);
-  });
 });

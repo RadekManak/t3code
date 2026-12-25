@@ -39,39 +39,13 @@ interface ThreadTotal {
   readonly own: ThreadOwnCost;
   readonly delegates: ReadonlyArray<{
     readonly threadId: ThreadId;
-    readonly sends: ThreadOwnCost["delegates"][number]["sends"];
+    readonly runId: RunId | null;
     readonly model: string | null;
     readonly total: ThreadTotal;
   }>;
   readonly delegatesTally: CostTally;
   readonly tally: CostTally;
   readonly byModel: ReadonlyMap<string, ModelCost>;
-}
-
-/**
- * Each delegate's cost, charged to the run that last sent it work before the delegate's own run
- * began. Cost a delegate can't tie to one of its runs stays with its first send.
- */
-function delegateUsdByRun(total: ThreadTotal): Map<RunId, number> {
-  const byRun = new Map<RunId, number>();
-  const charge = (runId: RunId, usd: number) => byRun.set(runId, (byRun.get(runId) ?? 0) + usd);
-  for (const delegate of total.delegates) {
-    const sends = delegate.sends.flatMap((send) =>
-      send.runId === null ? [] : [{ runId: send.runId, atMs: send.atMs }],
-    );
-    const first = sends[0];
-    if (first === undefined) continue;
-    const nested = delegateUsdByRun(delegate.total);
-    let charged = 0;
-    for (const run of delegate.total.own.runs) {
-      const usd = run.tally.usd + (nested.get(run.runId) ?? 0);
-      charge((sends.findLast((send) => send.atMs <= run.requestedAtMs) ?? first).runId, usd);
-      charged += usd;
-    }
-    const rest = delegate.total.tally.usd - charged;
-    if (rest > 0) charge(first.runId, rest);
-  }
-  return byRun;
 }
 
 const nonEmpty = (value: string | null | undefined) =>
@@ -173,7 +147,7 @@ export const make = Effect.gen(function* () {
                 ? null
                 : {
                     threadId: delegate.threadId,
-                    sends: delegate.sends,
+                    runId: delegate.runId,
                     model: nonEmpty(delegate.model) ?? mainModel(total.own),
                     total,
                   },
@@ -240,7 +214,14 @@ export const make = Effect.gen(function* () {
     const { rates, key } = yield* readRates;
     const total = yield* threadTotal(threadId, rates, key, new Set());
     if (total === null) return yield* new ThreadCostError({ detail: "Thread not found." });
-    const delegatesByRun = delegateUsdByRun(total);
+    const delegateUsdByRun = new Map<RunId, number>();
+    for (const delegate of total.delegates) {
+      if (delegate.runId === null) continue;
+      delegateUsdByRun.set(
+        delegate.runId,
+        (delegateUsdByRun.get(delegate.runId) ?? 0) + delegate.total.tally.usd,
+      );
+    }
     return {
       threadId,
       runs: total.own.runs.map((run) => {
@@ -252,7 +233,7 @@ export const make = Effect.gen(function* () {
           unpriced,
           partial,
           model: nonEmpty(run.model),
-          delegatesUsd: delegatesByRun.get(run.runId) ?? 0,
+          delegatesUsd: delegateUsdByRun.get(run.runId) ?? 0,
         };
       }),
       byModel: [...total.byModel]

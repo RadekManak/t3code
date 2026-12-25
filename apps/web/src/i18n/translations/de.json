@@ -13275,6 +13275,7 @@
   "cafa73502ce09dbd": [["count", "plural", { "one": [["count"], " Turn"], "other": [["count"], " Turns"] }]],
   "c6e68d3fa13a6d6f": [["count", "plural", { "one": [["count"], " Delegierter"], "other": [["count"], " Delegierte"] }]],
   "120eb06b162f0b8e": "Dieser Thread",
+  "97a47910b6954d6b": "Delegierte",
   "a12dff6e23361c9e": ["Lief auf ", ["executed"], " (ausgewählt: ", ["selected"], ")"],
   "b3618b55c27242c9": "Eigene + Delegierte",
   "e050f4aa371e7fb9": "Gesamt",

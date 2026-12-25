@@ -10,10 +10,7 @@ import { CostAmount, MakerDot } from "./CostParts";
 import { modelDisplayName } from "./modelNames";
 import { useThreadCostDetail } from "./threadCostState";
 
-/**
- * `Cost  last turn $0.31  $2.42 ›`, opening to this thread against its delegates and the split by
- * model. Each delegate's own cost sits on its lineage row.
- */
+/** `Cost  last turn $0.31  $2.42 ›`, opening to the split by model and by delegate. */
 export function ThreadDetailsCost({
   environmentId,
   threadId,
@@ -38,14 +35,6 @@ export function ThreadDetailsCost({
       : undefined;
   const widest = Math.max(0, ...detail.byModel.map((entry) => entry.usd));
   const delegateCount = detail.delegates.length;
-  const delegateFlags = {
-    unpriced: detail.delegates.every((delegate) => delegate.unpriced),
-    partial: detail.delegates.some((delegate) => delegate.partial || delegate.unpriced),
-  };
-  const ownFlags = {
-    unpriced: detail.runs.every((run) => run.unpriced),
-    partial: shortRuns > 0,
-  };
 
   return (
     <ThreadDetailsSection
@@ -85,24 +74,6 @@ export function ThreadDetailsCost({
         </button>
         {expanded ? (
           <div className="mt-1 flex flex-col gap-2 px-2.5 pb-1">
-            {delegateCount > 0 ? (
-              <div className="flex flex-col gap-0.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-muted-foreground">{gt`This thread`}</span>
-                  <CostAmount
-                    usd={detail.ownUsd}
-                    flags={ownFlags}
-                    {...(partialLabel ? { partialLabel } : {})}
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-muted-foreground">
-                    {gt`${plural({ count: delegateCount }, { one: part`${{ count: delegateCount }} delegate`, other: part`${{ count: delegateCount }} delegates` })}`}
-                  </span>
-                  <CostAmount usd={detail.delegatesUsd} flags={delegateFlags} />
-                </div>
-              </div>
-            ) : null}
             {detail.byModel.length > 0 ? (
               <div className="flex flex-col gap-1">
                 <span className="text-2xs font-medium text-muted-foreground">{gt`By model`}</span>
@@ -132,6 +103,44 @@ export function ThreadDetailsCost({
                 ))}
               </div>
             ) : null}
+            {delegateCount > 0 ? (
+              <div className="flex flex-col gap-1">
+                <span className="text-2xs font-medium text-muted-foreground">
+                  {gt`${plural({ count: delegateCount }, { one: part`${{ count: delegateCount }} delegate`, other: part`${{ count: delegateCount }} delegates` })}`}
+                </span>
+                {detail.delegates.map((delegate) => (
+                  <div key={delegate.threadId} className="flex min-w-0 items-center gap-1.5">
+                    {delegate.model ? <MakerDot model={delegate.model} /> : null}
+                    <span className="min-w-0 truncate">{delegate.title}</span>
+                    {delegate.model ? (
+                      <span className="shrink-0 text-muted-foreground/70">
+                        {modelDisplayName(providers, delegate.model)}
+                      </span>
+                    ) : null}
+                    <CostAmount usd={delegate.usd} flags={delegate} className="ms-auto shrink-0" />
+                  </div>
+                ))}
+              </div>
+            ) : null}
+            <div className="flex flex-col gap-0.5 border-t border-border/60 pt-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-muted-foreground">{gt`This thread`}</span>
+                <CostAmount
+                  usd={detail.ownUsd}
+                  flags={flags}
+                  {...(partialLabel ? { partialLabel } : {})}
+                />
+              </div>
+              {delegateCount > 0 ? (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-muted-foreground">{gt`Delegates`}</span>
+                  <CostAmount
+                    usd={detail.delegatesUsd}
+                    flags={{ unpriced: false, partial: false }}
+                  />
+                </div>
+              ) : null}
+            </div>
           </div>
         ) : null}
       </div>
