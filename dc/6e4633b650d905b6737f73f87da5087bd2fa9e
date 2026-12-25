@@ -1,0 +1,6 @@
+rebasebot: Proposed 873be48556f0 · fork: wake sleeping machines and deliver messages to them
+session 08637b548bd2 onto 75f4e27f75b6
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d4)
+conflict: apps/mobile-nitro/src/features/thread/Composer.tsx (CONFLICT (contents))
+conflict: packages/client-runtime/package.json (CONFLICT (contents))
+decision d4: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)

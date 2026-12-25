@@ -1,0 +1,5 @@
+rebasebot: Proposed ca5535ba8533 · fork: price thread cost from the Usage page's per-request records
+session 08637b548bd2 onto 75f4e27f75b6
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d3)
+conflict: apps/web/src/components/chat/TimelineAssistantRows.tsx (CONFLICT (contents))
+decision d3: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
