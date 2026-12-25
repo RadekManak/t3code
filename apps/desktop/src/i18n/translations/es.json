@@ -137,6 +137,7 @@
   "ed6261c81e85b1be": "Ocultar otros",
   "683ee862a8f20cb3": "Mostrar todo",
   "3b81d07d6c446645": ["Salir de ", ["appName"]],
+  "e7526290d42a763c": ["Abrir ", ["appName"]],
   "0d91c5bf1f88e860": "Archivo",
   "3d4f5cfdfbc1ee83": "Cerrar las herramientas de desarrollo",
   "2fc9e196cf9b50a6": "Cerrar ventana",
@@ -193,12 +194,5 @@
   "4188ef53a7b02ef1": "Imágenes",
   "c38ec1ad5100c82e": "Se requiere una actualización manual",
   "50423d47fe8e463f": "Esta copia no puede instalar actualizaciones. Ejecuta la AppImage directamente o instala el paquete .deb en Ubuntu o Debian.",
-  "9836bb67559ddebc": "Abrir descargas",
-  "b753bdf0d79a837f": "Puerto en uso",
-  "ec76acf57685f31b": [
-    "Otro programa está usando el puerto ",
-    ["port"],
-    ". T3 Code mantiene su servidor de Windows en este puerto y su servidor de WSL en el siguiente para que los dispositivos vinculados siempre puedan acceder a ellos. Cierra ese programa y vuelve a abrir T3 Code, o define T3CODE_PORT para elegir otro puerto."
-  ],
-  "77c4a5331855b995": ["Otro programa está usando el puerto ", ["port"], ", que T3 Code reserva para su servidor de WSL para que los dispositivos vinculados siempre puedan acceder a él. Cierra ese programa y vuelve a abrir T3 Code."]
+  "9836bb67559ddebc": "Abrir descargas"
 }
