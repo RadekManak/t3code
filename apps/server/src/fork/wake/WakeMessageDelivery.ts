@@ -1,15 +1,10 @@
 import { CommandId } from "@t3tools/contracts/baseSchemas";
 import { type OrchestrationV2Command } from "@t3tools/contracts/orchestrationV2";
 import { type WakeRelayDelivery } from "@t3tools/contracts/rpc";
-import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 
 import * as Threads from "../../orchestration-v2/ThreadManagementService.ts";
 import * as ServerRuntimeStartup from "../../serverRuntimeStartup.ts";
-import { KeepAwakeHolds } from "../keepAwake/KeepAwakeHolds.ts";
-
-/** Keeps the target awake between relayed messages; each delivery renews it. */
-const DELIVERY_HOLD = Duration.seconds(60);
 
 export const deliverWakeMessage = Effect.fn("WakeMessageDelivery.deliver")(function* ({
   command,
@@ -18,7 +13,6 @@ export const deliverWakeMessage = Effect.fn("WakeMessageDelivery.deliver")(funct
 }: WakeRelayDelivery) {
   const threads = yield* Threads.ThreadManagementService;
   const startup = yield* ServerRuntimeStartup.ServerRuntimeStartup;
-  yield* (yield* KeepAwakeHolds).lease("wake-relay-delivery", DELIVERY_HOLD);
   return yield* startup.enqueueCommand(
     Effect.gen(function* () {
       const thread = yield* threads.getThreadShell(command.threadId);

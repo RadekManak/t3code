@@ -1,13 +1,12 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { type PeerLink, PeerLinkError } from "@t3tools/contracts/peerLink";
+import { type PeerLink } from "@t3tools/contracts/peerLink";
 import { expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
-import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 
@@ -110,78 +109,8 @@ it.effect("deduplicates concurrent and recent wakes of either environment on one
               ServerConfig.ServerConfig.layerTest(process.cwd(), { prefix: "wake-test-" }),
               FetchHttpClient.layer,
               Layer.succeed(EnvironmentWake.wakeMethodRunner, () =>
-                Ref.update(attempts, (count) => count + 1).pipe(Effect.as({})),
+                Ref.update(attempts, (count) => count + 1),
               ),
-            ),
-          ),
-          Layer.provide(NodeServices.layer),
-        ),
-      ),
-    );
-  }),
-);
-
-it.effect("keeps each machine of a wake group waking until it answers itself", () =>
-  Effect.gen(function* () {
-    const awake = new Set<EnvironmentId>();
-    const now = yield* DateTime.now;
-    const link = (environmentId: EnvironmentId): PeerLink => ({
-      environmentId,
-      label: environmentId,
-      urls: [],
-      access: "full-access",
-      linkedAt: DateTime.subtract(now, { hours: 1 }),
-      expiresAt: DateTime.add(now, { days: 1 }),
-      lastReachedAt: null,
-      lastError: null,
-    });
-
-    yield* Effect.gen(function* () {
-      const wake = yield* EnvironmentWake.EnvironmentWake;
-      const statuses = Stream.runHead(wake.status).pipe(
-        Effect.map((snapshot) =>
-          Option.getOrThrow(snapshot).statuses.map(({ state, members }) => ({ state, members })),
-        ),
-      );
-      yield* wake.save({
-        environmentId: desktop,
-        alsoWakes: [wsl],
-        method: { type: "command", argv: ["etherwake"] },
-      });
-      yield* wake.wake(desktop);
-      expect(yield* statuses).toEqual([{ state: "waking", members: [desktop, wsl] }]);
-
-      awake.add(desktop);
-      yield* TestClock.adjust("3 seconds");
-      expect(yield* statuses).toEqual([{ state: "waking", members: [wsl] }]);
-
-      yield* TestClock.adjust("3 minutes");
-      expect(yield* statuses).toEqual([{ state: "failed", members: [wsl] }]);
-
-      yield* wake.remove(desktop);
-      expect(yield* statuses).toEqual([]);
-    }).pipe(
-      Effect.provide(
-        EnvironmentWake.layer.pipe(
-          Layer.provide(
-            Layer.mergeAll(
-              // oxlint-disable-next-line t3code/no-mock-soup-in-tests -- Model peers that wake one at a time without starting peer servers.
-              Layer.mock(PeerLinks.PeerLinks)({
-                disabled: undefined,
-                names: Effect.succeed([]),
-                get: (id) => Effect.succeedSome(link(id)),
-                resolve: (id) =>
-                  awake.has(id)
-                    ? Effect.succeed({ capabilities: {} } as PeerLinks.ResolvedPeerLink)
-                    : Effect.fail(new PeerLinkError({ reason: "unreachable", message: "asleep" })),
-              }),
-              // oxlint-disable-next-line t3code/no-mock-soup-in-tests -- The test supplies the waker identity.
-              Layer.mock(ServerEnvironment.ServerEnvironment)({
-                getEnvironmentId: Effect.succeed(waker),
-              }),
-              ServerConfig.ServerConfig.layerTest(process.cwd(), { prefix: "wake-test-" }),
-              FetchHttpClient.layer,
-              Layer.succeed(EnvironmentWake.wakeMethodRunner, () => Effect.succeed({})),
             ),
           ),
           Layer.provide(NodeServices.layer),

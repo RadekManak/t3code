@@ -53,7 +53,7 @@ export const isWakeBroadcastAddress = Schema.is(
   ),
 );
 
-export const WakeMethod = Schema.Union([
+const WakeMethod = Schema.Union([
   Schema.Struct({
     type: Schema.Literal("magic-packet"),
     mac: MacAddress,
@@ -83,27 +83,6 @@ export const WakeTarget = WakeStoredTarget.check(
   ),
 );
 export type WakeTarget = typeof WakeTarget.Type;
-export type WakeMethod = WakeTarget["method"];
-
-const POSIX_SHELL = ["/bin/sh", "-c"] as const;
-const WINDOWS_SHELL = ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command"] as const;
-
-/** Runs one command line through the waker's own shell. */
-export function wakeCommandArgv(line: string, wakerOs: string | undefined) {
-  return [...(wakerOs === "windows" ? WINDOWS_SHELL : POSIX_SHELL), line] as const;
-}
-
-const startsWith = (argv: readonly string[], prefix: readonly string[]) =>
-  argv.length === prefix.length + 1 && prefix.every((part, index) => argv[index] === part);
-
-const quoteArgument = (arg: string) =>
-  arg !== "" && /^[\w@%+=:,./~-]+$/.test(arg) ? arg : `'${arg.replaceAll("'", `'\\''`)}'`;
-
-/** The line the user typed, or a quoted rendering of a saved argument list. */
-export function wakeCommandLine(argv: readonly string[]): string {
-  if (startsWith(argv, POSIX_SHELL) || startsWith(argv, WINDOWS_SHELL)) return argv.at(-1) ?? "";
-  return argv.map(quoteArgument).join(" ");
-}
 
 const WakeAdapter = Schema.Struct({
   name: Schema.String,
@@ -131,8 +110,6 @@ const WakeTargets = Schema.Struct({
   wakeable: Schema.Array(EnvironmentId),
   relayable: Schema.Array(EnvironmentId),
   links: Schema.Array(PeerLinkName),
-  /** Adapters last learned from each linked machine, saved as a target or not. */
-  adapters: Schema.optionalKey(Schema.Record(Schema.String, WakeInfo)),
 });
 export type WakeTargets = typeof WakeTargets.Type;
 
@@ -141,10 +118,6 @@ const WakeReceipt = Schema.Struct({
   via: EnvironmentId,
 });
 export type WakeReceipt = typeof WakeReceipt.Type;
-
-/** Why a wake method did not run; `exit` carries the exit code and output. */
-export const WakeFailure = Schema.Literals(["not-found", "permission", "exit", "timeout", "spawn"]);
-export type WakeFailure = typeof WakeFailure.Type;
 
 export class WakeError extends Schema.TaggedError<WakeError>()("WakeError", {
   reason: Schema.Literals([
@@ -164,44 +137,7 @@ export class WakeError extends Schema.TaggedError<WakeError>()("WakeError", {
   ]),
   exitCode: Schema.optionalKey(Schema.Int),
   stderrTail: Schema.optionalKey(Schema.String),
-  failure: Schema.optionalKey(WakeFailure),
-  detail: Schema.optionalKey(Schema.String),
 }) {}
-
-/** One run of a wake method, from a test or a real wake. */
-export const WakeTry = Schema.Struct({
-  at: Schema.DateTimeUtc,
-  ok: Schema.Boolean,
-  failure: Schema.optionalKey(Schema.Union([WakeFailure, Schema.Literal("send-failed")])),
-  exitCode: Schema.optionalKey(Schema.Int),
-  detail: Schema.optionalKey(Schema.String),
-  output: Schema.optionalKey(Schema.String),
-});
-export type WakeTry = typeof WakeTry.Type;
-
-/** A wake in flight or one that did not bring the machine back, shared by its wake group. */
-export const WakeStatus = Schema.Struct({
-  environmentId: EnvironmentId,
-  members: Schema.Array(EnvironmentId),
-  state: Schema.Literals(["waking", "failed"]),
-  startedAt: Schema.DateTimeUtc,
-  deadline: Schema.DateTimeUtc,
-  failedAt: Schema.optionalKey(Schema.DateTimeUtc),
-  failure: Schema.optionalKey(WakeTry),
-});
-export type WakeStatus = typeof WakeStatus.Type;
-
-export const WakeStatusSnapshot = Schema.Struct({
-  statuses: Schema.Array(WakeStatus),
-  tries: Schema.Array(Schema.Struct({ environmentId: EnvironmentId, last: WakeTry })),
-});
-export type WakeStatusSnapshot = typeof WakeStatusSnapshot.Type;
-
-const WAKE_LEASE_ID_LIMIT = 128;
-export const WakeKeepAwakeLease = Schema.Struct({
-  leaseId: Schema.String.check(Schema.isNonEmpty(), Schema.isMaxLength(WAKE_LEASE_ID_LIMIT)),
-  release: Schema.optionalKey(Schema.Boolean),
-});
 
 type MessageDispatch = Extract<OrchestrationV2Command, { type: "message.dispatch" }>;
 
@@ -254,18 +190,13 @@ export type WakeRelayDelivery = typeof WakeRelayDelivery.Type;
 
 export const WakeRelayEnqueue = Schema.Struct({
   targetEnvironmentId: EnvironmentId,
-  command: WakeRelayCommand,
-  runtimeMode: Schema.optionalKey(RuntimeMode),
-  interactionMode: Schema.optionalKey(ProviderInteractionMode),
-  /** Older clients relayed a new thread's first message here; the waker refuses it. */
-  launch: Schema.optionalKey(Schema.Unknown),
+  ...WakeRelayDelivery.fields,
   rawDraftText: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(WAKE_RELAY_TEXT_LIMIT))),
 });
 export type WakeRelayEnqueue = typeof WakeRelayEnqueue.Type;
-const { launch: _launch, ...relayItemFields } = WakeRelayEnqueue.fields;
 
 export const WakeRelayItem = Schema.Struct({
-  ...relayItemFields,
+  ...WakeRelayEnqueue.fields,
   command: WakeStoredRelayCommand,
   enqueuedAt: Schema.DateTimeUtc,
   lastWakeSentAt: Schema.NullOr(Schema.DateTimeUtc),
@@ -311,9 +242,6 @@ export const FORK_WAKE_METHODS = {
   retry: "wakeRelay.retry",
   nudge: "wakeRelay.nudge",
   subscribe: "wakeRelay.subscribe",
-  test: "wake.targets.test",
-  status: "wake.status.subscribe",
-  lease: "wake.keepAwake.lease",
 } as const;
 
 const targetInput = Schema.Struct({ environmentId: EnvironmentId });
@@ -325,12 +253,7 @@ export const ForkWakeRpcGroup = RpcGroup.make(
   Rpc.make(FORK_WAKE_METHODS.list, { payload: empty, success: WakeTargets, error }),
   Rpc.make(FORK_WAKE_METHODS.save, { payload: WakeTarget, error }),
   Rpc.make(FORK_WAKE_METHODS.remove, { payload: targetInput, error }),
-  Rpc.make(FORK_WAKE_METHODS.info, {
-    // `live` when the caller is connected to the machine itself, so asking it wakes nothing.
-    payload: Schema.Struct({ ...targetInput.fields, live: Schema.optionalKey(Schema.Boolean) }),
-    success: WakeInfo,
-    error,
-  }),
+  Rpc.make(FORK_WAKE_METHODS.info, { payload: targetInput, success: WakeInfo, error }),
   Rpc.make(FORK_WAKE_METHODS.send, { payload: targetInput, success: WakeReceipt, error }),
   Rpc.make(FORK_WAKE_METHODS.enqueue, { payload: WakeRelayEnqueue, error }),
   Rpc.make(FORK_WAKE_METHODS.cancel, { payload: itemInput, error }),
@@ -342,14 +265,6 @@ export const ForkWakeRpcGroup = RpcGroup.make(
     error,
     stream: true,
   }),
-  Rpc.make(FORK_WAKE_METHODS.test, { payload: WakeTarget, success: WakeTry, error }),
-  Rpc.make(FORK_WAKE_METHODS.status, {
-    payload: empty,
-    success: WakeStatusSnapshot,
-    error,
-    stream: true,
-  }),
-  Rpc.make(FORK_WAKE_METHODS.lease, { payload: WakeKeepAwakeLease, error }),
 );
 
 /** Writes, guarded on the client as well as the server. */
@@ -361,8 +276,6 @@ export const FORK_WAKE_RPC_SCOPES = {
   [FORK_WAKE_METHODS.cancel]: AuthAccessWriteScope,
   [FORK_WAKE_METHODS.retry]: AuthAccessWriteScope,
   [FORK_WAKE_METHODS.nudge]: AuthAccessWriteScope,
-  [FORK_WAKE_METHODS.test]: AuthAccessWriteScope,
-  [FORK_WAKE_METHODS.lease]: AuthOrchestrationOperateScope,
 } as const;
 
 /** Reads: client guards apply only to commands, so only the server checks these. */
@@ -370,13 +283,11 @@ export const FORK_WAKE_READ_RPC_SCOPES = {
   [FORK_WAKE_METHODS.list]: AuthAccessWriteScope,
   [FORK_WAKE_METHODS.info]: AuthAccessWriteScope,
   [FORK_WAKE_METHODS.subscribe]: AuthAccessWriteScope,
-  [FORK_WAKE_METHODS.status]: AuthAccessWriteScope,
 } as const;
 
 const relayWriteScopes = [AuthAccessWriteScope, AuthOrchestrationOperateScope] as const;
 const forkWakeRequiredScopes = {
   [FORK_WAKE_METHODS.save]: [AuthAccessWriteScope, AuthTerminalOperateScope],
-  [FORK_WAKE_METHODS.test]: [AuthAccessWriteScope, AuthTerminalOperateScope],
   [FORK_WAKE_METHODS.enqueue]: relayWriteScopes,
   [FORK_WAKE_METHODS.cancel]: relayWriteScopes,
   [FORK_WAKE_METHODS.retry]: relayWriteScopes,

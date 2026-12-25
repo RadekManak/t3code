@@ -5,7 +5,7 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ServerConfig } from "@t3tools/contracts/server";
 import type * as Atom from "effect/reactivity/Atom";
-import { type M, getMessages, msg } from "gt-react-native";
+import { getMessages, msg } from "gt-react-native";
 
 import { serializeComposerMessageForServer } from "../../lib/composerContext";
 import { appAtomRegistry } from "../../state/atom-registry";
@@ -100,6 +100,8 @@ function prepareWakeRelay(
         attachments: [],
       },
       ...settings,
+      // Planning is synchronous and stores the command, so it cannot await translations.
+      titleSeed: deriveThreadTitleSeed(message),
       createdAt: message.createdAt,
       dispatchMode: message.dispatchMode ?? "start",
       ...(message.freshContext ? { freshContext: true } : {}),
@@ -114,18 +116,6 @@ function prepareWakeRelay(
         runtimeMode: settings.runtimeMode,
         interactionMode: settings.interactionMode,
       };
-}
-
-// Planning is synchronous, so the translated title seed is added when the relay is pinned.
-export function titleWakeRelay(
-  message: QueuedThreadMessage,
-  relay: QueuedWakeRelay,
-  resolve: M,
-): QueuedWakeRelay {
-  return {
-    ...relay,
-    command: { ...relay.command, titleSeed: deriveThreadTitleSeed(message, resolve) },
-  };
 }
 
 export async function releaseWakeRelayForEdit(message: QueuedThreadMessage) {
