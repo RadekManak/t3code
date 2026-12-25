@@ -193,8 +193,5 @@
   "4188ef53a7b02ef1": "Images",
   "c38ec1ad5100c82e": "Manual update required",
   "50423d47fe8e463f": "This copy can’t install updates. Run the AppImage directly or install the .deb on Ubuntu or Debian.",
-  "9836bb67559ddebc": "Open downloads",
-  "b753bdf0d79a837f": "Port in use",
-  "ec76acf57685f31b": ["Another program is using port ", ["port"], ". T3 Code keeps its Windows server on this port and its WSL server on the next one so linked devices can always reach them. Close that program and reopen T3 Code, or set T3CODE_PORT to choose another port."],
-  "77c4a5331855b995": ["Another program is using port ", ["port"], ", which T3 Code keeps for its WSL server so linked devices can always reach it. Close that program and reopen T3 Code."]
+  "9836bb67559ddebc": "Open downloads"
 }
