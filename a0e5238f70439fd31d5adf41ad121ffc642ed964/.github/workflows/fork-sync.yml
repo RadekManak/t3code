@@ -1,0 +1,148 @@
+name: Fork sync
+
+# Replays the fork's carries onto the newest upstream nightly with rebasebot
+# (policy in .rebasebot.yaml) and keeps one rolling PR from the rebase branch.
+# A clean, verified replay arms auto-merge. Otherwise rebasebot labels the PR
+# rebase/manual and a local repair workflow resumes it. A local watcher
+# dispatches this within a minute of a new tag; the schedule is the fallback
+# when that host is down.
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Upstream nightly tag to sync (default newest)
+        required: false
+        type: string
+      force:
+        description: Replay even when main already has this nightly (needs tag)
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: fork-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  UPSTREAM: https://github.com/pingdotgg/t3code.git
+  SYNC_BRANCH: rebase
+  REBASEBOT_REPO: https://github.com/RadekManak/rebasebot.git
+  # Tracks the branch head. A session records its format version, and a
+  # rebasebot build that reads another version refuses to resume it.
+  REBASEBOT_BRANCH: go-rewrite
+
+jobs:
+  sync:
+    name: Sync newest nightly
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - id: app
+        name: Mint sync app token
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2.2.2
+        with:
+          app-id: ${{ vars.SYNC_APP_ID }}
+          private-key: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
+
+      # Replay needs full history and blobs back to the previous sync.
+      - name: Checkout main
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          # Persist the App token, not GITHUB_TOKEN. persist-credentials: false
+          # fails here: its submodule cleanup trips on an upstream gitlink under
+          # .repos/ that has no .gitmodules entry. Rebasebot replaces this
+          # header with its own App token for every push.
+          token: ${{ steps.app.outputs.token }}
+
+      - name: Disable non-fork workflows
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+        run: .github/fork/workflow-hygiene.sh
+
+      - name: Fetch rebasebot
+        run: |
+          src="$RUNNER_TEMP/rebasebot-src"
+          git init -q "$src"
+          git -C "$src" fetch -q --depth 1 "$REBASEBOT_REPO" "refs/heads/$REBASEBOT_BRANCH"
+          git -C "$src" -c advice.detachedHead=false checkout -q FETCH_HEAD
+          echo "rebasebot $REBASEBOT_BRANCH @ $(git -C "$src" rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: ${{ runner.temp }}/rebasebot-src/go.mod
+          cache: false
+
+      - name: Build rebasebot
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          (cd "$RUNNER_TEMP/rebasebot-src" && go build -o "$RUNNER_TEMP/bin/rebasebot" ./cmd/rebasebot)
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch upstream nightly tags
+        run: git fetch -q --no-tags "$UPSTREAM" '+refs/tags/v*:refs/tags/v*'
+
+      - id: sync
+        name: Replay carries
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          REBASEBOT_GITHUB_APP_ID: ${{ vars.SYNC_APP_ID }}
+          REBASEBOT_GITHUB_APP_KEY: ${{ secrets.SYNC_APP_PRIVATE_KEY }}
+          TAG: ${{ inputs.tag }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          user_id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"
+          git config --global user.name "${APP_SLUG}[bot]"
+          git config --global user.email "${user_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+          args=(sync --to "origin/$SYNC_BRANCH" --json --exit-code)
+          if [[ -n "$TAG" ]]; then
+            [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-nightly\.[0-9]{8}\.[0-9]+$ ]] || { echo "Not a nightly tag: $TAG" >&2; exit 1; }
+            args+=(--onto "refs/tags/$TAG")
+          fi
+          if [[ "$FORCE" == true ]]; then
+            [[ -n "$TAG" ]] || { echo "force needs a tag" >&2; exit 1; }
+            args+=(--force-rebase)
+          fi
+          report="$RUNNER_TEMP/report.json"
+          set +e
+          rebasebot "${args[@]}" > "$report"
+          status=$?
+          set -e
+          jq -r '"**rebasebot: \(.outcome)** \(.reason // "")", "", (.summary // [] | .[])' "$report" >> "$GITHUB_STEP_SUMMARY" || true
+          echo "outcome=$(jq -r '.outcome // "error"' "$report" 2>/dev/null || echo error)" >> "$GITHUB_OUTPUT"
+          # A PR left alone (resolver work, a hand push, or no rebasebot record) is
+          # not this run's result, whatever the replay's outcome.
+          echo "pr=$(jq -r 'select(.publish.action == "pushed" or .publish.action == "unchanged") | .publish.pr.number // empty' "$report" 2>/dev/null)" >> "$GITHUB_OUTPUT"
+          # 2 and 3: rebasebot labeled the PR rebase/manual for the repair workflow.
+          case "$status" in 0 | 2 | 3) ;; *) exit "$status" ;; esac
+
+      - name: Keep the report
+        if: always() && steps.sync.outcome != 'skipped'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rebasebot-report
+          path: ${{ runner.temp }}/report.json
+          if-no-files-found: ignore
+
+      - name: Enable auto-merge
+        if: steps.sync.outputs.outcome == 'ready' && steps.sync.outputs.pr != ''
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ steps.sync.outputs.pr }}
+        run: gh pr merge "$NUMBER" --auto --merge
+
+      - name: Disable non-fork workflows
+        if: always() && steps.app.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+        run: .github/fork/workflow-hygiene.sh
