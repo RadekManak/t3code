@@ -1,11 +1,11 @@
 import { useAtomValue } from "@effect/atom-react";
 import {
   GuideSnapshotDocument,
-  type EnvironmentId,
   type GuideSnapshotDraft,
   type GuideSnapshotPublished,
-  type PullRequestRef,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/guideSnapshot";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type PullRequestRef } from "@t3tools/contracts/pullRequest";
 import { useNavigate } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
 import { msg, plural, part, T, useGT, useMessages } from "gt-react";

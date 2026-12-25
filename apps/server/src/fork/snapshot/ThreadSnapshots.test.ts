@@ -2,12 +2,13 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeHttpPlatform from "@effect/platform-node/NodeHttpPlatform";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import { THREAD_SNAPSHOT_CSP, ThreadId } from "@t3tools/contracts";
+import { THREAD_SNAPSHOT_CSP } from "@t3tools/contracts/threadSnapshot";
+import { ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
-import { HttpRouter } from "effect/http";
+import * as HttpRouter from "effect/http/HttpRouter";
 
 import * as ServerConfig from "../../config.ts";
 import * as Gitleaks from "./Gitleaks.ts";

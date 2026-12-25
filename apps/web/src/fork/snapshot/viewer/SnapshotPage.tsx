@@ -2,7 +2,8 @@ import { T, useGT } from "gt-react";
 import { DownloadIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import type { GuideSnapshotDocument, ThreadSnapshotDocument } from "@t3tools/contracts";
+import type { GuideSnapshotDocument } from "@t3tools/contracts/guideSnapshot";
+import type { ThreadSnapshotDocument } from "@t3tools/contracts/threadSnapshot";
 import { useStableCallback } from "~/hooks/useStableCallback";
 import { Button } from "../../../components/ui/button";
 import type { ExpandedImagePreview } from "../../../components/chat/ExpandedImagePreview";

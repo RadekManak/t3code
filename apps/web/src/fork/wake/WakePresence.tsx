@@ -1,6 +1,6 @@
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import type { WakePresence } from "@t3tools/client-runtime/fork/wake";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as DateTime from "effect/DateTime";
 import { T, useGT } from "gt-react";
 import { MoonIcon, PowerIcon, Settings2Icon } from "lucide-react";

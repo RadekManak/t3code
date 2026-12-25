@@ -1,6 +1,6 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { describe, expect, it } from "@effect/vitest";
-import { MacAddress, wakeCommandArgv } from "@t3tools/contracts";
+import { MacAddress, wakeCommandArgv } from "@t3tools/contracts/rpc";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";

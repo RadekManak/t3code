@@ -1,17 +1,16 @@
 import {
   FORK_THREAD_COST_METHODS,
   THREAD_COST_SUMMARIES_MAX,
-  type EnvironmentId,
   type ThreadCostSummary,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/rpc";
+import { type EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Option from "effect/Option";
 import * as SubscriptionRef from "effect/SubscriptionRef";
-import type { HttpClient } from "effect/http";
-import type { Atom } from "effect/reactivity";
+import type * as HttpClient from "effect/http/HttpClient";
+import type * as Atom from "effect/reactivity/Atom";
 
 import type { EnvironmentRegistry } from "../connection/registry.ts";
 import * as EnvironmentSupervisor from "../connection/supervisor.ts";

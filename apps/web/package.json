@@ -10,7 +10,6 @@
     "build": "vp build && vp build --config vite.snapshot.config.ts",
     "i18n:generate": "gt generate",
     "preview": "vp preview",
-    "test": "vp test run --passWithNoTests --project unit --project browser",
     "i18n:translate": "gt translate"
   },
   "dependencies": {

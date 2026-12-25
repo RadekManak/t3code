@@ -1,4 +1,4 @@
-import type { AntigravitySettings } from "@t3tools/contracts";
+import type { AntigravitySettings } from "@t3tools/contracts/settings";
 
 export function antigravityCompactThreshold(
   configured: AntigravitySettings["autoCompactWindow"],

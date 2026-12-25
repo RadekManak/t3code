@@ -1,6 +1,6 @@
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { PeerLinkError } from "@t3tools/contracts/peerLink";
 import {
-  type EnvironmentId,
-  PeerLinkError,
   WAKE_INFO_ROUTE,
   WakeError,
   WakeInfo,
@@ -12,7 +12,7 @@ import {
   type WakeStatus,
   WakeStatusSnapshot,
   type WakeTry,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/rpc";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
@@ -27,7 +27,10 @@ import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 import * as SubscriptionRef from "effect/SubscriptionRef";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import { FetchHttpClient, HttpClient, HttpClientRequest, HttpClientResponse } from "effect/http";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
 
 import * as ServerEnvironment from "../../environment/ServerEnvironment.ts";
 import * as PeerLinks from "../../peer/PeerLinks.ts";

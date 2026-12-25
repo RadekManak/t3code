@@ -1,5 +1,5 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import {
   createWakeEnvironmentAtoms,
   KEEP_AWAKE_RENEW_MS,
@@ -7,7 +7,7 @@ import {
   noteInteraction,
   usedRecently,
 } from "@t3tools/client-runtime/fork/wake";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useEffect, useId } from "react";
 
 import { connectionAtomRuntime } from "~/connection/runtime";

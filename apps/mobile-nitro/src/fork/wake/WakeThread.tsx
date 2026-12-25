@@ -1,8 +1,9 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { WakePresence } from "@t3tools/client-runtime/fork/wake";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, MessageId, ScopedThreadRef, WakeRelayItem } from "@t3tools/contracts";
-import { canRestoreWakeRelayItem } from "@t3tools/contracts";
+import type { EnvironmentId, MessageId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import { canRestoreWakeRelayItem, type WakeRelayItem } from "@t3tools/contracts/rpc";
 import * as DateTime from "effect/DateTime";
 import { msg } from "gt-i18n";
 import { Text, View } from "nitro-ui-renderer";

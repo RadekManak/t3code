@@ -1,4 +1,4 @@
-import type { ThreadSnapshotVariant } from "@t3tools/contracts";
+import type { ThreadSnapshotVariant } from "@t3tools/contracts/threadSnapshot";
 import { snapshotMark, type SnapshotJson } from "@t3tools/shared/fork/threadSnapshot";
 import { describe, expect, it } from "vite-plus/test";
 

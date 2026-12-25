@@ -2,7 +2,7 @@ import type {
   ThreadSnapshotFinding,
   ThreadSnapshotFindingKind,
   ThreadSnapshotVariant,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadSnapshot";
 import {
   countSnapshotMarks,
   resolveSnapshot,

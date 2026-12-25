@@ -2,10 +2,10 @@ import {
   ADVISOR_LIMITS,
   type AdvisorSettingsPatch,
   DEFAULT_ADVISOR_PROMPT,
-  type ModelSelection,
-  type ProviderInstanceId,
   resolveAdvisorSettings,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/settings";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { createModelSelection, pickModelSelection } from "@t3tools/shared/model";
 import { T, useGT } from "gt-react";
 import { useState } from "react";
@@ -96,7 +96,7 @@ function AdvisorModelPicker(props: {
       ? providersByEnvironment.get(environment.environmentId)
       : undefined) ?? EMPTY_SERVER_PROVIDERS;
   const entries = providerInstanceEntriesFor(providers, settings, target?.projectId ?? null);
-  const disabledReason = useScopedModelDisabledReason(settings, entries);
+  const disabledReason = useScopedModelDisabledReason("defaultModelSelection", settings, entries);
   const instanceId =
     props.selection?.instanceId ??
     entries.find((entry) => entry.enabled && entry.isAvailable)?.instanceId ??

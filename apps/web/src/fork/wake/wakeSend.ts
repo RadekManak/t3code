@@ -1,12 +1,9 @@
 import { relayableMessageDispatch } from "@t3tools/client-runtime/fork/wake";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import {
-  AuthOrchestrationOperateScope,
-  CommandId,
-  type EnvironmentId,
-  type ScopedThreadRef,
-  type WakeRelayItem,
-} from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import { CommandId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
+import { type WakeRelayItem } from "@t3tools/contracts/rpc";
 import { getMessages, msg } from "gt-react";
 
 import { composerDraftContentChanged } from "~/components/chat/composerSend.logic";

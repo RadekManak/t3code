@@ -1,7 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { Link } from "@tanstack/react-router";
-import type { EnvironmentId, MessageId, ScopedThreadRef } from "@t3tools/contracts";
-import { canRestoreWakeRelayItem } from "@t3tools/contracts";
+import type { EnvironmentId, MessageId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import { canRestoreWakeRelayItem } from "@t3tools/contracts/rpc";
 import { msg, T, useGT, useMessages } from "gt-react";
 import { Clock3Icon } from "lucide-react";
 import { useState } from "react";

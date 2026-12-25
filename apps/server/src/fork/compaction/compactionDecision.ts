@@ -1,14 +1,10 @@
+import { CommandId, MessageId, type RunId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  AntigravitySettings,
-  CommandId,
   IDLE_COMPACTION_TEXT,
-  MessageId,
   type OrchestrationV2Command,
   type OrchestrationV2ServerCommand,
-  type RunId,
-  type ServerSettings,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { AntigravitySettings, type ServerSettings } from "@t3tools/contracts/settings";
 import { COMPACTION_SUGGESTION_MIN_TOKENS } from "@t3tools/shared/claudeCompaction";
 import {
   compactionCacheDeadline,

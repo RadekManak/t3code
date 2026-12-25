@@ -1,14 +1,11 @@
-import { NodeServices } from "@effect/platform-node";
+import * as NodeServices from "@effect/platform-node/NodeServices";
+import { CommandId, EnvironmentId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { PeerLinkError } from "@t3tools/contracts/peerLink";
 import {
-  CommandId,
-  EnvironmentId,
-  MessageId,
-  PeerLinkError,
-  ThreadId,
   WAKE_DELIVER_ROUTE,
   type WakeRelayEnqueue,
   WakeRelaySnapshot,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/rpc";
 import { expect, it } from "@effect/vitest";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -17,7 +14,8 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
-import { HttpClient, HttpClientResponse } from "effect/http";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
 
 import * as ServerConfig from "../../config.ts";
 import * as PeerLinks from "../../peer/PeerLinks.ts";

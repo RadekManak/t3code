@@ -2,12 +2,14 @@ import {
   type ConsultAdvisorInput,
   type ConsultAdvisorResult,
   DEFAULT_ADVISOR_PROMPT,
-  type OrchestrationV2Subagent,
+  resolveAdvisorSettings,
+} from "@t3tools/contracts/settings";
+import type { OrchestrationV2Subagent } from "@t3tools/contracts/orchestrationV2";
+import {
   type OrchestratorMcpDelegateTaskResult,
   OrchestratorMcpFailure,
-  resolveAdvisorSettings,
-  type ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestratorMcp";
+import type { ThreadId } from "@t3tools/contracts/baseSchemas";
 import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";

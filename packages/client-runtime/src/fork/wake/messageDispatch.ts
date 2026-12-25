@@ -1,9 +1,7 @@
-import {
-  type ChatAttachment,
-  type CommandId,
-  type OrchestrationMessageContext,
-  WakeRelayCommand,
-} from "@t3tools/contracts";
+import { type ChatAttachment } from "@t3tools/contracts/chatAttachment";
+import { type CommandId } from "@t3tools/contracts/baseSchemas";
+import { type OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
+import { WakeRelayCommand } from "@t3tools/contracts/rpc";
 import * as Schema from "effect/Schema";
 
 import type { StartThreadTurnInput } from "../../operations/commands.ts";

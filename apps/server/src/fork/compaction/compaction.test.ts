@@ -2,20 +2,21 @@ import { describe, expect, it } from "@effect/vitest";
 import {
   CheckpointId,
   CheckpointScopeId,
-  resolveIdleCompaction,
-  ServerSettings as ServerSettingsSchema,
   CommandId,
   EventId,
   MessageId,
   NodeId,
   ProjectId,
-  ProviderDriverKind,
-  ProviderInstanceId,
   ProviderThreadId,
   ProviderTurnId,
   RunId,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import {
+  resolveIdleCompaction,
+  ServerSettings as ServerSettingsSchema,
+} from "@t3tools/contracts/settings";
 import { AcpProviderCapabilities } from "@t3tools/provider-acp/server/adapter";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";

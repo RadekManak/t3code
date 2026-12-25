@@ -1,8 +1,8 @@
-import { CODEX_SUBSCRIPTION_ROUTE } from "@t3tools/shared/fork/compactionMessage";
 import type {
   OrchestrationV2ProviderTurnTokenUsage,
   OrchestrationV2TurnItem,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
+import { CODEX_SUBSCRIPTION_ROUTE } from "@t3tools/shared/fork/compactionMessage";
 import { historicalMessage } from "@t3tools/provider-core/server/handoffBudget";
 import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
 

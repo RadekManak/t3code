@@ -1,13 +1,11 @@
 import {
-  GuideSnapshotError,
-  GuideSnapshotPullRequestKey,
   IsoDateTime,
   NonNegativeInt,
   ThreadId,
-  ThreadSnapshotError,
-  ThreadSnapshotOptions,
   TrimmedNonEmptyString,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/baseSchemas";
+import { GuideSnapshotError, GuideSnapshotPullRequestKey } from "@t3tools/contracts/guideSnapshot";
+import { ThreadSnapshotError, ThreadSnapshotOptions } from "@t3tools/contracts/threadSnapshot";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";

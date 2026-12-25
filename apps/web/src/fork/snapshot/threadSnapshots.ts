@@ -1,6 +1,7 @@
 import { createEnvironmentRpcCommand } from "@t3tools/client-runtime/state/runtime";
-import { THREAD_SNAPSHOT_RPC_METHODS, type EnvironmentId } from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import { THREAD_SNAPSHOT_RPC_METHODS } from "@t3tools/contracts/threadSnapshotRpc";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import * as Atom from "effect/reactivity/Atom";
 
 import { connectionAtomRuntime } from "../../connection/runtime";
 import { environmentAtomList } from "../../state/environmentAtomList";

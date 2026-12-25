@@ -1,7 +1,6 @@
 import {
   GUIDE_SNAPSHOT_FORMAT,
   GuideSnapshotError,
-  THREAD_SNAPSHOT_ROUTE_PREFIX,
   type GuideSnapshotDocument,
   type GuideSnapshotDraft,
   type GuideSnapshotListInput,
@@ -9,7 +8,8 @@ import {
   type GuideSnapshotPublished,
   type GuideSnapshotPublishInput,
   type GuideSnapshotRevoked,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/guideSnapshot";
+import { THREAD_SNAPSHOT_ROUTE_PREFIX } from "@t3tools/contracts/threadSnapshot";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";

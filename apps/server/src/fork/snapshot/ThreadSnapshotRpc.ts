@@ -1,11 +1,13 @@
+import { GuideSnapshotError } from "@t3tools/contracts/guideSnapshot";
 import {
   GUIDE_SNAPSHOT_RPC_METHODS,
-  GuideSnapshotError,
   GuideSnapshotRpcGroup,
+} from "@t3tools/contracts/guideSnapshotRpc";
+import {
   THREAD_SNAPSHOT_RPC_METHODS,
-  ThreadSnapshotError,
   ThreadSnapshotRpcGroup,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadSnapshotRpc";
+import { ThreadSnapshotError } from "@t3tools/contracts/threadSnapshot";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";

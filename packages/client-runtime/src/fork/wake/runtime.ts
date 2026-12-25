@@ -1,11 +1,8 @@
+import { type EnvironmentId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  type EnvironmentId,
   FORK_WAKE_METHODS,
   FORK_WAKE_READ_RPC_SCOPES,
-  sessionGrantsScope,
   wakeReadRpcRequiredScopes,
-  type ThreadId,
-  type ScopedThreadRef,
   WakeError,
   type WakeRelayEnqueue,
   type WakeRelayItem,
@@ -13,12 +10,16 @@ import {
   type WakeStatus,
   type WakeTargets,
   type WakeTry,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/rpc";
+import { sessionGrantsScope } from "@t3tools/contracts/auth";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom, type AtomRegistry } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
+import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 
 import type { EnvironmentPresentation } from "../../connection/presentation.ts";
 import { resendAfterSocketLoss } from "../../operations/commands.ts";

@@ -2,18 +2,16 @@ import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeHttpPlatform from "@effect/platform-node/NodeHttpPlatform";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
-import {
-  GUIDE_SNAPSHOT_FORMAT,
-  ProjectId,
-  ProviderInstanceId,
-  THREAD_SNAPSHOT_CSP,
-  type PullRequestReviewGuide,
-} from "@t3tools/contracts";
+import { GUIDE_SNAPSHOT_FORMAT } from "@t3tools/contracts/guideSnapshot";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
+import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { THREAD_SNAPSHOT_CSP } from "@t3tools/contracts/threadSnapshot";
+import { type PullRequestReviewGuide } from "@t3tools/contracts/pullRequestReviewGuide";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
-import { HttpRouter } from "effect/http";
+import * as HttpRouter from "effect/http/HttpRouter";
 
 import * as ServerConfig from "../../config.ts";
 import * as GuideSnapshotCapture from "./GuideSnapshotCapture.ts";

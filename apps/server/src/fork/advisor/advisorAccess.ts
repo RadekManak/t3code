@@ -1,4 +1,4 @@
-import type { ServerSettings } from "@t3tools/contracts";
+import type { ServerSettings } from "@t3tools/contracts/settings";
 import * as Context from "effect/Context";
 import * as Fiber from "effect/Fiber";
 

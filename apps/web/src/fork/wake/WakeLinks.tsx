@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { WakePresence } from "@t3tools/client-runtime/fork/wake";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { T, useGT } from "gt-react";
 import { PowerIcon } from "lucide-react";
 import type { ReactNode } from "react";

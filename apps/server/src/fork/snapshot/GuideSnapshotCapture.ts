@@ -2,10 +2,9 @@ import {
   GuideSnapshotError,
   type GuideSnapshotFile,
   type GuideSnapshotPullRequest,
-  type PullRequestDiffResult,
-  type PullRequestRef,
-  type PullRequestReviewGuide,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/guideSnapshot";
+import { type PullRequestDiffResult, type PullRequestRef } from "@t3tools/contracts/pullRequest";
+import { type PullRequestReviewGuide } from "@t3tools/contracts/pullRequestReviewGuide";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

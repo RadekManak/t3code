@@ -1,12 +1,12 @@
 import { useAtomValue } from "@effect/atom-react";
 import {
   ThreadSnapshotDocument,
-  type ScopedThreadRef,
   type ThreadSnapshotDraft,
   type ThreadSnapshotFinding,
   type ThreadSnapshotFindingKind,
   type ThreadSnapshotPublished,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadSnapshot";
+import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { resolveSnapshotText, type SnapshotJson } from "@t3tools/shared/fork/threadSnapshot";
 import { useNavigate } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";

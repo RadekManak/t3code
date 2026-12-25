@@ -1,7 +1,12 @@
-import { THREAD_SNAPSHOT_CSP, THREAD_SNAPSHOT_ROUTE_PREFIX } from "@t3tools/contracts";
+import {
+  THREAD_SNAPSHOT_CSP,
+  THREAD_SNAPSHOT_ROUTE_PREFIX,
+} from "@t3tools/contracts/threadSnapshot";
 import * as Effect from "effect/Effect";
+import * as HttpRouter from "effect/http/HttpRouter";
+import * as HttpServerRequest from "effect/http/HttpServerRequest";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as Option from "effect/Option";
-import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 
 import { GuideSnapshots } from "./GuideSnapshots.ts";
 import { ThreadSnapshots } from "./ThreadSnapshots.ts";

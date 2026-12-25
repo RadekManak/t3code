@@ -1,4 +1,5 @@
-import type { OrchestrationV2ProjectedTurnItem, ThreadSnapshotDocument } from "@t3tools/contracts";
+import type { OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
+import type { ThreadSnapshotDocument } from "@t3tools/contracts/threadSnapshot";
 import {
   HTML_RENDER_COLUMN_WIDTH,
   HTML_RENDER_CONTAIN_SCROLL_FRAGMENT,

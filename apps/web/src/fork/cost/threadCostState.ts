@@ -1,8 +1,8 @@
 import { useAtomValue } from "@effect/atom-react";
 import { createThreadCostAtoms, threadCostRevision } from "@t3tools/client-runtime/fork/threadCost";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import type { ScopedThreadRef } from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import * as Atom from "effect/reactivity/Atom";
 
 import { connectionAtomRuntime } from "../../connection/runtime";
 import { useEnvironmentQuery } from "../../state/query";

@@ -2,16 +2,15 @@ import {
   applyCommandOutputFrame,
   EMPTY_COMMAND_OUTPUT,
 } from "@t3tools/client-runtime/state/command-output";
+import { GUIDE_SNAPSHOT_FORMAT, GuideSnapshotDocument } from "@t3tools/contracts/guideSnapshot";
 import {
-  GUIDE_SNAPSHOT_FORMAT,
-  GuideSnapshotDocument,
   THREAD_SNAPSHOT_SCRIPT_ID,
   ThreadSnapshotDocument,
-  type OrchestrationV2ProjectedTurnItem,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadSnapshot";
+import { type OrchestrationV2ProjectedTurnItem } from "@t3tools/contracts/orchestrationV2";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 
 import type { TurnItemSource } from "../../../components/chat/timelineRowContext";
 import {

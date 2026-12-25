@@ -1,11 +1,10 @@
 import {
   FORK_WAKE_METHODS,
   WakeError,
-  type CommandId,
-  type EnvironmentId,
   type WakeRelayEnqueue,
   type WakeTarget,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/rpc";
+import { type CommandId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

@@ -1,6 +1,5 @@
+import { type CommandId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  type CommandId,
-  type EnvironmentId,
   WAKE_DELIVER_ROUTE,
   WakeError,
   WakeRelayCommand,
@@ -8,7 +7,7 @@ import {
   type WakeRelayEnqueue,
   type WakeRelayItem,
   WakeRelaySnapshot,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/rpc";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Duration from "effect/Duration";
@@ -18,7 +17,9 @@ import * as Option from "effect/Option";
 import * as Queue from "effect/Queue";
 import * as Schema from "effect/Schema";
 import type * as Stream from "effect/Stream";
-import { FetchHttpClient, HttpClient, HttpClientRequest } from "effect/http";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
 
 import { API_MAX_BODY_BYTES } from "../../http.ts";
 import { LINK_EXPIRES_AT_HEADER } from "../../mcp/McpInvocationContext.ts";

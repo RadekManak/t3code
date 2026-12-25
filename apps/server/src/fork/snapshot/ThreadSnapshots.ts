@@ -1,7 +1,6 @@
 import {
   THREAD_SNAPSHOT_ROUTE_PREFIX,
   ThreadSnapshotError,
-  type ThreadId,
   type ThreadSnapshotCredentialScan,
   type ThreadSnapshotDraft,
   type ThreadSnapshotFinding,
@@ -11,7 +10,8 @@ import {
   type ThreadSnapshotPublishInput,
   type ThreadSnapshotRevoked,
   type ThreadSnapshotVariant,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadSnapshot";
+import { type ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
   resolveSnapshot,
   shapeSnapshot,

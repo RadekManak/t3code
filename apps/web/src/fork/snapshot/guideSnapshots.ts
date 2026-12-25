@@ -1,10 +1,8 @@
 import { createEnvironmentRpcCommand } from "@t3tools/client-runtime/state/runtime";
-import {
-  GUIDE_SNAPSHOT_RPC_METHODS,
-  type EnvironmentId,
-  type PullRequestRef,
-} from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import { GUIDE_SNAPSHOT_RPC_METHODS } from "@t3tools/contracts/guideSnapshotRpc";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { type PullRequestRef } from "@t3tools/contracts/pullRequest";
+import * as Atom from "effect/reactivity/Atom";
 
 import { connectionAtomRuntime } from "../../connection/runtime";
 import { appAtomRegistry } from "~/rpc/atomRegistry";

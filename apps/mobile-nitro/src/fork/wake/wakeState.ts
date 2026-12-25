@@ -7,7 +7,7 @@ import {
   usedRecently,
 } from "@t3tools/client-runtime/fork/wake";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useEffect, useId } from "react";
 
 import { connectionAtomRuntime } from "../../connection/runtime.ts";

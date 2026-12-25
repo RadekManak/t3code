@@ -1,4 +1,6 @@
-import { CommandId, type OrchestrationV2Command, type WakeRelayDelivery } from "@t3tools/contracts";
+import { CommandId } from "@t3tools/contracts/baseSchemas";
+import { type OrchestrationV2Command } from "@t3tools/contracts/orchestrationV2";
+import { type WakeRelayDelivery } from "@t3tools/contracts/rpc";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 

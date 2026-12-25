@@ -1,4 +1,4 @@
-import type { OrchestrationV2ProviderTurnTokenUsage } from "@t3tools/contracts";
+import type { OrchestrationV2ProviderTurnTokenUsage } from "@t3tools/contracts/orchestrationV2";
 
 export const THRESHOLD_COMPACTION_PREFIX = "auto-compact-threshold:";
 export const ESTIMATED_IDLE_COMPACTION_PREFIX = "idle-compact-estimated:";

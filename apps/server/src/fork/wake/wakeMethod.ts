@@ -4,7 +4,7 @@ import {
   type MacAddress,
   WakeError,
   type WakeTarget,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/rpc";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";

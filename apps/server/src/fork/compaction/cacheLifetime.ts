@@ -1,7 +1,7 @@
 import type {
   OrchestrationV2ProviderTurn,
   OrchestrationV2ProviderTurnTokenUsage,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 
 type CacheUsage = Pick<
   OrchestrationV2ProviderTurnTokenUsage,

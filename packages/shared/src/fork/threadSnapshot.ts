@@ -1,4 +1,4 @@
-import type { ThreadSnapshotVariant } from "@t3tools/contracts";
+import type { ThreadSnapshotVariant } from "@t3tools/contracts/threadSnapshot";
 
 /**
  * A snapshot draft is the captured thread as encoded JSON, with each value a finding names

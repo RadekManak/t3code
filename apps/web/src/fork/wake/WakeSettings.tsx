@@ -2,15 +2,15 @@ import { useAtomValue } from "@effect/atom-react";
 import { useLocation } from "@tanstack/react-router";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { wakeErrorReason } from "@t3tools/client-runtime/fork/wake";
+import { type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  type EnvironmentId,
   type WakeInfo,
   type WakeTargets,
   type WakeTry,
   WakeTarget,
   wakeCommandArgv,
   wakeCommandLine,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/rpc";
 import * as DateTime from "effect/DateTime";
 import * as Schema from "effect/Schema";
 import { msg, T, useGT, useMessages } from "gt-react";

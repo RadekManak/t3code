@@ -2,8 +2,9 @@ import { relayableMessageDispatch, wakeErrorReason } from "@t3tools/client-runti
 import { deriveThreadTitleSeed } from "@t3tools/client-runtime/operations";
 import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import type { EnvironmentId, ServerConfig } from "@t3tools/contracts";
-import type { Atom } from "effect/reactivity";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ServerConfig } from "@t3tools/contracts/server";
+import type * as Atom from "effect/reactivity/Atom";
 import { type M, getMessages, msg } from "gt-react-native";
 
 import { serializeComposerMessageForServer } from "../../lib/composerContext";

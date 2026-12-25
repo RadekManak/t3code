@@ -1,4 +1,4 @@
-import type { OrchestrationV2ProviderTurnTokenUsage } from "@t3tools/contracts";
+import type { OrchestrationV2ProviderTurnTokenUsage } from "@t3tools/contracts/orchestrationV2";
 import { useGT } from "gt-react";
 import { useSyncExternalStore } from "react";
 import {

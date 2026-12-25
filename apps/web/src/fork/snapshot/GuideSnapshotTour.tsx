@@ -1,6 +1,6 @@
 import type { FileDiffMetadata } from "@pierre/diffs";
 import { stepTourPosition } from "@t3tools/client-runtime/review-guide-tour";
-import type { GuideSnapshotDocument } from "@t3tools/contracts";
+import type { GuideSnapshotDocument } from "@t3tools/contracts/guideSnapshot";
 import { T, Var } from "gt-react";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 

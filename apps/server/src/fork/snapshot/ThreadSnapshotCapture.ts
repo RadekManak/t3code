@@ -1,14 +1,13 @@
+import { GuestShareId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import {
-  GuestShareId,
   THREAD_SNAPSHOT_FORMAT,
   ThreadSnapshotDocument,
   ThreadSnapshotError,
-  type ChatAttachment,
-  type OrchestrationV2ThreadHistoryPage,
-  type ThreadId,
   type ThreadSnapshotAsset,
   type ThreadSnapshotFile,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/threadSnapshot";
+import { type ChatAttachment } from "@t3tools/contracts/chatAttachment";
+import { type OrchestrationV2ThreadHistoryPage } from "@t3tools/contracts/orchestrationV2";
 import { markdownDestinationHostPath } from "@t3tools/shared/markdownLinks";
 import { chatMarkdownImageSources } from "@t3tools/shared/markdownPipeline";
 import { htmlRenderFromToolItem } from "@t3tools/shared/toolOutput";

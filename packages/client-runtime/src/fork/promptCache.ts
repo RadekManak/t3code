@@ -1,7 +1,7 @@
 import type {
   OrchestrationV2ProviderThread,
   OrchestrationV2ProviderTurn,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/orchestrationV2";
 import { compactionCacheDeadline } from "@t3tools/shared/fork/compactionMessage";
 
 export function threadPromptCacheDeadline(

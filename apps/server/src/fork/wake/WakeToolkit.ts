@@ -1,5 +1,8 @@
-import { EnvironmentId, OrchestratorMcpFailure, type WakeReceipt } from "@t3tools/contracts";
-import { Tool, Toolkit } from "effect/ai";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
+import { type WakeReceipt } from "@t3tools/contracts/rpc";
+import * as Tool from "effect/ai/Tool";
+import * as Toolkit from "effect/ai/Toolkit";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";

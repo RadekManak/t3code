@@ -1,5 +1,6 @@
 import { normalizeModelId } from "@t3tools/client-runtime/fork/turnModel";
-import type { ProviderInstanceId, ServerProvider } from "@t3tools/contracts";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
 
 import { getTriggerDisplayModelName } from "../../components/chat/providerIconUtils";
 

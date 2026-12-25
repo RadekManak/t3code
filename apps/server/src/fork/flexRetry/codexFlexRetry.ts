@@ -1,4 +1,5 @@
-import { type CodexSettings, DEFAULT_CODEX_FLEX_RETRY_MINUTES } from "@t3tools/contracts";
+import type { CodexSettings } from "@t3tools/contracts/settings";
+import { DEFAULT_CODEX_FLEX_RETRY_MINUTES } from "@t3tools/contracts/codexFlexRetry";
 
 /** The value Codex reads as an explicit request for standard routing. */
 export const CODEX_STANDARD_SERVICE_TIER = "default";

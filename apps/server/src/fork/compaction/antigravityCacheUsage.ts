@@ -1,5 +1,5 @@
 import type { AcpAdapterFlavor } from "@t3tools/provider-acp/server/adapter";
-import type { ProviderInstanceId } from "@t3tools/contracts";
+import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import { readDatabase } from "../../provider/Drivers/antigravityUsageReader.ts";

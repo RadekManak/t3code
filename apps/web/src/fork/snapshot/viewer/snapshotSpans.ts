@@ -1,4 +1,4 @@
-import type { ThreadSnapshotVariant } from "@t3tools/contracts";
+import type { ThreadSnapshotVariant } from "@t3tools/contracts/threadSnapshot";
 
 /** How a span reads: a hidden value's `‹…›` pill, a rewritten path, or a value left visible. */
 export type SnapshotSpanLook = "pill" | "rewrite" | "shown";

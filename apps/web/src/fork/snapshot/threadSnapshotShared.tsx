@@ -5,13 +5,12 @@ import {
   squashAtomCommandFailure,
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   GuideSnapshotPublished,
   GuideSnapshotPullRequestKey,
-  ThreadId,
-  ThreadSnapshotPublished,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/guideSnapshot";
+import type { ThreadSnapshotPublished } from "@t3tools/contracts/threadSnapshot";
 import { msg, plural, part, T, useGT, useMessages, Var } from "gt-react";
 import { useContext, useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import {

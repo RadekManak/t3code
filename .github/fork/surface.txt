@@ -38,7 +38,6 @@ apps/server/src/orchestration-v2/IdleCompactionService.ts                       
 apps/server/src/orchestration-v2/Orchestrator.ts                                   # fork: compact every provider at its threshold and before its cache expires
 apps/server/src/provider/Drivers/AntigravityDriver.ts                              # fork: compact every provider at its threshold and before its cache expires
 apps/web/src/components/chat/MessagesTimeline.logic.ts                             # fork: compact every provider at its threshold and before its cache expires
-apps/web/src/components/settings/ProviderSettingsForm.test.ts                      # fork: compact every provider at its threshold and before its cache expires
 apps/web/src/components/settings/ProviderSettingsForm.tsx                          # fork: compact every provider at its threshold and before its cache expires; fork: keep retrying Codex Flex turns when capacity runs out
 apps/web/src/components/settings/SettingsPanels.tsx                                # fork: compact every provider at its threshold and before its cache expires; fork: let agents consult another model as an advisor
 apps/web/src/guestPage.ts                                                          # fork: share threads as read-only snapshots
@@ -76,6 +75,8 @@ apps/web/src/components/settings/settingsSearch.ts                              
 docs/user/composer.md                                                              # fork: compact every provider at its threshold and before its cache expires
 docs/user/providers-claude.md                                                      # fork: compact every provider at its threshold and before its cache expires
 packages/client-runtime/src/state/contextWindow.ts                                 # fork: compact every provider at its threshold and before its cache expires
+packages/client-runtime/src/providerSettingsForm.ts                                # fork: compact every provider at its threshold and before its cache expires; fork: keep retrying Codex Flex turns when capacity runs out
+packages/client-runtime/src/providerSettingsForm.test.ts                           # fork: compact every provider at its threshold and before its cache expires
 packages/provider-opencode/src/server/v2/adapter.ts                                # fork: compact every provider at its threshold and before its cache expires
 apps/mobile/src/i18n/translations/de.json                                          # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
 apps/mobile/src/i18n/translations/en.json                                          # fork: show model and API cost on turns, threads, and the sidebar; fork: wake sleeping machines and deliver messages to them; fork: treat sleeping machines as wakeable and keep busy machines awake
@@ -173,6 +174,7 @@ apps/web/src/components/chat/ThreadHandoffDialog.tsx                            
 apps/web/src/components/settings/EnvironmentsMap.tsx                               # fork: treat sleeping machines as wakeable and keep busy machines awake
 apps/web/src/components/settings/SavedEnvironmentRows.tsx                          # fork: treat sleeping machines as wakeable and keep busy machines awake
 apps/web/src/hooks/useLogicalProjectEnvironments.ts                                # fork: treat sleeping machines as wakeable and keep busy machines awake
+packages/contracts/package.json                                                    # fork: share threads as read-only snapshots; fork: keep retrying Codex Flex turns when capacity runs out
 apps/web/package.json                                                              # fork: share threads as read-only snapshots
 packages/contracts/src/index.ts                                                    # fork: share threads as read-only snapshots; fork: share PR review guides as HTML
 knip.jsonc                                                                         # fork: share threads as read-only snapshots

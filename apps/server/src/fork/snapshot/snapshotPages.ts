@@ -1,7 +1,7 @@
 // oxlint-disable effecttsgo/node-builtin-import -- synchronous sha256 of the viewer build, which keys files on disk.
 import * as NodeCrypto from "node:crypto";
 
-import { THREAD_SNAPSHOT_SCRIPT_ID } from "@t3tools/contracts";
+import { THREAD_SNAPSHOT_SCRIPT_ID } from "@t3tools/contracts/threadSnapshot";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Path from "effect/Path";

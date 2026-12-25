@@ -6,7 +6,7 @@ import {
   noteInteraction,
   usedRecently,
 } from "@t3tools/client-runtime/fork/wake";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { useIsFocused } from "@react-navigation/native";
 import { use, useEffect, useId } from "react";
 import { AppState } from "react-native";

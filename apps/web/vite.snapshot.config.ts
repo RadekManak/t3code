@@ -2,7 +2,7 @@
 // style and fonts inline, so it opens offline from file://. `<!--T3_SNAPSHOT_SLOT-->` is left
 // in it for the server to put a thread's document in. Run after the main build, which empties
 // `dist`:  vp build --config vite.snapshot.config.ts
-import { THREAD_SNAPSHOT_CSP } from "@t3tools/contracts";
+import { THREAD_SNAPSHOT_CSP } from "@t3tools/contracts/threadSnapshot";
 import { vite as gtCompiler } from "@generaltranslation/compiler";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite-plus";
