@@ -1,7 +1,3 @@
-import {
-  PromptCacheStatus,
-  type PromptCacheDeadline,
-} from "../../fork/compaction/PromptCacheStatus";
 import { copySnapshot } from "./copySnapshot";
 import { composerRequiresModifier } from "@t3tools/client-runtime/composer-shortcut-context";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
@@ -163,6 +159,8 @@ import {
   composerDraftHasNonPromptContent,
   composerDraftHasUserContent,
   composerTargetKey,
+  isFollowUpDraft,
+  markFollowUpDraft,
   readComposerDraftPrompt,
   resolveLiveComposerDraftTarget,
   useComposerDraftStore,
@@ -468,7 +466,7 @@ export interface ChatComposerHandle {
   ) => boolean;
   citeAssistantText: (
     citation: AssistantCitation,
-    sourceAnchor: AssistantCitationSourceAnchor,
+    sourceAnchor?: AssistantCitationSourceAnchor,
   ) => boolean;
   replyToResponse: (response: ResponseContextRecord) => boolean;
   openModelPicker: () => void;
@@ -553,7 +551,6 @@ export interface ChatComposerProps {
   /** The Scroll to end button is showing just above the composer, where the level pill floats. */
   scrollToEndShown?: boolean;
   resumeCompactionTokens: number | null;
-  promptCacheDeadline?: PromptCacheDeadline;
   keepFullHistory: boolean;
   onToggleKeepFullHistory: () => void;
   onUsageLimitsCommand?: (() => void) | undefined;
@@ -845,9 +842,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     canMoveEditingQueuedMessageToStash,
     onMoveEditingQueuedMessageToStash,
   } = props;
-  // canOperateThread stays true for a sleeping machine that wakes on send; these act on it live.
-  const canOperateLive =
-    useEnvironmentScope(environmentId, AuthOrchestrationOperateScope) && canOperateThread;
   const {
     activePendingProgress: incomingPendingProgress,
     activePendingResolvedAnswers,
@@ -1049,7 +1043,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       if (queuedFile && isQueuedFileAttachment(queuedFile)) onFileOpen(queuedFile);
     },
     // Without it a failed file's name keeps opening its preview, as it did before the retry.
-    ...(canOperateLive
+    ...(canOperateThread
       ? {
           retryFileUpload: (fileId: string) => {
             const file = composerFiles.find((candidate) => candidate.id === fileId);
@@ -2367,7 +2361,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const readComposerSnapshotStable = useStableCallback(readComposerSnapshot);
 
   const dictationDisabled =
-    !canOperateLive ||
+    !canOperateThread ||
     environmentUnavailable !== null ||
     projectSelectionRequired ||
     isComposerApprovalState ||
@@ -2971,12 +2965,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   >(() => {});
   const turnActive = phase === "running" || phase === "connecting";
   const draftHasContent = composerDraftHasUserContent(composerDraft);
-  const followUpDraftKeyRef = useRef<string | null>(null);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the server ends the turn, so the draft written during it is marked while both are there
   useLayoutEffect(() => {
-    if (!draftHasContent) followUpDraftKeyRef.current = null;
-    else if (turnActive) followUpDraftKeyRef.current = composerDraftTargetKey;
-  }, [turnActive, draftHasContent, composerDraftTargetKey]);
+    if (turnActive && draftHasContent) markFollowUpDraft(composerDraftTarget);
+  }, [turnActive, draftHasContent, composerDraftTarget]);
   // Send-and-next shares its default chord with steer/queue and Send now. While the thread still
   // looks like it means those, the chord must not leave it.
   const readSendAndNextChord = (event: KeyboardEvent) => {
@@ -2992,8 +2984,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     });
     return {
       sendsQueuedMessage,
-      staysInThread:
-        followsUp && (followUpDraftKeyRef.current === composerDraftTargetKey || threadOwesWork()),
+      staysInThread: followsUp && (isFollowUpDraft(composerDraftTarget) || threadOwesWork()),
     };
   };
   const submitComposer = (
@@ -3008,6 +2999,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       readonly staysInThread?: boolean;
     },
   ) => {
+    const sendIntent = options?.staysInThread ? "foreground" : submissionIntent;
     if (voiceInputActive && !options?.afterDictation) {
       event?.preventDefault();
       const queuedOwnerKey = attachmentTargetKey;
@@ -3031,7 +3023,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         const stillLive =
           composerMountedRef.current && attachmentTargetKeyRef.current === queuedOwnerKey;
         if (stillLive) {
-          submitComposerRef.current(dispatchMode, submissionIntent, { afterDictation: true });
+          submitComposerRef.current(dispatchMode, sendIntent, { afterDictation: true });
           return;
         }
         if (!capturedDetachedSend || !capturedSendContext) return;
@@ -3059,7 +3051,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
           submissionTarget: capturedSubmissionTarget,
           event: undefined,
           onSend: (sendEvent) => {
-            capturedDetachedSend(sendEvent, resolvedDispatchMode, submissionIntent, undefined, {
+            capturedDetachedSend(sendEvent, resolvedDispatchMode, sendIntent, undefined, {
               prompt: transcribedText,
               sendContext: {
                 ...capturedSendContext,
@@ -3086,8 +3078,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (
       (activePendingProgress?.isLastQuestion && otherQuestionVoiceActive) ||
       submissionBlocked ||
-      // canOperateThread also covers a sleeping machine that wakes when you send.
-      (!canOperateThread && !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope))
+      !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)
     ) {
       event?.preventDefault();
       return false;
@@ -3100,7 +3091,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (
       activeThreadId &&
       questionAttachmentTarget &&
-      submitAfterPreparingImages(() => submitComposerRef.current(dispatchMode, submissionIntent))
+      submitAfterPreparingImages(() => submitComposerRef.current(dispatchMode, sendIntent))
     ) {
       event?.preventDefault();
       return false;
@@ -3159,7 +3150,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
               activeTurnDefault: followUpBehavior,
               canSteer,
             }),
-          options?.staysInThread ? "foreground" : submissionIntent,
+          sendIntent,
         );
         return !providerInputRejectedRef.current;
       },
@@ -4482,7 +4473,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (records.length === 0) return;
     if (questionAttachmentTarget !== null) {
       const canAnswer =
-        canOperateLive &&
+        canOperateThread &&
         !activePendingIsResponding &&
         activePendingProgress?.activeQuestion?.allowCustomAnswer !== false;
       const text = `${records
@@ -4688,7 +4679,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         insertComposerTextStable(
           formatAssistantCitationForComposer(citation, citation.comment),
           "cursor",
-          { ensureLeadingBoundary: true, citationCommentAnchor: sourceAnchor },
+          {
+            ensureLeadingBoundary: true,
+            ...(sourceAnchor ? { citationCommentAnchor: sourceAnchor } : {}),
+          },
         ),
       replyToResponse: (response) => {
         // An open question owns the composer, and its answer would not carry the reply.
@@ -5120,7 +5114,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       pendingUserInputs={pendingUserInputs}
                       cwd={gitCwd ?? undefined}
                       threadRef={routeThreadRef}
-                      disabled={!canOperateLive}
+                      disabled={!canOperateThread}
                       respondingRequestIds={
                         activePendingIsResponding && activePendingUserInput
                           ? [...respondingRequestIds, activePendingUserInput.requestId]
@@ -5514,7 +5508,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       : gt`Secure all (${{ count: keys.length }})`}
                   </Button>
                 ) : null}
-                <PromptCacheStatus deadline={props.promptCacheDeadline} mode="beforeExpiry" />
                 <div
                   data-chat-composer-actions="right"
                   data-chat-composer-transition-actions="true"

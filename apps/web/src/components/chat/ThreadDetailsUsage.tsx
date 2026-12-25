@@ -8,10 +8,6 @@ import type {
 } from "@t3tools/contracts/providerUsageLimits";
 import type { ServerProvider } from "@t3tools/contracts/server";
 import {
-  PromptCacheStatus,
-  type PromptCacheDeadline,
-} from "../../fork/compaction/PromptCacheStatus";
-import {
   type LimitPace,
   type LimitPoolMember,
   type LimitPoolWindow,
@@ -76,7 +72,6 @@ export interface ThreadDetailsUsageInput {
   readonly model: string | null;
   readonly sources: UsageLimitSourceSnapshots;
   readonly contextWindow: ContextWindowSnapshot | null;
-  readonly promptCacheDeadline?: PromptCacheDeadline;
 }
 
 export type UsageTone = "error" | "warning" | null;
@@ -351,13 +346,7 @@ function UsageAccessRow({
 }
 
 /** The thread's context window. The bar fills as context is used; the tick marks auto-compaction. */
-export function ThreadDetailsContext({
-  usage,
-  promptCacheDeadline,
-}: {
-  readonly usage: ContextWindowSnapshot;
-  readonly promptCacheDeadline?: PromptCacheDeadline;
-}) {
+export function ThreadDetailsContext({ usage }: { readonly usage: ContextWindowSnapshot }) {
   const maxTokens = usage.maxTokens != null && usage.maxTokens > 0 ? usage.maxTokens : null;
   const used =
     maxTokens !== null && usage.usedPercentage !== null
@@ -422,7 +411,6 @@ export function ThreadDetailsContext({
                   {formatContextWindowCompactionMessage(threshold, m, locale)}
                 </span>
               ) : null}
-              <PromptCacheStatus deadline={promptCacheDeadline} mode="onHover" />
             </>
           }
         />

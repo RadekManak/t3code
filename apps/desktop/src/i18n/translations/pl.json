@@ -55,9 +55,6 @@
     ["port"],
     "). Jeśli aplikacja T3 Code na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz T3 Code ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "b753bdf0d79a837f": "Port jest zajęty",
-  "ec76acf57685f31b": ["Inny program używa portu ", ["port"], ". T3 Code trzyma serwer Windows na tym porcie, a serwer WSL na następnym, aby połączone urządzenia zawsze mogły się z nimi połączyć. Zamknij ten program i ponownie otwórz T3 Code albo ustaw T3CODE_PORT, aby wybrać inny port."],
-  "77c4a5331855b995": ["Inny program używa portu ", ["port"], ", który T3 Code rezerwuje dla serwera WSL, aby połączone urządzenia zawsze mogły się z nim połączyć. Zamknij ten program i ponownie otwórz T3 Code."],
   "8d0e24a49eef1cd1": "Sprawdź serwer deweloperski i spróbuj ponownie.",
   "84da4a267b180590": "Zbuduj aplikację webową do tego folderu. Okno przeładuje się, gdy pojawi się index.html.",
   "248cca9d2ff58753": "Własny frontend jest niedostępny",

@@ -107,8 +107,6 @@ import type { ServerProvider } from "@t3tools/contracts/server";
 import { resolveIdleCompaction } from "@t3tools/contracts/settings";
 import { feedbackBannerItem } from "./chat/ComposerFeedback";
 import { freshSessionBannerItem } from "./chat/ComposerFreshSession";
-import { WakePendingRows } from "~/fork/wake/WakeChat";
-import { useKeepAwakeWhileUsed, useWakeChoice } from "~/fork/wake/wakeState";
 import { heldComposerSendBannerItem } from "./chat/ComposerHeldSendBanner";
 import { armFreshSession, disarmFreshSession, useFreshSessionArmed } from "./chat/freshSessionArms";
 import {
@@ -193,7 +191,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { BackgroundThreadContext, HiddenThreadContext } from "./chat/backgroundThread";
+import { BackgroundThreadContext } from "./chat/backgroundThread";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
   assistantCitationFromLocation,
@@ -443,7 +441,6 @@ import { ComposerSurface } from "./chat/ComposerSurface";
 import { hasAvailableCompactionProvider } from "./chat/compaction.logic";
 import {
   deriveLatestContextWindowSnapshot,
-  threadPromptCacheDeadline,
   hasDismissedResumeCompaction,
   keptProviderTurns,
   latestProviderTurnTokenUsage,
@@ -476,7 +473,6 @@ import { assetEnvironment } from "../state/assets";
 import {
   readEnvironmentScope,
   readPreparedConnection,
-  useEnvironmentScopeDenied,
   usePreparedConnection,
 } from "../state/session";
 import { useAtomCommand } from "../state/use-atom-command";
@@ -903,7 +899,7 @@ export default function ChatView(props: ChatViewProps) {
   const branchToolbarRef = useRef<BranchToolbarHandle>(null);
   const citeAssistantText = (
     citation: AssistantCitation,
-    sourceAnchor: AssistantCitationSourceAnchor,
+    sourceAnchor?: AssistantCitationSourceAnchor,
   ) => {
     const inserted = composerRef.current?.citeAssistantText(citation, sourceAnchor) ?? false;
     if (!inserted) {
@@ -1492,18 +1488,8 @@ export default function ChatView(props: ChatViewProps) {
   const activeEnvironmentUnavailable =
     activeEnvironment !== null && activeEnvironment.connection.phase !== "connected";
   const activeEnvironmentUnavailableLabel = activeEnvironment?.label ?? null;
-  const wakeChoice = useWakeChoice(environmentId);
-  useKeepAwakeWhileUsed(environmentId, !use(HiddenThreadContext), view);
-  // A sleeping machine has no session to read scopes from; only a known denial blocks sending.
-  const operateDenied = useEnvironmentScopeDenied(environmentId, AuthOrchestrationOperateScope);
-  const canSendToThread = canOperateThread || (wakeChoice.waker !== null && !operateDenied);
   const activeEnvironmentUnavailableState = (() => {
-    if (
-      !activeEnvironmentUnavailable ||
-      !activeEnvironmentUnavailableLabel ||
-      !activeEnvironment ||
-      wakeChoice.waker !== null
-    ) {
+    if (!activeEnvironmentUnavailable || !activeEnvironmentUnavailableLabel || !activeEnvironment) {
       return null;
     }
 
@@ -1854,12 +1840,6 @@ export default function ChatView(props: ChatViewProps) {
     isCompacting,
     runlessWorkStartedAt,
   });
-  const supportsPromptCacheDeadline =
-    serverConfig?.environment.capabilities.providerCompaction === true;
-  const promptCacheDeadline =
-    supportsPromptCacheDeadline && serverProjection !== null
-      ? threadPromptCacheDeadline(serverProjection.providerTurns, activeProviderThread)
-      : undefined;
   // Of the rows, the snapshot reads only the latest completed compaction.
   const activeContextWindow = deriveLatestContextWindowSnapshot(
     serverCompactionRows,
@@ -3128,9 +3108,6 @@ export default function ChatView(props: ChatViewProps) {
           usedTokens: activeContextWindow.usedTokens,
           updatedAt: activeContextWindow.updatedAt,
           promptCacheTtlMs: activeThreadLiveTokenUsage?.promptCacheTtlMs,
-          cacheExpiresAt: supportsPromptCacheDeadline
-            ? (promptCacheDeadline?.expiresAt ?? null)
-            : undefined,
         })
       : null;
   const resumeCompactionAvailable = useDeadlinePassed(resumeCompactionDeadlineMs);
@@ -4378,17 +4355,7 @@ export default function ChatView(props: ChatViewProps) {
                     : {})}
                   {...(onOpenWorktreeSetupTerminal ? { onOpenWorktreeSetupTerminal } : {})}
                   isPreparingWorktree={isPreparingWorktree}
-                  footer={
-                    <>
-                      {timelineFooter}
-                      <WakePendingRows
-                        thread={scopeThreadRef(environmentId, threadId)}
-                        targetLabel={activeEnvironment?.label ?? environmentId}
-                        draftTarget={composerDraftTarget}
-                        acknowledged={serverAcknowledgedUserMessageIds}
-                      />
-                    </>
-                  }
+                  footer={timelineFooter}
                   footerStatus={
                     shownThreadSyncPhase === null ? null : (
                       <ThreadSyncStatus phase={shownThreadSyncPhase} />
@@ -4548,7 +4515,7 @@ export default function ChatView(props: ChatViewProps) {
                             ) : null}
                             {!composerMounted ? null : (
                               <ChatComposer
-                                canOperateThread={canSendToThread}
+                                canOperateThread={canOperateThread}
                                 reportedModelSelection={reportedModelSelection}
                                 multipleModelSelections={multipleModelSelections}
                                 supportsMultipleModels={
@@ -4590,7 +4557,7 @@ export default function ChatView(props: ChatViewProps) {
                                 canResume={canResume && missingWorkspace === null}
                                 isRevertingCheckpoint={isRevertingCheckpoint}
                                 sendDisabledReason={
-                                  !canSendToThread
+                                  !canOperateThread
                                     ? gt`This connection cannot change threads.`
                                     : ((missingWorkspace && !queuedRunEdit.isEditing
                                         ? gt`Workspace folder missing`
@@ -4616,11 +4583,6 @@ export default function ChatView(props: ChatViewProps) {
                                     : composerBannerItems
                                 }
                                 resumeCompactionTokens={resumeCompactionTokens}
-                                promptCacheDeadline={
-                                  pendingHandoff === null && !freshSessionPending
-                                    ? promptCacheDeadline
-                                    : undefined
-                                }
                                 keepFullHistory={keepFullHistory}
                                 onToggleKeepFullHistory={toggleKeepFullHistoryStable}
                                 sideChatAvailable={sideChat.available}
@@ -4908,7 +4870,6 @@ export default function ChatView(props: ChatViewProps) {
                     model: activeUsageModel,
                     sources: serverConfig?.usageLimitSources ?? EMPTY_USAGE_LIMIT_SOURCES,
                     contextWindow: activeContextWindow,
-                    promptCacheDeadline,
                   }}
                   taskList={detailsTaskList}
                 />
@@ -5042,7 +5003,6 @@ export default function ChatView(props: ChatViewProps) {
       (parentPanel && scopedThreadKey(parentPanel.hostRef) !== activeThreadKey) ? null : (
         <ThreadFilePreviewDialogHost
           threadRef={activeThreadRef}
-          panelOnThreadPage={embedded}
           workspaceRoot={activeWorkspaceRoot}
           projectName={activeProject?.title ?? null}
           projectId={activeProject?.id}

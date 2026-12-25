@@ -1,5 +1,4 @@
-import { PromptCacheStatusSelect } from "../../fork/compaction/PromptCacheStatus";
-import { AdvisorSettingsSection } from "../../fork/advisor/AdvisorSettingsSection";
+import { scopedIdleCompaction } from "@t3tools/client-runtime/provider-advanced";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { useAtomValue } from "@effect/atom-react";
@@ -73,7 +72,6 @@ import {
 import { useScopedModelDisabledReason } from "./useScopedModelAvailability";
 import { useOptionalSettingsScope, useSettingsScope } from "./SettingsScopeContext";
 import { localSidebarRowLayoutSetAt } from "../../hooks/useDefaultTheme";
-import { scopedIdleCompaction } from "./scopedSettings";
 import { ProjectDefaultsSettings } from "./ProjectDefaultsSettings";
 import { ThreadTitleInstructionsSettings } from "./ThreadTitleInstructionsSettings";
 import { SnoozePresetsRow, sameSnoozePresets } from "./SnoozePresetsSettings";
@@ -1348,26 +1346,9 @@ export function ChatSettingsPanel() {
   const updateSettings = useUpdateScopedSettings();
   const [resizeImageAttachments, setResizeImageAttachments] = useResizeImageAttachments();
 
-  const { connectedEnvironments } = useSettingsScope();
-  const showPromptCacheSettings = connectedEnvironments.some(
-    ({ serverConfig }) => serverConfig?.environment.capabilities.providerCompaction === true,
-  );
-
   return (
     <SettingsPageContainer>
       <SettingsSection id="composer" title={gt`Composer`}>
-        {showPromptCacheSettings ? (
-          <SettingsRow
-            {...setting("prompt-cache-status")}
-            description={gt`Show when a thread's prompt cache expires: in the context window tooltip, or in the message box during its last 10 minutes.`}
-            control={
-              <PromptCacheStatusSelect
-                value={settings.promptCacheStatus}
-                onChange={(promptCacheStatus) => updateSettings({ promptCacheStatus })}
-              />
-            }
-          />
-        ) : null}
         <SettingsRow
           {...setting("composer-rich-text")}
           description={gt`Show formatted Markdown as you type.`}
@@ -1669,7 +1650,6 @@ export function ChatSettingsPanel() {
           }
         />
       </SettingsSection>
-      <AdvisorSettingsSection />
 
       <SettingsSection id="activity" title={gt`Activity`}>
         <ToolCallVisibilityRow />
@@ -2094,12 +2074,7 @@ function ScopedCompactIdleThreadsRow() {
   const messages = useMessages();
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
-  const { targets, connectedEnvironments } = useSettingsScope();
-  const supportsProviderCompaction =
-    connectedEnvironments.length > 0 &&
-    connectedEnvironments.every(
-      ({ serverConfig }) => serverConfig?.environment.capabilities.providerCompaction === true,
-    );
+  const { targets } = useSettingsScope();
   const idleCompaction = scopedIdleCompaction(targets.length > 0 ? targets : [{ settings }]);
 
   return (
@@ -2108,11 +2083,7 @@ function ScopedCompactIdleThreadsRow() {
       settingKeys={["idleCompaction", "compactIdleThreads"]}
       mixed={idleCompaction.mixed}
       {...setting("compact-idle-threads")}
-      description={
-        supportsProviderCompaction
-          ? gt`Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.`
-          : gt`When to compact an idle Claude thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Each Claude provider can override this.`
-      }
+      description={gt`When to compact an idle Claude thread over 200,000 tokens: after you return, just before its prompt cache expires, or never. Each Claude provider can override this.`}
       resetAction={
         globalIdleCompaction(settings) !== globalIdleCompaction(DEFAULT_UNIFIED_SETTINGS) ? (
           <SettingResetButton
