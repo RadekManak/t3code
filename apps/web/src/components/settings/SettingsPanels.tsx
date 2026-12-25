@@ -1,3 +1,4 @@
+import { scopedIdleCompaction } from "@t3tools/client-runtime/provider-advanced";
 import { PromptCacheStatusSelect } from "../../fork/compaction/PromptCacheStatus";
 import { AdvisorSettingsSection } from "../../fork/advisor/AdvisorSettingsSection";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
@@ -73,7 +74,6 @@ import {
 import { useScopedModelDisabledReason } from "./useScopedModelAvailability";
 import { useOptionalSettingsScope, useSettingsScope } from "./SettingsScopeContext";
 import { localSidebarRowLayoutSetAt } from "../../hooks/useDefaultTheme";
-import { scopedIdleCompaction } from "./scopedSettings";
 import { ProjectDefaultsSettings } from "./ProjectDefaultsSettings";
 import { ThreadTitleInstructionsSettings } from "./ThreadTitleInstructionsSettings";
 import { SnoozePresetsRow, sameSnoozePresets } from "./SnoozePresetsSettings";
