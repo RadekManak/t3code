@@ -54,7 +54,6 @@ T3 Code can also run its own Codex runtime on a ChatGPT account connection. Open
 - **App access approvals**: Respond to external app access requests directly in chat (one-time, session, or permanent depending on the tool).
 - **MCP OAuth sign-in**: Open **Settings → Tools**, select **Sign in** next to the server, approve in your browser, and paste the final redirect URL into **Finish sign-in** (requires provider management permission).
 - **Daybreak**: Models with cyber access programs show a **Cyber Access** option (`Standard` or `Daybreak`, initialized from `daybreak = true` in `config.toml`).
-- **Flex tier**: When OpenAI has no Flex capacity, Codex gives up on the request at once. T3 Code keeps retrying the turn for 20 minutes, then fails it. Change the wait with **Flex retry window** in the Codex instance's settings, and pick **Run on the Standard tier** under **When Flex stays unavailable** to finish the turn at Standard pricing instead. Flex works with an API key; ChatGPT sign-ins may reject it.
 - **Usage limits**: Limit stops display the exhausted window, reset time, and (on workspace plans) whether credits or spend limits need adjustment.
 - **Feedback to OpenAI**: Send `/feedback <description>` in an existing Codex thread to upload conversation and Codex logs to OpenAI.
 
