@@ -1,0 +1,6 @@
+rebasebot: Pending 2ac0e5c16291 · fork: compact every provider at its threshold and before its cache expires
+session 7fb9602e35f0 onto b601fc057878
+conflict: apps/server/src/orchestration-v2/IdleCompactionService.ts (CONFLICT (contents))
+conflict: docs/user/providers-claude.md (CONFLICT (contents))
+fail no-new-markers f1ccb6d0500 apps/server/src/orchestration-v2/IdleCompactionService.ts
+fail no-new-markers fd9344a1537 docs/user/providers-claude.md
