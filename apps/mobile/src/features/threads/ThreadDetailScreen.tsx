@@ -1,4 +1,3 @@
-import { WakePendingRows, WakeThreadAction } from "../../fork/wake/WakeThread";
 import { ChildThreadApprovals } from "./ChildThreadApprovals";
 import { useFormattingLocale } from "../../i18n/formattingLocale";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
@@ -1310,7 +1309,8 @@ function ThreadDetailBody(
   const contentInsetEndAdjustment = useSharedValue(estimatedOverlayHeight);
   const composerOverlayRef = useAnimatedRef<Animated.View>();
   const composerRowRef = useAnimatedRef<Animated.View>();
-  const composerRowHeight = useSharedValue(0);
+  // Null until the composer publishes it, which can be after the overlay's first layout.
+  const composerRowHeight = useSharedValue<number | null>(null);
   // Android lays the screen out below its opaque header and reports a zero
   // header height, so the window height overstates the room by the header.
   const [screenHeight, setScreenHeight] = useState<number | null>(null);
@@ -1343,8 +1343,9 @@ function ThreadDetailBody(
     const overlay = measure(composerOverlayRef);
     if (overlay === null) return;
     const row = measure(composerRowRef);
+    const rowHeight = composerRowHeight.get();
     contentInsetEndAdjustment.set(
-      overlay.height + (row === null ? 0 : composerRowHeight.get() - row.height),
+      overlay.height + (row === null || rowHeight === null ? 0 : rowHeight - row.height),
     );
   };
   useAnimatedReaction(
@@ -1839,27 +1840,9 @@ function ThreadDetailBody(
       : undefined,
     pendingHandoff: props.pendingHandoff,
     statusLines,
-    footer: (
-      <>
-        {props.selectedThreadDetailRef === null ? null : (
-          <WakePendingRows
-            thread={props.selectedThreadDetailRef}
-            label={props.environmentLabel ?? props.environmentId}
-            draftKey={props.composerDraftKey ?? selectedThreadKey}
-            acknowledged={
-              new Set(
-                selectedThreadFeed?.flatMap((entry) =>
-                  entry.type === "message" ? [entry.message.id] : [],
-                ) ?? [],
-              )
-            }
-          />
-        )}
-        {props.missingWorkspace ? (
-          <MissingWorkspaceCard thread={props.selectedThread} workspace={props.missingWorkspace} />
-        ) : null}
-      </>
-    ),
+    footer: props.missingWorkspace ? (
+      <MissingWorkspaceCard thread={props.selectedThread} workspace={props.missingWorkspace} />
+    ) : null,
     worktreeSetup: props.worktreeSetup,
     preparingWorktree:
       props.creationState?.kind === "preparing" &&
@@ -2320,13 +2303,6 @@ function ThreadDetailBody(
                     </View>
                   ) : (
                     <>
-                      <WakeThreadAction
-                        key={props.environmentId}
-                        thread={{
-                          environmentId: props.environmentId,
-                          threadId: props.selectedThread.id,
-                        }}
-                      />
                       <ThreadComposer
                         isDraft={Boolean(props.draftMode)}
                         canOperateThread={props.canOperateThread}

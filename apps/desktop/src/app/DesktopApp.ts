@@ -44,9 +44,9 @@ import * as DesktopRemoteUpdates from "../updates/DesktopRemoteUpdates.ts";
 import * as DesktopUpdates from "../updates/DesktopUpdates.ts";
 import * as DesktopSnapShot from "../snapShot/DesktopSnapShot.ts";
 import * as DesktopWslBackend from "../wsl/DesktopWslBackend.ts";
+import * as DesktopWslEnvironment from "../wsl/DesktopWslEnvironment.ts";
 import * as DesktopRendererHistory from "../telemetry/DesktopRendererHistory.ts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
-import * as FixedPorts from "../fork/FixedPorts.ts";
 import { msg } from "gt-i18n";
 import { m } from "../i18n/messages.ts";
 
@@ -241,45 +241,38 @@ const startLocalBackend = Effect.gen(function* () {
   }
 
   yield* DesktopBackendPool.recoverLocalBackend;
+  // The backend configuration falls back to Windows, and so to this home, when WSL is unavailable.
+  const wslOwnsHome =
+    settings.wslOnly &&
+    settings.wslBackendEnabled &&
+    (yield* (yield* DesktopWslEnvironment.DesktopWslEnvironment).isAvailable);
   // A backend started while another server holds this home's lock can only exit with code 78.
-  if (
-    !(settings.wslOnly && settings.wslBackendEnabled) &&
-    !(yield* DesktopHomeOwner.awaitHomeAvailable())
-  ) {
+  if (!wslOwnsHome && !(yield* DesktopHomeOwner.awaitHomeAvailable())) {
     const owner = yield* DesktopHomeOwner.readLiveHomeOwner();
     yield* logBootstrapWarning("bootstrap found another server owning the T3 home", {
       owner: Option.getOrNull(owner),
     });
-    yield* (yield* ElectronDialog.ElectronDialog).showErrorBox(
-      m(msg("This T3 home is unavailable")),
-      DesktopHomeOwner.homeOwnedMessage(owner, environment.baseDir),
-    );
+    yield* (yield* DesktopApplicationMenu.DesktopApplicationMenu).applySavedLanguage;
+    const dialog = yield* ElectronDialog.ElectronDialog;
+    if (Option.isSome(owner) && owner.value.serviceManaged) {
+      const { response } = yield* dialog.showMessageBox(DesktopHomeOwner.serviceOwnedHomePrompt());
+      if (response === DesktopHomeOwner.TURN_OFF_LOCAL_ENVIRONMENT_RESPONSE) {
+        // bootstrap reads the setting again and opens the window without a local backend.
+        yield* desktopSettings.setLocalEnvironmentEnabled(false);
+        yield* logBootstrapInfo("bootstrap turned off local environment for the running service");
+        return false;
+      }
+    } else {
+      yield* dialog.showErrorBox(
+        m(msg("This T3 home is unavailable")),
+        DesktopHomeOwner.homeOwnedMessage(owner, environment.baseDir),
+      );
+    }
     yield* (yield* ElectronApp.ElectronApp).quit;
     return false;
   }
 
-  const fixedPort = FixedPorts.fixedPrimaryPort(
-    environment.platform,
-    settings,
-    environment.configuredBackendPort,
-  );
-  if (
-    Option.isSome(fixedPort) &&
-    !(yield* FixedPorts.isPortFree(fixedPort.value, DESKTOP_BACKEND_PORT_PROBE_HOSTS))
-  ) {
-    yield* logBootstrapWarning("bootstrap found the fixed backend port in use", {
-      port: fixedPort.value,
-    });
-    yield* (yield* ElectronDialog.ElectronDialog).showErrorBox(
-      FixedPorts.primaryPortTakenTitle(),
-      FixedPorts.primaryPortTakenMessage(fixedPort.value),
-    );
-    yield* (yield* ElectronApp.ElectronApp).quit;
-    return false;
-  }
-  const backendPortSelection = yield* resolveDesktopBackendPort(
-    Option.orElse(fixedPort, () => environment.configuredBackendPort),
-  );
+  const backendPortSelection = yield* resolveDesktopBackendPort(environment.configuredBackendPort);
   const backendPort = backendPortSelection.port;
   yield* logBootstrapInfo(
     backendPortSelection.selectedByScan

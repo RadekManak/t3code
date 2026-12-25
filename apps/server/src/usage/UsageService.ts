@@ -70,7 +70,6 @@ import {
   sameRateTable,
 } from "./usagePricing.ts";
 import { piLaunchSessionDir } from "@t3tools/provider-pi/server/usage";
-import { observeUsageScan } from "../fork/cost/usageSessionIndex.ts";
 import {
   DESKTOP_HOST_SCOPE_ENV,
   hashCacheDiscriminator,
@@ -342,16 +341,6 @@ export class UsageService extends Context.Service<
   {
     readonly readSummary: (input: UsageSummaryInput) => Effect.Effect<UsageSummary, UsageReadError>;
     readonly refreshRates: Effect.Effect<UsagePricing>;
-    readonly readRates: Effect.Effect<
-      {
-        rates: RateTable;
-        overrides: RateTable;
-        rateModels: ReadonlyArray<(model: string) => string | undefined>;
-        modelAliases: ReadonlyMap<string, string>;
-        providerRateModel: (provider: UsageProviderKind, model: string) => string | undefined;
-      },
-      UsageReadError
-    >;
   }
 >()("t3/usage/UsageService") {}
 
@@ -1701,6 +1690,37 @@ export const make = Effect.gen(function* () {
         // A successfully read archive replaces the original's saved records and diagnostics.
         if (!livePaths.has(originalPath) && deleteFileCache(originalPath)) cacheDirty = true;
       }
+      if (sharedSessionProviders.has(provider)) {
+        // Archiving moves a rollout to another folder under the same name. Its saved legacy records
+        // have no key and other timestamps than the keyed ones read now, so they cannot deduplicate.
+        const walkedPaths = new Set(walked);
+        const rolloutName = (filePath: string) => path.basename(filePath, ".zst");
+        let liveRecords: Map<string, readonly UsageRecord[]> | undefined;
+        for (const [filePath, entry] of fileCache) {
+          if (
+            entry.provider !== provider ||
+            walkedPaths.has(filePath) ||
+            getFileMeta(entry).allHaveDedupeKey
+          )
+            continue;
+          liveRecords ??= new Map(
+            read.flatMap((file) =>
+              file.failed ? [] : [[rolloutName(file.path), file.records] as const],
+            ),
+          );
+          const moved = liveRecords.get(rolloutName(filePath));
+          const saved = entry.records[0] ?? entry.tailRecords[0];
+          if (
+            moved !== undefined &&
+            moved[0]?.sessionId === saved?.sessionId &&
+            // A cut-off copy must not discard usage only the cache still has.
+            moved.length >= entry.records.length + entry.tailRecords.length &&
+            transcriptDirs.some((root) => isWithinDirectory(filePath, root)) &&
+            deleteFileCache(filePath)
+          )
+            cacheDirty = true;
+        }
+      }
       return { read, parsedFiles };
     }).pipe(Effect.ensuring(Effect.sync(releaseColdReads)));
     const unread = failedPaths + read.filter((file) => file.failed).length;
@@ -2064,7 +2084,6 @@ export const make = Effect.gen(function* () {
       [collect, provisional ? Effect.void : ensureRates(false)],
       { concurrency: 2 },
     );
-    observeUsageScan(scannedDirs, correctedRecord);
 
     const priceOverrides = createOverrideRateTable(settings.usagePriceOverrides);
     const modelAliases = resolveModelAliases(settings.usageModelAliases);
@@ -2697,16 +2716,7 @@ export const make = Effect.gen(function* () {
     return summary;
   });
 
-  const readRates = Effect.zipWith(ensureRates(false), readSettings, (_, settings) => ({
-    rates,
-    overrides: createOverrideRateTable(settings.usagePriceOverrides),
-    rateModels: [...providerRateModels.values()],
-    modelAliases: resolveModelAliases(settings.usageModelAliases),
-    providerRateModel: (provider: UsageProviderKind, model: string) =>
-      providerRateModels.get(provider)?.(model),
-  }));
-
-  return { readSummary, refreshRates, awaitPersisted, readRates } as const;
+  return { readSummary, refreshRates, awaitPersisted } as const;
 });
 
 const encodeRevisionPayload = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
