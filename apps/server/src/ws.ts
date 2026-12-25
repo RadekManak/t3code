@@ -1,4 +1,3 @@
-import * as ForkThreadCost from "./fork/cost/ForkThreadCost.ts";
 import {
   AcpRegistryOperationError,
   type AcpRegistryDisableProviderInput,
@@ -101,12 +100,7 @@ import {
   RelayClientInstallFailedError,
   type RelayClientInstallProgressEvent,
 } from "@t3tools/contracts/relayClient";
-import {
-  FORK_THREAD_COST_METHODS,
-  type RpcScopeAuthorization,
-  WS_METHODS,
-  WsRpcGroup,
-} from "@t3tools/contracts/rpc";
+import { type RpcScopeAuthorization, WS_METHODS, WsRpcGroup } from "@t3tools/contracts/rpc";
 import type { ScheduledTaskListResult } from "@t3tools/contracts/scheduledTask";
 import {
   type CompactServerConfig,
@@ -151,7 +145,6 @@ import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import { CanRememberProjectApproval } from "./orchestration-v2/CommandPolicy.ts";
 import * as PeerClientPairing from "./peer/PeerClientPairing.ts";
 import * as PeerLinkRequests from "./peer/PeerLinkRequests.ts";
-import { captureWakeRpcHandlers, wakeRpcHandlers } from "./fork/wake/wakeRpc.ts";
 import * as PeerLinks from "./peer/PeerLinks.ts";
 import * as PeerThreadRelay from "./peer/PeerThreadRelay.ts";
 import * as ThreadHandoff from "./peer/handoff/ThreadHandoff.ts";
@@ -262,6 +255,7 @@ import * as ThreadSearch from "./orchestration-v2/ThreadSearch.ts";
 import * as OrchestrationEventStore from "./persistence/OrchestrationEventStore.ts";
 import {
   dispatchErrorCode,
+  userFacingDatabaseErrorMessage,
   userFacingDispatchErrorMessage,
 } from "./orchestration-v2/UserFacingErrors.ts";
 import * as ProviderRegistry from "./provider/ProviderRegistry.ts";
@@ -336,7 +330,6 @@ import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import { requiredScopeForDeviceList, rpcAuthorizationError } from "./auth/RpcAuthorization.ts";
 import * as RpcAuthorization from "./auth/RpcAuthorization.ts";
 import * as RpcInstrumentation from "./observability/RpcInstrumentation.ts";
-import * as ThreadSnapshotRpc from "./fork/snapshot/ThreadSnapshotRpc.ts";
 import * as ProcessDiagnostics from "./diagnostics/ProcessDiagnostics.ts";
 import * as ProcessResourceMonitor from "./diagnostics/ProcessResourceMonitor.ts";
 import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
@@ -345,6 +338,7 @@ import * as AnalyticsService from "./telemetry/AnalyticsService.ts";
 import { commandFeatureUsage, featureUsage } from "./telemetry/FeatureUsage.ts";
 import type { TelemetryOwner } from "./telemetry/Identify.ts";
 import * as UsageService from "./usage/UsageService.ts";
+import * as WrappedService from "./wrapped/WrappedService.ts";
 import * as TraceDiagnostics from "./diagnostics/TraceDiagnostics.ts";
 import * as TriageService from "./triage/TriageService.ts";
 import * as PullRequestService from "./pullRequest/PullRequestService.ts";
@@ -1595,16 +1589,15 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
     yield* Effect.annotateCurrentSpan({
       "orchestration_v2.thread_id": input.threadId,
     });
-    yield* threadManagement.ensureLegacyTranscript(input.threadId).pipe(
-      Effect.mapError(
-        (cause) =>
-          new OrchestrationV2GetThreadProjectionError({
-            threadId: input.threadId,
-            message: `Failed to hydrate migrated thread ${input.threadId}`,
-            cause,
-          }),
-      ),
-    );
+    const threadError = (message: string) => (cause: unknown) =>
+      new OrchestrationV2GetThreadProjectionError({
+        threadId: input.threadId,
+        message: userFacingDatabaseErrorMessage(cause) ?? message,
+        cause,
+      });
+    yield* threadManagement
+      .ensureLegacyTranscript(input.threadId)
+      .pipe(Effect.mapError(threadError(`Failed to hydrate migrated thread ${input.threadId}`)));
 
     const eventStreamFrom = (afterSequence: number) =>
       threadManagement
@@ -1616,12 +1609,7 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
           Stream.map(threadStreamEventItem),
           coalesceThreadLiveStream,
           Stream.mapError(
-            (cause) =>
-              new OrchestrationV2GetThreadProjectionError({
-                threadId: input.threadId,
-                message: `Failed while streaming orchestration V2 thread ${input.threadId}`,
-                cause,
-              }),
+            threadError(`Failed while streaming orchestration V2 thread ${input.threadId}`),
           ),
         );
 
@@ -1644,12 +1632,7 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
           Stream.runCollect,
           Effect.map((items) => Array.from(items)),
           Effect.mapError(
-            (cause) =>
-              new OrchestrationV2GetThreadProjectionError({
-                threadId: input.threadId,
-                message: `Failed while replaying orchestration V2 thread ${input.threadId}`,
-                cause,
-              }),
+            threadError(`Failed while replaying orchestration V2 thread ${input.threadId}`),
           ),
         );
 
@@ -1689,14 +1672,7 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
             })
           : threadManagement.getThreadSnapshot(input.threadId)
       ).pipe(
-        Effect.mapError(
-          (cause) =>
-            new OrchestrationV2GetThreadProjectionError({
-              threadId: input.threadId,
-              message: `Failed to load orchestration V2 thread ${input.threadId}`,
-              cause,
-            }),
-        ),
+        Effect.mapError(threadError(`Failed to load orchestration V2 thread ${input.threadId}`)),
       );
       if (preloadAdapter)
         yield* preloadAdapter(snapshot.projection.thread.modelSelection.instanceId);
@@ -1733,24 +1709,16 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
       ) {
         return yield* snapshotThenLive();
       }
-      const highWater = yield* applicationEvents.latestAgentSequence(input.threadId).pipe(
-        Effect.mapError(
-          (cause) =>
-            new OrchestrationV2GetThreadProjectionError({
-              threadId: input.threadId,
-              message: `Failed to prepare orchestration V2 thread ${input.threadId} replay`,
-              cause,
-            }),
-        ),
-      );
+      const highWater = yield* applicationEvents
+        .latestAgentSequence(input.threadId)
+        .pipe(
+          Effect.mapError(
+            threadError(`Failed to prepare orchestration V2 thread ${input.threadId} replay`),
+          ),
+        );
       const prunedThrough = yield* applicationEvents.prunedThroughSequence.pipe(
         Effect.mapError(
-          (cause) =>
-            new OrchestrationV2GetThreadProjectionError({
-              threadId: input.threadId,
-              message: `Failed to prepare orchestration V2 thread ${input.threadId} replay`,
-              cause,
-            }),
+          threadError(`Failed to prepare orchestration V2 thread ${input.threadId} replay`),
         ),
       );
       // An idle thread's cursor sits at its own high-water: nothing was missed, so replay nothing.
@@ -1769,12 +1737,7 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
         })
         .pipe(
           Effect.mapError(
-            (cause) =>
-              new OrchestrationV2GetThreadProjectionError({
-                threadId: input.threadId,
-                message: `Failed to measure orchestration V2 thread ${input.threadId} replay`,
-                cause,
-              }),
+            threadError(`Failed to measure orchestration V2 thread ${input.threadId} replay`),
           ),
         );
       // Bound stored and projected payload bytes separately; neither bounds process memory.
@@ -1785,16 +1748,13 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
         return yield* snapshotThenLive();
       }
       if (stats.hasCreateEvent) {
-        const shell = yield* threadManagement.getThreadShell(input.threadId).pipe(
-          Effect.mapError(
-            (cause) =>
-              new OrchestrationV2GetThreadProjectionError({
-                threadId: input.threadId,
-                message: `Failed to locate recreated orchestration V2 thread ${input.threadId}`,
-                cause,
-              }),
-          ),
-        );
+        const shell = yield* threadManagement
+          .getThreadShell(input.threadId)
+          .pipe(
+            Effect.mapError(
+              threadError(`Failed to locate recreated orchestration V2 thread ${input.threadId}`),
+            ),
+          );
         // Retained creation events may describe deleted threads; replace replay only if a snapshot exists.
         if (shell !== null) return yield* snapshotThenLive();
       }
@@ -1805,12 +1765,7 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
         input.afterSequence <
           (yield* applicationEvents.prunedThroughSequence.pipe(
             Effect.mapError(
-              (cause) =>
-                new OrchestrationV2GetThreadProjectionError({
-                  threadId: input.threadId,
-                  message: `Failed to prepare orchestration V2 thread ${input.threadId} replay`,
-                  cause,
-                }),
+              threadError(`Failed to prepare orchestration V2 thread ${input.threadId} replay`),
             ),
           ))
       ) {
@@ -3456,7 +3411,6 @@ const layerWsRpc = (
   settingsClient: ServerSettings.SettingsClient,
   /** A direct connection can upload files above the usual limit. */
   directFileAttachments?: ExecutionEnvironmentCapabilities["fileAttachments"],
-  forkWake = wakeRpcHandlers(),
 ) =>
   Layer.mergeAll(
     layerServerConfigWsRpc({
@@ -3536,7 +3490,7 @@ const layerWsRpc = (
                 Effect.orElseSucceed(() => null),
               );
         const usage = yield* UsageService.UsageService;
-        const forkThreadCost = yield* ForkThreadCost.make;
+        const wrapped = yield* WrappedService.WrappedService;
         const worktreeSetupTracker = yield* WorktreeSetupTracker.WorktreeSetupTracker;
         const projectCloneTracker = yield* ProjectCloneTracker.ProjectCloneTracker;
         const repositoryIdentityResolver =
@@ -3747,7 +3701,6 @@ const layerWsRpc = (
         });
 
         const handlers = RemainingWsRpcGroup.of({
-          ...forkWake,
           [WS_METHODS.issuesList]: (input) => issues.list(input),
           [WS_METHODS.issuesSummaries]: (input) => issues.summaries(input),
           [WS_METHODS.issuesDetail]: (input) => issues.detail(input),
@@ -4501,9 +4454,7 @@ const layerWsRpc = (
             processResourceMonitor.readHistory(input),
           [WS_METHODS.serverGetUsageSummary]: (input) => usage.readSummary(input),
           [WS_METHODS.serverRefreshUsageRates]: (_input) => usage.refreshRates,
-          [FORK_THREAD_COST_METHODS.summaries]: (input) =>
-            forkThreadCost.summaries(input.threadIds),
-          [FORK_THREAD_COST_METHODS.detail]: (input) => forkThreadCost.detail(input.threadId),
+          [WS_METHODS.serverGetWrappedHistory]: () => wrapped.read(),
           [WS_METHODS.serverCheckOtlpEndpoint]: (input) => otlpEndpointCheck.check(input),
           [WS_METHODS.serverListTextGeneratorModels]: (input) => textGenerators.listModels(input),
           [WS_METHODS.serverPrepareTriage]: (input) => triage.prepare(input),
@@ -5030,7 +4981,10 @@ const layerWsRpc = (
           [WS_METHODS.vcsListRefs]: (input) => gitWorkflow.listRefs(input),
           [WS_METHODS.vcsCreateWorktree]: (input) =>
             // A project that tracks repositories gets a task folder, as its new worktree threads do.
-            taskFolders.createForProjectFolder(input, { projectCommands }).pipe(
+            (input.ahead
+              ? Effect.succeed(null)
+              : taskFolders.createForProjectFolder(input, { projectCommands })
+            ).pipe(
               Effect.mapError(
                 (cause) =>
                   new GitCommandError({
@@ -5318,7 +5272,6 @@ export const makeWsRoute = <E, R>(
 
 export const layer = Layer.unwrap(
   Effect.gen(function* () {
-    const forkWake = yield* captureWakeRpcHandlers;
     const serverBrowser = yield* ServerBrowser.ServerBrowser;
     const serverSelfUpdate = yield* ServerSelfUpdate.ServerSelfUpdate;
     const providerMaintenanceRunner = yield* ProviderMaintenanceRunner.ProviderMaintenanceRunner;
@@ -5335,10 +5288,7 @@ export const layer = Layer.unwrap(
     const threadHandoff = yield* ThreadHandoff.ThreadHandoff;
     const sql = yield* SqlClient.SqlClient;
     return makeWsRoute((connection) =>
-      RpcServer.make(
-        ServerWsRpcGroup.merge(ThreadSnapshotRpc.ForkWsRpcGroup),
-        WS_RPC_SERVER_OPTIONS,
-      ).pipe(
+      RpcServer.make(ServerWsRpcGroup, WS_RPC_SERVER_OPTIONS).pipe(
         Effect.provide(
           Layer.merge(
             connection.middleware,
@@ -5351,11 +5301,9 @@ export const layer = Layer.unwrap(
                   reportProfiles,
                   connection.settingsClient,
                   connection.directFileAttachments,
-                  forkWake,
                 ),
               ),
             ).pipe(
-              Layer.provideMerge(ThreadSnapshotRpc.layerHandlers),
               // Handler-context reporters see only request defects, not server-wide defects.
               Layer.provide(DefectReporter.layer),
               Layer.provide(AcpRegistrySessions.layer),
