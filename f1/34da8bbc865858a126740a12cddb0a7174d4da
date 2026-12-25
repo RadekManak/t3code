@@ -1,0 +1,7 @@
+rebasebot: Proposed c04340eac87b · fork: resolve saved Tailscale peers by MagicDNS when linking
+session 3f8a01d11650 onto b601fc057878
+evidence: resolved by carry restructure (claude-opus-5-6) in a repair worktree (decision d20, carried forward from parent d44d5ec73df8)
+conflict: .github/fork/surface.txt (CONFLICT (modify/delete))
+decision d20: resolve, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d21: accept, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved fe8ece46afd: surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.
+accepted intent-preserved fe8ece46afd .github/fork/surface.txt by carry restructure (claude-opus-5-6): surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.

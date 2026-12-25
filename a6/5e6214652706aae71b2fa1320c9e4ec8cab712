@@ -1,0 +1,7 @@
+rebasebot: Proposed 749a34ac67f0 · fork: share PR review guides as HTML
+session 3f8a01d11650 onto b601fc057878
+evidence: resolved by carry restructure (claude-opus-5-6) in a repair worktree (decision d32, carried forward from parent 7030d84fbe15)
+conflict: .github/fork/surface.txt (CONFLICT (modify/delete))
+decision d32: resolve, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d33: accept, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f051afd8dcb: surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.
+accepted intent-preserved f051afd8dcb .github/fork/surface.txt by carry restructure (claude-opus-5-6): surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.

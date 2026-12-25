@@ -1,2 +1,8 @@
-rebasebot: Clean 31ee7f8ed688 · fork: hold a new thread's first message until its sleeping machine connects
-session 7fb9602e35f0 onto b601fc057878
+rebasebot: Proposed 325a39c73d12 · fork: hold a new thread's first message until its sleeping machine connects
+session 3f8a01d11650 onto b601fc057878
+evidence: resolved by carry restructure (claude-opus-5-6) in a repair worktree (decision d26, carried forward from parent 2ce49535ad77)
+arranged: fixup into the commit of 4997a5ae392d
+conflict: .github/fork/surface.txt (CONFLICT (modify/delete))
+decision d26: resolve, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d27: accept, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved fe147ebfe5f: surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.
+accepted intent-preserved fe147ebfe5f .github/fork/surface.txt by carry restructure (claude-opus-5-6): surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.

@@ -1,0 +1,12 @@
+rebasebot: Proposed ffac331f4650 · fork: compact every provider at its threshold and before its cache expires
+session 3f8a01d11650 onto b601fc057878
+evidence: resolved by carry restructure (claude-opus-5-6) in a repair worktree (decision d10)
+arranged: reworded as fork: compact every provider at its threshold and before its cache expires
+conflict: .github/fork/surface.txt (CONFLICT (modify/delete))
+decision d10: resolve, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d11: accept, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f7b76b8aea5: surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.
+accepted intent-preserved f7b76b8aea5 .github/fork/surface.txt by carry restructure (claude-opus-5-6): surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.
+folds in Proposed 2d6c47c70fc2 · fork: skip idle compaction for signed-in Codex sessions (fixup)
+  accepted intent-preserved f38b6aa80c3 apps/server/src/fork/advisor/AdvisorService.ts by carry restructure (claude-opus-5-6): The advisor carry comes later in this arrangement and owns this file. It now holds these lines itself.
+  accepted intent-preserved f677b409904 apps/server/src/fork/advisor/advisor.test.ts by carry restructure (claude-opus-5-6): The advisor carry comes later in this arrangement and owns this file. It now holds these lines itself.
+  accepted intent-preserved fe2cf952a24 apps/server/src/fork/advisor/transcript.ts by carry restructure (claude-opus-5-6): The advisor carry comes later in this arrangement and owns this file. It now holds these lines itself.

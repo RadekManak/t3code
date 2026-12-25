@@ -1,0 +1,11 @@
+rebasebot: Proposed c93a7399a960 · fork: gate carries on upstream compatibility
+session 3f8a01d11650 onto b601fc057878
+evidence: resolved by carry restructure (claude-opus-5-6) in a repair worktree (decision d2)
+arranged: reworded as fork: gate carries on upstream compatibility
+decision d2: resolve, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d3: accept, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved faba8de07da: The skill no longer describes the removed surface.txt allowlist.
+decision d4: accept, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f22eb9cc123: surface.sh is rewritten on purpose: it keeps the protected path check and the optional base argument, and drops the surface.txt allowlist.
+decision d5: accept, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved faa9a9066af: surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.
+accepted intent-preserved faba8de07da .agents/skills/fork-changes/SKILL.md by carry restructure (claude-opus-5-6): The skill no longer describes the removed surface.txt allowlist.
+accepted intent-preserved f22eb9cc123 .github/fork/surface.sh by carry restructure (claude-opus-5-6): surface.sh is rewritten on purpose: it keeps the protected path check and the optional base argument, and drops the surface.txt allowlist.
+accepted intent-preserved faa9a9066af .github/fork/surface.txt by carry restructure (claude-opus-5-6): surface.txt is removed on purpose: it listed by hand what git diff against the nightly shows. The protected path moved into surface.sh.

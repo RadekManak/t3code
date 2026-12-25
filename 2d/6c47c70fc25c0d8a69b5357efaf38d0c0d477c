@@ -1,2 +1,14 @@
-rebasebot: Clean 785aea4880a3 · fork: skip idle compaction for signed-in Codex sessions
-session 7fb9602e35f0 onto b601fc057878
+rebasebot: Proposed 2d6c47c70fc2 · fork: skip idle compaction for signed-in Codex sessions
+session 3f8a01d11650 onto b601fc057878
+evidence: resolved by carry restructure (claude-opus-5-6) in a repair worktree (decision d12)
+arranged: fixup into the commit of ffac331f4650
+conflict: apps/server/src/fork/advisor/AdvisorService.ts (CONFLICT (modify/delete))
+conflict: apps/server/src/fork/advisor/advisor.test.ts (CONFLICT (modify/delete))
+conflict: apps/server/src/fork/advisor/transcript.ts (CONFLICT (modify/delete))
+decision d12: resolve, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d13: accept, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f38b6aa80c3: The advisor carry comes later in this arrangement and owns this file. It now holds these lines itself.
+decision d14: accept, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f677b409904: The advisor carry comes later in this arrangement and owns this file. It now holds these lines itself.
+decision d15: accept, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved fe2cf952a24: The advisor carry comes later in this arrangement and owns this file. It now holds these lines itself.
+accepted intent-preserved f38b6aa80c3 apps/server/src/fork/advisor/AdvisorService.ts by carry restructure (claude-opus-5-6): The advisor carry comes later in this arrangement and owns this file. It now holds these lines itself.
+accepted intent-preserved f677b409904 apps/server/src/fork/advisor/advisor.test.ts by carry restructure (claude-opus-5-6): The advisor carry comes later in this arrangement and owns this file. It now holds these lines itself.
+accepted intent-preserved fe2cf952a24 apps/server/src/fork/advisor/transcript.ts by carry restructure (claude-opus-5-6): The advisor carry comes later in this arrangement and owns this file. It now holds these lines itself.

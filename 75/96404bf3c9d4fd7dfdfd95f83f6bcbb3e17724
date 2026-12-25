@@ -1,0 +1,13 @@
+rebasebot: Clean 6fb04ac490af · fork: sync, CI, and release workflows
+session 3f8a01d11650 onto b601fc057878
+arranged: reworded as fork: sync, CI, and release workflows
+folds in Clean cb7ddc95e7c6 · fork: feature PRs add one commit on top of main (fixup)
+folds in Clean 1e24a16571aa · fork: release main from a manual Fork CI run (fixup)
+folds in Clean 4370d4596b97 · fork: review sync repairs before they merge, and test carries in CI (fixup)
+folds in Clean cabf36736a6a · fork: build and publish the Windows x64 desktop installer (fixup)
+folds in Proposed ade610bd6d78 · fork: sync nightlies with rebasebot's Go rewrite (fixup)
+  accepted intent-preserved f25ca31d04f .github/fork/surface.sh by carry restructure (claude-opus-5-6): surface.sh is rewritten on purpose: it keeps the protected path check and the optional base argument, and drops the surface.txt allowlist.
+folds in Clean 4367a65089d1 · fork: sync onto upstream nightlies, not fork release tags (fixup)
+folds in Clean 284b6fb78009 · fork: let sync PR text link the fork's own PRs (fixup)
+folds in Clean 325693c9efd2 · fork: drop carries once upstream merges the PR they adapt (fixup)
+folds in Clean 8b2b9d33d51b · fork: turn auto-merge on only for a sync that needs nobody (fixup)

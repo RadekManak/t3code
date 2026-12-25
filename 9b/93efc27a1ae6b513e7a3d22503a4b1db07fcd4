@@ -1,2 +1,3 @@
-rebasebot: Clean 923843bd1c61 · fork: count each delegate once and show its cost in lineage
-session 7fb9602e35f0 onto b601fc057878
+rebasebot: Clean 9b93efc27a1a · fork: count each delegate once and show its cost in lineage
+session 3f8a01d11650 onto b601fc057878
+arranged: fixup into the commit of 6cca5c751e36

@@ -1,2 +1,8 @@
-rebasebot: Clean 3a8369cc8d46 · fork: sync nightlies with rebasebot's Go rewrite
-session 7fb9602e35f0 onto b601fc057878
+rebasebot: Proposed ade610bd6d78 · fork: sync nightlies with rebasebot's Go rewrite
+session 3f8a01d11650 onto b601fc057878
+evidence: resolved by carry restructure (claude-opus-5-6) in a repair worktree (decision d6)
+arranged: fixup into the commit of 6fb04ac490af
+conflict: .github/fork/surface.sh (CONFLICT (contents))
+decision d6: resolve, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d7: accept, active by carry restructure (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f25ca31d04f: surface.sh is rewritten on purpose: it keeps the protected path check and the optional base argument, and drops the surface.txt allowlist.
+accepted intent-preserved f25ca31d04f .github/fork/surface.sh by carry restructure (claude-opus-5-6): surface.sh is rewritten on purpose: it keeps the protected path check and the optional base argument, and drops the surface.txt allowlist.
