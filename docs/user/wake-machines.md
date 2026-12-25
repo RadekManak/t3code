@@ -16,9 +16,7 @@ Wake-on-LAN broadcasts normally stay on the local network. If the online machine
 
 ## Send while a machine is asleep
 
-A sleeping machine that can be woken shows a moon and **Asleep**. Picking it never wakes it; sending does. In an existing thread, the message shows **Pending**, and the machine shows **Waking…** on every device until it connects. A connected environment with a full-access link holds the message and delivers it once, for up to 24 hours.
-
-The first message of a new thread stays in the composer while the machine wakes, and sends once it connects. Keep the app open until the thread opens; you can cancel or edit the message while it waits.
+A sleeping machine that can be woken shows a moon and **Asleep**. Picking it never wakes it; sending does. Send as usual, in an existing thread or a new one. The message shows **Pending**, and the machine shows **Waking…** on every device until it connects. A connected environment with a full-access link holds the message and delivers it once, for up to 24 hours.
 
 If the machine does not answer within 3 minutes, the message shows that it didn't wake up, with **Retry** and **Edit**. Edit puts the text back in the composer. A failed or expired message stays visible for seven days until you edit or dismiss it.
 

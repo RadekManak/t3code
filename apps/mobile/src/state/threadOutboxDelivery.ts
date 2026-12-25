@@ -2,7 +2,6 @@ import {
   hasOutboxRelayReceipt,
   planOutboxWake,
   readOutboxWakeState,
-  titleWakeRelay,
 } from "../fork/wake/wakeOutbox";
 import { wakeEnvironment } from "../fork/wake/wakeState";
 import { wakeErrorReason } from "@t3tools/client-runtime/fork/wake";
@@ -1329,12 +1328,10 @@ export function createThreadOutboxDelivery(): {
     message: QueuedThreadMessage,
     relay: NonNullable<QueuedThreadMessage["wakeRelay"]>,
   ) {
-    const m = yield* Effect.promise(() => getMessages());
     if (!(yield* confirmQueued(message)) || isEditingQueuedMessage(message.messageId)) return;
     let pinned = message;
     if (message.wakeRelay === undefined) {
       const revision = threadOutboxRevision(message.messageId);
-      relay = titleWakeRelay(message, relay, m);
       pinned = { ...message, wakeRelay: relay };
       const updated = yield* storage("update-wake-relay", message.messageId, () =>
         updateThreadOutboxMessage(pinned, revision),
@@ -1368,6 +1365,7 @@ export function createThreadOutboxDelivery(): {
         return;
       }
     }
+    const m = yield* Effect.promise(() => getMessages());
     const failure = reportCommandFailure(pinned, result, "start-turn", m);
     if (failure?.action === "retry") return yield* retryDelivery;
     if (failure?.action === "restore") return yield* restoreQueuedMessage(pinned, failure.message);

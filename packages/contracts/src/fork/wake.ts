@@ -12,7 +12,7 @@ import {
 } from "../auth.ts";
 import { CommandId, EnvironmentId } from "../baseSchemas.ts";
 import { PeerLinkName } from "../peerLink.ts";
-import { OrchestrationV2Command } from "../orchestrationV2.ts";
+import { OrchestrationV2Command, OrchestrationV2ThreadLaunchInput } from "../orchestrationV2.ts";
 import { ProviderInteractionMode, RuntimeMode } from "../providerPolicy.ts";
 
 export const MacAddress = Schema.String.check(
@@ -245,11 +245,34 @@ export const WakeRelayCommand = WakeStoredRelayCommand.check(
 );
 export type WakeRelayCommand = typeof WakeRelayCommand.Type;
 
+/** Starts a new thread for the relayed message; the message itself comes from `command`. */
+export const WakeRelayLaunch = OrchestrationV2ThreadLaunchInput.mapFields(
+  ({ initialMessage: _, ...fields }) => fields,
+).check(
+  Schema.makeFilter(
+    (launch) =>
+      launch.reuseExistingThread !== true &&
+      (launch.creationSource === undefined ||
+        launch.creationSource === "web" ||
+        launch.creationSource === "mobile"),
+    { expected: "a new thread launch without its first message" },
+  ),
+);
+export type WakeRelayLaunch = typeof WakeRelayLaunch.Type;
+
 export const WakeRelayDelivery = Schema.Struct({
   command: WakeRelayCommand,
   runtimeMode: Schema.optionalKey(RuntimeMode),
   interactionMode: Schema.optionalKey(ProviderInteractionMode),
-});
+  launch: Schema.optionalKey(WakeRelayLaunch),
+}).check(
+  Schema.makeFilter(
+    ({ command, launch }) =>
+      launch === undefined ||
+      (launch.threadId === command.threadId && launch.commandId === command.commandId),
+    { expected: "a launch for the relayed message's own thread" },
+  ),
+);
 export type WakeRelayDelivery = typeof WakeRelayDelivery.Type;
 
 export const WakeRelayEnqueue = Schema.Struct({
@@ -257,15 +280,13 @@ export const WakeRelayEnqueue = Schema.Struct({
   command: WakeRelayCommand,
   runtimeMode: Schema.optionalKey(RuntimeMode),
   interactionMode: Schema.optionalKey(ProviderInteractionMode),
-  /** Older clients relayed a new thread's first message here; the waker refuses it. */
-  launch: Schema.optionalKey(Schema.Unknown),
+  launch: Schema.optionalKey(WakeRelayLaunch),
   rawDraftText: Schema.optionalKey(Schema.String.check(Schema.isMaxLength(WAKE_RELAY_TEXT_LIMIT))),
 });
 export type WakeRelayEnqueue = typeof WakeRelayEnqueue.Type;
-const { launch: _launch, ...relayItemFields } = WakeRelayEnqueue.fields;
 
 export const WakeRelayItem = Schema.Struct({
-  ...relayItemFields,
+  ...WakeRelayEnqueue.fields,
   command: WakeStoredRelayCommand,
   enqueuedAt: Schema.DateTimeUtc,
   lastWakeSentAt: Schema.NullOr(Schema.DateTimeUtc),

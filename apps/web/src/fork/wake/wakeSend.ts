@@ -1,6 +1,5 @@
-import { relayableMessageDispatch } from "@t3tools/client-runtime/fork/wake";
+import type { relayableSend } from "@t3tools/client-runtime/fork/wake";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
-import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import { CommandId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { type ScopedThreadRef } from "@t3tools/contracts/environment";
 import { type WakeRelayItem } from "@t3tools/contracts/rpc";
@@ -19,11 +18,6 @@ import {
 } from "~/lib/composerContextRecords";
 import { appAtomRegistry, subscribeAtomChanges } from "~/rpc/atomRegistry";
 import { environmentPresentations } from "~/state/presentation";
-import {
-  environmentSession,
-  readEnvironmentScope,
-  readEnvironmentScopeDenied,
-} from "~/state/session";
 import { wakeEnvironment } from "./wakeState";
 
 export const readWakeChoice = (id: EnvironmentId) =>
@@ -43,36 +37,14 @@ export function sendWakeFrom(waker: EnvironmentId, target: EnvironmentId) {
   );
 }
 
-function canSendTo(target: EnvironmentId) {
-  return (
-    appAtomRegistry.get(environmentPresentations.connectionPhaseAtom(target)) === "connected" &&
-    (readEnvironmentScope(target, AuthOrchestrationOperateScope) ||
-      readEnvironmentScopeDenied(target, AuthOrchestrationOperateScope))
-  );
-}
-
-// A reconnect refetches the session, so releasing on "connected" alone fails the send's scope check.
-function watchSendReadiness(target: EnvironmentId, check: () => void) {
-  const stopPhase = subscribeAtomChanges(
-    environmentPresentations.connectionPhaseAtom(target),
-    check,
-  );
-  const stopSession = subscribeAtomChanges(environmentSession.sessionStateAtom(target), check);
-  return () => {
-    stopPhase();
-    stopSession();
-  };
-}
-
 export function waitForWakingEnvironment(waker: EnvironmentId, target: EnvironmentId) {
   return (settle: (ready: boolean) => void) => {
-    const check = () => {
-      if (canSendTo(target)) settle(true);
-    };
-    const stop = watchSendReadiness(target, check);
+    const phase = environmentPresentations.connectionPhaseAtom(target);
+    const stop = subscribeAtomChanges(phase, (state) => {
+      if (state === "connected") settle(true);
+    });
     let cancelled = false;
-    if (appAtomRegistry.get(environmentPresentations.connectionPhaseAtom(target)) === "connected")
-      queueMicrotask(check);
+    if (appAtomRegistry.get(phase) === "connected") queueMicrotask(() => settle(true));
     else
       void sendWakeFrom(waker, target).then(async (result) => {
         if (result._tag === "Failure" && !cancelled) {
@@ -91,15 +63,18 @@ export function waitForWakingEnvironment(waker: EnvironmentId, target: Environme
 
 export function waitForWakeRelay(thread: ScopedThreadRef) {
   return (settle: (ready: boolean) => void) => {
+    const phase = environmentPresentations.connectionPhaseAtom(thread.environmentId);
     const route = wakeEnvironment.threadChoiceAtom(thread);
     const check = () => {
-      if (canSendTo(thread.environmentId) && !appAtomRegistry.get(route).pending) settle(true);
+      if (appAtomRegistry.get(phase) === "connected" && !appAtomRegistry.get(route).pending) {
+        settle(true);
+      }
     };
-    const stopReadiness = watchSendReadiness(thread.environmentId, check);
+    const stopPhase = subscribeAtomChanges(phase, check);
     const stopRoute = subscribeAtomChanges(route, check);
     check();
     return () => {
-      stopReadiness();
+      stopPhase();
       stopRoute();
     };
   };
@@ -108,15 +83,17 @@ export function waitForWakeRelay(thread: ScopedThreadRef) {
 export async function relayWebSend(
   waker: EnvironmentId,
   target: EnvironmentId,
-  input: Parameters<typeof relayableMessageDispatch>[0],
+  input: Parameters<typeof relayableSend>[0],
   draftTarget: ComposerThreadTarget,
   rawDraftText: string,
 ) {
-  const command = relayableMessageDispatch(
+  const relayed = wakeEnvironment.relayableVia(
+    appAtomRegistry,
+    waker,
     input,
     CommandId.make(`composer:${input.message.messageId}`),
   );
-  if (command === null) return "failed";
+  if (relayed === null) return "failed";
   const drafts = useComposerDraftStore.getState();
   const original = drafts.getComposerDraft(draftTarget);
   const result = await runAtomCommand(
@@ -126,7 +103,7 @@ export async function relayWebSend(
       environmentId: waker,
       input: {
         targetEnvironmentId: target,
-        command,
+        ...relayed,
         runtimeMode: input.runtimeMode,
         interactionMode: input.interactionMode,
         rawDraftText,
