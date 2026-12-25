@@ -1,0 +1,25 @@
+rebasebot: Rule 884fa41e6b30 · fork: keep the Windows and WSL servers on fixed ports
+session 7fb9602e35f0 onto b601fc057878
+evidence: .rebasebot.yaml rules settled every conflicted path (driver apps/desktop/src/i18n/translations/de.json, line 10; driver apps/desktop/src/i18n/translations/en.json, line 10; driver apps/desktop/src/i18n/translations/es.json, line 10; driver apps/desktop/src/i18n/translations/fr.json, line 10; driver apps/desktop/src/i18n/translations/ja.json, line 10; driver apps/desktop/src/i18n/translations/ko.json, line 10; driver apps/desktop/src/i18n/translations/pl.json, line 10; driver apps/desktop/src/i18n/translations/pt-BR.json, line 10; driver apps/desktop/src/i18n/translations/ru.json, line 10; driver apps/desktop/src/i18n/translations/sv.json, line 10; driver apps/desktop/src/i18n/translations/zh.json, line 10); git_tree 94e8e6d099df is Git's own merge, kept for comparison
+conflict: apps/desktop/src/i18n/translations/de.json (CONFLICT (contents))
+conflict: apps/desktop/src/i18n/translations/en.json (CONFLICT (contents))
+conflict: apps/desktop/src/i18n/translations/es.json (CONFLICT (contents))
+conflict: apps/desktop/src/i18n/translations/fr.json (CONFLICT (contents))
+conflict: apps/desktop/src/i18n/translations/ja.json (CONFLICT (contents))
+conflict: apps/desktop/src/i18n/translations/ko.json (CONFLICT (contents))
+conflict: apps/desktop/src/i18n/translations/pl.json (CONFLICT (contents))
+conflict: apps/desktop/src/i18n/translations/pt-BR.json (CONFLICT (contents))
+conflict: apps/desktop/src/i18n/translations/ru.json (CONFLICT (contents))
+conflict: apps/desktop/src/i18n/translations/sv.json (CONFLICT (contents))
+conflict: apps/desktop/src/i18n/translations/zh.json (CONFLICT (contents))
+rule: driver on apps/desktop/src/i18n/translations/de.json, applied true
+rule: driver on apps/desktop/src/i18n/translations/en.json, applied true
+rule: driver on apps/desktop/src/i18n/translations/es.json, applied true
+rule: driver on apps/desktop/src/i18n/translations/fr.json, applied true
+rule: driver on apps/desktop/src/i18n/translations/ja.json, applied true
+rule: driver on apps/desktop/src/i18n/translations/ko.json, applied true
+rule: driver on apps/desktop/src/i18n/translations/pl.json, applied true
+rule: driver on apps/desktop/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/desktop/src/i18n/translations/ru.json, applied true
+rule: driver on apps/desktop/src/i18n/translations/sv.json, applied true
+rule: driver on apps/desktop/src/i18n/translations/zh.json, applied true
