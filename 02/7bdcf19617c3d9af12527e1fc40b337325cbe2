@@ -1,0 +1,34 @@
+rebasebot: Proposed 6cca5c751e36 · fork: show model and API cost on turns, threads, and the sidebar
+session 1ff7e88c4705 onto 5c6524073417
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d15)
+conflict: apps/mobile/src/i18n/translations/de.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/en.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/es.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/fr.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ja.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ko.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/pl.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/pt-BR.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ru.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/sv.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/zh.json (CONFLICT (contents))
+conflict: apps/server/src/usage/UsageService.ts (CONFLICT (contents))
+conflict: apps/server/src/ws.ts (CONFLICT (contents))
+rule: driver on apps/mobile/src/i18n/translations/de.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/en.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/es.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/fr.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ja.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ko.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pl.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ru.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/sv.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/zh.json, applied true
+decision d15: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d16: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f1e601d1451: Intended rename: the carry's readRates member is now readCostRates, because upstream's readRates keeps its name and type for WrappedService; the call reads usage.readCostRates.
+decision d17: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f1ae205deea: Intended rename: the carry's readRates member and its const are now readCostRates, because upstream's readRates keeps its name and type for WrappedService; the object shape is unchanged.
+decision d18: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for upstream-preserved f7364352fef: Intended: upstream's return keeps readSummary, refreshRates, readRates and awaitPersisted; the carry adds readCostRates to the same return statement.
+accepted intent-preserved f1e601d1451 apps/server/src/fork/cost/ForkThreadCost.ts by fork-sync repair (claude-haiku-5-5): Intended rename: the carry's readRates member is now readCostRates, because upstream's readRates keeps its name and type for WrappedService; the call reads usage.readCostRates.
+accepted intent-preserved f1ae205deea apps/server/src/usage/UsageService.ts by fork-sync repair (claude-haiku-5-5): Intended rename: the carry's readRates member and its const are now readCostRates, because upstream's readRates keeps its name and type for WrappedService; the object shape is unchanged.
+accepted upstream-preserved f7364352fef apps/server/src/usage/UsageService.ts by fork-sync repair (claude-haiku-5-5): Intended: upstream's return keeps readSummary, refreshRates, readRates and awaitPersisted; the carry adds readCostRates to the same return statement.
