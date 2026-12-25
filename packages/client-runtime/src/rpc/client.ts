@@ -18,7 +18,7 @@ import {
   type ClientGuardedRpcTag,
 } from "@t3tools/contracts/clientRpcPermissions";
 import { ORCHESTRATION_V2_WS_METHODS } from "@t3tools/contracts/orchestrationV2";
-import { FORK_WAKE_METHODS, WS_METHODS } from "@t3tools/contracts/rpc";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
@@ -63,8 +63,6 @@ export type EnvironmentRpcTag = keyof WsRpcProtocolClient & string;
 type RpcMethod<TTag extends EnvironmentRpcTag> = WsRpcProtocolClient[TTag];
 
 export type EnvironmentSubscriptionRpcTag =
-  | typeof FORK_WAKE_METHODS.subscribe
-  | typeof FORK_WAKE_METHODS.status
   | typeof WS_METHODS.providerAuthSubscribe
   | typeof WS_METHODS.providerInstallSubscribe
   | typeof ORCHESTRATION_V2_WS_METHODS.subscribeShell
@@ -235,6 +233,14 @@ const authorizeRequest = Effect.fn("EnvironmentRpc.authorize")(function* (
   yield* guard.authorize(supervisor.target.environmentId, method, input);
 });
 
+// Indexing this with a generic tag gives one method. Casting `session.client[tag]` instead makes the
+// type-aware lint rules resolve the union of every unary method, which takes seconds.
+type UnaryRpcMethods = {
+  readonly [TTag in EnvironmentUnaryRpcTag]: (
+    input: EnvironmentRpcInput<TTag>,
+  ) => Effect.Effect<EnvironmentRpcSuccess<TTag>, EnvironmentRpcFailure<TTag>>;
+};
+
 export const requestInSession = Effect.fn("EnvironmentRpc.request", { attributes: routineSpan })(
   function* <TTag extends EnvironmentUnaryRpcTag>(
     session: RpcSession,
@@ -248,9 +254,8 @@ export const requestInSession = Effect.fn("EnvironmentRpc.request", { attributes
     });
     yield* authorizeRequest(tag, input);
     const observer = yield* EnvironmentRpcRequestObserver;
-    const method = session.client[tag] as (
-      input: EnvironmentRpcInput<TTag>,
-    ) => Effect.Effect<EnvironmentRpcSuccess<TTag>, EnvironmentRpcFailure<TTag>>;
+    const methods: UnaryRpcMethods = session.client;
+    const method = methods[tag];
     const completeObservation = yield* observer.observe({
       environmentId: supervisor.target.environmentId,
       environmentLabel: supervisor.target.label,

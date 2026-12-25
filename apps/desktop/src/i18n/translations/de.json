@@ -137,6 +137,7 @@
   "ed6261c81e85b1be": "Andere ausblenden",
   "683ee862a8f20cb3": "Alle einblenden",
   "3b81d07d6c446645": [["appName"], " beenden"],
+  "e7526290d42a763c": [["appName"], " öffnen"],
   "0d91c5bf1f88e860": "Datei",
   "3d4f5cfdfbc1ee83": "Entwicklertools schließen",
   "2fc9e196cf9b50a6": "Fenster schließen",
@@ -193,8 +194,5 @@
   "4188ef53a7b02ef1": "Bilder",
   "c38ec1ad5100c82e": "Manuelles Update erforderlich",
   "50423d47fe8e463f": "Diese Kopie kann keine Updates installieren. Starte das AppImage direkt oder installiere unter Ubuntu oder Debian das .deb-Paket.",
-  "9836bb67559ddebc": "Downloads öffnen",
-  "b753bdf0d79a837f": "Port belegt",
-  "ec76acf57685f31b": ["Ein anderes Programm verwendet Port ", ["port"], ". T3 Code hält seinen Windows-Server auf diesem Port und seinen WSL-Server auf dem nächsten, damit verknüpfte Geräte sie immer erreichen. Schließe dieses Programm und öffne T3 Code erneut, oder lege mit T3CODE_PORT einen anderen Port fest."],
-  "77c4a5331855b995": ["Ein anderes Programm verwendet Port ", ["port"], ", den T3 Code für seinen WSL-Server reserviert, damit verknüpfte Geräte ihn immer erreichen. Schließe dieses Programm und öffne T3 Code erneut."]
+  "9836bb67559ddebc": "Downloads öffnen"
 }

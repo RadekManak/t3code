@@ -1,7 +1,7 @@
-import { sendWake, wakeEnvironment } from "../fork/wake/wakeState.ts";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
+import { currentThreadGroup } from "@t3tools/client-runtime/state/thread-groups";
 import { asLaunchingThread } from "@t3tools/client-runtime/state/thread-inbox";
 import { provideAtomRuntime, runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import {
@@ -21,6 +21,7 @@ import {
 import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
 import { OrchestrationMessageContext } from "@t3tools/contracts/composerContext";
 import { ModelSelection } from "@t3tools/contracts/modelSelection";
+import { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { restoreAttachmentOnlyBootstrapPrompt } from "@t3tools/shared/composerContextReferences";
 import * as Cause from "effect/Cause";
@@ -39,7 +40,7 @@ import { unsentAttachmentsAtom, uploadAttachmentsForSend } from "./composerAttac
 import { environmentShell } from "./environments.ts";
 import { alert } from "../ui/uikit.ts";
 import { appAtomRegistry } from "./registry.ts";
-import { environmentSession, sessionHasScope } from "./server.ts";
+import { environmentSession, serverEnvironment, sessionHasScope } from "./server.ts";
 import { workspaceConnections } from "./threadList.ts";
 import {
   environmentThreadShells,
@@ -81,6 +82,8 @@ const QueuedNewChat = Schema.Struct({
   repositories: Schema.optional(Schema.Array(Schema.String)),
   /** A pull request whose worktree the thread runs in, checked out at its head first. */
   pullRequestReference: Schema.optional(Schema.String),
+  /** The group the thread starts in, under the group's name when it is sent. */
+  group: Schema.optional(ThreadGroup),
   /** Context chips the first message carries, such as the pull request it is about. */
   context: Schema.optional(OrchestrationMessageContext),
   createdAt: Schema.String,
@@ -395,6 +398,15 @@ async function deliver(chat: QueuedNewChat) {
               branch: workspace.branch,
               worktreePath: workspace.worktreePath,
               createdAt: chat.createdAt,
+              ...(chat.group &&
+              appAtomRegistry.get(serverEnvironment.threadGroupsEnabledAtom(chat.environmentId))
+                ? {
+                    group: currentThreadGroup(
+                      chat.group,
+                      appAtomRegistry.get(environmentThreadShells.threadShellsAtom),
+                    ),
+                  }
+                : {}),
             },
             ...(isWorktree
               ? {
@@ -490,24 +502,6 @@ function drain(sending: ReadonlyArray<QueuedNewChat>) {
   }
 }
 
-const newChatWakeRoutes = Atom.make((get) =>
-  get(threadOutboxAtom).flatMap((chat) => {
-    if (chat.failure !== undefined) return [];
-    const waker = get(wakeEnvironment.choiceAtom(chat.environmentId)).waker;
-    return waker === null ? [] : [{ waker: waker.environmentId, target: chat.environmentId }];
-  }),
-);
-
-let wakingNewChatHosts = new Map<EnvironmentId, EnvironmentId>();
-function wakeNewChatHosts(routes: Atom.Type<typeof newChatWakeRoutes>) {
-  const next = new Map<EnvironmentId, EnvironmentId>();
-  for (const { waker, target } of routes) {
-    if (!next.has(target) && wakingNewChatHosts.get(target) !== waker) void sendWake(waker, target);
-    next.set(target, waker);
-  }
-  wakingNewChatHosts = next;
-}
-
 let started: Promise<boolean> | undefined;
 
 function readPairings() {
@@ -553,7 +547,6 @@ export function startThreadOutbox(): Promise<boolean> {
           { immediate: true },
         );
         appAtomRegistry.subscribe(launchingChatsAtom, drain, { immediate: true });
-        appAtomRegistry.subscribe(newChatWakeRoutes, wakeNewChatHosts, { immediate: true });
         return true;
       },
       () => {
