@@ -1,0 +1,7 @@
+rebasebot: Pending 70e0bd0c8a8f · fork: treat sleeping machines as wakeable and keep busy machines awake
+session 1d85568d50b0 onto 33e961a7f2d9
+conflict: apps/mobile-nitro/src/features/thread/Composer.tsx (CONFLICT (contents))
+conflict: apps/web/src/components/ChatView.tsx (CONFLICT (contents))
+fail no-new-markers f92d587d744 apps/mobile-nitro/src/features/thread/Composer.tsx
+fail no-new-markers f8444145e88 apps/web/src/components/ChatView.tsx
+flag dependencies-resolved ffdb654a63c 
