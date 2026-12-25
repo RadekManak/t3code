@@ -1,4 +1,3 @@
-import { DelegateCost } from "../../fork/cost/DelegateCost";
 import { T, Var, msg, useGT, useMessages, type Msg } from "gt-react";
 import { textDirection } from "~/textDirection";
 import { runStopReasonLabel } from "@t3tools/client-runtime/contract-labels";
@@ -720,9 +719,6 @@ function SubagentTimelineLink(props: {
             )}
           </>
         )}
-        {threadId !== null && settled ? (
-          <DelegateCost environmentId={props.parentRef.environmentId} threadId={threadId} />
-        ) : null}
       </span>
     ),
   };

@@ -197,7 +197,7 @@ export function joinPreparedImagesToDraft<T>(insert: () => T): T {
   }
 }
 
-export function composerSendSettingsChanged(
+function composerSendSettingsChanged(
   before: ComposerThreadDraftState | null,
   after: ComposerThreadDraftState | null,
 ): boolean {
@@ -253,20 +253,17 @@ export function watchComposerSendEdits(
  */
 export function holdComposerSend(
   draftTarget: ComposerThreadTarget,
-  observeReady?: (settle: (ready: boolean) => void) => () => void,
 ): Promise<HeldComposerSendResult> | null {
   const targetKey = composerTargetKey(draftTarget);
-  if (observeReady === undefined && countPreparingComposerImages(targetKey) === 0) return null;
+  if (countPreparingComposerImages(targetKey) === 0) return null;
   if (heldSends.has(targetKey)) return Promise.resolve({ status: "cancelled" });
   return new Promise((resolve) => {
     let draft = useComposerDraftStore.getState().getComposerDraft(draftTarget);
-    let gateReady = observeReady === undefined;
     const settle = (result: HeldComposerSendResult) => {
       if (heldSends.get(targetKey) !== settle) return;
       heldSends.delete(targetKey);
       stopWatchingImages();
       stopWatchingDraft();
-      stopWatchingGate?.();
       useHeldSendStore.setState((state) => {
         const targetKeys = { ...state.targetKeys };
         delete targetKeys[targetKey];
@@ -275,12 +272,11 @@ export function holdComposerSend(
       resolve(result);
     };
     heldSends.set(targetKey, settle);
-    const maybeReady = () => {
-      if (!gateReady || countPreparingComposerImages(targetKey) > 0) return;
+    const stopWatchingImages = usePreparingComposerImageStore.subscribe((state) => {
+      if (state.byTargetKey[targetKey]) return;
       // Let joinPreparedImagesToDraft finish inserting compressed images in this tick first.
       queueMicrotask(() => settle({ status: "ready" }));
-    };
-    const stopWatchingImages = usePreparingComposerImageStore.subscribe(maybeReady);
+    });
     const stopWatchingDraft = useComposerDraftStore.subscribe((state) => {
       const next = state.getComposerDraft(draftTarget);
       if (
@@ -290,14 +286,6 @@ export function holdComposerSend(
         settle({ status: "cancelled" });
       }
       draft = next;
-    });
-    const stopWatchingGate = observeReady?.((ready) => {
-      if (!ready) {
-        queueMicrotask(() => settle({ status: "cancelled" }));
-        return;
-      }
-      gateReady = true;
-      maybeReady();
     });
     useHeldSendStore.setState((state) => ({
       targetKeys: { ...state.targetKeys, [targetKey]: true },
