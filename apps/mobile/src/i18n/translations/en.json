@@ -7408,18 +7408,6 @@
   "6dd647ab5f06aad0": "Launch arguments",
   "edc61db5a86061b3": "Auto-compact after",
   "7fd508716da071e1": "Compact idle threads",
-<<<<<<< upstream v0.1.19-nightly.20261226.6833 (142829be3352) with the carries before 66e94e9e9fb6
-||||||| parent of 66e94e9e9fb6
-  "73ba7f879c71f3f1": "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.",
-=======
-  "f9b8bd116c11b425": "Flex retry window",
-  "fc0c10b3b8f1e39b": "Minutes to keep retrying when OpenAI has no Flex capacity. 0 skips retrying. Leave empty for 20.",
-  "329bf035f0b4ef5d": "When Flex stays unavailable",
-  "dc84be1eafc98036": "What happens after the retry window.",
-  "9d10a5f44b9204ee": "Fail the turn",
-  "0932a04da016abc6": "Run on the Standard tier",
-  "73ba7f879c71f3f1": "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.",
->>>>>>> 66e94e9e9fb6 fork: keep retrying Codex Flex turns when capacity runs out
   "50528e41401a698f": "Sign-in method",
   "617b6ba3157b9a24": "Google Cloud project",
   "584afe8e711a8224": "Google Cloud region",
@@ -7822,5 +7810,11 @@
   "84174559b6f347eb": [["label"], " didn't take this message."],
   "6b3d94ec9d3ee148": [["label"], " didn't wake up"],
   "e293f1e2a0116dc3": "Wake to interact",
-  "3e1ebcbb36ab077c": [["machine"], " is awake but can't take this thread"]
+  "3e1ebcbb36ab077c": [["machine"], " is awake but can't take this thread"],
+  "f9b8bd116c11b425": "Flex retry window",
+  "fc0c10b3b8f1e39b": "Minutes to keep retrying when OpenAI has no Flex capacity. 0 skips retrying. Leave empty for 20.",
+  "329bf035f0b4ef5d": "When Flex stays unavailable",
+  "dc84be1eafc98036": "What happens after the retry window.",
+  "9d10a5f44b9204ee": "Fail the turn",
+  "0932a04da016abc6": "Run on the Standard tier"
 }

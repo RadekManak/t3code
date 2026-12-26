@@ -8507,18 +8507,6 @@
   "6dd647ab5f06aad0": "Argumenty uruchamiania",
   "edc61db5a86061b3": "Automatyczne kompaktowanie po",
   "7fd508716da071e1": "Kompaktuj bezczynne wątki",
-<<<<<<< upstream v0.1.19-nightly.20261226.6833 (142829be3352) with the carries before 66e94e9e9fb6
-||||||| parent of 66e94e9e9fb6
-  "73ba7f879c71f3f1": "Używa czasu życia pamięci podręcznej zgłaszanego przez dostawcę lub wyuczonego przez T3 Code z Twoich wątków. Wątki bez żadnego z nich pozostają bez zmian.",
-=======
-  "f9b8bd116c11b425": "Okno ponawiania Flex",
-  "fc0c10b3b8f1e39b": "Liczba minut ponawiania, gdy OpenAI nie ma dostępnej przepustowości Flex. 0 pomija ponawianie. Pozostaw puste, aby użyć 20.",
-  "329bf035f0b4ef5d": "Gdy Flex nadal jest niedostępny",
-  "dc84be1eafc98036": "Co się dzieje po upływie okna ponawiania.",
-  "9d10a5f44b9204ee": "Zakończ turę błędem",
-  "0932a04da016abc6": "Uruchom w warstwie Standard",
-  "73ba7f879c71f3f1": "Używa czasu życia pamięci podręcznej zgłaszanego przez dostawcę lub wyuczonego przez T3 Code z Twoich wątków. Wątki bez żadnego z nich pozostają bez zmian.",
->>>>>>> 66e94e9e9fb6 fork: keep retrying Codex Flex turns when capacity runs out
   "50528e41401a698f": "Metoda logowania",
   "617b6ba3157b9a24": "Projekt Google Cloud",
   "584afe8e711a8224": "Region Google Cloud",
@@ -8943,5 +8931,11 @@
   "84174559b6f347eb": [["label"], " nie przyjął tej wiadomości."],
   "6b3d94ec9d3ee148": [["label"], " się nie wybudził"],
   "e293f1e2a0116dc3": "Wybudź, aby korzystać",
-  "3e1ebcbb36ab077c": [["machine"], " działa, ale nie może przejąć tego wątku"]
+  "3e1ebcbb36ab077c": [["machine"], " działa, ale nie może przejąć tego wątku"],
+  "f9b8bd116c11b425": "Okno ponawiania Flex",
+  "fc0c10b3b8f1e39b": "Liczba minut ponawiania, gdy OpenAI nie ma dostępnej przepustowości Flex. 0 pomija ponawianie. Pozostaw puste, aby użyć 20.",
+  "329bf035f0b4ef5d": "Gdy Flex nadal jest niedostępny",
+  "dc84be1eafc98036": "Co się dzieje po upływie okna ponawiania.",
+  "9d10a5f44b9204ee": "Zakończ turę błędem",
+  "0932a04da016abc6": "Uruchom w warstwie Standard"
 }

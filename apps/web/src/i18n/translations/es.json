@@ -9567,28 +9567,6 @@
   "6dd647ab5f06aad0": "Argumentos de inicio",
   "edc61db5a86061b3": "Compactar automáticamente tras",
   "7fd508716da071e1": "Compactar hilos inactivos",
-<<<<<<< upstream v0.1.19-nightly.20261226.6833 (142829be3352) with the carries before 66e94e9e9fb6
-||||||| parent of 66e94e9e9fb6
-  "5c23fb5b38762b09": "Proyecto de GCP",
-  "fddda8ab066bb6b8": "Ubicación de GCP",
-  "ec1c7c1a84bb3b28": "Fuente ACP",
-  "ab30616d31f823d5": "ID del agente en el registro",
-  "4e2a2bf842db5e74": "Ejecutable alternativo",
-  "5a12444804ce2cf4": "Método de autenticación",
-=======
-  "f9b8bd116c11b425": "Ventana de reintentos de Flex",
-  "fc0c10b3b8f1e39b": "Minutos para seguir reintentando cuando OpenAI no tiene capacidad Flex. 0 omite los reintentos. Déjalo vacío para usar 20.",
-  "329bf035f0b4ef5d": "Cuando Flex sigue sin estar disponible",
-  "dc84be1eafc98036": "Qué ocurre después de la ventana de reintentos.",
-  "9d10a5f44b9204ee": "Hacer fallar el turno",
-  "0932a04da016abc6": "Ejecutar en el nivel Standard",
-  "5c23fb5b38762b09": "Proyecto de GCP",
-  "fddda8ab066bb6b8": "Ubicación de GCP",
-  "ec1c7c1a84bb3b28": "Fuente ACP",
-  "ab30616d31f823d5": "ID del agente en el registro",
-  "4e2a2bf842db5e74": "Ejecutable alternativo",
-  "5a12444804ce2cf4": "Método de autenticación",
->>>>>>> 66e94e9e9fb6 fork: keep retrying Codex Flex turns when capacity runs out
   "a1ec7bc698dcd42b": "URL del servidor",
   "2f6d5cdc3188d0ea": "Contraseña del servidor",
   "68ef4fc97532f710": "Token de acceso",
@@ -13407,5 +13385,11 @@
   "e74bfcd3aab59e37": "Cada enlace abre una copia fija de su hilo o guía de revisión hasta que lo revoques.",
   "fc3031aa1fe798f2": "Guía",
   "804ab599feca0cdd": ["Guía de revisión: ", ["title"]],
-  "b2eeb4136e11af8c": "No se pudo preparar la guía."
+  "b2eeb4136e11af8c": "No se pudo preparar la guía.",
+  "f9b8bd116c11b425": "Ventana de reintentos de Flex",
+  "fc0c10b3b8f1e39b": "Minutos para seguir reintentando cuando OpenAI no tiene capacidad Flex. 0 omite los reintentos. Déjalo vacío para usar 20.",
+  "329bf035f0b4ef5d": "Cuando Flex sigue sin estar disponible",
+  "dc84be1eafc98036": "Qué ocurre después de la ventana de reintentos.",
+  "9d10a5f44b9204ee": "Hacer fallar el turno",
+  "0932a04da016abc6": "Ejecutar en el nivel Standard"
 }

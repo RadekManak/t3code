@@ -9308,28 +9308,6 @@
   "6dd647ab5f06aad0": "Startargument",
   "edc61db5a86061b3": "Komprimera automatiskt efter",
   "7fd508716da071e1": "Komprimera inaktiva trådar",
-<<<<<<< upstream v0.1.19-nightly.20261226.6833 (142829be3352) with the carries before 66e94e9e9fb6
-||||||| parent of 66e94e9e9fb6
-  "5c23fb5b38762b09": "GCP-projekt",
-  "fddda8ab066bb6b8": "GCP-plats",
-  "ec1c7c1a84bb3b28": "ACP-källa",
-  "ab30616d31f823d5": "Agent-ID i registret",
-  "4e2a2bf842db5e74": "Åsidosätt körbar fil",
-  "5a12444804ce2cf4": "Autentiseringsmetod",
-=======
-  "f9b8bd116c11b425": "Fönster för nya försök med Flex",
-  "fc0c10b3b8f1e39b": "Antal minuter att fortsätta försöka när OpenAI saknar Flex-kapacitet. 0 hoppar över nya försök. Lämna tomt för 20.",
-  "329bf035f0b4ef5d": "När Flex förblir otillgängligt",
-  "dc84be1eafc98036": "Vad som händer efter fönstret för nya försök.",
-  "9d10a5f44b9204ee": "Låt omgången misslyckas",
-  "0932a04da016abc6": "Kör på Standard-nivån",
-  "5c23fb5b38762b09": "GCP-projekt",
-  "fddda8ab066bb6b8": "GCP-plats",
-  "ec1c7c1a84bb3b28": "ACP-källa",
-  "ab30616d31f823d5": "Agent-ID i registret",
-  "4e2a2bf842db5e74": "Åsidosätt körbar fil",
-  "5a12444804ce2cf4": "Autentiseringsmetod",
->>>>>>> 66e94e9e9fb6 fork: keep retrying Codex Flex turns when capacity runs out
   "a1ec7bc698dcd42b": "Serverns URL",
   "2f6d5cdc3188d0ea": "Serverlösenord",
   "68ef4fc97532f710": "Åtkomsttoken",
@@ -13147,5 +13125,11 @@
   "e74bfcd3aab59e37": "Varje länk öppnar en fast kopia av sin tråd eller granskningsguide tills du återkallar den.",
   "fc3031aa1fe798f2": "Guide",
   "804ab599feca0cdd": ["Granskningsguide: ", ["title"]],
-  "b2eeb4136e11af8c": "Guiden kunde inte förberedas."
+  "b2eeb4136e11af8c": "Guiden kunde inte förberedas.",
+  "f9b8bd116c11b425": "Fönster för nya försök med Flex",
+  "fc0c10b3b8f1e39b": "Antal minuter att fortsätta försöka när OpenAI saknar Flex-kapacitet. 0 hoppar över nya försök. Lämna tomt för 20.",
+  "329bf035f0b4ef5d": "När Flex förblir otillgängligt",
+  "dc84be1eafc98036": "Vad som händer efter fönstret för nya försök.",
+  "9d10a5f44b9204ee": "Låt omgången misslyckas",
+  "0932a04da016abc6": "Kör på Standard-nivån"
 }
