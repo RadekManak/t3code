@@ -89,7 +89,7 @@ export const make = Effect.gen(function* () {
 
   const readFailed = () => new ThreadCostError({ detail: "Thread cost could not be read." });
 
-  const readRates = usage.readRates.pipe(
+  const readRates = usage.readCostRates.pipe(
     Effect.orElseSucceed((): CostRates => ({ rates: new Map(), overrides: new Map() })),
     Effect.map((rates) => {
       let id = tableIds.get(rates.rates);
