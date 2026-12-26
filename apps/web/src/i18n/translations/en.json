@@ -12698,6 +12698,7 @@
   "635b4a716d8c0804": "Asleep",
   "395f6fd733013970": "It didn't answer within 3 minutes.",
   "9420078b8e7c1826": "Its projects show up here when it's ready. You can close this; it keeps waking.",
+  "dbdefddd97dbdbac": "Move thread",
   "97b6cb3bd23d96e1": "Wake together · command",
   "2f5878d2f21550d1": "Wake together · Wake-on-LAN",
   "e7c358fa76939b8c": ["Waking… ", ["elapsed"]],

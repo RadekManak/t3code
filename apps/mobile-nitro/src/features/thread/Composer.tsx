@@ -1,9 +1,5 @@
-<<<<<<< upstream v0.1.19-nightly.20261226.6833 (142829be3352) with the carries before 8a4ff79cd99e
 import { leadingBoundary } from "@t3tools/client-runtime/composer-editor/inline-context-references";
-||||||| parent of 8a4ff79cd99e
-=======
 import { noteWakeUse, wakeEnvironment, waitForWake } from "../../fork/wake/wakeState.ts";
->>>>>>> 8a4ff79cd99e fork: wake sleeping machines and deliver messages to them
 import { useAtomValue } from "@effect/atom-react";
 import {
   formatComposerModelMention,

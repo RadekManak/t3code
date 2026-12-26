@@ -4569,14 +4569,8 @@ export default function ChatView(props: ChatViewProps) {
                             ) : null}
                             {!composerMounted ? null : (
                               <ChatComposer
-<<<<<<< upstream v0.1.19-nightly.20261226.6833 (142829be3352) with the carries before 8a4ff79cd99e
                                 onPromptEdit={prepareWorktreeOnEdit}
-                                canOperateThread={canOperateThread}
-||||||| parent of 8a4ff79cd99e
-                                canOperateThread={canOperateThread}
-=======
                                 canOperateThread={canSendToThread}
->>>>>>> 8a4ff79cd99e fork: wake sleeping machines and deliver messages to them
                                 reportedModelSelection={reportedModelSelection}
                                 multipleModelSelections={multipleModelSelections}
                                 supportsMultipleModels={
