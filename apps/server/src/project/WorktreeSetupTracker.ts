@@ -24,7 +24,6 @@ import * as Queue from "effect/Queue";
 import * as Ref from "effect/Ref";
 import type * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
-import { renewWhile, WORK_HOLD } from "../fork/keepAwake/KeepAwakeHolds.ts";
 
 export class WorkspaceRetryStopped extends Context.Reference<Effect.Effect<boolean>>(
   "t3/project/WorktreeSetupTracker/WorkspaceRetryStopped",
@@ -128,10 +127,7 @@ export const make = Effect.gen(function* () {
   const lastSequenceByThread = new Map<ThreadId, number>();
 
   const publish = (threadId: ThreadId, snapshot: WorktreeSetupSnapshot | null) =>
-    PubSub.publish(changes, { threadId, snapshot }).pipe(
-      Effect.andThen(renewWhile(`setup:${threadId}`, snapshot?.phase === "running", WORK_HOLD)),
-      Effect.asVoid,
-    );
+    PubSub.publish(changes, { threadId, snapshot }).pipe(Effect.asVoid);
 
   const modify = (
     threadId: ThreadId,

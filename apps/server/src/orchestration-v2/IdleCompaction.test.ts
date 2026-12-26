@@ -363,10 +363,15 @@ function makeIdleCompactionRuntime(input: {
 }
 
 describe("idleCompactionWindow", () => {
-  it("skips small contexts, unknown expiry, switched threads or models, compactions, and side chats", () => {
+  it("skips small contexts, unknown expiry, other providers, switched threads or models, compactions, and side chats", () => {
     const cache = { cacheExpiresInMs: 60 * MINUTE_MS };
     expect(idleCompactionWindow(records({ ...cache, usedTokens: 199_999 }), NOW_MS)).toBeNull();
     expect(idleCompactionWindow(records(), NOW_MS)).toBeNull();
+    const codex = records(cache);
+    codex.providerThreads = [
+      { ...codex.providerThreads[0]!, driver: ProviderDriverKind.make("codex") },
+    ];
+    expect(idleCompactionWindow(codex, NOW_MS)).toBeNull();
     const switched = records(cache);
     switched.thread = { ...switched.thread, providerInstanceId: ProviderInstanceId.make("codex") };
     expect(idleCompactionWindow(switched, NOW_MS)).toBeNull();
@@ -414,7 +419,7 @@ describe("IdleCompactionService", () => {
     { mode: "beforeCacheExpires", reads: 1 },
     { mode: "beforeCacheExpires", override: "off", reads: 0 },
     { mode: "beforeCacheExpires", projectDisabled: true, reads: 0 },
-    { mode: "beforeCacheExpires", driver: "opencode", instance: "opencode", reads: 1 },
+    { mode: "beforeCacheExpires", driver: "codex", instance: "codex", reads: 0 },
     { mode: "beforeCacheExpires", unconfigured: true, reads: 1 },
   ] as const)(
     "loads history only for eligible idle compaction: $mode/$override/$projectDisabled/$instance/$unconfigured",
@@ -514,7 +519,7 @@ describe("IdleCompactionService", () => {
           yield* Deferred.await(done);
         }).pipe(Effect.provide(runtimeLayer), Effect.withTracer(tracer));
         expect(historyReads).toBe(test.reads);
-        expect(dispatches).toBe("driver" in test ? 0 : test.reads);
+        expect(dispatches).toBe(test.reads);
       });
     },
   );
@@ -652,6 +657,33 @@ describe("IdleCompactionService", () => {
       dispatches: 0,
     },
     {
+      label: "after expiry and the completed one-time task has no next run",
+      nextRunInMs: 60 * MINUTE_MS,
+      once: "retained",
+      otherTaskNextRunInMs: 6 * 60 * MINUTE_MS,
+      dispatches: 1,
+    },
+    {
+      label: "after expiry and the completed one-time task was removed",
+      nextRunInMs: 60 * MINUTE_MS,
+      once: "removed",
+      otherTaskNextRunInMs: 6 * 60 * MINUTE_MS,
+      dispatches: 1,
+    },
+    {
+      label: "unknown because a webhook starts it, though another task runs after expiry",
+      nextRunInMs: 60 * MINUTE_MS,
+      webhook: true,
+      otherTaskNextRunInMs: 6 * 60 * MINUTE_MS,
+      dispatches: 0,
+    },
+    {
+      label: "absent after the only one-time task finishes",
+      nextRunInMs: 60 * MINUTE_MS,
+      once: "removed",
+      dispatches: 0,
+    },
+    {
       label: "after expiry, but its checkpoint is still capturing",
       nextRunInMs: 2 * 60 * MINUTE_MS,
       capturing: true,
@@ -729,6 +761,21 @@ describe("IdleCompactionService", () => {
           id: otherTaskId,
           schedule: { type: "interval", everyMs: test.otherTaskNextRunInMs },
           nextRunAt: DateTime.formatIso(at(test.otherTaskNextRunInMs)),
+        });
+      }
+      if ("once" in test) {
+        tasks.set(taskId, {
+          ...task,
+          schedule: { type: "once", runAt: DateTime.formatIso(at(-MINUTE_MS)) },
+          nextRunAt: null,
+        });
+        if (test.once === "removed") tasks.delete(taskId);
+      }
+      if ("webhook" in test) {
+        tasks.set(taskId, {
+          ...task,
+          schedule: { type: "webhook", signature: null },
+          nextRunAt: null,
         });
       }
       const runtimeLayer = makeIdleCompactionRuntime({

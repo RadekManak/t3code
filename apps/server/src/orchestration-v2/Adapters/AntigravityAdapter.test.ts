@@ -375,8 +375,6 @@ interface OpenAgyOptions {
   readonly flavorOverrides?: Partial<AcpAdapterFlavor>;
   readonly enableContinuation?: boolean;
   readonly ensureThread?: boolean;
-  readonly autoCompactWindow?: string;
-  readonly advertisedCommands?: ReadonlyArray<string>;
   readonly runtime?:
     | FakeAcpRuntimeOptions
     | ((index: number, input: AntigravityAdapterRuntimeInput) => FakeAcpRuntimeOptions);
@@ -422,9 +420,6 @@ const openAgyHarness = Effect.fn("openAgyHarness")(function* (options: OpenAgyOp
     ...(options.profileDirectory ? { profileDirectory: options.profileDirectory } : {}),
     ...(options.supportsNativeGoals ? { supportsNativeGoals: options.supportsNativeGoals } : {}),
     ...(options.onSessionEvent ? { onSessionEvent: options.onSessionEvent } : {}),
-    ...(options.autoCompactWindow === undefined
-      ? {}
-      : { autoCompactWindow: options.autoCompactWindow }),
     ...(options.enableContinuation === false
       ? {}
       : {
@@ -443,7 +438,6 @@ const openAgyHarness = Effect.fn("openAgyHarness")(function* (options: OpenAgyOp
           typeof options.runtime === "function"
             ? options.runtime(index, runtimeInput)
             : (options.runtime ?? {});
-        const advertised = options.advertisedCommands;
         const fake = yield* makeFakeAcpRuntime({
           sessionId: SESSION_ID,
           initializeResult: agyInit(options.agentVersion),
@@ -451,18 +445,6 @@ const openAgyHarness = Effect.fn("openAgyHarness")(function* (options: OpenAgyOp
           modes: agyModes(),
           models: agyModels(),
           onPrompt: () => Effect.succeed(END_TURN),
-          ...(advertised === undefined
-            ? {}
-            : {
-                onStart: Effect.fn("agy.advertisedCommands")(function* (
-                  ctrl: FakeAcpRuntimeController,
-                ) {
-                  yield* ctrl.emitAvailableCommands(
-                    advertised.map((name) => ({ name, description: `${name} command` })),
-                  );
-                  return agyStartResult();
-                }),
-              }),
           ...overrides,
         });
         controllers.push(fake.controller);
@@ -554,12 +536,11 @@ const openRunningCommand = Effect.fn("openRunningCommand")(function* (
     readonly detachedChild?: boolean;
     readonly agentVersion?: string;
     readonly holdsFirstPrompt?: boolean;
+    readonly beforeFirstPromptEnds?: Effect.Effect<void>;
     readonly initialToolCalls?: ReadonlyArray<EffectAcpSchema.SessionUpdate>;
     readonly skipInitialReply?: boolean;
     readonly skipInitialUsage?: boolean;
     readonly hasPendingReply?: () => Effect.Effect<boolean>;
-    readonly autoCompactWindow?: string;
-    readonly advertisedCommands?: ReadonlyArray<string>;
     readonly onFollowUpPrompt?: (input: {
       readonly attempt: number;
       readonly prompt: ReadonlyArray<EffectAcpSchema.ContentBlock>;
@@ -585,12 +566,6 @@ const openRunningCommand = Effect.fn("openRunningCommand")(function* (
   const agy = yield* openAgyHarness({
     ...(options.profileDirectory ? { profileDirectory: options.profileDirectory } : {}),
     ...(options.agentVersion ? { agentVersion: options.agentVersion } : {}),
-    ...(options.autoCompactWindow === undefined
-      ? {}
-      : { autoCompactWindow: options.autoCompactWindow }),
-    ...(options.advertisedCommands === undefined
-      ? {}
-      : { advertisedCommands: options.advertisedCommands }),
     ...(options.hasPendingReply
       ? { flavorOverrides: { hasPendingReply: () => options.hasPendingReply!() } }
       : {}),
@@ -635,6 +610,7 @@ const openRunningCommand = Effect.fn("openRunningCommand")(function* (
           yield* emitNorm(u.msg("I'll render once the fetch finishes."));
         if (options.skipInitialUsage !== true) yield* emitNorm(AGY_USAGE);
         if (options.holdsFirstPrompt === true) yield* Deferred.await(steered);
+        if (options.beforeFirstPromptEnds) yield* options.beforeFirstPromptEnds;
         return END_TURN;
       }),
     },
@@ -764,83 +740,6 @@ describe("AntigravityAdapter compaction", () => {
           nativeGoals ? [{ objective: "Count to 3", status: "active" }, null] : [],
         );
       }).pipe(Effect.provide(layerSession)),
-  );
-});
-
-describe("AntigravityAdapter compaction usage", () => {
-  it.effect("publishes the threshold and root session command support with the turn", () =>
-    Effect.gen(function* () {
-      const agy = yield* openRunningCommand(
-        {},
-        { initialToolCalls: [], autoCompactWindow: "267000", advertisedCommands: ["compact"] },
-      );
-      yield* agy.thread.turn("chart");
-      const snapshot = agy.harness.eventsOf("provider_thread.updated").at(-1)?.providerThread;
-      assert.equal(snapshot?.contextUsage?.autoCompactThreshold, 267_000);
-      const compaction = snapshot?.nativeMetadata?.antigravityCompaction;
-      assert.equal(compaction?.advertised, true);
-      assert.equal(compaction?.reportedUsage, true);
-    }).pipe(Effect.provide(layerSession)),
-  );
-
-  it.effect("rearms on any usage dip after the last successful compaction", () =>
-    Effect.gen(function* () {
-      const completed = {
-        sessionUpdate: "compaction_update",
-        compactionId: "native-compact",
-        status: "completed",
-      } as const;
-      const failed = { ...completed, compactionId: "failed-compact", status: "failed" } as const;
-      const usage = (used: number, size = 1_048_576) => ({
-        sessionUpdate: "usage_update" as const,
-        used,
-        size,
-      });
-      const agy = yield* openRunningCommand(
-        {},
-        {
-          initialToolCalls: [usage(100_000), completed],
-          skipInitialUsage: true,
-          autoCompactWindow: "267000",
-          advertisedCommands: ["compact"],
-          onFollowUpPrompt: ({ attempt, send }) =>
-            Effect.gen(function* () {
-              if (attempt === 1) yield* send(failed);
-              if (attempt === 2) yield* send(usage(240_000));
-              if (attempt === 3) {
-                yield* send({ ...completed, compactionId: "next-compact" });
-                yield* send(usage(290_000, 250_000));
-              } else {
-                yield* send(usage(300_000));
-              }
-              return { stopReason: "end_turn" as const };
-            }),
-        },
-      );
-      const latest = () => agy.harness.eventsOf("provider_thread.updated").at(-1)?.providerThread;
-
-      yield* agy.thread.turn("turn 1");
-      const first = latest()?.nativeMetadata?.antigravityCompaction;
-      assert.equal(first?.minimumSinceCompaction, null, "pre-compaction usage cannot rearm");
-      assert.equal(first?.reportedUsage, false);
-
-      yield* agy.send(usage(285_000));
-      yield* agy.thread.turn("turn 2");
-      assert.equal(
-        latest()?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction,
-        285_000,
-      );
-
-      yield* agy.thread.turn("turn 3");
-      const third = latest();
-      assert.equal(third?.contextUsage?.usedTokens, 300_000);
-      assert.equal(third?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 240_000);
-
-      yield* agy.thread.turn("turn 4");
-      const fourth = latest();
-      assert.equal(fourth?.nativeMetadata?.antigravityCompaction?.minimumSinceCompaction, 290_000);
-      assert.isUndefined(fourth?.contextUsage?.autoCompactThreshold);
-    }).pipe(Effect.provide(layerSession)),
   );
 });
 
@@ -3838,6 +3737,103 @@ describe("AntigravityAdapter mid-turn restart recovery", () => {
             (event.providerThread.pendingBackgroundTasks ?? []).length === 0,
         );
       assert.isDefined(released, "the thread still awaits a command silent for 3 hours");
+    }).pipe(Effect.provide(layerSession)),
+  );
+
+  it.effect.each([
+    { command: "an awaited", awaited: true },
+    { command: "a released", awaited: false },
+  ])("keeps $command running command when a provider error fails the turn", ({ awaited }) =>
+    Effect.gen(function* () {
+      const profile = yield* makeAgyProfile("t3-agy-error-command-");
+      const failPrompt = yield* Deferred.make<void>();
+      const providerError = profile.appendStep(
+        17,
+        3,
+        "Error 400, Message: Request contains an invalid argument., Status: INVALID_ARGUMENT, Details: []",
+      );
+      let followUps = 0;
+      const agy = yield* openRunningCommand(
+        { WaitMsBeforeAsync: 500 },
+        {
+          profileDirectory: profile.dir,
+          agentVersion: "1.6.1",
+          beforeFirstPromptEnds: Deferred.await(failPrompt).pipe(Effect.andThen(providerError)),
+          onFollowUpPrompt: ({ send }) => {
+            followUps += 1;
+            return (
+              followUps === 1 ? providerError : send(u.msg("The command is still running."))
+            ).pipe(Effect.as(END_TURN));
+          },
+        },
+      );
+      const commandStatuses = () =>
+        agy.harness
+          .eventsOf("turn_item.updated")
+          .filter((e) => e.turnItem.nativeItemRef?.nativeId === agy.command.toolCallId)
+          .map((e) => e.turnItem.status);
+
+      const lastSnapshot = () => agy.harness.eventsOf("provider_thread.updated").at(-1);
+
+      const turn1 = yield* agy.thread.startTurn("turn 1");
+      yield* agy.harness.awaitEventOf(
+        "turn_item.updated",
+        (e) => e.turnItem.type === "assistant_message",
+      );
+      if (!awaited) {
+        yield* agy.harness.session.awaitBackgroundTasks!({
+          providerThread: agy.thread.currentProviderThread(),
+          taskIds: ["task-1"],
+          awaited: false,
+        });
+      }
+      yield* Deferred.succeed(failPrompt, undefined);
+      const failed = yield* turn1.awaitTerminal();
+      assert.equal(failed.status, "failed");
+      assert.equal(failed.failure?.code, "INVALID_ARGUMENT");
+      assert.equal(commandStatuses().at(-1), "running");
+      assert.lengthOf(lastSnapshot()?.providerThread.pendingBackgroundTasks ?? [], awaited ? 1 : 0);
+      assert.isTrue(lastSnapshot()?.pendingBackgroundWork, "the failed run must keep reading");
+
+      if (!awaited) {
+        yield* agy.send(u.cmdDone(agy.command));
+        const cleared = yield* agy.harness.awaitEventOf(
+          "provider_thread.updated",
+          (e) => e.pendingBackgroundWork !== true && e.providerThread.status === "idle",
+        );
+        // The run stops at this snapshot, so the command's last row must come before it.
+        const all = agy.harness.events();
+        const lastRow = all.findLastIndex(
+          (e) =>
+            e.type === "turn_item.updated" &&
+            e.turnItem.nativeItemRef?.nativeId === agy.command.toolCallId,
+        );
+        assert.equal(commandStatuses().at(-1), "completed");
+        assert.isBelow(lastRow, all.indexOf(cleared));
+        return;
+      }
+
+      const spawned = agy.spawnCount();
+      // The command now belongs to an earlier turn than the one that fails.
+      const turn2 = yield* agy.thread.startTurn("turn 2");
+      assert.equal((yield* turn2.awaitTerminal()).status, "failed");
+      yield* agy.thread.startTurn("turn 3");
+      yield* agy.harness.awaitEventOf(
+        "turn_item.updated",
+        (e) =>
+          e.turnItem.type === "assistant_message" &&
+          e.turnItem.text === "The command is still running.",
+      );
+      assert.equal(agy.spawnCount(), spawned, "a restart would end the command");
+
+      yield* agy.send(u.cmdDone(agy.command));
+      yield* agy.harness.awaitEventOf(
+        "turn_item.updated",
+        (e) =>
+          e.turnItem.nativeItemRef?.nativeId === agy.command.toolCallId &&
+          e.turnItem.status === "completed",
+      );
+      assert.notInclude(commandStatuses(), "failed");
     }).pipe(Effect.provide(layerSession)),
   );
 
