@@ -113,25 +113,15 @@
     "apps/web": {
       // Worktree setup (scripts/setup-worktree.ts) runs this directly, and evidence
       // fixtures run under node.
-<<<<<<< upstream v0.1.19-nightly.20261226.6833 (142829be3352) with the carries before ec27a0d95b8c
       "entry": [
         "src/epubPreviewMain.tsx!",
         "src/components/wrapped/mobileWrappedEntry.tsx!",
         "src/components/wrapped/mobileWrappedUtilsShim.ts!",
-        "scripts/warm-dep-cache.ts",
-        "test/fixtures/**/*.mjs",
-      ],
-||||||| parent of ec27a0d95b8c
-      "entry": ["src/epubPreviewMain.tsx!", "scripts/warm-dep-cache.ts", "test/fixtures/**/*.mjs"],
-=======
-      "entry": [
-        "src/epubPreviewMain.tsx!",
         "src/fork/snapshot/viewer/snapshotMain.tsx!",
         "vite.snapshot.config.ts",
         "scripts/warm-dep-cache.ts",
         "test/fixtures/**/*.mjs",
       ],
->>>>>>> ec27a0d95b8c fork: share threads as read-only snapshots
       // UI component modules are copied and adapted as cohesive sets. Keep their
       // named subcomponents even before they have callers; the file audit still
       // reports an entire component module when nothing imports it.
