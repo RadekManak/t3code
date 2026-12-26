@@ -1,3 +1,4 @@
+import * as ForkThreadCost from "./fork/cost/ForkThreadCost.ts";
 import {
   AcpRegistryOperationError,
   type AcpRegistryDisableProviderInput,
@@ -100,7 +101,12 @@ import {
   RelayClientInstallFailedError,
   type RelayClientInstallProgressEvent,
 } from "@t3tools/contracts/relayClient";
-import { type RpcScopeAuthorization, WS_METHODS, WsRpcGroup } from "@t3tools/contracts/rpc";
+import {
+  FORK_THREAD_COST_METHODS,
+  type RpcScopeAuthorization,
+  WS_METHODS,
+  WsRpcGroup,
+} from "@t3tools/contracts/rpc";
 import type { ScheduledTaskListResult } from "@t3tools/contracts/scheduledTask";
 import {
   type CompactServerConfig,
@@ -3522,7 +3528,12 @@ const layerWsRpc = (
                 Effect.orElseSucceed(() => null),
               );
         const usage = yield* UsageService.UsageService;
+<<<<<<< upstream v0.1.19-nightly.20261226.6833 (142829be3352) with the carries before c1eb96e8bf22
         const wrapped = yield* WrappedService.WrappedService;
+||||||| parent of c1eb96e8bf22
+=======
+        const forkThreadCost = yield* ForkThreadCost.make;
+>>>>>>> c1eb96e8bf22 fork: show model and API cost on turns, threads, and the sidebar
         const worktreeSetupTracker = yield* WorktreeSetupTracker.WorktreeSetupTracker;
         const projectCloneTracker = yield* ProjectCloneTracker.ProjectCloneTracker;
         const repositoryIdentityResolver =
@@ -4486,7 +4497,14 @@ const layerWsRpc = (
             processResourceMonitor.readHistory(input),
           [WS_METHODS.serverGetUsageSummary]: (input) => usage.readSummary(input),
           [WS_METHODS.serverRefreshUsageRates]: (_input) => usage.refreshRates,
+<<<<<<< upstream v0.1.19-nightly.20261226.6833 (142829be3352) with the carries before c1eb96e8bf22
           [WS_METHODS.serverGetWrappedHistory]: () => wrapped.read(),
+||||||| parent of c1eb96e8bf22
+=======
+          [FORK_THREAD_COST_METHODS.summaries]: (input) =>
+            forkThreadCost.summaries(input.threadIds),
+          [FORK_THREAD_COST_METHODS.detail]: (input) => forkThreadCost.detail(input.threadId),
+>>>>>>> c1eb96e8bf22 fork: show model and API cost on turns, threads, and the sidebar
           [WS_METHODS.serverCheckOtlpEndpoint]: (input) => otlpEndpointCheck.check(input),
           [WS_METHODS.serverListTextGeneratorModels]: (input) => textGenerators.listModels(input),
           [WS_METHODS.serverPrepareTriage]: (input) => triage.prepare(input),
