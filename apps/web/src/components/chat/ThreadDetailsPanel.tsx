@@ -2,6 +2,7 @@ import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/base
 import type { EditorId } from "@t3tools/contracts/editor";
 import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
 import type { ProjectScript } from "@t3tools/contracts/project";
+import { ThreadDetailsSnapshots } from "../../fork/snapshot/ThreadDetailsSnapshots";
 
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
@@ -343,6 +344,13 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           cost:
             props.isServerThread && visible.cost ? (
               <ThreadDetailsCost environmentId={props.environmentId} threadId={props.threadId} />
+            ) : null,
+          shared:
+            props.isServerThread && visible.shared ? (
+              <ThreadDetailsSnapshots
+                environmentId={props.environmentId}
+                threadId={props.threadId}
+              />
             ) : null,
           tasks:
             visible.tasks && props.taskList ? (
