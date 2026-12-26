@@ -1,4 +1,3 @@
-import { TurnModelChip } from "../../fork/cost/TurnModelChip";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
 import {
   type WorkEntryIconName,
@@ -442,7 +441,6 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
             {shimmer ? <ActivityShimmerOverlay>{label}</ActivityShimmerOverlay> : null}
           </span>
         )}
-        {shimmer ? null : <TurnModelChip runId={null} />}
         {backgroundWorktreeSetup ? (
           <BackgroundWorktreeSetupChip snapshot={backgroundWorktreeSetup} />
         ) : null}
@@ -477,6 +475,7 @@ function BackgroundWorktreeSetupChip({ snapshot }: { snapshot: WorktreeSetupSnap
       </PopoverTrigger>
       <PopoverPopup side="bottom" align="end" width="lg" padding="compact">
         <WorktreeSetupCard
+          environmentId={ctx.activeThreadEnvironmentId}
           snapshot={snapshot}
           embedded
           onCancel={null}
