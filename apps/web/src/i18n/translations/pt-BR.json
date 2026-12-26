@@ -12981,7 +12981,6 @@
   "cafa73502ce09dbd": [["count", "plural", { "one": [["count"], " turno"], "other": [["count"], " turnos"] }]],
   "c6e68d3fa13a6d6f": [["count", "plural", { "one": [["count"], " delegado"], "other": [["count"], " delegados"] }]],
   "120eb06b162f0b8e": "Esta thread",
-  "97a47910b6954d6b": "Delegados",
   "a12dff6e23361c9e": ["Executado em ", ["executed"], " (selecionado: ", ["selected"], ")"],
   "b3618b55c27242c9": "Próprio + delegados",
   "e050f4aa371e7fb9": "Total",
