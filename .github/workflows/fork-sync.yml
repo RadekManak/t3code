@@ -34,7 +34,7 @@ env:
   REBASEBOT_REPO: https://github.com/RadekManak/rebasebot.git
   # Tracks the branch head. A session records its format version, and a
   # rebasebot build that reads another version refuses to resume it.
-  REBASEBOT_BRANCH: go-rewrite
+  REBASEBOT_BRANCH: main
 
 jobs:
   sync:
