@@ -117,6 +117,8 @@
         "src/epubPreviewMain.tsx!",
         "src/components/wrapped/mobileWrappedEntry.tsx!",
         "src/components/wrapped/mobileWrappedUtilsShim.ts!",
+        "src/fork/snapshot/viewer/snapshotMain.tsx!",
+        "vite.snapshot.config.ts",
         "scripts/warm-dep-cache.ts",
         "test/fixtures/**/*.mjs",
       ],
