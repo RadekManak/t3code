@@ -438,21 +438,13 @@ export function ProviderSettingsForm({
   part,
 }: ProviderSettingsFormProps) {
   const resolve = useMessages();
-<<<<<<< upstream v0.1.19-nightly.20261226.6833 (142829be3352) with the carries before 73af159494a4
-  const fields = deriveProviderSettingsFields(definition, value ?? {}, resolve).filter(
-    (field) => part === undefined || (field.signIn === true) === (part === "signIn"),
-  );
-||||||| parent of 73af159494a4
-  const fields = deriveProviderSettingsFields(definition, value ?? {}, resolve);
-=======
   const environment = useEnvironment(environmentId ?? null);
   const fields = deriveProviderSettingsFields(
     definition,
     value ?? {},
     resolve,
     environment?.serverConfig?.environment.capabilities,
-  );
->>>>>>> 73af159494a4 fork: compact every provider at its threshold and before its cache expires
+  ).filter((field) => part === undefined || (field.signIn === true) === (part === "signIn"));
   const isLocalAcp =
     part !== "signIn" &&
     definition.driverKind === "acpRegistry" &&

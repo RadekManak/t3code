@@ -12842,7 +12842,6 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
                 new Map(current).set(requestedSessionId, initialNativeMetadata),
               );
             }
-<<<<<<< upstream v0.1.19-nightly.20261226.6833 (142829be3352) with the carries before 73af159494a4
             const resolvedProviderThread: OrchestrationV2ProviderThread =
               turnInput.providerThread.nativeThreadRef === null
                 ? {
@@ -12858,11 +12857,8 @@ export const makeAcpAdapter = Effect.fn("makeAcpAdapter")(function* (options: Ac
               resolvedProviderThread === turnInput.providerThread
                 ? turnInput
                 : { ...turnInput, providerThread: resolvedProviderThread };
-||||||| parent of 73af159494a4
-=======
             const initialContextUsage =
               rememberedContextUsage ?? turnInput.providerThread.contextUsage ?? null;
->>>>>>> 73af159494a4 fork: compact every provider at its threshold and before its cache expires
             const context: ActiveAcpTurn = {
               input: resolvedTurnInput,
               providerTurnId,
