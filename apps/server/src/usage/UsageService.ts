@@ -348,11 +348,8 @@ export class UsageService extends Context.Service<
   {
     readonly readSummary: (input: UsageSummaryInput) => Effect.Effect<UsageSummary, UsageReadError>;
     readonly refreshRates: Effect.Effect<UsagePricing>;
-<<<<<<< upstream v0.1.19-nightly.20261226.6833 (142829be3352) with the carries before c1eb96e8bf22
     readonly readRates: Effect.Effect<RateTable | null>;
-||||||| parent of c1eb96e8bf22
-=======
-    readonly readRates: Effect.Effect<
+    readonly readCostRates: Effect.Effect<
       {
         rates: RateTable;
         overrides: RateTable;
@@ -362,7 +359,6 @@ export class UsageService extends Context.Service<
       },
       UsageReadError
     >;
->>>>>>> c1eb96e8bf22 fork: show model and API cost on turns, threads, and the sidebar
   }
 >()("t3/usage/UsageService") {}
 
@@ -2757,12 +2753,7 @@ export const make = Effect.gen(function* () {
     return summary;
   });
 
-<<<<<<< upstream v0.1.19-nightly.20261226.6833 (142829be3352) with the carries before c1eb96e8bf22
-  return { readSummary, refreshRates, readRates, awaitPersisted } as const;
-||||||| parent of c1eb96e8bf22
-  return { readSummary, refreshRates, awaitPersisted } as const;
-=======
-  const readRates = Effect.zipWith(ensureRates(false), readSettings, (_, settings) => ({
+  const readCostRates = Effect.zipWith(ensureRates(false), readSettings, (_, settings) => ({
     rates,
     overrides: createOverrideRateTable(settings.usagePriceOverrides),
     rateModels: [...providerRateModels.values()],
@@ -2771,8 +2762,7 @@ export const make = Effect.gen(function* () {
       providerRateModels.get(provider)?.(model),
   }));
 
-  return { readSummary, refreshRates, awaitPersisted, readRates } as const;
->>>>>>> c1eb96e8bf22 fork: show model and API cost on turns, threads, and the sidebar
+  return { readSummary, refreshRates, readRates, awaitPersisted, readCostRates } as const;
 });
 
 const encodeRevisionPayload = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));

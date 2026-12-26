@@ -1057,7 +1057,7 @@ export const ThreadRelationshipsPanel = memo(function ThreadRelationshipsPanel(p
         <span
           className={`shrink-0 text-2xs font-normal tabular-nums text-muted-foreground ${canStopWorkflow ? "min-w-6 text-end" : ""} ${trailingVisibilityClass}`}
         >
-          <AgentElapsed agent={agent} compact />
+          <AgentElapsed environmentId={props.environmentId} agent={agent} compact />
         </span>
       ) : null;
     const relationshipContent = (
@@ -1083,27 +1083,6 @@ export const ThreadRelationshipsPanel = memo(function ThreadRelationshipsPanel(p
         {agent ? null : (
           <ArrowRightIcon className="size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
         )}
-<<<<<<< upstream v0.1.19-nightly.20261226.6833 (142829be3352) with the carries before c1eb96e8bf22
-        {agent &&
-        !failed &&
-        !parked &&
-        (deriveSubagentElapsedMs(agent, 0) !== null || canStopWorkflow) ? (
-          <span
-            className={`shrink-0 text-2xs font-normal tabular-nums text-muted-foreground ${canStopWorkflow ? "min-w-6 text-end" : ""} ${trailingVisibilityClass}`}
-          >
-            <AgentElapsed environmentId={props.environmentId} agent={agent} compact />
-          </span>
-||||||| parent of c1eb96e8bf22
-        {agent &&
-        !failed &&
-        !parked &&
-        (deriveSubagentElapsedMs(agent, 0) !== null || canStopWorkflow) ? (
-          <span
-            className={`shrink-0 text-2xs font-normal tabular-nums text-muted-foreground ${canStopWorkflow ? "min-w-6 text-end" : ""} ${trailingVisibilityClass}`}
-          >
-            <AgentElapsed agent={agent} compact />
-          </span>
-=======
         {elapsed !== null ? (
           isSubagent && !isParent ? (
             <DelegateCost
@@ -1115,7 +1094,6 @@ export const ThreadRelationshipsPanel = memo(function ThreadRelationshipsPanel(p
           ) : (
             elapsed
           )
->>>>>>> c1eb96e8bf22 fork: show model and API cost on turns, threads, and the sidebar
         ) : !isMergeTarget ? (
           <span
             className={
