@@ -4,7 +4,6 @@ import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { useStableCallback } from "../../hooks/useStableCallback";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { WakeBannerAction } from "~/fork/wake/WakeChat";
 import { type EnvironmentConnectionPresentation } from "@t3tools/client-runtime/connection";
 import { useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
@@ -29,7 +28,7 @@ import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 import { ENVIRONMENT_RECONNECT_WARNING_GRACE_MS } from "../ChatView.logic";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
-import { serverUpdateFailureText } from "@t3tools/client-runtime/state/server";
+import { refusedUpdateReason, serverUpdateFailureText } from "@t3tools/client-runtime/state/server";
 import {
   ServerUpdateAction,
   ServerUpdateErrorText,
@@ -235,10 +234,6 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
         // appearing later or an attempt starting must never slide Disconnect under the cursor.
         actions: (
           <>
-            <WakeBannerAction
-              key={activeEnvironmentUnavailableState.environmentId}
-              target={activeEnvironmentUnavailableState.environmentId}
-            />
             {disconnectAction}
             <Button
               size="xs"
@@ -289,6 +284,7 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
         actions: !updateFailed ? (
           disconnectAction
         ) : !versionMismatch ||
+          refusedUpdateReason(serverConfig, versionMismatch.clientVersion) !== null ||
           (versionMismatchSelfUpdate === "desktop-managed" &&
             !versionMismatchDesktopAppUpdate) ? undefined : (
           <ServerUpdateAction
