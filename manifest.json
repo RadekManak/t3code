@@ -1,0 +1,3492 @@
+{
+  "version": 1,
+  "sync_id": "298ef584748a",
+  "revision": 39,
+  "repo": "RadekManak/t3code",
+  "branch": "rebase",
+  "base": "main",
+  "shape": "synthetic",
+  "published_head": "a3cfddc69f79244dd1e4881a1fdf335dbdd28ae9",
+  "inputs": {
+    "refs/rebasebot/sync/298ef584748a/heads/a3cfddc69f79244dd1e4881a1fdf335dbdd28ae9": "a3cfddc69f79244dd1e4881a1fdf335dbdd28ae9",
+    "refs/rebasebot/sync/298ef584748a/inputs/dest": "e5a19a69348c0e4454d6af6d79320a23886cb74e",
+    "refs/rebasebot/sync/298ef584748a/inputs/onto": "142829be3352fce8ab2553835b320c5cb4ebbeff"
+  },
+  "mapping": [
+    {
+      "original": "f53d4b38dbf0840bf52c4d86af59a6b8eea51fbe",
+      "replayed": "bfb006bb1df080d9cbbb2b562c4f3bb49008c4d2",
+      "outcome": "Clean"
+    },
+    {
+      "original": "3dfc41146493e1e592a5dd31ece88c12b9e60da9",
+      "replayed": "0aaca14f025c89db80977e13eaeba0364d982948",
+      "outcome": "Clean"
+    },
+    {
+      "original": "e7067b6de655142698707f1d1b2c918833cf0359",
+      "replayed": "7146da430658423cd85f97d855194db6dc7707b0",
+      "outcome": "Clean"
+    },
+    {
+      "original": "805a02e242ad005fd06d427c1f8f9bee9d3012cb",
+      "replayed": "42cf97a70c43111dbf53bac5f35171e05eedf70b",
+      "outcome": "Clean"
+    },
+    {
+      "original": "69302c36351a0d2ecaaee21ce15a0aafbec6cd43",
+      "replayed": "9d259ec08a050586a63d8d932cb12f173a66c126",
+      "outcome": "Clean"
+    },
+    {
+      "original": "73af159494a44c90383a2ffbec142096596b49cc",
+      "replayed": "e3379aa41ff53ecc5357ac4c9bd7258ae95ad30e",
+      "outcome": "Pending"
+    },
+    {
+      "original": "c1eb96e8bf2267333a8f9d642a731c092400ba86",
+      "replayed": "c15a0dc54edcd49a94d2de76c8269774a80c00a3",
+      "outcome": "Pending"
+    },
+    {
+      "original": "5bb61b14b583d240cba3c8e996ac9a705b59a91d",
+      "replayed": "8efd334d796a67235a9dc52c6e0c6f5fd219ed63",
+      "outcome": "Clean"
+    },
+    {
+      "original": "494d9e776fa1f170c888e2a8892739ff66d7d0d9",
+      "replayed": "30e8be76158f722641bbeee442672f477804e298",
+      "outcome": "Clean"
+    },
+    {
+      "original": "8a4ff79cd99ef7befe2314210f6a04aa238972eb",
+      "replayed": "17bb5ff2cd543be01af95d25718d049340359568",
+      "outcome": "Pending"
+    },
+    {
+      "original": "9589368591dbb3b82cb2f2a9aaf1a0007460f7f5",
+      "replayed": "13f06234f68401f2370959dd0cc7616c205483d7",
+      "outcome": "Clean"
+    },
+    {
+      "original": "ec27a0d95b8c90bccdb0ff6b8c1214404b6452a4",
+      "replayed": "c9478ee9a2e8a9fc6ac75351c3572daf1cb900c6",
+      "outcome": "Pending"
+    },
+    {
+      "original": "0336f3961d274a9026d7ce0ecbf4a70a80872bc1",
+      "replayed": "ad389b165886901c22e437cda9435d6e56207dfc",
+      "outcome": "Clean"
+    },
+    {
+      "original": "66e94e9e9fb6a8ff793ec5047da16d81dd7e45be",
+      "replayed": "a3cfddc69f79244dd1e4881a1fdf335dbdd28ae9",
+      "outcome": "Rule"
+    }
+  ],
+  "session": {
+    "version": 1,
+    "command": "",
+    "outcome": "needs-resolver",
+    "reason": "4 carries have unresolved conflicts",
+    "inputs": {
+      "dest_tip": "e5a19a69348c0e4454d6af6d79320a23886cb74e",
+      "onto": "142829be3352fce8ab2553835b320c5cb4ebbeff",
+      "onto_arg": "refs/tags/v0.1.19-nightly.20261226.6833",
+      "committer": {
+        "name": "rebasebot-personal[bot]",
+        "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+        "date": "1798290182 +0000"
+      },
+      "merge_options": [
+        "merge.conflictStyle=diff3",
+        "merge.renames=true"
+      ],
+      "git_version": "git version 2.56.1",
+      "policy": {
+        "file": ".rebasebot.yaml",
+        "entry": "100644 blob d92007be516c8f60545b084e1e258f8f36be0938",
+        "strategy": "replay",
+        "upstream": "https://github.com/pingdotgg/t3code",
+        "onto": "latest-tag:v*-nightly.*",
+        "verify": [
+          ".github/fork/xref-guard.sh commits HEAD --not \"$REBASEBOT_ONTO\" \"$REBASEBOT_DEST\"",
+          ".github/fork/surface.sh check HEAD \"$REBASEBOT_ONTO\""
+        ],
+        "scripts": [
+          {
+            "path": ".github/fork/catalog-merge.mjs",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/catalog-merge.mjs",
+                "mode": "100755",
+                "oid": "7aedbe4e36c2c9f63c06fc06e960d61cc4dc6408"
+              }
+            ]
+          },
+          {
+            "path": ".github/fork/surface.sh",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/surface.sh",
+                "mode": "100755",
+                "oid": "0e07c160c3cd03b54b45de5ec5c72eabae420d33"
+              }
+            ]
+          },
+          {
+            "path": ".github/fork/xref-guard.sh",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/xref-guard.sh",
+                "mode": "100755",
+                "oid": "28221c1f5cbd5dd9bf0cb94b48b7682639a8610b"
+              }
+            ]
+          }
+        ],
+        "classify": [
+          {
+            "trailer": "Upstream-PR",
+            "as": "upstream-pr",
+            "line": 7
+          },
+          {
+            "subject": "^rebasebot: regenerate$",
+            "as": "drop",
+            "line": 0,
+            "default": true
+          },
+          {
+            "subject": "^rebasebot: refresh$",
+            "as": "drop",
+            "line": 0,
+            "default": true
+          }
+        ],
+        "rules": [
+          {
+            "paths": [
+              "apps/*/src/i18n/translations/*.json"
+            ],
+            "as": "driver",
+            "driver": "node .github/fork/catalog-merge.mjs %O %A %B %P",
+            "line": 10
+          }
+        ],
+        "pr": {
+          "title": "Merge https://github.com/pingdotgg/t3code/tree/{{.Onto.Ref}} ({{.Onto.Short}}) into main",
+          "pause_labels": [
+            "rebase/agent"
+          ],
+          "needs_resolver": [
+            "labels"
+          ],
+          "needs_resolver_labels": [
+            "rebase/manual"
+          ]
+        }
+      }
+    },
+    "plan": {
+      "strategy": "replay",
+      "source_old": "b601fc05787820e078977df3fa6e1fd23e87f52e",
+      "source_new": "142829be3352fce8ab2553835b320c5cb4ebbeff",
+      "dest_tip": "e5a19a69348c0e4454d6af6d79320a23886cb74e",
+      "previous_sync": "29f72ec8af18eeb19f0ac9fa835dcfa43fc3c9ff",
+      "landing_merge": "e5a19a69348c0e4454d6af6d79320a23886cb74e",
+      "carries": [
+        {
+          "sha": "f53d4b38dbf0840bf52c4d86af59a6b8eea51fbe",
+          "subject": "fork: mark README as an unadvertised personal fork",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 0,
+          "base_tree": "823a23e3afbcc63ce470975409f0eb9875b320e4",
+          "tree": "7d2c9a4f2c2b199089a90f94ff2d4397f615ea9c",
+          "reason": "brought in by merge e5a19a69348c (Merge pull request #69 from RadekManak/rebase-restructure)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "3dfc41146493e1e592a5dd31ece88c12b9e60da9",
+          "subject": "fork: point CLI releases and recovery links at the fork",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 1,
+          "base_tree": "7d2c9a4f2c2b199089a90f94ff2d4397f615ea9c",
+          "tree": "ee5fddd8ef123bf40b968b379becc1383f21b229",
+          "reason": "brought in by merge e5a19a69348c (Merge pull request #69 from RadekManak/rebase-restructure)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "e7067b6de655142698707f1d1b2c918833cf0359",
+          "subject": "fork: gate carries on upstream compatibility",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 2,
+          "base_tree": "ee5fddd8ef123bf40b968b379becc1383f21b229",
+          "tree": "7d70f99836ef798e96020f8b35f8cc2e7bca5fcc",
+          "reason": "brought in by merge e5a19a69348c (Merge pull request #69 from RadekManak/rebase-restructure)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "805a02e242ad005fd06d427c1f8f9bee9d3012cb",
+          "subject": "fork: sync, CI, and release workflows",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 3,
+          "base_tree": "7d70f99836ef798e96020f8b35f8cc2e7bca5fcc",
+          "tree": "f22ad430cf5d882a4102cc5f625c4537ff07e593",
+          "reason": "brought in by merge e5a19a69348c (Merge pull request #69 from RadekManak/rebase-restructure)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "69302c36351a0d2ecaaee21ce15a0aafbec6cd43",
+          "subject": "fork: let check:changed leave browser tests to CI",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 4,
+          "base_tree": "f22ad430cf5d882a4102cc5f625c4537ff07e593",
+          "tree": "13288d198d67cc1a6890b2e935105b666e3f62db",
+          "reason": "brought in by merge e5a19a69348c (Merge pull request #69 from RadekManak/rebase-restructure)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "73af159494a44c90383a2ffbec142096596b49cc",
+          "subject": "fork: compact every provider at its threshold and before its cache expires",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 5,
+          "base_tree": "13288d198d67cc1a6890b2e935105b666e3f62db",
+          "tree": "0d4b8e8308af1c111baaf9b1ea7f3e70a61cf94a",
+          "reason": "brought in by merge e5a19a69348c (Merge pull request #69 from RadekManak/rebase-restructure)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "c1eb96e8bf2267333a8f9d642a731c092400ba86",
+          "subject": "fork: show model and API cost on turns, threads, and the sidebar",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 6,
+          "base_tree": "0d4b8e8308af1c111baaf9b1ea7f3e70a61cf94a",
+          "tree": "7c689334150cec7dce2e57f986a14a1a7b670ff2",
+          "reason": "brought in by merge e5a19a69348c (Merge pull request #69 from RadekManak/rebase-restructure)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "5bb61b14b583d240cba3c8e996ac9a705b59a91d",
+          "subject": "fork: let agents consult another model as an advisor",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 7,
+          "base_tree": "7c689334150cec7dce2e57f986a14a1a7b670ff2",
+          "tree": "eeffb6c852af6546d74c149dc87e7c246d9e377a",
+          "reason": "brought in by merge e5a19a69348c (Merge pull request #69 from RadekManak/rebase-restructure)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "494d9e776fa1f170c888e2a8892739ff66d7d0d9",
+          "subject": "fork: resolve saved Tailscale peers by MagicDNS when linking",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 8,
+          "base_tree": "eeffb6c852af6546d74c149dc87e7c246d9e377a",
+          "tree": "00cfd511055e92cd6e5165115dcc0d643dbdc28d",
+          "reason": "brought in by merge e5a19a69348c (Merge pull request #69 from RadekManak/rebase-restructure)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "8a4ff79cd99ef7befe2314210f6a04aa238972eb",
+          "subject": "fork: wake sleeping machines and deliver messages to them",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 9,
+          "base_tree": "00cfd511055e92cd6e5165115dcc0d643dbdc28d",
+          "tree": "2559ca6e352b97462d75b5bfa6209d349bb5ad70",
+          "reason": "brought in by merge e5a19a69348c (Merge pull request #69 from RadekManak/rebase-restructure)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "9589368591dbb3b82cb2f2a9aaf1a0007460f7f5",
+          "subject": "fork: keep the Windows and WSL servers on fixed ports",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 10,
+          "base_tree": "2559ca6e352b97462d75b5bfa6209d349bb5ad70",
+          "tree": "100e150cf1a0e5493ba6b88c2fe1480700793b35",
+          "reason": "brought in by merge e5a19a69348c (Merge pull request #69 from RadekManak/rebase-restructure)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "ec27a0d95b8c90bccdb0ff6b8c1214404b6452a4",
+          "subject": "fork: share threads as read-only snapshots",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 11,
+          "base_tree": "100e150cf1a0e5493ba6b88c2fe1480700793b35",
+          "tree": "49424d9f76c896d7b4dcad9630c5ce31d4a07930",
+          "reason": "brought in by merge e5a19a69348c (Merge pull request #69 from RadekManak/rebase-restructure)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "0336f3961d274a9026d7ce0ecbf4a70a80872bc1",
+          "subject": "fork: share PR review guides as HTML",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 12,
+          "base_tree": "49424d9f76c896d7b4dcad9630c5ce31d4a07930",
+          "tree": "907f3ebf60cdb24a065dfe9f16d5a590da2465ed",
+          "reason": "brought in by merge e5a19a69348c (Merge pull request #69 from RadekManak/rebase-restructure)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "66e94e9e9fb6a8ff793ec5047da16d81dd7e45be",
+          "subject": "fork: keep retrying Codex Flex turns when capacity runs out",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 13,
+          "base_tree": "907f3ebf60cdb24a065dfe9f16d5a590da2465ed",
+          "tree": "f5c9b6ced9b53f6abe22e1752a3a2a2442dfe3f7",
+          "reason": "brought in by merge e5a19a69348c (Merge pull request #69 from RadekManak/rebase-restructure)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        }
+      ],
+      "reproduction": {
+        "name": "plan-reproduces-dest",
+        "result": "pass",
+        "evidence": "replaying the 14 planned carries onto b601fc057878 reproduces the destination tree"
+      },
+      "explain": [
+        "Previous sync 29f72ec8af18: a merge whose tree equals its second parent b601fc057878, which does not contain its first parent; its subject is a sync subject.",
+        "Landing merge e5a19a69348c brought the previous sync PR into dest. Its 14 carries replay first.",
+        "14 carries: 14 from the previous sync PR first, then 0 merged since.",
+        "Order: first-parent order of dest, then topological order within each merge.",
+        "Classify, first match wins; unmatched commits are untagged carries: 1. line 7: trailer Upstream-PR as upstream-pr; 2. default: /^rebasebot: regenerate$/ as drop; 3. default: /^rebasebot: refresh$/ as drop.",
+        "Path rules, first match wins, settle only conflicted paths, and Git's own merge is kept for comparison: 1. line 10: apps/*/src/i18n/translations/*.json as driver (node .github/fork/catalog-merge.mjs %O %A %B %P)."
+      ]
+    },
+    "results": [
+      {
+        "carry": {
+          "sha": "f53d4b38dbf0840bf52c4d86af59a6b8eea51fbe",
+          "subject": "fork: mark README as an unadvertised personal fork"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "bfb006bb1df080d9cbbb2b562c4f3bb49008c4d2",
+        "parent_tree": "6a7b8bcb4245bacde9410bf24443a9b6759f28ef",
+        "final_tree": "6f1b02cdc52125020dcf3afbfff9b586380a03c7",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "3dfc41146493e1e592a5dd31ece88c12b9e60da9",
+          "subject": "fork: point CLI releases and recovery links at the fork"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "0aaca14f025c89db80977e13eaeba0364d982948",
+        "parent_tree": "6f1b02cdc52125020dcf3afbfff9b586380a03c7",
+        "final_tree": "44bf63dc340eb9a016dbf5c391ea1b6ada29695c",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "e7067b6de655142698707f1d1b2c918833cf0359",
+          "subject": "fork: gate carries on upstream compatibility"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "7146da430658423cd85f97d855194db6dc7707b0",
+        "parent_tree": "44bf63dc340eb9a016dbf5c391ea1b6ada29695c",
+        "final_tree": "becaa486643a4c97ca7a7ff28819238e1b492265",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "805a02e242ad005fd06d427c1f8f9bee9d3012cb",
+          "subject": "fork: sync, CI, and release workflows"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "42cf97a70c43111dbf53bac5f35171e05eedf70b",
+        "parent_tree": "becaa486643a4c97ca7a7ff28819238e1b492265",
+        "final_tree": "9aad84c7839f69ac4b81d069d21a703d9ac87727",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "69302c36351a0d2ecaaee21ce15a0aafbec6cd43",
+          "subject": "fork: let check:changed leave browser tests to CI"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "9d259ec08a050586a63d8d932cb12f173a66c126",
+        "parent_tree": "9aad84c7839f69ac4b81d069d21a703d9ac87727",
+        "final_tree": "07016aa6991b57f927aeb863e281beb8bc53d21e",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "73af159494a44c90383a2ffbec142096596b49cc",
+          "subject": "fork: compact every provider at its threshold and before its cache expires"
+        },
+        "outcome": "Pending",
+        "replayed_sha": "e3379aa41ff53ecc5357ac4c9bd7258ae95ad30e",
+        "parent_tree": "07016aa6991b57f927aeb863e281beb8bc53d21e",
+        "final_tree": "a353f88f8d5a5a65c1e2e6001becd4cc212c3748",
+        "git_tree": "18ee0f7c19ef405d7c5c88c28e5873c1b16976fe",
+        "conflicts": [
+          {
+            "path": "apps/server/src/orchestration-v2/IdleCompactionService.ts",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "7e7c60c1abbf360595a11c3fb6a71d3194369643"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "1e5f9dc3dada51d4fed5c80287b62109910f72e8"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "e69352a9c7cc50baee69dcabf197232176de35ca"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/components/settings/ProviderSettingsForm.tsx",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "31611af2482b9eba7f6a13cf6b0061209b0cb002"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "86562ef129fe7f95d706ffc4e2214dd97bd8fc45"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "7871bdc5eacab5f62835f052535bd7a5f1c9bbfd"
+              }
+            ]
+          },
+          {
+            "path": "docs/user/providers-claude.md",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "1aef8d16f7b7905b9a79b5c71b0cde908f41a2f6"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "1a0fba3f39f55e148dd5719340adc839e2cb3373"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "8acee3375415010f7bcbd4df4de7595eee7d69c4"
+              }
+            ]
+          },
+          {
+            "path": "packages/client-runtime/src/providerSettingsForm.ts",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "c48a6ff700ce1f7b35ab4d457841bfa27ff875f1"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "996e1b598ab5bc9606fe5b6a3e32bdd227864f49"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "0c0477dc2c2e57ce132268637b3518cf110b9a4b"
+              }
+            ]
+          },
+          {
+            "path": "packages/provider-acp/src/server/adapter.ts",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "440f9d1dc891f2f59237c8b70767c7fd8ba527f5"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "9372b7a01749b2c8e3e4e7707e53589def474840"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "885035a7eaef5beca1a9258a8e8633649da48dba"
+              }
+            ]
+          }
+        ],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "fail",
+            "evidence": "16 conflict marker lines, 16 more than the parent",
+            "path": "apps/server/src/orchestration-v2/IdleCompactionService.ts",
+            "line": 40,
+            "id": "f8ce04995da"
+          },
+          {
+            "name": "no-new-markers",
+            "result": "fail",
+            "evidence": "4 conflict marker lines, 4 more than the parent",
+            "path": "apps/web/src/components/settings/ProviderSettingsForm.tsx",
+            "line": 441,
+            "id": "f8c1a60139d"
+          },
+          {
+            "name": "no-new-markers",
+            "result": "fail",
+            "evidence": "4 conflict marker lines, 4 more than the parent",
+            "path": "docs/user/providers-claude.md",
+            "line": 38,
+            "id": "f3390e7b8dd"
+          },
+          {
+            "name": "no-new-markers",
+            "result": "fail",
+            "evidence": "4 conflict marker lines, 4 more than the parent",
+            "path": "packages/client-runtime/src/providerSettingsForm.ts",
+            "line": 130,
+            "id": "fdc46abccb5"
+          },
+          {
+            "name": "no-new-markers",
+            "result": "fail",
+            "evidence": "4 conflict marker lines, 4 more than the parent",
+            "path": "packages/provider-acp/src/server/adapter.ts",
+            "line": 12845,
+            "id": "ff1d124a39d"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/de.json",
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Bei 100.000 bis 1.000.000 Tokens komprimieren. Leer lassen, um die Einstellung aus der Serverumgebung oder den Antigravity-Standard zu verwenden.\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/en.json",
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Compact after 100,000 to 1,000,000 tokens. Leave empty to use the server environment override or Antigravity's default.\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/es.json",
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Compacta al alcanzar entre 100.000 y 1.000.000 de tokens. Déjalo vacío para usar el valor del entorno del servidor o el predeterminado de Antigravity.\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/fr.json",
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Compacter entre 100 000 et 1 000 000 de jetons. Laissez vide pour utiliser le réglage de l’environnement du serveur ou la valeur par défaut d’Antigravity.\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/ja.json",
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"100,000〜1,000,000 トークンで圧縮します。空欄の場合はサーバー環境の上書き設定または Antigravity の既定値を使用します。\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/ko.json",
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"100,000~1,000,000토큰에 도달하면 압축합니다. 비워 두면 서버 환경의 재정의 값이나 Antigravity 기본값을 사용합니다.\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/pl.json",
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Kompaktuj po osiągnięciu od 100 000 do 1 000 000 tokenów. Pozostaw puste, aby użyć wartości ze środowiska serwera lub domyślnej wartości Antigravity.\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/pt-BR.json",
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Compacta ao atingir entre 100.000 e 1.000.000 de tokens. Deixe em branco para usar o valor do ambiente do servidor ou o padrão do Antigravity.\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/ru.json",
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Сжимать контекст при достижении 100 000–1 000 000 токенов. Оставьте поле пустым, чтобы использовать настройку среды сервера или значение Antigravity по умолчанию.\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/sv.json",
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Komprimera vid 100 000 till 1 000 000 token. Lämna tomt för att använda servermiljöns inställning eller Antigravitys standardvärde.\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/zh.json",
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"达到 100,000 至 1,000,000 个令牌时压缩。留空则使用服务器环境中的覆盖值或 Antigravity 的默认值。\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/de.json",
+            "line": 8439,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"Verknüpfungen von anderen Rechnern funktionieren dann nicht mehr: \", [\"machines\"], \".\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/en.json",
+            "line": 7787,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"Links from other machines stop working: \", [\"machines\"], \".\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/es.json",
+            "line": 8279,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"Los vínculos de otros equipos dejan de funcionar: \", [\"machines\"], \".\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/fr.json",
+            "line": 8299,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"Les liens d’autres machines cessent de fonctionner : \", [\"machines\"], \".\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/ja.json",
+            "line": 8295,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"他のマシンからのリンクは使えなくなります：\", [\"machines\"], \"。\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/ko.json",
+            "line": 7559,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"다른 컴퓨터에서의 연결이 작동하지 않게 됩니다: \", [\"machines\"], \".\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/pl.json",
+            "line": 8908,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"Połączenia z innych komputerów przestaną działać: \", [\"machines\"], \".\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/pt-BR.json",
+            "line": 8243,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"Os vínculos de outras máquinas param de funcionar: \", [\"machines\"], \".\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/ru.json",
+            "line": 8719,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"Связи с других компьютеров перестанут работать: \", [\"machines\"], \".\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/sv.json",
+            "line": 8039,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"Länkar från andra datorer slutar fungera: \", [\"machines\"], \".\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/zh.json",
+            "line": 7338,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"来自其他机器的关联将失效：\", [\"machines\"], \"。\"]"
+            ],
+            "kind": "dropped"
+          }
+        ],
+        "evidence": ".rebasebot.yaml rules settled 11 conflicted paths (driver apps/mobile/src/i18n/translations/de.json, line 10; driver apps/mobile/src/i18n/translations/en.json, line 10; driver apps/mobile/src/i18n/translations/es.json, line 10; driver apps/mobile/src/i18n/translations/fr.json, line 10; driver apps/mobile/src/i18n/translations/ja.json, line 10; driver apps/mobile/src/i18n/translations/ko.json, line 10; driver apps/mobile/src/i18n/translations/pl.json, line 10; driver apps/mobile/src/i18n/translations/pt-BR.json, line 10; driver apps/mobile/src/i18n/translations/ru.json, line 10; driver apps/mobile/src/i18n/translations/sv.json, line 10; driver apps/mobile/src/i18n/translations/zh.json, line 10); 5 conflicted paths still need a resolver, and git_tree 18ee0f7c19ef is Git's own merge",
+        "rules": [
+          {
+            "path": "apps/mobile/src/i18n/translations/de.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/en.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/es.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/fr.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/ja.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/ko.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/pl.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/pt-BR.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/ru.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/sv.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/zh.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "c1eb96e8bf2267333a8f9d642a731c092400ba86",
+          "subject": "fork: show model and API cost on turns, threads, and the sidebar"
+        },
+        "outcome": "Pending",
+        "replayed_sha": "c15a0dc54edcd49a94d2de76c8269774a80c00a3",
+        "parent_tree": "a353f88f8d5a5a65c1e2e6001becd4cc212c3748",
+        "final_tree": "7df983cbc731b0e1c7e465755bff5cc9cf50f501",
+        "git_tree": "f378bb408904207d4c1f506d458913ad54315e71",
+        "conflicts": [
+          {
+            "path": "apps/server/src/usage/UsageService.ts",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "e8f672db1832c82fbf41238f7f3c7a786871ebe8"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "8a8251c5f5d8de84fe07eb0943a6ffb53dfb4b24"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "0ec50837b61543894a78601da595eef6cfcfb470"
+              }
+            ]
+          },
+          {
+            "path": "apps/server/src/ws.ts",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "af4092f5d65a078fce7b4604622e543c66a7ebed"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "7b356816d2fe55e2961753a93a84d5b112b09143"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "05f620bd277c616ab7c19cec01131cb20ac60234"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/components/chat/ThreadRelationshipsControl.tsx",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "02e7fca9542242458ae20899d5a9dc6a6cb3d1d6"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "710e78db693b2c76d81927a913149a57d07be7ba"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "d084e4a830b306eccd8647332117b6761aa7b770"
+              }
+            ]
+          }
+        ],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "fail",
+            "evidence": "8 conflict marker lines, 8 more than the parent",
+            "path": "apps/server/src/usage/UsageService.ts",
+            "line": 351,
+            "id": "fc4f4e88888"
+          },
+          {
+            "name": "no-new-markers",
+            "result": "fail",
+            "evidence": "8 conflict marker lines, 8 more than the parent",
+            "path": "apps/server/src/ws.ts",
+            "line": 3531,
+            "id": "fed7d56ea1f"
+          },
+          {
+            "name": "no-new-markers",
+            "result": "fail",
+            "evidence": "4 conflict marker lines, 4 more than the parent",
+            "path": "apps/web/src/components/chat/ThreadRelationshipsControl.tsx",
+            "line": 1086,
+            "id": "f12e7dece27"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/de.json",
+            "line": 8406,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"Verknüpfungen von anderen Rechnern funktionieren dann nicht mehr: \", [\"machines\"], \".\"],",
+              "  \"3577edc7f922cdce\": \"Kosten\",",
+              "  \"0daa9d17b82c8db1\": \"Modelle\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/en.json",
+            "line": 7754,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"Links from other machines stop working: \", [\"machines\"], \".\"],",
+              "  \"3577edc7f922cdce\": \"Cost\",",
+              "  \"0daa9d17b82c8db1\": \"Models\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/es.json",
+            "line": 8246,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"Los vínculos de otros equipos dejan de funcionar: \", [\"machines\"], \".\"],",
+              "  \"3577edc7f922cdce\": \"Coste\",",
+              "  \"0daa9d17b82c8db1\": \"Modelos\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/fr.json",
+            "line": 8266,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"Les liens d’autres machines cessent de fonctionner : \", [\"machines\"], \".\"],",
+              "  \"3577edc7f922cdce\": \"Coût\",",
+              "  \"0daa9d17b82c8db1\": \"Modèles\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/ja.json",
+            "line": 8262,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"他のマシンからのリンクは使えなくなります：\", [\"machines\"], \"。\"],",
+              "  \"3577edc7f922cdce\": \"コスト\",",
+              "  \"0daa9d17b82c8db1\": \"モデル\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/ko.json",
+            "line": 7526,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"다른 컴퓨터에서의 연결이 작동하지 않게 됩니다: \", [\"machines\"], \".\"],",
+              "  \"3577edc7f922cdce\": \"비용\",",
+              "  \"0daa9d17b82c8db1\": \"모델\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/pl.json",
+            "line": 8875,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"Połączenia z innych komputerów przestaną działać: \", [\"machines\"], \".\"],",
+              "  \"3577edc7f922cdce\": \"Koszt\",",
+              "  \"0daa9d17b82c8db1\": \"Modele\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/pt-BR.json",
+            "line": 8210,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"Os vínculos de outras máquinas param de funcionar: \", [\"machines\"], \".\"],",
+              "  \"3577edc7f922cdce\": \"Custo\",",
+              "  \"0daa9d17b82c8db1\": \"Modelos\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/ru.json",
+            "line": 8686,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"Связи с других компьютеров перестанут работать: \", [\"machines\"], \".\"],",
+              "  \"3577edc7f922cdce\": \"Стоимость\",",
+              "  \"0daa9d17b82c8db1\": \"Модели\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/sv.json",
+            "line": 8006,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"Länkar från andra datorer slutar fungera: \", [\"machines\"], \".\"],",
+              "  \"3577edc7f922cdce\": \"Kostnad\",",
+              "  \"0daa9d17b82c8db1\": \"Modeller\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/zh.json",
+            "line": 7305,
+            "lines": [
+              "  \"5effc6199cade99e\": [\"来自其他机器的关联将失效：\", [\"machines\"], \"。\"],",
+              "  \"3577edc7f922cdce\": \"费用\",",
+              "  \"0daa9d17b82c8db1\": \"模型\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/de.json",
+            "line": 8441,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Bei 100.000 bis 1.000.000 Tokens komprimieren. Leer lassen, um die Einstellung aus der Serverumgebung oder den Antigravity-Standard zu verwenden.\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream deleted since the original carry's parent back in the result, and the original carry added no copy: it has each of them once, as its parent does",
+            "path": "apps/mobile/src/i18n/translations/de.json",
+            "line": 8441,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Bei 100.000 bis 1.000.000 Tokens komprimieren. Leer lassen, um die Einstellung aus der Serverumgebung oder den Antigravity-Standard zu verwenden.\","
+            ],
+            "kind": "resurrected"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/en.json",
+            "line": 7789,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Compact after 100,000 to 1,000,000 tokens. Leave empty to use the server environment override or Antigravity's default.\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream deleted since the original carry's parent back in the result, and the original carry added no copy: it has each of them once, as its parent does",
+            "path": "apps/mobile/src/i18n/translations/en.json",
+            "line": 7789,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Compact after 100,000 to 1,000,000 tokens. Leave empty to use the server environment override or Antigravity's default.\","
+            ],
+            "kind": "resurrected"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/es.json",
+            "line": 8281,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Compacta al alcanzar entre 100.000 y 1.000.000 de tokens. Déjalo vacío para usar el valor del entorno del servidor o el predeterminado de Antigravity.\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream deleted since the original carry's parent back in the result, and the original carry added no copy: it has each of them once, as its parent does",
+            "path": "apps/mobile/src/i18n/translations/es.json",
+            "line": 8281,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Compacta al alcanzar entre 100.000 y 1.000.000 de tokens. Déjalo vacío para usar el valor del entorno del servidor o el predeterminado de Antigravity.\","
+            ],
+            "kind": "resurrected"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/fr.json",
+            "line": 8301,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Compacter entre 100 000 et 1 000 000 de jetons. Laissez vide pour utiliser le réglage de l’environnement du serveur ou la valeur par défaut d’Antigravity.\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream deleted since the original carry's parent back in the result, and the original carry added no copy: it has each of them once, as its parent does",
+            "path": "apps/mobile/src/i18n/translations/fr.json",
+            "line": 8301,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Compacter entre 100 000 et 1 000 000 de jetons. Laissez vide pour utiliser le réglage de l’environnement du serveur ou la valeur par défaut d’Antigravity.\","
+            ],
+            "kind": "resurrected"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/ja.json",
+            "line": 8297,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"100,000〜1,000,000 トークンで圧縮します。空欄の場合はサーバー環境の上書き設定または Antigravity の既定値を使用します。\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream deleted since the original carry's parent back in the result, and the original carry added no copy: it has each of them once, as its parent does",
+            "path": "apps/mobile/src/i18n/translations/ja.json",
+            "line": 8297,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"100,000〜1,000,000 トークンで圧縮します。空欄の場合はサーバー環境の上書き設定または Antigravity の既定値を使用します。\","
+            ],
+            "kind": "resurrected"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/ko.json",
+            "line": 7561,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"100,000~1,000,000토큰에 도달하면 압축합니다. 비워 두면 서버 환경의 재정의 값이나 Antigravity 기본값을 사용합니다.\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream deleted since the original carry's parent back in the result, and the original carry added no copy: it has each of them once, as its parent does",
+            "path": "apps/mobile/src/i18n/translations/ko.json",
+            "line": 7561,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"100,000~1,000,000토큰에 도달하면 압축합니다. 비워 두면 서버 환경의 재정의 값이나 Antigravity 기본값을 사용합니다.\","
+            ],
+            "kind": "resurrected"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/pl.json",
+            "line": 8910,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Kompaktuj po osiągnięciu od 100 000 do 1 000 000 tokenów. Pozostaw puste, aby użyć wartości ze środowiska serwera lub domyślnej wartości Antigravity.\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream deleted since the original carry's parent back in the result, and the original carry added no copy: it has each of them once, as its parent does",
+            "path": "apps/mobile/src/i18n/translations/pl.json",
+            "line": 8910,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Kompaktuj po osiągnięciu od 100 000 do 1 000 000 tokenów. Pozostaw puste, aby użyć wartości ze środowiska serwera lub domyślnej wartości Antigravity.\","
+            ],
+            "kind": "resurrected"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/pt-BR.json",
+            "line": 8245,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Compacta ao atingir entre 100.000 e 1.000.000 de tokens. Deixe em branco para usar o valor do ambiente do servidor ou o padrão do Antigravity.\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream deleted since the original carry's parent back in the result, and the original carry added no copy: it has each of them once, as its parent does",
+            "path": "apps/mobile/src/i18n/translations/pt-BR.json",
+            "line": 8245,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Compacta ao atingir entre 100.000 e 1.000.000 de tokens. Deixe em branco para usar o valor do ambiente do servidor ou o padrão do Antigravity.\","
+            ],
+            "kind": "resurrected"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/ru.json",
+            "line": 8721,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Сжимать контекст при достижении 100 000–1 000 000 токенов. Оставьте поле пустым, чтобы использовать настройку среды сервера или значение Antigravity по умолчанию.\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream deleted since the original carry's parent back in the result, and the original carry added no copy: it has each of them once, as its parent does",
+            "path": "apps/mobile/src/i18n/translations/ru.json",
+            "line": 8721,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Сжимать контекст при достижении 100 000–1 000 000 токенов. Оставьте поле пустым, чтобы использовать настройку среды сервера или значение Antigravity по умолчанию.\","
+            ],
+            "kind": "resurrected"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/sv.json",
+            "line": 8041,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Komprimera vid 100 000 till 1 000 000 token. Lämna tomt för att använda servermiljöns inställning eller Antigravitys standardvärde.\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream deleted since the original carry's parent back in the result, and the original carry added no copy: it has each of them once, as its parent does",
+            "path": "apps/mobile/src/i18n/translations/sv.json",
+            "line": 8041,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"Komprimera vid 100 000 till 1 000 000 token. Lämna tomt för att använda servermiljöns inställning eller Antigravitys standardvärde.\","
+            ],
+            "kind": "resurrected"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/zh.json",
+            "line": 7340,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"达到 100,000 至 1,000,000 个令牌时压缩。留空则使用服务器环境中的覆盖值或 Antigravity 的默认值。\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream deleted since the original carry's parent back in the result, and the original carry added no copy: it has each of them once, as its parent does",
+            "path": "apps/mobile/src/i18n/translations/zh.json",
+            "line": 7340,
+            "lines": [
+              "  \"3e44ce0eecbffab4\": \"达到 100,000 至 1,000,000 个令牌时压缩。留空则使用服务器环境中的覆盖值或 Antigravity 的默认值。\","
+            ],
+            "kind": "resurrected"
+          }
+        ],
+        "evidence": ".rebasebot.yaml rules settled 11 conflicted paths (driver apps/mobile/src/i18n/translations/de.json, line 10; driver apps/mobile/src/i18n/translations/en.json, line 10; driver apps/mobile/src/i18n/translations/es.json, line 10; driver apps/mobile/src/i18n/translations/fr.json, line 10; driver apps/mobile/src/i18n/translations/ja.json, line 10; driver apps/mobile/src/i18n/translations/ko.json, line 10; driver apps/mobile/src/i18n/translations/pl.json, line 10; driver apps/mobile/src/i18n/translations/pt-BR.json, line 10; driver apps/mobile/src/i18n/translations/ru.json, line 10; driver apps/mobile/src/i18n/translations/sv.json, line 10; driver apps/mobile/src/i18n/translations/zh.json, line 10); 3 conflicted paths still need a resolver, and git_tree f378bb408904 is Git's own merge",
+        "rules": [
+          {
+            "path": "apps/mobile/src/i18n/translations/de.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/en.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/es.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/fr.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/ja.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/ko.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/pl.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/pt-BR.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/ru.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/sv.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/zh.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "5bb61b14b583d240cba3c8e996ac9a705b59a91d",
+          "subject": "fork: let agents consult another model as an advisor"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "8efd334d796a67235a9dc52c6e0c6f5fd219ed63",
+        "parent_tree": "7df983cbc731b0e1c7e465755bff5cc9cf50f501",
+        "final_tree": "3c7462a84a6843aff25fc45ec2d15d1104805925",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "494d9e776fa1f170c888e2a8892739ff66d7d0d9",
+          "subject": "fork: resolve saved Tailscale peers by MagicDNS when linking"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "30e8be76158f722641bbeee442672f477804e298",
+        "parent_tree": "3c7462a84a6843aff25fc45ec2d15d1104805925",
+        "final_tree": "5607b2d4ef13c9a8823181722c849896d6d3c7e7",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "8a4ff79cd99ef7befe2314210f6a04aa238972eb",
+          "subject": "fork: wake sleeping machines and deliver messages to them"
+        },
+        "outcome": "Pending",
+        "replayed_sha": "17bb5ff2cd543be01af95d25718d049340359568",
+        "parent_tree": "5607b2d4ef13c9a8823181722c849896d6d3c7e7",
+        "final_tree": "28d0e33a3098dda71f068c3bf918751900e5628c",
+        "conflicts": [
+          {
+            "path": "apps/mobile-nitro/src/features/thread/Composer.tsx",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "f042004e0bb7e88fda0ed0d797f8b2cd657b88f2"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "7b640b0fb1a597c0d6d8ea56d2b2c8f443b71e17"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "965450caef45c83f05a4da0532fc1f81aabadb5d"
+              }
+            ]
+          },
+          {
+            "path": "apps/mobile/src/features/threads/ThreadDetailScreen.tsx",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "e8d68cea35301459bde517ff6574526954354f2c"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "e3d609505d42c151ef47bb72df833defff64b006"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "a4ffbdf08c197f958c75a589b7c124a3d19441f8"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/components/ChatView.tsx",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "5eabbe26b8b0b7c65556f1ed820bc2a32c4dcd73"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "3abbb9099d21ad66ee92533717d1d447634b72bd"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "e50a47aa00169af8b62d7c3117b561bb4bb3c124"
+              }
+            ]
+          }
+        ],
+        "blocked_by": [
+          "c1eb96e8bf2267333a8f9d642a731c092400ba86"
+        ],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "fail",
+            "evidence": "4 conflict marker lines, 4 more than the parent",
+            "path": "apps/mobile-nitro/src/features/thread/Composer.tsx",
+            "line": 1,
+            "id": "f404ac0a7e1"
+          },
+          {
+            "name": "no-new-markers",
+            "result": "fail",
+            "evidence": "4 conflict marker lines, 4 more than the parent",
+            "path": "apps/mobile/src/features/threads/ThreadDetailScreen.tsx",
+            "line": 1,
+            "id": "fbd2ba7e341"
+          },
+          {
+            "name": "no-new-markers",
+            "result": "fail",
+            "evidence": "4 conflict marker lines, 4 more than the parent",
+            "path": "apps/web/src/components/ChatView.tsx",
+            "line": 4572,
+            "id": "fb00de7e896"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the replay conflicted in apps/mobile-nitro/src/features/thread/Composer.tsx, apps/mobile/src/features/threads/ThreadDetailScreen.tsx, apps/web/src/components/ChatView.tsx; every original addition and deletion is present at its original anchor; 3 paths with conflict markers are checked once resolved"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions; 3 paths with conflict markers are checked once resolved"
+          },
+          {
+            "name": "dependencies-resolved",
+            "result": "flag",
+            "evidence": "this carry touches paths left unresolved by c1eb96e8bf22; verify it again after they are resolved",
+            "id": "fd14f3ff6a9"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "9589368591dbb3b82cb2f2a9aaf1a0007460f7f5",
+          "subject": "fork: keep the Windows and WSL servers on fixed ports"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "13f06234f68401f2370959dd0cc7616c205483d7",
+        "parent_tree": "28d0e33a3098dda71f068c3bf918751900e5628c",
+        "final_tree": "3082daa71de4c4bc682a8c7b467c73caa92afd80",
+        "conflicts": [],
+        "blocked_by": [
+          "c1eb96e8bf2267333a8f9d642a731c092400ba86"
+        ],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          },
+          {
+            "name": "dependencies-resolved",
+            "result": "flag",
+            "evidence": "this carry touches paths left unresolved by c1eb96e8bf22; verify it again after they are resolved",
+            "id": "fdef383c356"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "ec27a0d95b8c90bccdb0ff6b8c1214404b6452a4",
+          "subject": "fork: share threads as read-only snapshots"
+        },
+        "outcome": "Pending",
+        "replayed_sha": "c9478ee9a2e8a9fc6ac75351c3572daf1cb900c6",
+        "parent_tree": "3082daa71de4c4bc682a8c7b467c73caa92afd80",
+        "final_tree": "6f484becbb0b84c7bd50f24d113e6337345ba3f3",
+        "conflicts": [
+          {
+            "path": "knip.jsonc",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "c4d9a46126c1421987f9f9ce4583515efee6f9db"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "7346c6c3a98ada8e2ddd8495142d401996e9d300"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "adca9454d9afb46b702cc5f16deb8807d346e03d"
+              }
+            ]
+          }
+        ],
+        "blocked_by": [
+          "c1eb96e8bf2267333a8f9d642a731c092400ba86"
+        ],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "fail",
+            "evidence": "4 conflict marker lines, 4 more than the parent",
+            "path": "knip.jsonc",
+            "line": 116,
+            "id": "f80e1be17f6"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the replay conflicted in knip.jsonc; every original addition and deletion is present at its original anchor; 1 paths with conflict markers are checked once resolved"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions; 1 paths with conflict markers are checked once resolved"
+          },
+          {
+            "name": "dependencies-resolved",
+            "result": "flag",
+            "evidence": "this carry touches paths left unresolved by c1eb96e8bf22; verify it again after they are resolved",
+            "id": "ffbeacabe51"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "0336f3961d274a9026d7ce0ecbf4a70a80872bc1",
+          "subject": "fork: share PR review guides as HTML"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "ad389b165886901c22e437cda9435d6e56207dfc",
+        "parent_tree": "6f484becbb0b84c7bd50f24d113e6337345ba3f3",
+        "final_tree": "7f0d0acb6b0aaf4aea4294c981cf25eeb019624d",
+        "conflicts": [],
+        "blocked_by": [
+          "c1eb96e8bf2267333a8f9d642a731c092400ba86"
+        ],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          },
+          {
+            "name": "dependencies-resolved",
+            "result": "flag",
+            "evidence": "this carry touches paths left unresolved by c1eb96e8bf22; verify it again after they are resolved",
+            "id": "f82cdb26434"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "66e94e9e9fb6a8ff793ec5047da16d81dd7e45be",
+          "subject": "fork: keep retrying Codex Flex turns when capacity runs out"
+        },
+        "outcome": "Rule",
+        "replayed_sha": "a3cfddc69f79244dd1e4881a1fdf335dbdd28ae9",
+        "parent_tree": "7f0d0acb6b0aaf4aea4294c981cf25eeb019624d",
+        "final_tree": "caa00530884f834146100a33a565bc66a7956e42",
+        "git_tree": "320037e49cd29a52daffa043c7ec9e3e585b2f41",
+        "conflicts": [
+          {
+            "path": "apps/mobile/src/i18n/translations/de.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "ef758787dbed0e5fe3cef270501868a051501824"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "d8507a88b8cba50681d50ebaa3556825d3e460f0"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "e216652a505ea91487531fec5df54bde71ba51b7"
+              }
+            ]
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/en.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "f1f5a2ca4f7159d02884ffb95aef2866f009e5bd"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "992e318efdb16c2f9977b699c9c4fe9f7662446d"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "1bd12072ee8407f0c9d28e3a2234e747a7cd9bcd"
+              }
+            ]
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/es.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "288d39a3acf4b76cffee72f9200956203da11bf1"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "9851b953388db9fe09ec4751d1fead4be1c30ec3"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "074d35efa95e6cb7046378edd9509e1933a12b22"
+              }
+            ]
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/fr.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "bba6b9e7c02ec4730849a881ac6ec863ab4225fd"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "1473ae17879e076a14f3b9e7385ccfbfd33b3c4f"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "1e6a2e8d054b1476919b9ad0353fe8fe20fd3706"
+              }
+            ]
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/ja.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "30097bfcfce56befdc3e10d40b8c81fa0d37911c"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "83b3a09ad824c06e739d3dcb6a4f16479afe5f70"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "71c8b10825e65818f2bc17357a4c30c9f2e34804"
+              }
+            ]
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/ko.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "0bd96f3b7e9eb815143d7d92d58aaa00695907e2"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "34d69803d4638baab8ae864b4314efb42c99f880"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "7effc89e93c61005746442dbc35e0bf4eb9314b6"
+              }
+            ]
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/pl.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "de5ba1299b9e10eaec94e58b863d1e13ffe16d52"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "0c9ee4b5a4a2332b93c692de478f04ba18573c93"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "64ebead0f69c3968df940e712e987ab6186a46ba"
+              }
+            ]
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/pt-BR.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "0b863f7724ac3eab4eb659a08e3da01b674e43f8"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "aa200d773047478efbc225fbf2cd496b05d30477"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "0071bdc11282902679fffd17bb7a977cfb7ef813"
+              }
+            ]
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/ru.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "9115fa76084750e413c6f6bd9497d69da11b829b"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "f69f7c4889d92f6765546db3be7ccd0054a93bd2"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "a4a06a5383a5e073d3b5c017e6b7ed8fd8b01fb0"
+              }
+            ]
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/sv.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "42ad550eefd70e05fee5e881f55f9fe81353bfae"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "ba784502965b5f08a062315f1f91224fbb47ff65"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "3cf021f80a99bf4f7ffdb4b7f412f2b2d88119b9"
+              }
+            ]
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/zh.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "6f9fcf37605df0a9ac50f75f7679ba412a8b28ea"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "038820d3d5eafd9f573d4b0a3cd85b4c04f9dfc3"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "d4175501128b8897716bd37a86dd136a0432fdbe"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/i18n/translations/de.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "bf2854e4211dc85714d19da1f380962ce3d237a5"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "1971b4b39b838d1df875f247dcc3c9d429307c30"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "b75ad07a7798651c70905491ef22770da2010868"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/i18n/translations/en.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "dd5e8b0e1bc5ca240c9a08519066674f926b7098"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "d04d105e99c502166a574ff296a701f8e1462d04"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "a950426b67b8029217e4598829ff8b40991393e8"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/i18n/translations/es.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "921607cc2fd40fca968d2e84d24900b6e661f619"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "68207d23f2110f4424ba189f3c318d064dc078db"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "ccc9b2a6bd0f116ee2cd4c8693017de79d43f03e"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/i18n/translations/fr.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "7ae0cc67f2c60ab38fdeb9a8a65efdb5f1f85caf"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "68852fed39c0287a5ae2bb245fedf2bc56d44d89"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "7172cbb8d27c5ba5bc847017b5fb9810278625e4"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/i18n/translations/ja.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "5711c214858de59fdc5ba10c49a28c6adf32ecbe"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "a289305358a513288666563f0136647d209d97a5"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "7179eb6e615fe03245d956b788f2034cfc16f5f4"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/i18n/translations/ko.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "f328305ac26d1b845796a63526453c05c6f7c04c"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "96d9615d51e790027f50c58cbbdce7f62d36cb91"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "1e72daaef87b764bf186c9633298aabfc456797e"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/i18n/translations/pl.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "258f64c56ef6c9684d2516d874af00c22a29e497"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "6b6d0a4b726963398033ef9e43ff09f13d275258"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "69427a7e17c81f14721afbd9b0459ca317746139"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/i18n/translations/pt-BR.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "728ff1e42bfe14aaed189ba3de3bbd3d35e6b199"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "1da3f900682ebf2f1600671c266f99f8d014b88e"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "5474ea553862c1678c445e1b86856972118f49a7"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/i18n/translations/ru.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "07a834926d65c10b2b135d986eb66b5368bd8806"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "59d637dcd8f4c46f70efaed87e424b8dbc2d2b51"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "43ea710d612bbcfc31d8b517a1b4b59b510a3b4e"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/i18n/translations/sv.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "ee6ce939c43fd10823ec86d13418d2799ae8db58"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "d7a8fe0d0fffd30c3cd49d54c7107d162f7396bd"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "fc593b3918faffd7629de39d49d05ecac995435a"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/i18n/translations/zh.json",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "1ebec188b8cc4cb63afbbc98d66c41d0ffe21672"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "7117e8ffb074bd79ea1a0fe56842ee2ee3d20a5d"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "52d875946ccae5de9eb966978a215741f69e6514"
+              }
+            ]
+          }
+        ],
+        "blocked_by": [
+          "c1eb96e8bf2267333a8f9d642a731c092400ba86",
+          "73af159494a44c90383a2ffbec142096596b49cc"
+        ],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/de.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Auf der Standard-Stufe ausführen\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/en.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Run on the Standard tier\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/es.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Ejecutar en el nivel Standard\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/fr.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Exécuter sur le niveau Standard\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/ja.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Standard ティアで実行\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/ko.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Standard 티어로 실행\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/pl.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Uruchom w warstwie Standard\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/pt-BR.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Executar no nível Standard\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/ru.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Выполнить на уровне Standard\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/sv.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Kör på Standard-nivån\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/mobile/src/i18n/translations/zh.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"改用 Standard 层级运行\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/web/src/i18n/translations/de.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Auf der Standard-Stufe ausführen\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/web/src/i18n/translations/en.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Run on the Standard tier\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/web/src/i18n/translations/es.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Ejecutar en el nivel Standard\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/web/src/i18n/translations/fr.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Exécuter sur le niveau Standard\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/web/src/i18n/translations/ja.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Standard ティアで実行\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/web/src/i18n/translations/ko.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Standard 티어로 실행\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/web/src/i18n/translations/pl.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Uruchom w warstwie Standard\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/web/src/i18n/translations/pt-BR.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Executar no nível Standard\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/web/src/i18n/translations/ru.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Выполнить на уровне Standard\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/web/src/i18n/translations/sv.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"Kör på Standard-nivån\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line the original carry added missing from the result",
+            "path": "apps/web/src/i18n/translations/zh.json",
+            "lines": [
+              "  \"0932a04da016abc6\": \"改用 Standard 层级运行\","
+            ],
+            "kind": "lost-addition"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/de.json",
+            "line": 8465,
+            "lines": [
+              "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" ist wach, kann diesen Thread aber nicht übernehmen\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/en.json",
+            "line": 7813,
+            "lines": [
+              "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" is awake but can't take this thread\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/es.json",
+            "line": 8305,
+            "lines": [
+              "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" está activo, pero no puede recibir este hilo\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/fr.json",
+            "line": 8325,
+            "lines": [
+              "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" est réveillé, mais ne peut pas reprendre ce fil\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/ja.json",
+            "line": 8321,
+            "lines": [
+              "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" は起動していますが、このスレッドを引き継げません\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/ko.json",
+            "line": 7585,
+            "lines": [
+              "  \"3e1ebcbb36ab077c\": [[\"machine\"], \"이(가) 깨어 있지만 이 스레드를 넘겨받을 수 없습니다\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/pl.json",
+            "line": 8934,
+            "lines": [
+              "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" działa, ale nie może przejąć tego wątku\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/pt-BR.json",
+            "line": 8269,
+            "lines": [
+              "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" está ativo, mas não pode receber este thread\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/ru.json",
+            "line": 8745,
+            "lines": [
+              "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" не спит, но не может принять этот тред\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/sv.json",
+            "line": 8065,
+            "lines": [
+              "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" är vaken men kan inte ta emot den här tråden\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/zh.json",
+            "line": 7364,
+            "lines": [
+              "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" 已唤醒，但无法接收此线程\"]"
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/web/src/i18n/translations/de.json",
+            "line": 13641,
+            "lines": [
+              "  \"b2eeb4136e11af8c\": \"Der Leitfaden konnte nicht vorbereitet werden.\""
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/web/src/i18n/translations/en.json",
+            "line": 12853,
+            "lines": [
+              "  \"b2eeb4136e11af8c\": \"The guide could not be prepared.\""
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/web/src/i18n/translations/es.json",
+            "line": 13387,
+            "lines": [
+              "  \"b2eeb4136e11af8c\": \"No se pudo preparar la guía.\""
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/web/src/i18n/translations/fr.json",
+            "line": 13446,
+            "lines": [
+              "  \"b2eeb4136e11af8c\": \"Le guide n'a pas pu être préparé.\""
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/web/src/i18n/translations/ja.json",
+            "line": 13469,
+            "lines": [
+              "  \"b2eeb4136e11af8c\": \"ガイドを準備できませんでした。\""
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/web/src/i18n/translations/ko.json",
+            "line": 12627,
+            "lines": [
+              "  \"b2eeb4136e11af8c\": \"가이드를 준비할 수 없습니다.\""
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/web/src/i18n/translations/pl.json",
+            "line": 14209,
+            "lines": [
+              "  \"b2eeb4136e11af8c\": \"Nie udało się przygotować przewodnika.\""
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/web/src/i18n/translations/pt-BR.json",
+            "line": 13347,
+            "lines": [
+              "  \"b2eeb4136e11af8c\": \"Não foi possível preparar o guia.\""
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/web/src/i18n/translations/ru.json",
+            "line": 14139,
+            "lines": [
+              "  \"b2eeb4136e11af8c\": \"Не удалось подготовить гайд.\""
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/web/src/i18n/translations/sv.json",
+            "line": 13127,
+            "lines": [
+              "  \"b2eeb4136e11af8c\": \"Guiden kunde inte förberedas.\""
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line neither side changed missing from the result (line numbers refer to the parent)",
+            "path": "apps/web/src/i18n/translations/zh.json",
+            "line": 12414,
+            "lines": [
+              "  \"b2eeb4136e11af8c\": \"无法准备该导览。\""
+            ],
+            "kind": "dropped"
+          },
+          {
+            "name": "dependencies-resolved",
+            "result": "flag",
+            "evidence": "this carry touches paths left unresolved by c1eb96e8bf22, 73af159494a4; verify it again after they are resolved",
+            "id": "fea6c2644bd"
+          }
+        ],
+        "evidence": ".rebasebot.yaml rules settled every conflicted path (driver apps/mobile/src/i18n/translations/de.json, line 10; driver apps/mobile/src/i18n/translations/en.json, line 10; driver apps/mobile/src/i18n/translations/es.json, line 10; driver apps/mobile/src/i18n/translations/fr.json, line 10; driver apps/mobile/src/i18n/translations/ja.json, line 10; driver apps/mobile/src/i18n/translations/ko.json, line 10; driver apps/mobile/src/i18n/translations/pl.json, line 10; driver apps/mobile/src/i18n/translations/pt-BR.json, line 10; driver apps/mobile/src/i18n/translations/ru.json, line 10; driver apps/mobile/src/i18n/translations/sv.json, line 10; driver apps/mobile/src/i18n/translations/zh.json, line 10; driver apps/web/src/i18n/translations/de.json, line 10; driver apps/web/src/i18n/translations/en.json, line 10; driver apps/web/src/i18n/translations/es.json, line 10; driver apps/web/src/i18n/translations/fr.json, line 10; driver apps/web/src/i18n/translations/ja.json, line 10; driver apps/web/src/i18n/translations/ko.json, line 10; driver apps/web/src/i18n/translations/pl.json, line 10; driver apps/web/src/i18n/translations/pt-BR.json, line 10; driver apps/web/src/i18n/translations/ru.json, line 10; driver apps/web/src/i18n/translations/sv.json, line 10; driver apps/web/src/i18n/translations/zh.json, line 10); git_tree 320037e49cd2 is Git's own merge, kept for comparison",
+        "rules": [
+          {
+            "path": "apps/mobile/src/i18n/translations/de.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/en.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/es.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/fr.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/ja.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/ko.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/pl.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/pt-BR.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/ru.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/sv.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/zh.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/web/src/i18n/translations/de.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/web/src/i18n/translations/en.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/web/src/i18n/translations/es.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/web/src/i18n/translations/fr.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/web/src/i18n/translations/ja.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/web/src/i18n/translations/ko.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/web/src/i18n/translations/pl.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/web/src/i18n/translations/pt-BR.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/web/src/i18n/translations/ru.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/web/src/i18n/translations/sv.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/web/src/i18n/translations/zh.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          }
+        ]
+      }
+    ],
+    "sync_merge": "8fbca6ba6cb92a5e894a81b4b0fa0ec9e654db6f",
+    "head": "a3cfddc69f79244dd1e4881a1fdf335dbdd28ae9",
+    "final_tree": "caa00530884f834146100a33a565bc66a7956e42",
+    "final_checks": [
+      {
+        "name": "no-new-markers",
+        "result": "fail",
+        "evidence": "4 conflict marker lines, 4 more than upstream and the destination",
+        "path": "apps/mobile-nitro/src/features/thread/Composer.tsx",
+        "line": 1,
+        "id": "f816dbbdb76"
+      },
+      {
+        "name": "no-new-markers",
+        "result": "fail",
+        "evidence": "4 conflict marker lines, 4 more than upstream and the destination",
+        "path": "apps/mobile/src/features/threads/ThreadDetailScreen.tsx",
+        "line": 1,
+        "id": "fa12d95d32d"
+      },
+      {
+        "name": "no-new-markers",
+        "result": "fail",
+        "evidence": "16 conflict marker lines, 16 more than upstream and the destination",
+        "path": "apps/server/src/orchestration-v2/IdleCompactionService.ts",
+        "line": 40,
+        "id": "f812e98b240"
+      },
+      {
+        "name": "no-new-markers",
+        "result": "fail",
+        "evidence": "8 conflict marker lines, 8 more than upstream and the destination",
+        "path": "apps/server/src/usage/UsageService.ts",
+        "line": 351,
+        "id": "fecd878f475"
+      },
+      {
+        "name": "no-new-markers",
+        "result": "fail",
+        "evidence": "8 conflict marker lines, 8 more than upstream and the destination",
+        "path": "apps/server/src/ws.ts",
+        "line": 3534,
+        "id": "f40d66409dc"
+      },
+      {
+        "name": "no-new-markers",
+        "result": "fail",
+        "evidence": "4 conflict marker lines, 4 more than upstream and the destination",
+        "path": "apps/web/src/components/ChatView.tsx",
+        "line": 4572,
+        "id": "f89deae2f6f"
+      },
+      {
+        "name": "no-new-markers",
+        "result": "fail",
+        "evidence": "4 conflict marker lines, 4 more than upstream and the destination",
+        "path": "apps/web/src/components/chat/ThreadRelationshipsControl.tsx",
+        "line": 1086,
+        "id": "f3a38a461af"
+      },
+      {
+        "name": "no-new-markers",
+        "result": "fail",
+        "evidence": "4 conflict marker lines, 4 more than upstream and the destination",
+        "path": "apps/web/src/components/settings/ProviderSettingsForm.tsx",
+        "line": 441,
+        "id": "fdf4f6d79a2"
+      },
+      {
+        "name": "no-new-markers",
+        "result": "fail",
+        "evidence": "4 conflict marker lines, 4 more than upstream and the destination",
+        "path": "docs/user/providers-claude.md",
+        "line": 38,
+        "id": "f593fe9c6ef"
+      },
+      {
+        "name": "no-new-markers",
+        "result": "fail",
+        "evidence": "4 conflict marker lines, 4 more than upstream and the destination",
+        "path": "knip.jsonc",
+        "line": 116,
+        "id": "f23d79fd5ee"
+      },
+      {
+        "name": "no-new-markers",
+        "result": "fail",
+        "evidence": "4 conflict marker lines, 4 more than upstream and the destination",
+        "path": "packages/client-runtime/src/providerSettingsForm.ts",
+        "line": 141,
+        "id": "fcdf74ae5d9"
+      },
+      {
+        "name": "no-new-markers",
+        "result": "fail",
+        "evidence": "4 conflict marker lines, 4 more than upstream and the destination",
+        "path": "packages/provider-acp/src/server/adapter.ts",
+        "line": 12845,
+        "id": "f80f0310bdd"
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "pass",
+        "evidence": "every line upstream changed in this range survives in the final tree, except the fork's own deletions; 12 paths with conflict markers are checked once resolved"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/mobile/src/i18n/translations/de.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Auf der Standard-Stufe ausführen\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" ist wach, kann diesen Thread aber nicht übernehmen\"]"
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/mobile/src/i18n/translations/en.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Run on the Standard tier\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" is awake but can't take this thread\"]"
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/mobile/src/i18n/translations/es.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Ejecutar en el nivel Standard\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" está activo, pero no puede recibir este hilo\"]"
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/mobile/src/i18n/translations/fr.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Exécuter sur le niveau Standard\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" est réveillé, mais ne peut pas reprendre ce fil\"]"
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/mobile/src/i18n/translations/ja.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Standard ティアで実行\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" は起動していますが、このスレッドを引き継げません\"]"
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/mobile/src/i18n/translations/ko.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Standard 티어로 실행\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \"이(가) 깨어 있지만 이 스레드를 넘겨받을 수 없습니다\"]"
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/mobile/src/i18n/translations/pl.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Uruchom w warstwie Standard\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" działa, ale nie może przejąć tego wątku\"]"
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/mobile/src/i18n/translations/pt-BR.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Executar no nível Standard\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" está ativo, mas não pode receber este thread\"]"
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/mobile/src/i18n/translations/ru.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Выполнить на уровне Standard\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" не спит, но не может принять этот тред\"]"
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/mobile/src/i18n/translations/sv.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Kör på Standard-nivån\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" är vaken men kan inte ta emot den här tråden\"]"
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/mobile/src/i18n/translations/zh.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"改用 Standard 层级运行\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" 已唤醒，但无法接收此线程\"]"
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/web/src/i18n/translations/de.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Auf der Standard-Stufe ausführen\",",
+          "  \"b2eeb4136e11af8c\": \"Der Leitfaden konnte nicht vorbereitet werden.\""
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/web/src/i18n/translations/en.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Run on the Standard tier\",",
+          "  \"b2eeb4136e11af8c\": \"The guide could not be prepared.\""
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/web/src/i18n/translations/es.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Ejecutar en el nivel Standard\",",
+          "  \"b2eeb4136e11af8c\": \"No se pudo preparar la guía.\""
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/web/src/i18n/translations/fr.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Exécuter sur le niveau Standard\",",
+          "  \"b2eeb4136e11af8c\": \"Le guide n'a pas pu être préparé.\""
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/web/src/i18n/translations/ja.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Standard ティアで実行\",",
+          "  \"b2eeb4136e11af8c\": \"ガイドを準備できませんでした。\""
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/web/src/i18n/translations/ko.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Standard 티어로 실행\",",
+          "  \"b2eeb4136e11af8c\": \"가이드를 준비할 수 없습니다.\""
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/web/src/i18n/translations/pl.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Uruchom w warstwie Standard\",",
+          "  \"b2eeb4136e11af8c\": \"Nie udało się przygotować przewodnika.\""
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/web/src/i18n/translations/pt-BR.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Executar no nível Standard\",",
+          "  \"b2eeb4136e11af8c\": \"Não foi possível preparar o guia.\""
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/web/src/i18n/translations/ru.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Выполнить на уровне Standard\",",
+          "  \"b2eeb4136e11af8c\": \"Не удалось подготовить гайд.\""
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/web/src/i18n/translations/sv.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"Kör på Standard-nivån\",",
+          "  \"b2eeb4136e11af8c\": \"Guiden kunde inte förberedas.\""
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 2 lines the original carry added missing from the result",
+        "path": "apps/web/src/i18n/translations/zh.json",
+        "lines": [
+          "  \"0932a04da016abc6\": \"改用 Standard 层级运行\",",
+          "  \"b2eeb4136e11af8c\": \"无法准备该导览。\""
+        ],
+        "kind": "lost-addition"
+      },
+      {
+        "name": "policy-from-destination",
+        "result": "pass",
+        "evidence": "the candidate keeps the destination's .rebasebot.yaml",
+        "path": ".rebasebot.yaml"
+      },
+      {
+        "name": "repository-check",
+        "result": "fail",
+        "evidence": "not run: 7 carries are unresolved or wait on unresolved carries, so the candidate is incomplete",
+        "kind": "not-run",
+        "command": ".github/fork/xref-guard.sh commits HEAD --not \"$REBASEBOT_ONTO\" \"$REBASEBOT_DEST\"",
+        "id": "fdb1f9f40a9"
+      },
+      {
+        "name": "repository-check",
+        "result": "fail",
+        "evidence": "not run: 7 carries are unresolved or wait on unresolved carries, so the candidate is incomplete",
+        "kind": "not-run",
+        "command": ".github/fork/surface.sh check HEAD \"$REBASEBOT_ONTO\"",
+        "id": "fdb1f9f40a9"
+      }
+    ],
+    "session": {
+      "id": "298ef584748a",
+      "dir": "",
+      "ref": "refs/rebasebot/sessions/298ef584748a"
+    },
+    "published": false,
+    "next_actions": []
+  }
+}
