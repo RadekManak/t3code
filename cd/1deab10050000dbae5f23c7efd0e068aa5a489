@@ -1,0 +1,39 @@
+rebasebot: Proposed c1eb96e8bf22 · fork: show model and API cost on turns, threads, and the sidebar
+session 298ef584748a onto 142829be3352
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d13)
+conflict: apps/mobile/src/i18n/translations/de.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/en.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/es.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/fr.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ja.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ko.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/pl.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/pt-BR.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ru.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/sv.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/zh.json (CONFLICT (contents))
+conflict: apps/server/src/usage/UsageService.ts (CONFLICT (contents))
+conflict: apps/server/src/ws.ts (CONFLICT (contents))
+conflict: apps/web/src/components/chat/ThreadRelationshipsControl.tsx (CONFLICT (contents))
+rule: driver on apps/mobile/src/i18n/translations/de.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/en.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/es.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/fr.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ja.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ko.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pl.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ru.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/sv.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/zh.json, applied true
+decision d13: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d14: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f3e1ddf8dc5: Deliberate rename: the carry's cost-rates getter is now usage.readCostRates, because upstream added readRates with the RateTable or null shape for WrappedService. Same statement and same object shape.
+decision d15: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved fa4d2f92b6f: Deliberate rename: the carry's getter is readCostRates; upstream's readRates keeps its RateTable or null shape for WrappedService. The carry's object type and zipWith body are unchanged.
+decision d16: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f16b62072bc: The carry's elapsed span now passes upstream's required environmentId prop to AgentElapsed. The carry's elapsed const replaces upstream's inline span, with the same gate.
+decision d17: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for upstream-preserved f89c4ed426b: Upstream's return list is kept (readSummary, refreshRates, readRates, awaitPersisted); readCostRates is appended to the same list, so the line gained one field.
+decision d18: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for upstream-preserved f5402b39137: Upstream's AgentElapsed line with environmentId is kept verbatim in the elapsed const, at a shallower indent. The inline span it sat in was replaced by the elapsed const, which has the same gate.
+accepted intent-preserved f3e1ddf8dc5 apps/server/src/fork/cost/ForkThreadCost.ts by fork-sync repair (claude-haiku-5-5): Deliberate rename: the carry's cost-rates getter is now usage.readCostRates, because upstream added readRates with the RateTable or null shape for WrappedService. Same statement and same object shape.
+accepted intent-preserved fa4d2f92b6f apps/server/src/usage/UsageService.ts by fork-sync repair (claude-haiku-5-5): Deliberate rename: the carry's getter is readCostRates; upstream's readRates keeps its RateTable or null shape for WrappedService. The carry's object type and zipWith body are unchanged.
+accepted intent-preserved f16b62072bc apps/web/src/components/chat/ThreadRelationshipsControl.tsx by fork-sync repair (claude-haiku-5-5): The carry's elapsed span now passes upstream's required environmentId prop to AgentElapsed. The carry's elapsed const replaces upstream's inline span, with the same gate.
+accepted upstream-preserved f89c4ed426b apps/server/src/usage/UsageService.ts by fork-sync repair (claude-haiku-5-5): Upstream's return list is kept (readSummary, refreshRates, readRates, awaitPersisted); readCostRates is appended to the same list, so the line gained one field.
+accepted upstream-preserved f5402b39137 apps/web/src/components/chat/ThreadRelationshipsControl.tsx by fork-sync repair (claude-haiku-5-5): Upstream's AgentElapsed line with environmentId is kept verbatim in the elapsed const, at a shallower indent. The inline span it sat in was replaced by the elapsed const, which has the same gate.

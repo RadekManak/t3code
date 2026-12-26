@@ -1,0 +1,7 @@
+rebasebot: Proposed ec27a0d95b8c · fork: share threads as read-only snapshots
+session 298ef584748a onto 142829be3352
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d20, carried forward from parent 22e94f50b270)
+conflict: knip.jsonc (CONFLICT (contents))
+decision d20: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d21: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f77857c4a08: knip.jsonc apps/web entry: moved-edit only. All carry-added entries are present in the carry's order; upstream's two wrapped entries sit between epubPreviewMain and snapshotMain. knip entries are a set, so order carries no meaning.
+accepted intent-preserved f77857c4a08 knip.jsonc by fork-sync repair (claude-haiku-5-5): knip.jsonc apps/web entry: moved-edit only. All carry-added entries are present in the carry's order; upstream's two wrapped entries sit between epubPreviewMain and snapshotMain. knip entries are a set, so order carries no meaning.
