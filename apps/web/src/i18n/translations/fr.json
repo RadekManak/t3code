@@ -9623,6 +9623,28 @@
   "6dd647ab5f06aad0": "Arguments de lancement",
   "edc61db5a86061b3": "Compactage automatique après",
   "7fd508716da071e1": "Compacter les fils inactifs",
+<<<<<<< upstream v0.1.19-nightly.20261226.6833 (142829be3352) with the carries before 66e94e9e9fb6
+||||||| parent of 66e94e9e9fb6
+  "5c23fb5b38762b09": "Projet GCP",
+  "fddda8ab066bb6b8": "Région GCP",
+  "ec1c7c1a84bb3b28": "Source ACP",
+  "ab30616d31f823d5": "ID de l’agent du registre",
+  "4e2a2bf842db5e74": "Remplacement de l’exécutable",
+  "5a12444804ce2cf4": "Méthode d’authentification",
+=======
+  "f9b8bd116c11b425": "Fenêtre de nouvelles tentatives Flex",
+  "fc0c10b3b8f1e39b": "Minutes pendant lesquelles réessayer quand OpenAI n’a pas de capacité Flex. 0 désactive les nouvelles tentatives. Laissez vide pour 20.",
+  "329bf035f0b4ef5d": "Quand Flex reste indisponible",
+  "dc84be1eafc98036": "Ce qui se passe après la fenêtre de nouvelles tentatives.",
+  "9d10a5f44b9204ee": "Faire échouer le tour",
+  "0932a04da016abc6": "Exécuter sur le niveau Standard",
+  "5c23fb5b38762b09": "Projet GCP",
+  "fddda8ab066bb6b8": "Région GCP",
+  "ec1c7c1a84bb3b28": "Source ACP",
+  "ab30616d31f823d5": "ID de l’agent du registre",
+  "4e2a2bf842db5e74": "Remplacement de l’exécutable",
+  "5a12444804ce2cf4": "Méthode d’authentification",
+>>>>>>> 66e94e9e9fb6 fork: keep retrying Codex Flex turns when capacity runs out
   "a1ec7bc698dcd42b": "URL du serveur",
   "2f6d5cdc3188d0ea": "Mot de passe du serveur",
   "68ef4fc97532f710": "Jeton d’accès",

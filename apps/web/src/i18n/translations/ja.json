@@ -9646,6 +9646,28 @@
   "6dd647ab5f06aad0": "起動引数",
   "edc61db5a86061b3": "自動圧縮のしきい値",
   "7fd508716da071e1": "アイドル状態のスレッドを圧縮",
+<<<<<<< upstream v0.1.19-nightly.20261226.6833 (142829be3352) with the carries before 66e94e9e9fb6
+||||||| parent of 66e94e9e9fb6
+  "5c23fb5b38762b09": "GCP プロジェクト",
+  "fddda8ab066bb6b8": "GCP のロケーション",
+  "ec1c7c1a84bb3b28": "ACP のソース",
+  "ab30616d31f823d5": "レジストリのエージェント ID",
+  "4e2a2bf842db5e74": "実行ファイルの上書き",
+  "5a12444804ce2cf4": "認証方法",
+=======
+  "f9b8bd116c11b425": "Flex の再試行時間",
+  "fc0c10b3b8f1e39b": "OpenAI に Flex の空きがないときに再試行を続ける分数。0 で再試行しません。空欄で 20 分。",
+  "329bf035f0b4ef5d": "Flex が利用できないままの場合",
+  "dc84be1eafc98036": "再試行時間が過ぎた後の動作。",
+  "9d10a5f44b9204ee": "ターンを失敗にする",
+  "0932a04da016abc6": "Standard ティアで実行",
+  "5c23fb5b38762b09": "GCP プロジェクト",
+  "fddda8ab066bb6b8": "GCP のロケーション",
+  "ec1c7c1a84bb3b28": "ACP のソース",
+  "ab30616d31f823d5": "レジストリのエージェント ID",
+  "4e2a2bf842db5e74": "実行ファイルの上書き",
+  "5a12444804ce2cf4": "認証方法",
+>>>>>>> 66e94e9e9fb6 fork: keep retrying Codex Flex turns when capacity runs out
   "a1ec7bc698dcd42b": "サーバーの URL",
   "2f6d5cdc3188d0ea": "サーバーのパスワード",
   "68ef4fc97532f710": "アクセストークン",

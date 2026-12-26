@@ -9036,6 +9036,28 @@
   "6dd647ab5f06aad0": "Launch arguments",
   "edc61db5a86061b3": "Auto-compact after",
   "7fd508716da071e1": "Compact idle threads",
+<<<<<<< upstream v0.1.19-nightly.20261226.6833 (142829be3352) with the carries before 66e94e9e9fb6
+||||||| parent of 66e94e9e9fb6
+  "5c23fb5b38762b09": "GCP project",
+  "fddda8ab066bb6b8": "GCP location",
+  "ec1c7c1a84bb3b28": "ACP source",
+  "ab30616d31f823d5": "Registry agent ID",
+  "4e2a2bf842db5e74": "Executable override",
+  "5a12444804ce2cf4": "Authentication method",
+=======
+  "f9b8bd116c11b425": "Flex retry window",
+  "fc0c10b3b8f1e39b": "Minutes to keep retrying when OpenAI has no Flex capacity. 0 skips retrying. Leave empty for 20.",
+  "329bf035f0b4ef5d": "When Flex stays unavailable",
+  "dc84be1eafc98036": "What happens after the retry window.",
+  "9d10a5f44b9204ee": "Fail the turn",
+  "0932a04da016abc6": "Run on the Standard tier",
+  "5c23fb5b38762b09": "GCP project",
+  "fddda8ab066bb6b8": "GCP location",
+  "ec1c7c1a84bb3b28": "ACP source",
+  "ab30616d31f823d5": "Registry agent ID",
+  "4e2a2bf842db5e74": "Executable override",
+  "5a12444804ce2cf4": "Authentication method",
+>>>>>>> 66e94e9e9fb6 fork: keep retrying Codex Flex turns when capacity runs out
   "a1ec7bc698dcd42b": "Server URL",
   "2f6d5cdc3188d0ea": "Server password",
   "68ef4fc97532f710": "Access token",
