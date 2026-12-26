@@ -1,0 +1,20 @@
+rebasebot: Pending c1eb96e8bf22 · fork: show model and API cost on turns, threads, and the sidebar
+session 298ef584748a onto 142829be3352
+evidence: .rebasebot.yaml rules settled 11 conflicted paths (driver apps/mobile/src/i18n/translations/de.json, line 10; driver apps/mobile/src/i18n/translations/en.json, line 10; driver apps/mobile/src/i18n/translations/es.json, line 10; driver apps/mobile/src/i18n/translations/fr.json, line 10; driver apps/mobile/src/i18n/translations/ja.json, line 10; driver apps/mobile/src/i18n/translations/ko.json, line 10; driver apps/mobile/src/i18n/translations/pl.json, line 10; driver apps/mobile/src/i18n/translations/pt-BR.json, line 10; driver apps/mobile/src/i18n/translations/ru.json, line 10; driver apps/mobile/src/i18n/translations/sv.json, line 10; driver apps/mobile/src/i18n/translations/zh.json, line 10); 3 conflicted paths still need a resolver, and git_tree f378bb408904 is Git's own merge
+conflict: apps/server/src/usage/UsageService.ts (CONFLICT (contents))
+conflict: apps/server/src/ws.ts (CONFLICT (contents))
+conflict: apps/web/src/components/chat/ThreadRelationshipsControl.tsx (CONFLICT (contents))
+rule: driver on apps/mobile/src/i18n/translations/de.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/en.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/es.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/fr.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ja.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ko.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pl.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ru.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/sv.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/zh.json, applied true
+fail no-new-markers fc4f4e88888 apps/server/src/usage/UsageService.ts
+fail no-new-markers fed7d56ea1f apps/server/src/ws.ts
+fail no-new-markers f12e7dece27 apps/web/src/components/chat/ThreadRelationshipsControl.tsx

@@ -1,0 +1,9 @@
+rebasebot: Pending 8a4ff79cd99e · fork: wake sleeping machines and deliver messages to them
+session 298ef584748a onto 142829be3352
+conflict: apps/mobile-nitro/src/features/thread/Composer.tsx (CONFLICT (contents))
+conflict: apps/mobile/src/features/threads/ThreadDetailScreen.tsx (CONFLICT (contents))
+conflict: apps/web/src/components/ChatView.tsx (CONFLICT (contents))
+fail no-new-markers f404ac0a7e1 apps/mobile-nitro/src/features/thread/Composer.tsx
+fail no-new-markers fbd2ba7e341 apps/mobile/src/features/threads/ThreadDetailScreen.tsx
+fail no-new-markers fb00de7e896 apps/web/src/components/ChatView.tsx
+flag dependencies-resolved fd14f3ff6a9 

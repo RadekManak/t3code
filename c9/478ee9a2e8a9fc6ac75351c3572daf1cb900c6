@@ -1,0 +1,5 @@
+rebasebot: Pending ec27a0d95b8c · fork: share threads as read-only snapshots
+session 298ef584748a onto 142829be3352
+conflict: knip.jsonc (CONFLICT (contents))
+fail no-new-markers f80e1be17f6 knip.jsonc
+flag dependencies-resolved ffbeacabe51 
