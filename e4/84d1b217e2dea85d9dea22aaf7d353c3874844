@@ -1,0 +1,42 @@
+rebasebot: Proposed 73af159494a4 · fork: compact every provider at its threshold and before its cache expires
+session 298ef584748a onto 142829be3352
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d2)
+conflict: apps/mobile/src/i18n/translations/de.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/en.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/es.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/fr.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ja.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ko.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/pl.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/pt-BR.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ru.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/sv.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/zh.json (CONFLICT (contents))
+conflict: apps/server/src/orchestration-v2/IdleCompactionService.ts (CONFLICT (contents))
+conflict: apps/web/src/components/settings/ProviderSettingsForm.tsx (CONFLICT (contents))
+conflict: docs/user/providers-claude.md (CONFLICT (contents))
+conflict: packages/client-runtime/src/providerSettingsForm.ts (CONFLICT (contents))
+conflict: packages/provider-acp/src/server/adapter.ts (CONFLICT (contents))
+rule: driver on apps/mobile/src/i18n/translations/de.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/en.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/es.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/fr.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ja.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ko.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pl.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ru.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/sv.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/zh.json, applied true
+decision d1: resolve, superseded by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d2: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d8: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved fb15a510569: carry's nextRunMs helper and gates replaced by upstream's scheduledContinuation and scheduled.nextRunMs test; docstring reworded (notes.md)
+decision d9: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved ff27a34fa9b: all eight carry-added lines present verbatim; only their position moved with upstream's reflow
+decision d10: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f37f9e6e779: all forty carry-added lines present verbatim; catalog is a Map keyed by text, so entry order has no meaning
+decision d11: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for upstream-preserved f18be010dc7: docstring lines rewrapped with text kept; upstream scheduled gate, recordsMode guard and window.hasNativeBackgroundWork replaced by the carry's idleAllowed gate, thread-instance guard and candidate.hasNativeBackgroundWork (notes.md)
+decision d12: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for upstream-preserved fa62640e9be: upstream's one-line filter chain reflowed to pass the carry's capabilities argument; same part filter kept
+accepted intent-preserved fb15a510569 apps/server/src/orchestration-v2/IdleCompactionService.ts by fork-sync repair (claude-haiku-5-5): carry's nextRunMs helper and gates replaced by upstream's scheduledContinuation and scheduled.nextRunMs test; docstring reworded (notes.md)
+accepted intent-preserved ff27a34fa9b apps/web/src/components/settings/ProviderSettingsForm.tsx by fork-sync repair (claude-haiku-5-5): all eight carry-added lines present verbatim; only their position moved with upstream's reflow
+accepted intent-preserved f37f9e6e779 packages/client-runtime/src/providerSettingsForm.ts by fork-sync repair (claude-haiku-5-5): all forty carry-added lines present verbatim; catalog is a Map keyed by text, so entry order has no meaning
+accepted upstream-preserved f18be010dc7 apps/server/src/orchestration-v2/IdleCompactionService.ts by fork-sync repair (claude-haiku-5-5): docstring lines rewrapped with text kept; upstream scheduled gate, recordsMode guard and window.hasNativeBackgroundWork replaced by the carry's idleAllowed gate, thread-instance guard and candidate.hasNativeBackgroundWork (notes.md)
+accepted upstream-preserved fa62640e9be apps/web/src/components/settings/ProviderSettingsForm.tsx by fork-sync repair (claude-haiku-5-5): upstream's one-line filter chain reflowed to pass the carry's capabilities argument; same part filter kept
