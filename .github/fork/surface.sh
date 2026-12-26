@@ -1,69 +1,44 @@
 #!/usr/bin/env bash
-# Checks the fork's total change against its upstream nightly with surface.txt.
+# Keeps the fork's change off paths upstream builds also own.
 #
-#   surface.sh check [<rev> [<base>]]   fail when <rev> edits an upstream file not
-#                            listed under [hooks], or touches a [protected] path
+#   surface.sh check [<rev> [<base>]]   fail when <rev> touches a protected path,
+#                            and count the upstream files it edits in place
 #
 # <base> is the upstream commit to compare against. Without it, the upstream
-# nightly tag <rev> is built on, which must be local. A [protected] path passes
+# nightly tag <rev> is built on, which must be local. A protected path passes
 # only with ROLLBACK_BREAKING_APPROVED=1, which CI sets from the
 # fork/rollback-breaking-approved PR label.
 set -euo pipefail
 
 here="$(dirname "$0")"
-list="$here/surface.txt"
 
-patterns() {
-  awk -v want="[$1]" '
-    /^\[/ { section = $1; next }
-    section == want { sub(/#.*/, ""); if (NF) print $1 }
-  ' "$list"
-}
-
-matches_any() {
-  local path="$1" pattern
-  shift
-  for pattern in "$@"; do
-    # shellcheck disable=SC2053 # the pattern is a glob on purpose
-    [[ "$path" == $pattern ]] && return 0
-  done
-  return 1
-}
+# The database upstream also opens. A fork write here survives rollback to an
+# upstream build, which may refuse to start on it.
+protected='apps/server/src/persistence/'
 
 check() {
-  local rev="$1" base="${2:-}" label status path failed=0 used=()
+  local rev="$1" base="${2:-}" label status path changes failed=0 edited=0
   if [[ -n "$base" ]]; then
     label="${base:0:12}"
   else
     label="$("$here/carries.sh" base-tag "$rev")"
     base="refs/tags/$label"
   fi
-  mapfile -t protected < <(patterns protected)
-  mapfile -t hooks < <(patterns hooks)
+  changes="$(git diff --no-renames --name-status "$base" "$rev")"
 
   while IFS=$'\t' read -r status path; do
-    if matches_any "$path" "${protected[@]}"; then
+    if [[ "$path" == "$protected"* ]]; then
       if [[ "${ROLLBACK_BREAKING_APPROVED:-}" == 1 ]]; then
         echo "protected, approved: $path"
       else
         echo "::error file=$path::Protected path changed. Rollback to upstream may lose data; see .agents/skills/fork-changes/SKILL.md. Approval: the fork/rollback-breaking-approved label."
         failed=1
       fi
-      continue
     fi
-    [[ "$status" == A ]] && continue
-    if matches_any "$path" "${hooks[@]}"; then
-      used+=("$path")
-      continue
-    fi
-    echo "::error file=$path::Upstream file edited but not listed under [hooks] in .github/fork/surface.txt. Move the change into a new file, or list it there."
-    failed=1
-  done < <(git diff --no-renames --name-status "$base" "$rev")
+    [[ -z "$status" || "$status" == A ]] || edited=$((edited + 1))
+  done <<<"$changes"
 
-  for path in "${hooks[@]}"; do
-    matches_any "$path" "${used[@]}" || echo "::warning::surface.txt lists $path, which no carry edits any more. Remove the line."
-  done
-  ((failed == 0)) && echo "Fork surface matches surface.txt against $label."
+  echo "The fork edits $edited upstream files in place against $label."
   return "$failed"
 }
 

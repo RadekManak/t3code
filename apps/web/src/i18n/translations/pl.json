@@ -13830,6 +13830,13 @@
   "e050f4aa371e7fb9": "Razem",
   "6ec6db21fecad4aa": "Główny +N",
   "c15379a16136134f": "Pasek udziałów",
+  "3b30fcb6610643ff": "Brak ceny dla tego modelu. Dodaj ją w Użycie → Ceny modeli.",
+  "6dd0d8d6c4ea43e6": "Co najmniej tyle. Część użycia nie ma ceny lub została zgłoszona bez swoich subagentów.",
+  "fb62f6fb5d948833": [
+    "Co najmniej tyle. ",
+    ["count", "plural", { "one": [["count"], " z ", ["total"], " tur ma"], "few": [["count"], " z ", ["total"], " tur mają"], "many": [["count"], " z ", ["total"], " tur ma"], "other": [["count"], " z ", ["total"], " tur ma"] }],
+    " użycie bez ceny lub zgłoszone bez subagentów."
+  ],
   "c795fc8d513ff584": "Nie zapisano modelu",
   "78cbc6651b51b23d": "Co doradca wie o swoim zadaniu. Puste pole używa wbudowanego promptu pokazanego tutaj.",
   "185b7a62b80ad835": "Przywróć wbudowany prompt doradcy",
@@ -13854,13 +13861,6 @@
   "7f39b6205ae8cf81": "Wyjście każdego polecenia",
   "56d7ea70680a13a7": "Kto może pytać doradcę",
   "c8430e295324e474": "Używaj ponownie aktywnego kontekstu doradcy",
-  "3b30fcb6610643ff": "Brak ceny dla tego modelu. Dodaj ją w Użycie → Ceny modeli.",
-  "6dd0d8d6c4ea43e6": "Co najmniej tyle. Część użycia nie ma ceny lub została zgłoszona bez swoich subagentów.",
-  "fb62f6fb5d948833": [
-    "Co najmniej tyle. ",
-    ["count", "plural", { "one": [["count"], " z ", ["total"], " tur ma"], "few": [["count"], " z ", ["total"], " tur mają"], "many": [["count"], " z ", ["total"], " tur ma"], "other": [["count"], " z ", ["total"], " tur ma"] }],
-    " użycie bez ceny lub zgłoszone bez subagentów."
-  ],
   "841f0afa07f16d0a": "Środowisko wybudzające nie mogło dodać tej wiadomości do kolejki.",
   "bfced1b6cf8b75e4": "wybudzanie komputera Wake-on-LAN magiczny pakiet",
   "488d1f5d485c8150": "Nie udało się wysłać sygnału wybudzenia.",

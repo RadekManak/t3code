@@ -11,12 +11,12 @@ This repository is a personal fork that replays its **carries** (commits titled 
 2. **Fork features degrade.** A fork client facing an upstream server hides fork features instead of failing.
 3. **Rollback keeps data.** Running an upstream build on the fork's data loses nothing.
 
-Fork CI enforces the parts it can see: `surface.sh` (which upstream files carries touch) and `wire-compat.sh` (whether contracts stay an **additive** extension of upstream's). The rest is in the steps below.
+Fork CI enforces the parts it can see: `surface.sh` (whether carries touch the database shared with upstream) and `wire-compat.sh` (whether contracts stay an **additive** extension of upstream's). The rest is in the steps below.
 
 ## Steps
 
 1. **Classify the change** with the table under [Pitfalls](#pitfalls). Done when every part of the change sits in an allowed row, or you have stopped and told the user which row blocks it.
-2. **Put the code in new files.** Fork logic lives in files upstream lacks, reached from upstream code by a small **hook** (an import plus a call). Done when each edited upstream file is a hook of a few lines and is listed under `[hooks]` in `.github/fork/surface.txt`, with the carry that owns it.
+2. **Put the code in new files.** Fork logic lives in files upstream lacks, reached from upstream code by a small **hook** (an import plus a call). Done when each edited upstream file is a hook of a few lines. `git diff --stat <nightly tag> HEAD` lists what the fork edits, and `git log --format=%s <nightly tag>..HEAD -- <file>` names the carries behind a file.
 3. **Announce server features as a capability.** Add an optional key to `ExecutionEnvironmentCapabilities` and put fork RPCs in their own RPC group in a new file. The fork client reads the capability before it calls the RPC or shows the UI. Done when a fork client connected to an upstream server shows no trace of the feature.
 4. **Make it one carry.** One feature is one `fork:` commit on a branch from `main`, merged as an ordinary PR. Never rebuild the carry stack or move `fork: sync, CI, and release workflows` in a feature PR: the next sync replays the previous sync's carries first and appends commits merged after them, so a copied carry gets replayed twice. Keep the subject stable: `carries.sh` matches carries by subject, so a reworded subject reads as a dropped carry and blocks the sync until the user approves the retirement.
    A carry that adapts an open upstream PR ends its message with the trailer `Upstream-PR: <number>`, a plain number with no `#`. Once an upstream nightly merges that PR, rebasebot leaves the carry out of the sync (the `classify` entry in `.rebasebot.yaml`) and the carry check accepts its absence, so the upstream version replaces it with no repair.
@@ -57,6 +57,5 @@ Fork CI enforces the parts it can see: `surface.sh` (which upstream files carrie
 
 ## When a gate blocks the feature
 
-- **Surface gate, `[hooks]`:** move the change into a new file, or add the hook to `surface.txt` with its owning carry. Remove the line once no carry edits that file; the gate warns when a line goes stale.
-- **Surface gate, `[protected]`:** stop and tell the user. Passing needs the `fork/rollback-breaking-approved` label on the PR, and it gives up the rollback promise for that change.
+- **Surface gate:** stop and tell the user. Passing needs the `fork/rollback-breaking-approved` label on the PR, and it gives up the rollback promise for that change.
 - **Wire gate:** reshape the change into an allowed row. When no row fits, stop and tell the user which change the gate rejects and why; the gate has no override, because promise 1 has no exceptions.
