@@ -419,7 +419,10 @@ function ConnectionsSettingsContent({
   // The map is the page's main view where there is room; the list is its equivalent everywhere.
   const roomForMap = useMediaQuery("md");
   const [pickedEnvironmentsView, setPickedEnvironmentsView] = useState<"map" | "list" | null>(null);
-  const environmentsView = roomForMap ? (pickedEnvironmentsView ?? "map") : "list";
+  const wakeTarget = useLocation({ select: (location) => location.hash.startsWith("wake-") });
+  const environmentsView = roomForMap
+    ? (pickedEnvironmentsView ?? (wakeTarget ? "list" : "map"))
+    : "list";
   const [removingSavedEnvironmentId, setRemovingSavedEnvironmentId] =
     useState<EnvironmentId | null>(null);
   const [isUpdatingDesktopServerExposure, setIsUpdatingDesktopServerExposure] = useState(false);
