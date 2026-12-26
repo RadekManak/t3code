@@ -14,10 +14,6 @@
     "./created-pairing-links": "./src/createdPairingLinks.ts",
     "./cloud-link": "./src/cloudLink.ts",
     "./t3-connect-state": "./src/t3ConnectState.ts",
-    "./fork/wake": {
-      "types": "./src/fork/wake/runtime.ts",
-      "default": "./src/fork/wake/runtime.ts"
-    },
     "./mobile-terminal-input": "./src/mobileTerminalInput.ts",
     "./mobile-thread-title": "./src/mobileThreadTitle.ts",
     "./list-format": "./src/listFormat.ts",
@@ -38,7 +34,6 @@
     "./workspace-basename-lookup": "./src/workspaceBasenameLookup.ts",
     "./relative-time": "./src/relativeTime.ts",
     "./weekday-label": "./src/weekdayLabel.ts",
-    "./fork/*": "./src/fork/*.ts",
     "./thread-row-layout": "./src/threadRowLayout.ts",
     "./thread-row-preview-threads": "./src/threadRowPreviewThreads.ts",
     "./saved-views": "./src/savedViews.ts",
@@ -239,6 +234,7 @@
     "./state/turn-item-presentation": "./src/state/turnItemPresentation.ts",
     "./state/vcs": "./src/state/vcs.ts",
     "./work-log/user-input": "./src/work-log/userInput.ts",
+    "./work-log/attempt-nodes": "./src/work-log/attemptNodes.ts",
     "./work-log/item-detail": "./src/work-log/itemDetail.ts",
     "./work-log/thread-feed": "./src/work-log/threadFeed.ts",
     "./work-log/run-folds": "./src/work-log/runFolds.ts",

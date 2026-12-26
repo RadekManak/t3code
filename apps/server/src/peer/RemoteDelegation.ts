@@ -39,11 +39,10 @@ import * as Stream from "effect/Stream";
 import * as Tool from "effect/ai/Tool";
 import { withExecutedModelNote } from "@t3tools/provider-core/server/subagentProjection";
 import * as KeyedLock from "@t3tools/shared/KeyedLock";
+import { projectsWithRepository } from "@t3tools/shared/repositoryProjects";
 
-import * as EnvironmentWake from "../fork/wake/EnvironmentWake.ts";
-import { wakeBeforeDelegateLookup } from "../fork/wake/peerWake.ts";
 import type * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
-import { ProjectToolkit } from "../mcp/toolkits/project/tools.ts";
+import { type ProjectListRow, ProjectToolkit } from "../mcp/toolkits/project/tools.ts";
 import {
   providerOptionDescriptors,
   resolveInteractionMode,
@@ -174,7 +173,6 @@ const make = Effect.gen(function* () {
   const followRetry = yield* FollowRetrySchedule;
   const forwarding = yield* PeerForwarding.PeerForwarding;
   const links = yield* PeerLinks.PeerLinks;
-  const wake = yield* Effect.serviceOption(EnvironmentWake.EnvironmentWake);
   const providerRegistry = yield* ProviderRegistry.ProviderRegistry;
   const threads = yield* ThreadManagement.ThreadManagementService;
   const projections = yield* ProjectionStore.ProjectionStoreV2;
@@ -223,7 +221,7 @@ const make = Effect.gen(function* () {
         message: "Pass target.projectId: this thread's project has no repository to match there.",
       });
     }
-    const matches: Array<{ readonly id: ProjectId; readonly title: string }> = [];
+    const rows: Array<ProjectListRow> = [];
     let cursor: number | null = 0;
     while (cursor !== null) {
       const listed: Tool.Success<typeof ProjectToolkit.tools.t3_project_list> =
@@ -231,11 +229,10 @@ const make = Effect.gen(function* () {
           cursor,
           limit: 100,
         });
-      matches.push(
-        ...listed.projects.filter((project) => project.repositoryIdentity?.canonicalKey === key),
-      );
+      rows.push(...listed.projects);
       cursor = listed.nextCursor;
     }
+    const matches = projectsWithRepository(rows, key);
     if (matches.length === 1) return matches[0]!.id;
     return yield* new OrchestratorMcpFailure({
       code: "invalid_request",
@@ -318,14 +315,6 @@ const make = Effect.gen(function* () {
       const { target } = input;
       // The provider and model inherit as they do for a task here. Another
       // provider there has no model to inherit, so the caller names one.
-      if (
-        parent.thread.runtimeMode === "full-access" &&
-        parent.thread.interactionMode === "default" &&
-        parent.thread.linkOrigin === undefined &&
-        (target.projectId === undefined || target.driverKind !== undefined)
-      ) {
-        yield* wakeBeforeDelegateLookup(links, wake, target.environmentId);
-      }
       const inherited = parent.thread.modelSelection;
       const instanceId =
         target.driverKind === undefined
