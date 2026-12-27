@@ -1,0 +1,1108 @@
+{
+  "version": 1,
+  "sync_id": "8d586bcf7a5c",
+  "revision": 44,
+  "repo": "RadekManak/t3code",
+  "branch": "rebase",
+  "base": "main",
+  "shape": "synthetic",
+  "published_head": "2e248338a3b9c6601d12c6b8e5f50968cb5d2321",
+  "inputs": {
+    "refs/rebasebot/sync/8d586bcf7a5c/heads/2e248338a3b9c6601d12c6b8e5f50968cb5d2321": "2e248338a3b9c6601d12c6b8e5f50968cb5d2321",
+    "refs/rebasebot/sync/8d586bcf7a5c/inputs/dest": "aa99644d5359a161e98e1ec789a28e00a3b1063c",
+    "refs/rebasebot/sync/8d586bcf7a5c/inputs/onto": "e642c1fa8fc2a4ee34376427185afc6b5859538d",
+    "refs/rebasebot/sync/8d586bcf7a5c/inputs/saved/09f001ef15ba63164bf53ca093a4aa57bfc744ed": "09f001ef15ba63164bf53ca093a4aa57bfc744ed"
+  },
+  "saved": {
+    "refs/rebasebot/saved/8d586bcf7a5c/d1": "09f001ef15ba63164bf53ca093a4aa57bfc744ed"
+  },
+  "mapping": [
+    {
+      "original": "800289bfa7d792db976f2054e1abd8e833c47726",
+      "replayed": "79e01f1d7fd96a291d818e25eea4ec9821bbc147",
+      "outcome": "Clean"
+    },
+    {
+      "original": "8589f56236e2b328b3e4a72508cba7c89d68801f",
+      "replayed": "bfb5fb05516d472168893d42d2b242de120af4de",
+      "outcome": "Clean"
+    },
+    {
+      "original": "cfd0c0091f970019167785c621b293474c32db8b",
+      "replayed": "18e15b890fe9e74ceb7d74f9964079d4133334a2",
+      "outcome": "Clean"
+    },
+    {
+      "original": "9ab6783ed656b9abeadb84b8c4ea99207a4c6696",
+      "replayed": "7123258a286b8a91f86274e74b107fa07e4b22de",
+      "outcome": "Clean"
+    },
+    {
+      "original": "0b752024cd5e1edcff24298193b4bfdc7751d306",
+      "replayed": "7a51b7ec8584291af91cc19f0dfd3a5141158bd3",
+      "outcome": "Clean"
+    },
+    {
+      "original": "a827f5307f7b643ec6678158ae8ade21fbc4ff51",
+      "replayed": "9d7a13e508980e930d9b6c4bc5be6c899185b822",
+      "outcome": "Clean"
+    },
+    {
+      "original": "925f69057f1b3796e70c065589d0ffb771e1eab4",
+      "replayed": "817f9265fb0ccac7e2d6d0e381b53142e305d982",
+      "outcome": "Clean"
+    },
+    {
+      "original": "e652aee88e99d6c5fb46371842393df3f6cf5fba",
+      "replayed": "bf5ab09de01e6484dc1e2828f4ea7f3f525ab2a2",
+      "outcome": "Clean"
+    },
+    {
+      "original": "ce0598b3a5f81c6fca2c21d7b81f571a2cd48ed6",
+      "replayed": "c30641d7510b3d7dfd53ab854e48ac205883b441",
+      "outcome": "Proposed"
+    },
+    {
+      "original": "8cd872d4f501ed023fc7ef45309db67605ddf3f2",
+      "replayed": "31edeab251e4e434cd395b5111f5bf4c72f7e9fe",
+      "outcome": "Clean"
+    },
+    {
+      "original": "196272b5c43dbb3d9abf1720c6b71280e547d072",
+      "replayed": "6dc669a432e2ecc7af5ed26b82945a2448ab9a32",
+      "outcome": "Clean"
+    },
+    {
+      "original": "d72da7237765cc39c0f0f1b2956e09bd34d2c8e3",
+      "replayed": "6cfeafc5b08845151ca9c9bb09332d10f0fcc88a",
+      "outcome": "Clean"
+    },
+    {
+      "original": "94e464d9666b4429e4456f1cb0d783e0d26cc731",
+      "replayed": "2f4d0c1cfe5970f6d9ece4fad3aa75a69f793741",
+      "outcome": "Clean"
+    },
+    {
+      "original": "f27c47a1fc04aaac57bc7ce3cb042b0aca0f4a79",
+      "replayed": "2e248338a3b9c6601d12c6b8e5f50968cb5d2321",
+      "outcome": "Clean"
+    }
+  ],
+  "session": {
+    "version": 1,
+    "command": "",
+    "outcome": "ready",
+    "reason": "all checks passed",
+    "inputs": {
+      "dest_tip": "aa99644d5359a161e98e1ec789a28e00a3b1063c",
+      "onto": "e642c1fa8fc2a4ee34376427185afc6b5859538d",
+      "onto_arg": "refs/tags/v0.1.19-nightly.20261227.6859",
+      "committer": {
+        "name": "rebasebot-personal[bot]",
+        "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+        "date": "1798337254 +0000"
+      },
+      "merge_options": [
+        "merge.conflictStyle=diff3",
+        "merge.renames=true"
+      ],
+      "git_version": "git version 2.56.1",
+      "policy": {
+        "file": ".rebasebot.yaml",
+        "entry": "100644 blob d92007be516c8f60545b084e1e258f8f36be0938",
+        "strategy": "replay",
+        "upstream": "https://github.com/pingdotgg/t3code",
+        "onto": "latest-tag:v*-nightly.*",
+        "verify": [
+          ".github/fork/xref-guard.sh commits HEAD --not \"$REBASEBOT_ONTO\" \"$REBASEBOT_DEST\"",
+          ".github/fork/surface.sh check HEAD \"$REBASEBOT_ONTO\""
+        ],
+        "scripts": [
+          {
+            "path": ".github/fork/catalog-merge.mjs",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/catalog-merge.mjs",
+                "mode": "100755",
+                "oid": "7aedbe4e36c2c9f63c06fc06e960d61cc4dc6408"
+              }
+            ]
+          },
+          {
+            "path": ".github/fork/surface.sh",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/surface.sh",
+                "mode": "100755",
+                "oid": "0e07c160c3cd03b54b45de5ec5c72eabae420d33"
+              }
+            ]
+          },
+          {
+            "path": ".github/fork/xref-guard.sh",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/xref-guard.sh",
+                "mode": "100755",
+                "oid": "28221c1f5cbd5dd9bf0cb94b48b7682639a8610b"
+              }
+            ]
+          }
+        ],
+        "classify": [
+          {
+            "trailer": "Upstream-PR",
+            "as": "upstream-pr",
+            "line": 7
+          },
+          {
+            "subject": "^rebasebot: regenerate$",
+            "as": "drop",
+            "line": 0,
+            "default": true
+          },
+          {
+            "subject": "^rebasebot: refresh$",
+            "as": "drop",
+            "line": 0,
+            "default": true
+          }
+        ],
+        "rules": [
+          {
+            "paths": [
+              "apps/*/src/i18n/translations/*.json"
+            ],
+            "as": "driver",
+            "driver": "node .github/fork/catalog-merge.mjs %O %A %B %P",
+            "line": 10
+          }
+        ],
+        "pr": {
+          "title": "Merge https://github.com/pingdotgg/t3code/tree/{{.Onto.Ref}} ({{.Onto.Short}}) into main",
+          "pause_labels": [
+            "rebase/agent"
+          ],
+          "needs_resolver": [
+            "labels"
+          ],
+          "needs_resolver_labels": [
+            "rebase/manual"
+          ]
+        }
+      }
+    },
+    "plan": {
+      "strategy": "replay",
+      "source_old": "8ff118a4fd562d6cf56dbee217ed4ff0f3609ca5",
+      "source_new": "e642c1fa8fc2a4ee34376427185afc6b5859538d",
+      "dest_tip": "aa99644d5359a161e98e1ec789a28e00a3b1063c",
+      "previous_sync": "2ad7b7742ebbad618878d555246017cf0385e184",
+      "landing_merge": "aa99644d5359a161e98e1ec789a28e00a3b1063c",
+      "carries": [
+        {
+          "sha": "800289bfa7d792db976f2054e1abd8e833c47726",
+          "subject": "fork: mark README as an unadvertised personal fork",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 0,
+          "base_tree": "8ceba4436ae251966e4967378775ba867706f7f4",
+          "tree": "bdee8cfb4ed97f5bf3ac83fdf1e9357619ae816f",
+          "reason": "brought in by merge aa99644d5359 (Merge pull request #71 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "8589f56236e2b328b3e4a72508cba7c89d68801f",
+          "subject": "fork: point CLI releases and recovery links at the fork",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 1,
+          "base_tree": "bdee8cfb4ed97f5bf3ac83fdf1e9357619ae816f",
+          "tree": "b7a00507395467dcce7d71ce4b408663412d795b",
+          "reason": "brought in by merge aa99644d5359 (Merge pull request #71 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "cfd0c0091f970019167785c621b293474c32db8b",
+          "subject": "fork: gate carries on upstream compatibility",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 2,
+          "base_tree": "b7a00507395467dcce7d71ce4b408663412d795b",
+          "tree": "a1b96ad89e0965ec6590b2ab3fc44a7bdec18066",
+          "reason": "brought in by merge aa99644d5359 (Merge pull request #71 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "9ab6783ed656b9abeadb84b8c4ea99207a4c6696",
+          "subject": "fork: sync, CI, and release workflows",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 3,
+          "base_tree": "a1b96ad89e0965ec6590b2ab3fc44a7bdec18066",
+          "tree": "fcccbdeb21d3429eb96521a92ce717b83e0bc082",
+          "reason": "brought in by merge aa99644d5359 (Merge pull request #71 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "0b752024cd5e1edcff24298193b4bfdc7751d306",
+          "subject": "fork: let check:changed leave browser tests to CI",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 4,
+          "base_tree": "fcccbdeb21d3429eb96521a92ce717b83e0bc082",
+          "tree": "31b0b4e99145c9aed40caba587072fa422101a5b",
+          "reason": "brought in by merge aa99644d5359 (Merge pull request #71 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "a827f5307f7b643ec6678158ae8ade21fbc4ff51",
+          "subject": "fork: compact every provider at its threshold and before its cache expires",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 5,
+          "base_tree": "31b0b4e99145c9aed40caba587072fa422101a5b",
+          "tree": "eae8c9fca8bc4d41c8fe52cab92a49cf473bfa6f",
+          "reason": "brought in by merge aa99644d5359 (Merge pull request #71 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "925f69057f1b3796e70c065589d0ffb771e1eab4",
+          "subject": "fork: show model and API cost on turns, threads, and the sidebar",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 6,
+          "base_tree": "eae8c9fca8bc4d41c8fe52cab92a49cf473bfa6f",
+          "tree": "9ad03cd203b4e4327e7d79f60e4bfadf0f41e594",
+          "reason": "brought in by merge aa99644d5359 (Merge pull request #71 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "e652aee88e99d6c5fb46371842393df3f6cf5fba",
+          "subject": "fork: let agents consult another model as an advisor",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 7,
+          "base_tree": "9ad03cd203b4e4327e7d79f60e4bfadf0f41e594",
+          "tree": "ce80dc7820bb64ea18cb5009ff6bf35a77555ae6",
+          "reason": "brought in by merge aa99644d5359 (Merge pull request #71 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "ce0598b3a5f81c6fca2c21d7b81f571a2cd48ed6",
+          "subject": "fork: resolve saved Tailscale peers by MagicDNS when linking",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 8,
+          "base_tree": "ce80dc7820bb64ea18cb5009ff6bf35a77555ae6",
+          "tree": "1b9db3d6fd65353327e54d3c1d498f3f8ad0e50c",
+          "reason": "brought in by merge aa99644d5359 (Merge pull request #71 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "8cd872d4f501ed023fc7ef45309db67605ddf3f2",
+          "subject": "fork: wake sleeping machines and deliver messages to them",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 9,
+          "base_tree": "1b9db3d6fd65353327e54d3c1d498f3f8ad0e50c",
+          "tree": "c62322bb68d5a541da509c669b15542b2aae1384",
+          "reason": "brought in by merge aa99644d5359 (Merge pull request #71 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "196272b5c43dbb3d9abf1720c6b71280e547d072",
+          "subject": "fork: keep the Windows and WSL servers on fixed ports",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 10,
+          "base_tree": "c62322bb68d5a541da509c669b15542b2aae1384",
+          "tree": "1331eec001e5cc81127cf161e4cfdc5510f0f2ec",
+          "reason": "brought in by merge aa99644d5359 (Merge pull request #71 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "d72da7237765cc39c0f0f1b2956e09bd34d2c8e3",
+          "subject": "fork: share threads as read-only snapshots",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 11,
+          "base_tree": "1331eec001e5cc81127cf161e4cfdc5510f0f2ec",
+          "tree": "87eea658bda4dd019bec30e30c0fac6f1b33d9a2",
+          "reason": "brought in by merge aa99644d5359 (Merge pull request #71 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "94e464d9666b4429e4456f1cb0d783e0d26cc731",
+          "subject": "fork: share PR review guides as HTML",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 12,
+          "base_tree": "87eea658bda4dd019bec30e30c0fac6f1b33d9a2",
+          "tree": "71cbf54def38d7e8c16318b8e0f8d73d3be7e857",
+          "reason": "brought in by merge aa99644d5359 (Merge pull request #71 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "f27c47a1fc04aaac57bc7ce3cb042b0aca0f4a79",
+          "subject": "fork: keep retrying Codex Flex turns when capacity runs out",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 13,
+          "base_tree": "71cbf54def38d7e8c16318b8e0f8d73d3be7e857",
+          "tree": "05e2ae3786138a3a80769d2534f9e01677ff3e7b",
+          "reason": "brought in by merge aa99644d5359 (Merge pull request #71 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        }
+      ],
+      "reproduction": {
+        "name": "plan-reproduces-dest",
+        "result": "pass",
+        "evidence": "replaying the 14 planned carries onto 8ff118a4fd56 reproduces the destination tree"
+      },
+      "explain": [
+        "Previous sync 2ad7b7742ebb: a merge whose tree equals its second parent 8ff118a4fd56, which does not contain its first parent; its subject is a sync subject.",
+        "Landing merge aa99644d5359 brought the previous sync PR into dest. Its 14 carries replay first.",
+        "14 carries: 14 from the previous sync PR first, then 0 merged since.",
+        "Order: first-parent order of dest, then topological order within each merge.",
+        "Classify, first match wins; unmatched commits are untagged carries: 1. line 7: trailer Upstream-PR as upstream-pr; 2. default: /^rebasebot: regenerate$/ as drop; 3. default: /^rebasebot: refresh$/ as drop.",
+        "Path rules, first match wins, settle only conflicted paths, and Git's own merge is kept for comparison: 1. line 10: apps/*/src/i18n/translations/*.json as driver (node .github/fork/catalog-merge.mjs %O %A %B %P)."
+      ]
+    },
+    "results": [
+      {
+        "carry": {
+          "sha": "800289bfa7d792db976f2054e1abd8e833c47726",
+          "subject": "fork: mark README as an unadvertised personal fork"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "79e01f1d7fd96a291d818e25eea4ec9821bbc147",
+        "parent_tree": "2f2ed2a1de1ba6d8cbc123280e47663a0fa3ccc0",
+        "final_tree": "2ad66686970793169dc9e993d48923a696e6c805",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "8589f56236e2b328b3e4a72508cba7c89d68801f",
+          "subject": "fork: point CLI releases and recovery links at the fork"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "bfb5fb05516d472168893d42d2b242de120af4de",
+        "parent_tree": "2ad66686970793169dc9e993d48923a696e6c805",
+        "final_tree": "f5cc45e53be7be16e57fe2a0d68516b0d7169e66",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "cfd0c0091f970019167785c621b293474c32db8b",
+          "subject": "fork: gate carries on upstream compatibility"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "18e15b890fe9e74ceb7d74f9964079d4133334a2",
+        "parent_tree": "f5cc45e53be7be16e57fe2a0d68516b0d7169e66",
+        "final_tree": "4d9f224ec2ebab9fb07a2f3939bb9f12e94ef48a",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "9ab6783ed656b9abeadb84b8c4ea99207a4c6696",
+          "subject": "fork: sync, CI, and release workflows"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "7123258a286b8a91f86274e74b107fa07e4b22de",
+        "parent_tree": "4d9f224ec2ebab9fb07a2f3939bb9f12e94ef48a",
+        "final_tree": "c50e2e79d7bc05e421d81445b0e7032210dea68e",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "0b752024cd5e1edcff24298193b4bfdc7751d306",
+          "subject": "fork: let check:changed leave browser tests to CI"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "7a51b7ec8584291af91cc19f0dfd3a5141158bd3",
+        "parent_tree": "c50e2e79d7bc05e421d81445b0e7032210dea68e",
+        "final_tree": "46da2db81775e2ff4c81109c64d695e89a6ffcf2",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "a827f5307f7b643ec6678158ae8ade21fbc4ff51",
+          "subject": "fork: compact every provider at its threshold and before its cache expires"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "9d7a13e508980e930d9b6c4bc5be6c899185b822",
+        "parent_tree": "46da2db81775e2ff4c81109c64d695e89a6ffcf2",
+        "final_tree": "70e3f64a465469dbe19b273e7a9f2e1f80cd07b2",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "925f69057f1b3796e70c065589d0ffb771e1eab4",
+          "subject": "fork: show model and API cost on turns, threads, and the sidebar"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "817f9265fb0ccac7e2d6d0e381b53142e305d982",
+        "parent_tree": "70e3f64a465469dbe19b273e7a9f2e1f80cd07b2",
+        "final_tree": "a61221defe43751dadc44c28506ae02f94b5f475",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "e652aee88e99d6c5fb46371842393df3f6cf5fba",
+          "subject": "fork: let agents consult another model as an advisor"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "bf5ab09de01e6484dc1e2828f4ea7f3f525ab2a2",
+        "parent_tree": "a61221defe43751dadc44c28506ae02f94b5f475",
+        "final_tree": "928c69a95dc18b5ccfef81d1163b9efc327f6da3",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "ce0598b3a5f81c6fca2c21d7b81f571a2cd48ed6",
+          "subject": "fork: resolve saved Tailscale peers by MagicDNS when linking"
+        },
+        "outcome": "Proposed",
+        "replayed_sha": "c30641d7510b3d7dfd53ab854e48ac205883b441",
+        "parent_tree": "928c69a95dc18b5ccfef81d1163b9efc327f6da3",
+        "final_tree": "c2ea620e51c7a691013e3c762a90a7636371706c",
+        "git_tree": "d07b009925728356c340fe4785bb0027d2595ca7",
+        "conflicts": [
+          {
+            "path": "apps/server/src/peer/PeerLinks.ts",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "38e4ea28677704186c41a265967380c85470bb84"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "878ec24833faed34f26e4a395d5c65379bdc867b"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "ec22940f62e9be2c3f261a4747492a0147f2f5b5"
+              }
+            ]
+          }
+        ],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "flag",
+            "evidence": "1 line the original carry added missing from the result",
+            "path": "apps/server/src/peer/PeerLinks.ts",
+            "lines": [
+              "      yield* resolveTailscaleUrls(urls),"
+            ],
+            "kind": "lost-addition",
+            "id": "f09d053a9da",
+            "accepted": {
+              "decision": "d2",
+              "reason": "Intended carry change. The carry resolves saved Tailscale peer names before upstream's peer origin check, so upstream's forEach now iterates the resolved list (f09919a7fa5, f70e17be1ad). The carry's resolveTailscaleUrls(urls) call is kept, but upstream's restructure moved it onto the forEach line (f09d053a9da, f7201047ed9). Both are formatting only. Tailscale .ts.net names are tailnet hosts, so upstream's peerOrigin and preferEncrypted accept the resolved names.",
+              "actor": {
+                "name": "fork-sync repair (claude-haiku-5-5)",
+                "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+                "kind": "agent"
+              }
+            }
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "flag",
+            "evidence": "1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/server/src/peer/PeerLinks.ts",
+            "line": 536,
+            "lines": [
+              "      yield* Effect.forEach(urls, (url) =\u003e"
+            ],
+            "kind": "lost",
+            "id": "f09919a7fa5",
+            "accepted": {
+              "decision": "d3",
+              "reason": "Intended carry change. The carry resolves saved Tailscale peer names before upstream's peer origin check, so upstream's forEach now iterates the resolved list (f09919a7fa5, f70e17be1ad). The carry's resolveTailscaleUrls(urls) call is kept, but upstream's restructure moved it onto the forEach line (f09d053a9da, f7201047ed9). Both are formatting only. Tailscale .ts.net names are tailnet hosts, so upstream's peerOrigin and preferEncrypted accept the resolved names.",
+              "actor": {
+                "name": "fork-sync repair (claude-haiku-5-5)",
+                "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+                "kind": "agent"
+              }
+            }
+          }
+        ],
+        "evidence": "resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d1)"
+      },
+      {
+        "carry": {
+          "sha": "8cd872d4f501ed023fc7ef45309db67605ddf3f2",
+          "subject": "fork: wake sleeping machines and deliver messages to them"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "31edeab251e4e434cd395b5111f5bf4c72f7e9fe",
+        "parent_tree": "c2ea620e51c7a691013e3c762a90a7636371706c",
+        "final_tree": "9044be4e93204a1bb61267c6edca38616485ba45",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "196272b5c43dbb3d9abf1720c6b71280e547d072",
+          "subject": "fork: keep the Windows and WSL servers on fixed ports"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "6dc669a432e2ecc7af5ed26b82945a2448ab9a32",
+        "parent_tree": "9044be4e93204a1bb61267c6edca38616485ba45",
+        "final_tree": "8e68b377bf23221611a8b73e154b1562b732ad57",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "d72da7237765cc39c0f0f1b2956e09bd34d2c8e3",
+          "subject": "fork: share threads as read-only snapshots"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "6cfeafc5b08845151ca9c9bb09332d10f0fcc88a",
+        "parent_tree": "8e68b377bf23221611a8b73e154b1562b732ad57",
+        "final_tree": "615f82526ec19cf1cd369fd5dd1b212a8d8a828e",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "94e464d9666b4429e4456f1cb0d783e0d26cc731",
+          "subject": "fork: share PR review guides as HTML"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "2f4d0c1cfe5970f6d9ece4fad3aa75a69f793741",
+        "parent_tree": "615f82526ec19cf1cd369fd5dd1b212a8d8a828e",
+        "final_tree": "5743027000d9069f3d04e4d31ad2a4ce23919478",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "f27c47a1fc04aaac57bc7ce3cb042b0aca0f4a79",
+          "subject": "fork: keep retrying Codex Flex turns when capacity runs out"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "2e248338a3b9c6601d12c6b8e5f50968cb5d2321",
+        "parent_tree": "5743027000d9069f3d04e4d31ad2a4ce23919478",
+        "final_tree": "763a324a6d5570c4239e665e2da24995e9880366",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      }
+    ],
+    "sync_merge": "54c2c994f4e435b6a64c44cfad4014ef2ae7f99b",
+    "head": "2e248338a3b9c6601d12c6b8e5f50968cb5d2321",
+    "final_tree": "763a324a6d5570c4239e665e2da24995e9880366",
+    "final_checks": [
+      {
+        "name": "no-new-markers",
+        "result": "pass",
+        "evidence": "the final tree has no conflict markers beyond upstream's and the destination's"
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "flag",
+        "evidence": "1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+        "path": "apps/server/src/peer/PeerLinks.ts",
+        "line": 536,
+        "lines": [
+          "      yield* Effect.forEach(urls, (url) =\u003e"
+        ],
+        "kind": "lost",
+        "id": "f70e17be1ad",
+        "accepted": {
+          "decision": "d4",
+          "reason": "Intended carry change. The carry resolves saved Tailscale peer names before upstream's peer origin check, so upstream's forEach now iterates the resolved list (f09919a7fa5, f70e17be1ad). The carry's resolveTailscaleUrls(urls) call is kept, but upstream's restructure moved it onto the forEach line (f09d053a9da, f7201047ed9). Both are formatting only. Tailscale .ts.net names are tailnet hosts, so upstream's peerOrigin and preferEncrypted accept the resolved names.",
+          "actor": {
+            "name": "fork-sync repair (claude-haiku-5-5)",
+            "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+            "kind": "agent"
+          }
+        }
+      },
+      {
+        "name": "intent-preserved",
+        "result": "flag",
+        "evidence": "1 line the original carry added missing from the result",
+        "path": "apps/server/src/peer/PeerLinks.ts",
+        "lines": [
+          "      yield* resolveTailscaleUrls(urls),"
+        ],
+        "kind": "lost-addition",
+        "id": "f7201047ed9",
+        "accepted": {
+          "decision": "d5",
+          "reason": "Intended carry change. The carry resolves saved Tailscale peer names before upstream's peer origin check, so upstream's forEach now iterates the resolved list (f09919a7fa5, f70e17be1ad). The carry's resolveTailscaleUrls(urls) call is kept, but upstream's restructure moved it onto the forEach line (f09d053a9da, f7201047ed9). Both are formatting only. Tailscale .ts.net names are tailnet hosts, so upstream's peerOrigin and preferEncrypted accept the resolved names.",
+          "actor": {
+            "name": "fork-sync repair (claude-haiku-5-5)",
+            "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+            "kind": "agent"
+          }
+        }
+      },
+      {
+        "name": "policy-from-destination",
+        "result": "pass",
+        "evidence": "the candidate keeps the destination's .rebasebot.yaml",
+        "path": ".rebasebot.yaml"
+      },
+      {
+        "name": "repository-check",
+        "result": "pass",
+        "evidence": "exited 0 after 178ms in an isolated checkout of 2e248338a3b9",
+        "kind": "passed",
+        "command": ".github/fork/xref-guard.sh commits HEAD --not \"$REBASEBOT_ONTO\" \"$REBASEBOT_DEST\""
+      },
+      {
+        "name": "repository-check",
+        "result": "pass",
+        "evidence": "exited 0 after 71ms in an isolated checkout of 2e248338a3b9",
+        "lines": [
+          "The fork edits 181 upstream files in place against e642c1fa8fc2."
+        ],
+        "kind": "passed",
+        "command": ".github/fork/surface.sh check HEAD \"$REBASEBOT_ONTO\""
+      }
+    ],
+    "session": {
+      "id": "8d586bcf7a5c",
+      "dir": "",
+      "ref": "refs/rebasebot/sessions/8d586bcf7a5c"
+    },
+    "published": false,
+    "decisions": [
+      {
+        "id": "d1",
+        "kind": "resolve",
+        "carry": "ce0598b3a5f81c6fca2c21d7b81f571a2cd48ed6",
+        "subject": "fork: resolve saved Tailscale peers by MagicDNS when linking",
+        "parent_tree": "928c69a95dc18b5ccfef81d1163b9efc327f6da3",
+        "tree": "c2ea620e51c7a691013e3c762a90a7636371706c",
+        "saved": "refs/rebasebot/saved/8d586bcf7a5c/d1",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d2",
+        "kind": "accept",
+        "carry": "ce0598b3a5f81c6fca2c21d7b81f571a2cd48ed6",
+        "subject": "fork: resolve saved Tailscale peers by MagicDNS when linking",
+        "parent_tree": "928c69a95dc18b5ccfef81d1163b9efc327f6da3",
+        "tree": "c2ea620e51c7a691013e3c762a90a7636371706c",
+        "flag": {
+          "name": "intent-preserved",
+          "result": "flag",
+          "evidence": "1 line the original carry added missing from the result",
+          "path": "apps/server/src/peer/PeerLinks.ts",
+          "lines": [
+            "      yield* resolveTailscaleUrls(urls),"
+          ],
+          "kind": "lost-addition",
+          "id": "f09d053a9da"
+        },
+        "reason": "Intended carry change. The carry resolves saved Tailscale peer names before upstream's peer origin check, so upstream's forEach now iterates the resolved list (f09919a7fa5, f70e17be1ad). The carry's resolveTailscaleUrls(urls) call is kept, but upstream's restructure moved it onto the forEach line (f09d053a9da, f7201047ed9). Both are formatting only. Tailscale .ts.net names are tailnet hosts, so upstream's peerOrigin and preferEncrypted accept the resolved names.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d3",
+        "kind": "accept",
+        "carry": "ce0598b3a5f81c6fca2c21d7b81f571a2cd48ed6",
+        "subject": "fork: resolve saved Tailscale peers by MagicDNS when linking",
+        "parent_tree": "928c69a95dc18b5ccfef81d1163b9efc327f6da3",
+        "tree": "c2ea620e51c7a691013e3c762a90a7636371706c",
+        "flag": {
+          "name": "upstream-preserved",
+          "result": "flag",
+          "evidence": "1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+          "path": "apps/server/src/peer/PeerLinks.ts",
+          "line": 536,
+          "lines": [
+            "      yield* Effect.forEach(urls, (url) =\u003e"
+          ],
+          "kind": "lost",
+          "id": "f09919a7fa5"
+        },
+        "reason": "Intended carry change. The carry resolves saved Tailscale peer names before upstream's peer origin check, so upstream's forEach now iterates the resolved list (f09919a7fa5, f70e17be1ad). The carry's resolveTailscaleUrls(urls) call is kept, but upstream's restructure moved it onto the forEach line (f09d053a9da, f7201047ed9). Both are formatting only. Tailscale .ts.net names are tailnet hosts, so upstream's peerOrigin and preferEncrypted accept the resolved names.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d4",
+        "kind": "accept",
+        "carry": "final",
+        "subject": "final tree",
+        "parent_tree": "54c2c994f4e435b6a64c44cfad4014ef2ae7f99b",
+        "tree": "763a324a6d5570c4239e665e2da24995e9880366",
+        "flag": {
+          "name": "upstream-preserved",
+          "result": "flag",
+          "evidence": "1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+          "path": "apps/server/src/peer/PeerLinks.ts",
+          "line": 536,
+          "lines": [
+            "      yield* Effect.forEach(urls, (url) =\u003e"
+          ],
+          "kind": "lost",
+          "id": "f70e17be1ad"
+        },
+        "reason": "Intended carry change. The carry resolves saved Tailscale peer names before upstream's peer origin check, so upstream's forEach now iterates the resolved list (f09919a7fa5, f70e17be1ad). The carry's resolveTailscaleUrls(urls) call is kept, but upstream's restructure moved it onto the forEach line (f09d053a9da, f7201047ed9). Both are formatting only. Tailscale .ts.net names are tailnet hosts, so upstream's peerOrigin and preferEncrypted accept the resolved names.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d5",
+        "kind": "accept",
+        "carry": "final",
+        "subject": "final tree",
+        "parent_tree": "54c2c994f4e435b6a64c44cfad4014ef2ae7f99b",
+        "tree": "763a324a6d5570c4239e665e2da24995e9880366",
+        "flag": {
+          "name": "intent-preserved",
+          "result": "flag",
+          "evidence": "1 line the original carry added missing from the result",
+          "path": "apps/server/src/peer/PeerLinks.ts",
+          "lines": [
+            "      yield* resolveTailscaleUrls(urls),"
+          ],
+          "kind": "lost-addition",
+          "id": "f7201047ed9"
+        },
+        "reason": "Intended carry change. The carry resolves saved Tailscale peer names before upstream's peer origin check, so upstream's forEach now iterates the resolved list (f09919a7fa5, f70e17be1ad). The carry's resolveTailscaleUrls(urls) call is kept, but upstream's restructure moved it onto the forEach line (f09d053a9da, f7201047ed9). Both are formatting only. Tailscale .ts.net names are tailnet hosts, so upstream's peerOrigin and preferEncrypted accept the resolved names.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      }
+    ],
+    "next_actions": []
+  }
+}
