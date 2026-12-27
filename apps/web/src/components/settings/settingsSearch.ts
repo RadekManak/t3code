@@ -1,4 +1,3 @@
-import { ADVISOR_SETTINGS_SEARCH_ITEMS } from "../../fork/advisor/advisorSettingsSearch";
 import { HOSTED_APP_CHANNEL } from "~/branding";
 import { isElectron } from "~/env";
 import { isMacPlatform, isWindowsPlatform, normalizeSearchText } from "~/lib/utils";
@@ -439,12 +438,6 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("reasoning effort thinking bars graph word label level composer")],
   },
   {
-    id: "show-turn-cost",
-    title: msg("Show turn cost"),
-    to: "/settings/appearance",
-    searchTerms: [msg("price dollars usd api spend tokens turn chip model")],
-  },
-  {
     id: "math-rendering",
     title: msg("Render math"),
     to: "/settings/appearance",
@@ -607,6 +600,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("beta popout pop out detach floating standalone thread window")],
     desktopOnly: true,
   },
+  {
+    id: "fold-background-updates",
+    title: msg("Fold background updates"),
+    to: "/settings/labs",
+    searchTerms: [msg("beta collapse hide subagent review pull request watch status replies chat")],
+  },
 
   {
     id: "open-threads-at-last-user-message",
@@ -653,6 +652,12 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/labs",
     scope: "environment-defaults",
     searchTerms: [msg("beta share guest invite link teammate watch t3 connect tunnel")],
+  },
+  {
+    id: "shared-threads",
+    title: msg("Shared threads"),
+    to: "/settings/access",
+    searchTerms: [msg("guest link stop sharing revoke end access")],
   },
   {
     id: "workflows-beta",
@@ -821,6 +826,7 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [
       msg("Unload model"),
       msg("Model memory"),
+      msg("Unload now"),
       msg("speech voice stt advanced gpu cpu acceleration memory unload idle"),
     ],
   },
@@ -905,7 +911,10 @@ const SETTINGS_SEARCH_ITEMS = [
     id: "notifications-only-when-needed",
     title: msg("Only when a thread needs you"),
     to: "/settings/general",
-    searchTerms: [msg("notification sound quiet completion finished approval input failure")],
+    searchTerms: [
+      msg("Notifications"),
+      msg("notification sound quiet completion finished approval input failure"),
+    ],
   },
   {
     id: "host-request-notifications",
@@ -936,6 +945,7 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Language"),
     to: "/settings/general",
     searchTerms: [
+      msg("Display"),
       msg(
         "locale translation english deutsch german español spanish français french português portuguese brasil brazilian chinese 中文 japanese 日本語 korean 한국어 russian русский swedish svenska sprache idioma langue 语言 言語 언어 язык",
       ),
@@ -946,13 +956,14 @@ const SETTINGS_SEARCH_ITEMS = [
     id: "usage-limits-show-used",
     title: msg("Show usage consumed"),
     to: "/settings/general",
-    searchTerms: [msg("usage limits bars direction used remaining quota percent")],
+    searchTerms: [msg("Display"), msg("usage limits bars direction used remaining quota percent")],
   },
   {
     id: "time-format",
     title: msg("Time format"),
     to: "/settings/general",
     searchTerms: [
+      msg("Display"),
       msg("timestamp clock locale system browser os 12 hour 24 hour"),
       msg("System default"),
       msg("12-hour"),
@@ -964,7 +975,7 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Response streaming"),
     to: "/settings/threads",
     scope: "project-defaults",
-    searchTerms: [msg("output token paragraph buffered wait turn legacy")],
+    searchTerms: [msg("Text generation"), msg("output token paragraph buffered wait turn legacy")],
   },
   {
     id: "hide-whitespace-changes",
@@ -1007,11 +1018,6 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("composer rich text tiptap bold italic markdown styled wysiwyg")],
   },
   {
-    id: "prompt-cache-status",
-    title: msg("Show prompt cache status"),
-    to: "/settings/chat",
-  },
-  {
     id: "send-shortcut",
     title: msg("Send shortcut"),
     to: "/settings/chat",
@@ -1045,7 +1051,6 @@ const SETTINGS_SEARCH_ITEMS = [
       ),
     ],
   },
-  ...ADVISOR_SETTINGS_SEARCH_ITEMS, // fork: consult_advisor
   {
     id: "file-link-open-target",
     title: msg("Open file links in"),
@@ -1186,6 +1191,7 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/threads",
     scope: "environment-defaults",
     searchTerms: [
+      msg("Text generation"),
       msg(
         "tab complete autocomplete completion predict next prompt message claude codex ghost text",
       ),
@@ -1196,7 +1202,10 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Thread title instructions"),
     to: "/settings/threads",
     scope: "project-defaults",
-    searchTerms: [msg("generated thread titles prompt custom style naming rename regenerate")],
+    searchTerms: [
+      msg("Text generation"),
+      msg("generated thread titles prompt custom style naming rename regenerate"),
+    ],
   },
   {
     id: "app-version",
@@ -1784,10 +1793,7 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Linked environments"),
     to: "/settings/connections",
     targetId: "linked-environments",
-    searchTerms: [
-      msg("link peer another machine vps agents work there handoff pairing code"),
-      msg("wake sleeping machine wake-on-lan magic packet"),
-    ],
+    searchTerms: [msg("link peer another machine vps agents work there handoff pairing code")],
   },
   {
     id: "remote-environments",

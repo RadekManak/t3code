@@ -18,7 +18,6 @@ import {
 import { T, useGT, useMessages } from "gt-react";
 import { ExternalLinkIcon, XIcon } from "lucide-react";
 
-import { useEnvironment } from "../../state/environments";
 import { Button, InlineButton } from "../ui/button";
 import { DraftInput } from "../ui/draft-input";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -438,13 +437,9 @@ export function ProviderSettingsForm({
   part,
 }: ProviderSettingsFormProps) {
   const resolve = useMessages();
-  const environment = useEnvironment(environmentId ?? null);
-  const fields = deriveProviderSettingsFields(
-    definition,
-    value ?? {},
-    resolve,
-    environment?.serverConfig?.environment.capabilities,
-  ).filter((field) => part === undefined || (field.signIn === true) === (part === "signIn"));
+  const fields = deriveProviderSettingsFields(definition, value ?? {}, resolve).filter(
+    (field) => part === undefined || (field.signIn === true) === (part === "signIn"),
+  );
   const isLocalAcp =
     part !== "signIn" &&
     definition.driverKind === "acpRegistry" &&
