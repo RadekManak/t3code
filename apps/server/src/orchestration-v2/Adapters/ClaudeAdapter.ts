@@ -235,6 +235,7 @@ import {
   claudeLaunchArgDirectories,
   claudeLaunchArgParseOptions,
   claudeLaunchArgPluginDirectories,
+  claudeManagedSettingsPaths,
   customClaudeApiEndpointHost,
   discoverClaudeSkills,
   readClaudeLaunchArgSettings,
@@ -6502,16 +6503,9 @@ interface ActiveClaudeTurnContext {
   // `requestedAt` starts the request's prompt cache lifetime.
   streamUsage: {
     readonly messageId: string;
-    readonly model?: string;
     requestedAt?: DateTime.Utc;
     usage: ClaudeMessageUsage | null;
   } | null;
-  latestCacheUsage?: import("@t3tools/contracts/orchestrationV2").OrchestrationV2ProviderTurnTokenUsage;
-  firstCacheMessageId?: string;
-  firstCacheRequest?: NonNullable<
-    import("@t3tools/contracts/orchestrationV2").OrchestrationV2ProviderTurnTokenUsage["firstCacheRequest"]
-  >;
-  lastCacheRequestEndedAt?: string;
   compactionTokens: number | undefined;
   readonly toolCalls: Map<string, ActiveClaudeToolCall>;
   readonly streamToolBlocks: Map<
@@ -6688,6 +6682,7 @@ interface ClaudeLiveQueryContext {
   // Per process, not per session: a relative temp dir follows the cwd this CLI
   // was launched in, and a later turn's cwd can differ.
   readonly taskOutputRoot: string | undefined;
+  readonly fallbackTaskOutputRoots: Effect.Effect<ReadonlyArray<string>>;
   // Root messages this process streamed; what it holds beyond the history it resumed.
   readonly emittedMessageUuids: Set<string>;
   transcriptPath: string | undefined;
@@ -7400,6 +7395,50 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
       toolSearchOverride: claudeToolSearchOverride(readEnv("ENABLE_TOOL_SEARCH")),
       allowMcpRetry: !envSources.some(hasMcpWait),
     };
+  });
+  // Claude writes a task's output under one root only, so these need no precedence. It ignores
+  // project and local settings for its temp folder.
+  const settingsTaskOutputRoots = Effect.fn("ClaudeAdapter.settingsTaskOutputRoots")(function* (
+    cwd: string | null,
+    launchArgSettings: ClaudeSdkSettings | undefined,
+  ) {
+    const files = [path.join(homePath, "settings.json")];
+    for (const managed of claudeManagedSettingsPaths(
+      path,
+      hostPlatform,
+      adapterOptions.environment,
+    )) {
+      const dropIns = path.join(path.dirname(managed), "managed-settings.d");
+      const names = yield* fileSystem
+        .readDirectory(dropIns)
+        .pipe(Effect.orElseSucceed((): string[] => []));
+      files.push(
+        managed,
+        ...names.filter((name) => name.endsWith(".json")).map((name) => path.join(dropIns, name)),
+      );
+    }
+    const contents = yield* Effect.forEach(
+      files,
+      (file) => fileSystem.readFileString(file).pipe(Effect.orElseSucceed(() => undefined)),
+      { concurrency: "unbounded" },
+    );
+    return [
+      launchArgSettings?.env,
+      ...contents.map((raw) => Option.getOrUndefined(decodeClaudeEnvSettings(raw))?.env),
+    ].flatMap((env) => {
+      const settingsEnv = Object.fromEntries(
+        Object.entries(env ?? {}).filter(
+          (entry): entry is [string, string] => typeof entry[1] === "string",
+        ),
+      );
+      const root = claudeTaskOutputRoot(
+        { ...adapterOptions.environment, ...settingsEnv },
+        path,
+        cwd,
+        hostPlatform,
+      );
+      return root === undefined ? [] : [root];
+    });
   });
   // Claude Code connects Chrome in SDK sessions only when asked at startup. With browser access on
   // and no explicit choice, offer CLAUDE_CODE_ENABLE_CFC=1 as a process default when the machine
@@ -8487,26 +8526,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               )
                 adoptedCompactions.delete(context.nativeThreadId);
             }
-            const stream = context.streamUsage;
-            if (
-              context.firstCacheRequest === undefined &&
-              stream !== null &&
-              stream.messageId === context.firstCacheMessageId &&
-              stream.requestedAt !== undefined &&
-              stream.model !== undefined &&
-              typeof usage !== "number" &&
-              usage.cache_read_input_tokens != null
-            ) {
-              context.firstCacheRequest = {
-                startedAt: DateTime.formatIso(stream.requestedAt),
-                inputTokens: tokenUsage.inputTokens,
-                cacheReadTokens: tokenUsage.cachedInputTokens,
-                model: stream.model,
-                route: context.input.modelSelection.instanceId,
-              };
-            }
           }
-          context.latestCacheUsage = tokenUsage;
           // Marked before any await, so concurrent usage updates start one read.
           if (!("autoCompactThreshold" in tokenUsage) && !autoCompactThresholdReads.has(context)) {
             autoCompactThresholdReads.add(context);
@@ -12485,18 +12505,6 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                     completedAt: input.completedAt,
                   }),
                   ...(promptDropped ? { promptDropped: true as const } : {}),
-                  ...(input.context.latestCacheUsage === undefined ||
-                  input.context.firstCacheRequest === undefined
-                    ? {}
-                    : {
-                        tokenUsage: {
-                          ...input.context.latestCacheUsage,
-                          firstCacheRequest: input.context.firstCacheRequest,
-                          ...(input.context.lastCacheRequestEndedAt === undefined
-                            ? {}
-                            : { lastCacheRequestEndedAt: input.context.lastCacheRequestEndedAt }),
-                        },
-                      }),
                   turnTokenUsage: normalizeClaudeTurnTokenUsage(
                     input.result,
                     input.context.subagentsByTaskId.size > 0 ||
@@ -14161,13 +14169,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                 for (const c of abandoned) context.toolCalls.delete(c.nativeItemId);
               }
               const usage: ClaudeMessageUsage = event.message.usage ?? {};
-              context.firstCacheMessageId ??= event.message.id;
-              delete context.lastCacheRequestEndedAt;
-              context.streamUsage = {
-                messageId: event.message.id,
-                model: event.message.model,
-                usage,
-              };
+              context.streamUsage = { messageId: event.message.id, usage };
               yield* emitContextUsage(context, usage, true);
             } else if (event.type === "message_stop") {
               if (reasoning.messageId !== null) {
@@ -14175,7 +14177,6 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                 reasoning.messageId = null;
                 yield* scheduleSteerBackgroundMoves(context, liveQuery);
               }
-              context.lastCacheRequestEndedAt = DateTime.formatIso(yield* DateTime.now);
             } else if (event.type === "message_delta") {
               const usage: typeof event.usage | null | undefined = event.usage;
               const stream = context.streamUsage;
@@ -14925,6 +14926,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                 const stop = yield* Deferred.make<void>();
                 const fiber = yield* tailClaudeTaskOutput({
                   root: liveQuery.taskOutputRoot,
+                  fallbackRoots: liveQuery.fallbackTaskOutputRoots,
                   sessionId: message.session_id,
                   taskId: message.task_id,
                   stop,
@@ -17469,6 +17471,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               resolvedTurnCwd,
               hostPlatform,
             ),
+            fallbackTaskOutputRoots: settingsTaskOutputRoots(resolvedTurnCwd, launchArgSettings),
             emittedMessageUuids: new Set(),
             transcriptPath: undefined,
             hasSkillHooks: false,

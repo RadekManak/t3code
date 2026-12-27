@@ -153,6 +153,8 @@ import {
   delegatedTaskAwaitsWork,
   delegatedTaskResultRun,
   delegatedTaskRuns,
+  isQuietFollowup,
+  parentJoinedFollowup,
   runOutcome,
 } from "../orchestration-v2/RestartBackgroundNote.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
@@ -307,11 +309,6 @@ export interface OrchestratorMcpServiceShape {
     scope: McpInvocationScope,
     input: OrchestratorMcpThreadForceStopInput,
   ) => Effect.Effect<OrchestrationV2ForceStopThreadResult, OrchestratorMcpFailure>;
-  /** fork: `consult_advisor` waits on a task it started like a `mode=wait` delegation; see fork/advisor. */
-  readonly awaitTaskFor?: (
-    scope: McpInvocationScope,
-    taskId: NodeId,
-  ) => Effect.Effect<OrchestratorMcpDelegateTaskResult, OrchestratorMcpFailure>;
 }
 
 export class OrchestratorMcpService extends Context.Service<
@@ -771,6 +768,18 @@ function delegatedTaskWork(
           task.cancelledRunId === undefined ? child.messages : [],
         );
   return { childRun, progress, followupRuns, taskResultRun };
+}
+
+/** A peer's follow-up wakes the parent only once the parent or the user wrote into its runs. */
+function followupWakesParent(
+  child: Pick<OrchestrationV2ThreadProjection, "runs" | "messages">,
+  task: OrchestrationV2Subagent,
+): boolean {
+  const runIds = new Set(delegatedTaskRuns(child, task.id).map((run) => run.id));
+  return parentJoinedFollowup(
+    child.messages.filter((message) => message.runId !== null && runIds.has(message.runId)),
+    task.threadId,
+  );
 }
 
 function hasPendingChildRuns(
@@ -2626,7 +2635,9 @@ const make = Effect.gen(function* () {
       waitTimedOut,
     } satisfies OrchestratorMcpDelegateTaskResult;
     const response: OrchestratorMcpDelegateTaskResult =
-      endsTaskWait(result) || task.completionDelivery?.state === "disposed"
+      endsTaskWait(result) ||
+      task.completionDelivery?.state === "disposed" ||
+      (isQuietFollowup(task, childControls.thread) && !followupWakesParent(childControls, task))
         ? result
         : { ...result, next: ORCHESTRATOR_MCP_RUNNING_TASK_NEXT };
     if (
@@ -3798,20 +3809,6 @@ const make = Effect.gen(function* () {
         }),
       );
     }),
-    // fork: the task delivers through this call until the wait ends, like a `mode=wait` delegation.
-    awaitTaskFor: Effect.fn("OrchestratorMcpService.awaitTaskFor")(function* (callerScope, taskId) {
-      const scope = yield* requireThreadScope(callerScope, "consult_advisor");
-      yield* threadManagement
-        .dispatch({
-          type: "delegated_task.wake-policy",
-          commandId: stableCommandId({ scope, requestKey: taskId, operation: "advisor-wake" }),
-          parentThreadId: scope.thread.threadId,
-          taskId,
-          completionWake: "settled_only",
-        })
-        .pipe(Effect.ignore);
-      return yield* awaitTask(scope, taskId, taskId, MAX_WAIT_TIMEOUT_MS);
-    }),
     taskStatus: Effect.fn("OrchestratorMcpService.taskStatus")(function* (callerScope, taskId) {
       const scope = yield* requireThreadScope(callerScope, "task_status");
       return yield* readTask(scope, taskId, false, true);
@@ -4324,7 +4321,8 @@ const make = Effect.gen(function* () {
         [...statuses].every((status) => LIVE_LISTED_THREAD_STATUSES.has(status));
       const cursor = input.cursor ?? 0;
       const limit = input.limit ?? DEFAULT_THREAD_LIST_LIMIT;
-      const unfiltered =
+      const excludeLocalSubagents = input.excludeLocalSubagents === true;
+      const canPageFromIndex =
         !archived &&
         threadId === undefined &&
         input.includeSubagents !== false &&
@@ -4350,11 +4348,12 @@ const make = Effect.gen(function* () {
                 ),
               );
       const readPage = Effect.gen(function* () {
-        if (unfiltered) {
+        if (canPageFromIndex) {
           const listing = yield* threadManagement.listActiveThreadPage({
             projectId,
             cursor,
             limit,
+            excludeLocalSubagents,
           });
           return {
             total: listing.total,
@@ -4367,6 +4366,7 @@ const make = Effect.gen(function* () {
           threadId,
           projectId: projectId ?? undefined,
           includeSubagents: input.includeSubagents !== false,
+          excludeLocalSubagents,
           archived,
           // The index can rule out inactive threads. Shells still determine the exact status.
           liveCandidatesOnly,
@@ -4752,7 +4752,7 @@ const make = Effect.gen(function* () {
       const taskId =
         result.run?.delegatedTaskId ??
         (target.thread.forkedFrom?.type === "node" ? target.thread.forkedFrom.nodeId : undefined);
-      const ownedTask =
+      const timedOutTask =
         result.timedOut && status !== "waiting" && parent !== undefined && taskId !== undefined
           ? (yield* loadTasks(parent.thread.id, [taskId])).find(
               (task) =>
@@ -4764,6 +4764,17 @@ const make = Effect.gen(function* () {
                 (result.run?.delegatedTaskId !== undefined || task.result === null),
             )
           : undefined;
+      const ownedTask =
+        timedOutTask !== undefined &&
+        isQuietFollowup(timedOutTask, target.thread) &&
+        !followupWakesParent(
+          yield* threadManagement
+            .getThreadRecords(input.threadId, ["runs", "messages"], { messageRoles: ["user"] })
+            .pipe(Effect.mapError(threadManagementFailure)),
+          timedOutTask,
+        )
+          ? undefined
+          : timedOutTask;
       // A child waiting on a question or approval needs an answer, not a wake.
       const childRequests = ownedTask
         ? (yield* threadManagement
