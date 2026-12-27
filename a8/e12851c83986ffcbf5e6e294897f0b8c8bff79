@@ -1,0 +1,6 @@
+rebasebot: Proposed 46275da8b56c · fork: sync, CI, and release workflows
+session d63dd8bba0d6 onto 8f88ab7b7c49
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d2)
+decision d2: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d3: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f084d84166d: Intentional: the user approved release_channel dev for the Windows job in fork-ci.yml only, so the Windows build skips upstream's signing gate. Plain Git keeps nightly there and fails that gate. Only the Linux job stays nightly.
+accepted intent-preserved f084d84166d .github/workflows/fork-ci.yml by fork-sync repair (claude-haiku-5-5): Intentional: the user approved release_channel dev for the Windows job in fork-ci.yml only, so the Windows build skips upstream's signing gate. Plain Git keeps nightly there and fails that gate. Only the Linux job stays nightly.
