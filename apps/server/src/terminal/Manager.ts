@@ -92,7 +92,6 @@ import type { deriveProviderInstanceConfigMap } from "../provider/ProviderInstan
 import * as ServerSettings from "../serverSettings.ts";
 import { increment, terminalSessionsTotal } from "../observability/Metrics.ts";
 import { expandHomeVariable } from "@t3tools/provider-core/server/pathExpansion";
-import { renewWhile } from "../fork/keepAwake/KeepAwakeHolds.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import * as WindowsProcessTable from "../process/windowsProcessTable.ts";
 import * as PortScanner from "../preview/PortScanner.ts";
@@ -3740,6 +3739,8 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
 
     let ptyProcess: PtyAdapter.PtyProcess | null = null;
     let startedShell: string | null = null;
+    // Holds the managed installs on this terminal's PATH until its process exits.
+    const managedInstallScope = yield* Scope.make();
 
     const startResult = yield* Effect.result(
       increment(terminalSessionsTotal, { lifecycle: eventType }).pipe(
@@ -3776,6 +3777,7 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
               }).pipe(
                 Effect.provideService(FileSystem.FileSystem, fileSystem),
                 Effect.provideService(Path.Path, path),
+                Scope.provide(managedInstallScope),
                 withShellPreparationTimeout,
                 Effect.catchTags({ TimeoutError: () => Effect.succeed([]) }),
               );
@@ -3800,6 +3802,11 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
             const spawnResult = yield* trySpawn(shellCandidates, terminalEnv, session);
             ptyProcess = spawnResult.process;
             startedShell = spawnResult.shellLabel;
+            if (options.managedBinaryToolsDir !== undefined) {
+              ptyProcess.onExit(() => {
+                runFork(Scope.close(managedInstallScope, Exit.void));
+              });
+            }
 
             const processPid = ptyProcess.pid;
             let eventsActivated = false;
@@ -3857,6 +3864,8 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
       const message = error.message;
       if (ptyProcess) {
         yield* startKillEscalation(ptyProcess, session.threadId, session.terminalId);
+      } else {
+        yield* Scope.close(managedInstallScope, Exit.void);
       }
 
       yield* modifyManagerState((state) => {
@@ -3982,12 +3991,6 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
         mark: terminalActivityMark(session),
       }));
 
-    yield* renewWhile(
-      "terminal-program",
-      runningSessions.some(({ session }) => session.hasRunningSubprocess),
-      // Outlasts the slowest backed-off poll.
-      Duration.millis(MAX_SUBPROCESS_POLL_INTERVAL_MS + 30_000),
-    );
     if (runningSessions.length === 0) return undefined;
     const snapshotEveryTicks = Math.min(
       ...runningSessions.map(({ session }) => quietSnapshotEveryTicks(session)),
