@@ -64,6 +64,7 @@ import {
 } from "./state/use-composer-drafts";
 import {
   environmentThreadShells,
+  appOpenedAtAtom,
   foregroundReturnsAtom,
   installIdleThreadPages,
   threadEnvironment,
@@ -143,7 +144,6 @@ import { installAppUpdateChecks } from "./features/updates/app-updates";
 import { installStoreUpdateChecks } from "./features/app-store/storeUpdate";
 import { markLaunchSettled } from "./lib/launchSettled";
 import { perfProbe } from "./features/development/perf-probe-hooks";
-import { noteWakeTouch } from "./fork/wake/wakeState";
 
 import "../global.css";
 
@@ -259,7 +259,11 @@ declare const module: { readonly hot?: FoundationHotModule } | undefined;
 /** Counts returns from the background, not Control Center or the app switcher. */
 function installForegroundReturns(): () => void {
   let backgrounded = AppState.currentState === "background";
+  appAtomRegistry.set(appOpenedAtAtom, backgrounded ? null : 0);
   const subscription = AppState.addEventListener("change", (state) => {
+    appAtomRegistry.update(appOpenedAtAtom, (openedAt) =>
+      state === "background" ? null : (openedAt ?? Date.now()),
+    );
     if (state === "background") backgrounded = true;
     if (state !== "active" || !backgrounded) return;
     backgrounded = false;
@@ -446,10 +450,7 @@ function AppContent() {
             ? { flex: 1, backgroundColor: navigationTheme.colors.background }
             : undefined
         }
-        onTouchStartCapture={() => {
-          noteWakeTouch();
-          perfProbe?.touchStart();
-        }}
+        onTouchStartCapture={perfProbe?.touchStart}
         onTouchEndCapture={perfProbe?.touchEnd}
         onTouchCancelCapture={perfProbe?.touchEnd}
       >
