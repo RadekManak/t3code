@@ -3,6 +3,7 @@ import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as TestClock from "effect/testing/TestClock";
 
 import * as NetService from "@t3tools/shared/Net";
 
@@ -216,27 +217,58 @@ describe("DesktopWslBackend", () => {
     );
   });
 
-  it.effect("reports a taken WSL port instead of moving to another one", () => {
+  it.effect("waits while a server answers on the WSL port instead of moving to another one", () => {
     const primary = makeStubInstance({
       id: DesktopBackendPool.PRIMARY_INSTANCE_ID,
       label: "Windows",
       snapshot: primarySnapshot,
     });
     const probedPorts: Array<number> = [];
+    const registered: Array<DesktopBackendPool.DesktopBackendInstance> = [];
+    let answering = true;
+    let startCount = 0;
     return Effect.gen(function* () {
       const backend = yield* DesktopWslBackend.DesktopWslBackend;
       yield* backend.reconcile;
       assert.deepEqual(probedPorts, [3774]);
       assert.include(Option.getOrThrow(yield* backend.lastPreflightError), "port 3774");
+
+      yield* TestClock.adjust("1 minute");
+      assert.equal(startCount, 0);
+      assert.include(Option.getOrThrow(yield* backend.lastPreflightError), "port 3774");
+
+      // Windows still refuses the port here, as mirrored networking does for a minute.
+      answering = false;
+      yield* TestClock.adjust("2 seconds");
+      assert.equal(startCount, 1);
+      assert.deepEqual(yield* backend.lastPreflightError, Option.none());
+      assert.isTrue(probedPorts.every((port) => port === 3774));
+
+      const probes = probedPorts.length;
+      yield* TestClock.adjust("10 minutes");
+      assert.equal(probedPorts.length, probes);
+      assert.equal(startCount, 1);
     }).pipe(
       Effect.provide(
         DesktopWslBackend.layer.pipe(
           Layer.provideMerge(
             Layer.succeed(DesktopBackendPool.DesktopBackendPool, {
               get: () => Effect.succeed(Option.none<DesktopBackendPool.DesktopBackendInstance>()),
-              list: Effect.succeed([primary]),
+              list: Effect.sync(() => [primary, ...registered]),
               primary: Effect.succeed(primary),
-              register: () => Effect.die("unexpected register"),
+              register: (spec) =>
+                Effect.sync(() => {
+                  const instance = makeStubInstance({
+                    id: spec.id,
+                    label: "WSL",
+                    snapshot: idleSnapshot,
+                    start: Effect.sync(() => {
+                      startCount += 1;
+                    }),
+                  });
+                  registered.push(instance);
+                  return instance;
+                }),
               unregister: () => Effect.void,
             } satisfies DesktopBackendPool.DesktopBackendPool["Service"]),
           ),
@@ -251,7 +283,7 @@ describe("DesktopWslBackend", () => {
                 }),
               probeListenOnHost: () => Effect.succeed(false),
               isPortAvailableOnLoopback: () => Effect.succeed(false),
-              hasListenerOnHost: () => Effect.succeed(true),
+              hasListenerOnHost: () => Effect.sync(() => answering),
               reserveLoopbackPort: () => Effect.succeed(41773),
               findAvailablePort: (preferred) => Effect.succeed(preferred),
             } satisfies NetService.NetService["Service"]),
