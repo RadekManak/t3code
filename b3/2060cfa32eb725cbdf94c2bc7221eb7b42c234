@@ -1,0 +1,12 @@
+rebasebot: Pending 5c3a04939191 · fork: compact every provider at its threshold and before its cache expires
+session 7e29fb9cacc3 onto 1be7e267b443
+conflict: apps/server/src/orchestration-v2/IdleCompaction.ts (CONFLICT (contents))
+conflict: apps/server/src/orchestration-v2/Orchestrator.ts (CONFLICT (contents))
+conflict: apps/web/src/components/ChatView.tsx (CONFLICT (contents))
+conflict: apps/web/src/components/settings/SettingsPanels.tsx (CONFLICT (contents))
+conflict: packages/client-runtime/src/state/contextWindow.ts (CONFLICT (contents))
+fail no-new-markers f56e3b2ac68 apps/server/src/orchestration-v2/IdleCompaction.ts
+fail no-new-markers fa0667c4ab4 apps/server/src/orchestration-v2/Orchestrator.ts
+fail no-new-markers fae8cfe0d8c apps/web/src/components/ChatView.tsx
+fail no-new-markers f5b6efaeaf1 apps/web/src/components/settings/SettingsPanels.tsx
+fail no-new-markers f2564932440 packages/client-runtime/src/state/contextWindow.ts
