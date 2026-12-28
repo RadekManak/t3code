@@ -201,7 +201,7 @@ jobs:
     with:
       version: ${{ needs.guard.outputs.version }}
       ref: ${{ github.sha }}
-      release_channel: nightly
+      release_channel: dev
       relay_client_tracing: false
       clerk_publishable_key: ${{ needs.public_config.outputs.clerk_publishable_key }}
       clerk_jwt_template: ${{ needs.public_config.outputs.clerk_jwt_template }}
