@@ -81,7 +81,10 @@ import * as McpProviderSession from "@t3tools/provider-core/server/mcpSession";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
 import { t3OrchestrationSystemPrompt } from "@t3tools/provider-core/server/orchestrationInstructions";
-import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
+import {
+  splitsSurrogatePair,
+  userTextOfExpandedCitations,
+} from "@t3tools/shared/assistantCitations";
 import { SKILL_MENTION_PATTERN } from "@t3tools/shared/composerInlineTokens";
 import { HTML_RENDER_TOOL_NAME } from "@t3tools/shared/htmlRender";
 import {
@@ -203,12 +206,6 @@ interface ActiveTurn {
   steps: number;
   readonly models: Set<string>;
   lastStep: Tokens | undefined;
-  firstCacheRequest?: NonNullable<
-    import("@t3tools/contracts/orchestrationV2").OrchestrationV2ProviderTurnTokenUsage["firstCacheRequest"]
-  >;
-  lastCacheStep?: Tokens;
-  firstCacheStep?: { startedAt: string; model: string; route: string };
-  lastCacheRequestEndedAt?: string;
   before: string | null | undefined;
   compaction: { readonly nativeId: string; readonly startedAt: DateTime.Utc } | undefined;
   compactions: number;
@@ -3028,7 +3025,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       const turn = state.active;
       if (turn === undefined) return;
       const directory = directoryOf(turn.input.runtimePolicy.cwd);
-      const lastStep = turn.lastStep ?? turn.lastCacheStep;
+      const lastStep = turn.lastStep;
       let window = windowOf(turn.input.runtimePolicy.cwd, turn.input.modelSelection.model);
       // Await any cold-start catalog refresh before clearing state.active so interruption keeps the turn recoverable.
       const waitedForModels =
@@ -3134,23 +3131,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         turnTokenUsage: turnTokenUsage(turn, terminal.status),
         ...(lastStep === undefined
           ? {}
-          : {
-              tokenUsage: {
-                ...stepTokenUsage(lastStep, window, completedAt),
-                updatedAt:
-                  turn.lastStep === undefined
-                    ? (turn.lastCacheRequestEndedAt ?? DateTime.formatIso(completedAt))
-                    : DateTime.formatIso(completedAt),
-                ...(!turn.missedEvents &&
-                turn.models.size === 1 &&
-                turn.firstCacheRequest !== undefined
-                  ? { firstCacheRequest: turn.firstCacheRequest }
-                  : {}),
-                ...(!turn.missedEvents && turn.lastCacheRequestEndedAt !== undefined
-                  ? { lastCacheRequestEndedAt: turn.lastCacheRequestEndedAt }
-                  : {}),
-              },
-            }),
+          : { tokenUsage: stepTokenUsage(lastStep, window, completedAt) }),
       });
       // Subagent turns are runless; their calls own settlement.
       if (state.subagent !== undefined) {
@@ -3887,29 +3868,12 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
           return yield* emitCompaction(state, turn, "failed");
         case "session.step.started":
           turn.startedSteps += 1;
-          delete turn.lastCacheRequestEndedAt;
-          if (turn.startedSteps === 1) {
-            turn.firstCacheStep = {
-              startedAt: DateTime.formatIso(DateTime.makeUnsafe(event.created)),
-              model: event.data.model.id,
-              route: event.data.model.providerID,
-            };
-          }
           turn.models.add(`${event.data.model.providerID}/${event.data.model.id}`);
           return;
         case "session.step.ended":
         case "session.step.failed": {
           const tokens = event.data.tokens;
           if (tokens === undefined) return;
-          if (turn.startedSteps === 1 && turn.steps === 0 && turn.firstCacheStep !== undefined) {
-            turn.firstCacheRequest = {
-              ...turn.firstCacheStep,
-              inputTokens: tokens.input + tokens.cache.read + tokens.cache.write,
-              cacheReadTokens: tokens.cache.read,
-            };
-          }
-          turn.lastCacheRequestEndedAt = DateTime.formatIso(DateTime.makeUnsafe(event.created));
-          turn.lastCacheStep = tokens;
           turn.steps += 1;
           turn.lastStep = tokens;
           turn.usage.input += tokens.input + tokens.cache.read + tokens.cache.write;
@@ -6410,7 +6374,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       location: { readonly directory: string },
       text: string,
     ) {
-      const mentions = skillMentions(text);
+      const mentions = skillMentions(userTextOfExpandedCitations(text));
       if (mentions.length === 0) return [];
       const known = yield* listSkills(location);
       if (mentions.some((name) => !known.has(name))) {

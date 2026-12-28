@@ -1,5 +1,4 @@
 import { leadingBoundary } from "@t3tools/client-runtime/composer-editor/inline-context-references";
-import { noteWakeUse, wakeEnvironment, waitForWake } from "../../fork/wake/wakeState.ts";
 import { useAtomValue } from "@effect/atom-react";
 import {
   formatComposerModelMention,
@@ -100,7 +99,7 @@ import {
   findModelOption,
   isModelSelectionUnavailable,
 } from "../modelPicker/modelOptions.ts";
-import { ProviderIcon } from "../modelPicker/ProviderIcon.tsx";
+import { ProviderInstanceIcon } from "../modelPicker/ProviderIcon.tsx";
 import type { DetailRoutes } from "../../routes.ts";
 import {
   addPastedImages,
@@ -506,7 +505,13 @@ function ModelChip(props: { readonly threadRef: ScopedThreadRef; readonly compac
   return (
     <Pressable
       onPress={() => openModelPicker(props.threadRef)}
-      accessibilityTitle={props.compact ? title : undefined}
+      accessibilityTitle={
+        !props.compact
+          ? undefined
+          : summary.badge?.showBadge
+            ? `${title}, ${summary.badge.displayName}`
+            : title
+      }
       layout={{
         flexDirection: "row",
         alignItems: "center",
@@ -520,7 +525,16 @@ function ModelChip(props: { readonly threadRef: ScopedThreadRef; readonly compac
       }}
     >
       {summary.driver === null ? null : (
-        <ProviderIcon driver={summary.driver} iconUrl={summary.iconUrl} size={16} />
+        <ProviderInstanceIcon
+          driver={summary.driver}
+          iconUrl={summary.iconUrl}
+          displayName={summary.badge?.displayName ?? ""}
+          accentColor={summary.badge?.accentColor}
+          badgeText={summary.badge?.initials}
+          showBadge={summary.badge?.showBadge === true}
+          surfaceColor={theme.composerSurface}
+          size={16}
+        />
       )}
       {props.compact ? null : (
         <Text
@@ -1326,22 +1340,6 @@ export const Composer = memo(function Composer(props: {
       });
       return;
     }
-    if (!connected && props.onSend === undefined) {
-      const wake = appAtomRegistry.get(wakeEnvironment.choiceAtom(environmentId));
-      const needsTarget =
-        sending.length > 0 || queuedEdit !== null || sideChat !== null || approvals.length > 0;
-      if (wake.waker !== null && (needsTarget || wake.relay === null)) {
-        const draftBeforeWake = readComposerDraft(composerKey);
-        setUploading(true);
-        const ready = await waitForWake(wake.waker.environmentId, environmentId);
-        setUploading(false);
-        if (!ready) {
-          setError(m(msg("The environment is still offline. Try waking it again.")));
-          return;
-        }
-        if (readComposerDraft(composerKey) !== draftBeforeWake) return;
-      }
-    }
     if (queuedEdit !== null) {
       if (!isCurrentQueuedRunEdit(props.threadRef, queuedEdit)) return;
       const failure = await saveQueuedRunEdit(props.threadRef, text, sending, records);
@@ -1367,11 +1365,7 @@ export const Composer = memo(function Composer(props: {
       messageSent();
       releaseAttachments();
     };
-    const settle = (
-      failure: string | null,
-      restoreReviewComments?: () => void,
-      restoreText = true,
-    ) => {
+    const settle = (failure: string | null, restoreReviewComments?: () => void) => {
       release();
       // A message can wait while its server is removed, which cleared the drafts of its threads.
       const serverRemoved =
@@ -1383,12 +1377,7 @@ export const Composer = memo(function Composer(props: {
         return;
       }
       setError(failure);
-      if (restoreText) {
-        restoreDraft(text, records, sending, restoreReviewComments);
-      } else {
-        restoreDraftAttachments(draftKey, environmentId, sending);
-        restoreReviewComments?.();
-      }
+      restoreDraft(text, records, sending, restoreReviewComments);
     };
     const context: OrchestrationMessageContext | undefined =
       records.length > 0 ? { version: 1, records } : undefined;
@@ -1413,18 +1402,8 @@ export const Composer = memo(function Composer(props: {
       settle(failure);
       return;
     }
-    const relayRoute = appAtomRegistry.get(wakeEnvironment.threadChoiceAtom(props.threadRef));
-    const relayDraft =
-      (relayRoute.pending || relayRoute.relay !== null) &&
-      references.length === 0 &&
-      sideChat === null &&
-      approvals.length === 0
-        ? readComposerDraft(composerKey)
-        : null;
-    if (relayDraft === null) {
-      // A composer reopened during the upload, or text shared to this thread, may have saved a newer draft.
-      if (readComposerDraft(draftKey).text === typed) clearDraft();
-    } else setHandingOff(true);
+    // A composer reopened during the upload, or text shared to this thread, may have saved a newer draft.
+    if (readComposerDraft(draftKey).text === typed) clearDraft();
     editor.current?.blur();
     if (sideChat) {
       const reviewComments = takeReviewComments(
@@ -1519,10 +1498,6 @@ export const Composer = memo(function Composer(props: {
     if (result?._tag === "Failure" && isBackgroundWorkRefusal(Cause.squash(result.cause))) {
       props.run?.onBackgroundWorkRefusal();
     }
-    if (relayDraft !== null) {
-      setHandingOff(false);
-      if (failure === null && readComposerDraft(composerKey) === relayDraft) clearDraft();
-    }
     if (failure !== null) {
       setSentOverSuggestion(composerKey, null);
     } else {
@@ -1535,7 +1510,7 @@ export const Composer = memo(function Composer(props: {
         reviewComments.text.split("\n")[0]?.slice(0, 60) ?? "",
       );
     }
-    settle(failure, failure !== null ? reviewComments.restore : undefined, relayDraft === null);
+    settle(failure, failure !== null ? reviewComments.restore : undefined);
   };
   const send = async (followUp?: ActiveTurnComposerAction) => {
     if (!canSend || sendInFlightRef.current || !attachmentsCurrent()) return;
@@ -2142,7 +2117,6 @@ export const Composer = memo(function Composer(props: {
                   };
                 }}
                 onChange={(state) => {
-                  noteWakeUse();
                   // Mobile has no Tab key; a leading space has no other use in an empty draft.
                   if (
                     offeredPromptSuggestion !== null &&

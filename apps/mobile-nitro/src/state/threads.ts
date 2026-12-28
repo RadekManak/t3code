@@ -1,5 +1,3 @@
-import { relayableMessageDispatch } from "@t3tools/client-runtime/fork/wake";
-import { wakeEnvironment } from "../fork/wake/wakeState.ts";
 import {
   type ActiveTurnComposerAction,
   resolveComposerDispatchMode,
@@ -8,6 +6,8 @@ import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import { parseScopedThreadKey, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { createEnvironmentProjectAtoms } from "@t3tools/client-runtime/state/projects";
 import {
+  createAppReturningAtom,
+  createShownConnectionPhaseAtom,
   createSteadyShellAtoms,
   type EnvironmentProject,
 } from "@t3tools/client-runtime/state/shell";
@@ -26,7 +26,6 @@ import {
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import {
-  CommandId,
   type EnvironmentId,
   type ProjectId,
   type ThreadId,
@@ -38,15 +37,12 @@ import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { restoreAttachmentOnlyBootstrapPrompt } from "@t3tools/shared/composerContextReferences";
 import { draftModelPickMatchesThread, modelSelectionsEqual } from "@t3tools/shared/model";
-import * as Cause from "effect/Cause";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-import { msg } from "gt-i18n";
 
 import { createForegroundReturnTracker } from "../connection/appStateWakeups.ts";
 import { connectionAtomRuntime } from "../connection/runtime.ts";
-import { m } from "../i18n/messages.ts";
 import { currentAppState, onAppStateChange } from "../platform/deviceSignals.ts";
 import { randomUUID } from "../platform/native.ts";
 import { environmentCatalog, environmentPresentations, environmentShell } from "./environments.ts";
@@ -122,10 +118,28 @@ export const threadEnvironment = createThreadEnvironmentAtoms(
 // The trial has no thread-tag filter setting, so no tag hides a thread.
 const NO_HIDDEN_TAGS = Atom.make<ReadonlyArray<string> | null>(null);
 
+/** When the app was last opened: null in the background, 0 since its launch. */
+const appOpenedAtAtom = Atom.make((get) => {
+  let openedAt = currentAppState() === "background" ? null : 0;
+  get.addFinalizer(
+    onAppStateChange((state) => {
+      openedAt = state === "background" ? null : (openedAt ?? Date.now());
+      get.setSelf(openedAt);
+    }),
+  );
+  return openedAt;
+}).pipe(Atom.keepAlive, Atom.withLabel("nitro:app-opened-at"));
+export const appReturningAtom = createAppReturningAtom(appOpenedAtAtom);
+
+export const shownConnectionPhaseAtom = createShownConnectionPhaseAtom({
+  connectionPhaseAtom: environmentPresentations.connectionPhaseAtom,
+  appReturningAtom,
+});
+
 /** Threads across every connected environment, with run and request state for list rows. */
 export const environmentThreadShells = createEnvironmentThreadShellAtoms({
   catalogValueAtom: environmentCatalog.catalogValueAtom,
-  connectionPhaseAtom: environmentPresentations.connectionPhaseAtom,
+  connectionPhaseAtom: shownConnectionPhaseAtom,
   snapshotAtom: threadEnvironment.snapshotAtom,
   shellStateAtom: environmentShell.stateValueAtom,
   threadFamilyAtom: threadFamilies.familyAtom,
@@ -174,6 +188,7 @@ const steadyShells = createSteadyShellAtoms({
   connectionStateAtom: environmentCatalog.stateAtom,
   serverConfigValueAtom: serverEnvironment.configValueAtom,
   foregroundAtom: foregroundReturnsAtom,
+  appOpenedAtAtom,
   onScreenAtom: Atom.make((get) => get(threadListOnScreen.flag) && !get(liveThreadRowView.flag)),
 });
 
@@ -243,7 +258,7 @@ export function useSidebarRowThreadKey(openThreadKey: string | null): string | n
 /** The threads that lists arrange; see `steadyShellsHoldingAtom`. Search reads the live rows. */
 export const steadyNavigationThreadShellsAtom = createEnvironmentThreadShellAtoms({
   catalogValueAtom: environmentCatalog.catalogValueAtom,
-  connectionPhaseAtom: environmentPresentations.connectionPhaseAtom,
+  connectionPhaseAtom: shownConnectionPhaseAtom,
   snapshotAtom: steadyShells.snapshotAtom,
   shellStateAtom: environmentShell.stateValueAtom,
   threadFamilyAtom: threadFamilies.familyAtom,
@@ -372,7 +387,7 @@ const BUSY_THREAD_STATUSES: ReadonlySet<string> = new Set([
  * Sends `text` into an existing thread with the composer's picks, else the thread's own; a busy
  * thread gets the follow-up setting (queue or steer).
  */
-export async function sendMessage(
+export function sendMessage(
   input: ThreadRef & {
     readonly text: string;
     /** Uploaded attachment references, in composer order. */
@@ -393,7 +408,7 @@ export async function sendMessage(
   },
 ) {
   const thread = appAtomRegistry.get(environmentThreadDetails.threadAtom(input));
-  if (thread === null) return null;
+  if (thread === null) return Promise.resolve(null);
   const settings = appAtomRegistry.get(composerSettingsAtom(input));
   const pick = input.modelSelection ?? settings.modelSelection;
   const modelSelection =
@@ -412,80 +427,61 @@ export async function sendMessage(
         });
   const runtimeMode = settings.runtimeMode ?? thread.projection.thread.runtimeMode;
   const interactionMode = thread.projection.thread.interactionMode;
-  const compact = () =>
-    input.compactFirst
-      ? runAtomCommand(appAtomRegistry, threadEnvironment.startTurn, {
-          environmentId: input.environmentId,
-          input: {
-            threadId: input.threadId,
-            message: {
-              messageId: MessageId.make(randomUUID()),
-              role: "user",
-              text: "/compact",
-              attachments: [],
-              idleCompaction: "onReturn",
-            },
-            ...(modelSelection ? { modelSelection } : {}),
-            runtimeMode,
-            interactionMode,
-            dispatchMode: "queue",
-            waitForSession: input.onSent !== undefined,
+  const compaction = input.compactFirst
+    ? runAtomCommand(appAtomRegistry, threadEnvironment.startTurn, {
+        environmentId: input.environmentId,
+        input: {
+          threadId: input.threadId,
+          message: {
+            messageId: MessageId.make(randomUUID()),
+            role: "user",
+            text: "/compact",
+            attachments: [],
+            idleCompaction: "onReturn",
           },
-        })
-      : null;
-  const messageId = MessageId.make(randomUUID());
-  const commandId = CommandId.make(`composer:${messageId}`);
-  const message = {
-    commandId,
-    creationSource: "mobile" as const,
-    threadId: input.threadId,
-    message: {
-      messageId,
-      role: "user" as const,
-      text: restoreAttachmentOnlyBootstrapPrompt(input.text, (input.attachments ?? []).length > 0),
-      attachments: input.attachments ?? [],
-      ...(input.context === undefined ? {} : { context: input.context }),
-    },
-    ...(modelSelection ? { modelSelection } : {}),
-    runtimeMode,
-    interactionMode,
-    dispatchMode,
-    ...(input.freshContext ? { freshContext: true } : {}),
-  };
-  const { relay, pending } = appAtomRegistry.get(wakeEnvironment.threadChoiceAtom(input));
-  const relayCommand =
-    relay === null || input.compactFirst ? null : relayableMessageDispatch(message, commandId);
-  if (pending && relayCommand === null) {
-    return AsyncResult.failure(
-      Cause.fail(new Error(m(msg("Still sending your previous message.")))),
-    );
-  }
+          ...(modelSelection ? { modelSelection } : {}),
+          runtimeMode,
+          interactionMode,
+          dispatchMode: "queue",
+          waitForSession: input.onSent !== undefined,
+        },
+      })
+    : null;
   const send = () =>
-    relay !== null && relayCommand !== null
-      ? runAtomCommand(
-          appAtomRegistry,
-          wakeEnvironment.enqueue,
-          {
-            environmentId: relay.environmentId,
-            input: { targetEnvironmentId: input.environmentId, command: relayCommand },
-          },
-          { reportFailure: false, reportDefect: false },
-        )
-      : runAtomCommand(appAtomRegistry, threadEnvironment.startTurn, {
-          environmentId: input.environmentId,
-          input: {
-            ...message,
-            ...(input.onSent ? { waitForSession: true, onSent: input.onSent } : {}),
-          },
-        });
-  const prepared = await compact();
-  const result = prepared?._tag === "Failure" ? prepared : await send();
-  if (result._tag === "Success" && pick !== undefined) {
-    updateComposerSettings(input, ({ modelSelection: current, ...rest }) =>
-      current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },
-    );
-  }
-  return result;
+    runAtomCommand(appAtomRegistry, threadEnvironment.startTurn, {
+      environmentId: input.environmentId,
+      input: {
+        threadId: input.threadId,
+        message: {
+          messageId: MessageId.make(randomUUID()),
+          role: "user",
+          text: restoreAttachmentOnlyBootstrapPrompt(
+            input.text,
+            (input.attachments ?? []).length > 0,
+          ),
+          attachments: input.attachments ?? [],
+          ...(input.context === undefined ? {} : { context: input.context }),
+        },
+        ...(modelSelection ? { modelSelection } : {}),
+        runtimeMode,
+        interactionMode,
+        dispatchMode,
+        ...(input.freshContext ? { freshContext: true } : {}),
+        ...(input.onSent ? { waitForSession: true, onSent: input.onSent } : {}),
+      },
+    });
+  return (
+    compaction === null
+      ? send()
+      : compaction.then((result) => (result._tag === "Success" ? send() : result))
+  ).then((result) => {
+    if (result._tag === "Success" && pick !== undefined) {
+      updateComposerSettings(input, ({ modelSelection: current, ...rest }) =>
+        current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },
+      );
+    }
+    return result;
+  });
 }
 
 /** Marks the thread seen so its row stops showing an unseen completion. */
