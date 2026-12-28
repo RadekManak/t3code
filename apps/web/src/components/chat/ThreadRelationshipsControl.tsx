@@ -1,4 +1,3 @@
-import { DelegateCost } from "../../fork/cost/DelegateCost";
 import { useAtomValue } from "@effect/atom-react";
 import { threadKey } from "@t3tools/client-runtime/state/entities";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
@@ -70,6 +69,7 @@ import {
   useProjects,
   useQuietThreadProjection,
   useQuietThreadShellSelector,
+  useThreadOutline,
   useThreadRelationshipShells,
   useReopenedRemoteTasks,
   useHiddenThreadKeys,
@@ -556,7 +556,7 @@ export const ThreadRelationshipsPanel = memo(function ThreadRelationshipsPanel(p
   const gt = useGT();
   const m = useMessages();
   const ref = scopeThreadRef(props.environmentId, props.threadId);
-  const projection = useQuietThreadProjection(ref)?.projection ?? null;
+  const projection = useThreadOutline(ref)?.projection ?? null;
   const providersByEnvironment = useEnvironmentProvidersIgnoringCheckedAt();
   const settings = useAtomValue(serverEnvironment.settingsValueAtom(props.environmentId));
   const relationshipShells = useThreadRelationshipShells(ref);
@@ -1049,17 +1049,6 @@ export const ThreadRelationshipsPanel = memo(function ThreadRelationshipsPanel(p
     ) : (
       <LineageTooltipContent title={threadTitle} hint={hint} />
     );
-    const elapsed =
-      agent &&
-      !failed &&
-      !parked &&
-      (deriveSubagentElapsedMs(agent, 0) !== null || canStopWorkflow) ? (
-        <span
-          className={`shrink-0 text-2xs font-normal tabular-nums text-muted-foreground ${canStopWorkflow ? "min-w-6 text-end" : ""} ${trailingVisibilityClass}`}
-        >
-          <AgentElapsed environmentId={props.environmentId} agent={agent} compact />
-        </span>
-      ) : null;
     const relationshipContent = (
       <>
         <ThreadRelationshipIcon
@@ -1077,23 +1066,18 @@ export const ThreadRelationshipsPanel = memo(function ThreadRelationshipsPanel(p
             {threadTitle}
           </span>
         </span>
-        {isSubagent && !isParent && elapsed === null ? (
-          <DelegateCost environmentId={props.environmentId} threadId={threadId} />
-        ) : null}
         {agent ? null : (
           <ArrowRightIcon className="size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
         )}
-        {elapsed !== null ? (
-          isSubagent && !isParent ? (
-            <DelegateCost
-              environmentId={props.environmentId}
-              threadId={threadId}
-              className={trailingVisibilityClass}
-              fallback={elapsed}
-            />
-          ) : (
-            elapsed
-          )
+        {agent &&
+        !failed &&
+        !parked &&
+        (deriveSubagentElapsedMs(agent, 0) !== null || canStopWorkflow) ? (
+          <span
+            className={`shrink-0 text-2xs font-normal tabular-nums text-muted-foreground ${canStopWorkflow ? "min-w-6 text-end" : ""} ${trailingVisibilityClass}`}
+          >
+            <AgentElapsed environmentId={props.environmentId} agent={agent} compact />
+          </span>
         ) : !isMergeTarget ? (
           <span
             className={

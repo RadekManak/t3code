@@ -1,5 +1,4 @@
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
-import { TurnModelChip } from "../../fork/cost/TurnModelChip";
 import { readAloudController } from "../../speech/readAloud";
 import { setReadAloudRevealer } from "../../speech/readAloudHighlight";
 import { readAloudSourceAt } from "../../speech/readAloudHighlight";
@@ -1053,9 +1052,18 @@ const ConversationTimeline = memo(function ConversationTimeline({
       onAnchorSizeChanged(anchorMessageId, size);
     }
   };
+  // Rows that are not loaded may hold the thread's first message, so a message sent below them is
+  // a follow-up. Remembered per message: loading that history later must not pin it after all.
+  const [followUpAnchorId, setFollowUpAnchorId] = useState<MessageId | null>(null);
+  const anchorIsFollowUp =
+    anchorMessageId !== null &&
+    (followUpAnchorId === anchorMessageId || historyControls?.hasMoreHistory === true);
+  if (anchorIsFollowUp && followUpAnchorId !== anchorMessageId) {
+    setFollowUpAnchorId(anchorMessageId);
+  }
   const anchoredEndSpaceConfig = resolveChatListAnchoredEndSpace(
     rows,
-    anchorMessageId,
+    anchorIsFollowUp ? null : anchorMessageId,
     (row) => (row.kind === "message" && row.message.role === "user" ? row.message.id : null),
     { anchorOffset: CHAT_TIMELINE_ANCHOR_OFFSET },
   );
@@ -1521,7 +1529,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
       .map((approval) => [approval.requestId, approval]),
   );
   const sharedState: TimelineRowSharedState = {
-    forkFoldedRunIds: new Set(rows.flatMap((row) => (row.kind === "turn-fold" ? [row.runId] : []))),
     pendingApprovals: pendingApprovalsByRequestId,
     respondingRequestIds,
     canOperateThread,
@@ -2442,7 +2449,6 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
           agents={row.agents}
           label={error ? `${row.label} · ${error}` : row.label}
         />
-        <TurnModelChip runId={row.runId} />
         <TimelineRowTimestamp
           createdAt={row.createdAt}
           timestampFormat={ctx.timestampFormat}

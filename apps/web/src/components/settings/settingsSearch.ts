@@ -1,4 +1,3 @@
-import { ADVISOR_SETTINGS_SEARCH_ITEMS } from "../../fork/advisor/advisorSettingsSearch";
 import { HOSTED_APP_CHANNEL } from "~/branding";
 import { isElectron } from "~/env";
 import { isMacPlatform, isWindowsPlatform, normalizeSearchText } from "~/lib/utils";
@@ -439,12 +438,6 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Effort display"),
     to: "/settings/appearance",
     searchTerms: [msg("reasoning effort thinking bars graph word label level composer")],
-  },
-  {
-    id: "show-turn-cost",
-    title: msg("Show turn cost"),
-    to: "/settings/appearance",
-    searchTerms: [msg("price dollars usd api spend tokens turn chip model")],
   },
   {
     id: "math-rendering",
@@ -1027,11 +1020,6 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("composer rich text tiptap bold italic markdown styled wysiwyg")],
   },
   {
-    id: "prompt-cache-status",
-    title: msg("Show prompt cache status"),
-    to: "/settings/chat",
-  },
-  {
     id: "send-shortcut",
     title: msg("Send shortcut"),
     to: "/settings/chat",
@@ -1065,7 +1053,6 @@ const SETTINGS_SEARCH_ITEMS = [
       ),
     ],
   },
-  ...ADVISOR_SETTINGS_SEARCH_ITEMS, // fork: consult_advisor
   {
     id: "file-link-open-target",
     title: msg("Open file links in"),
@@ -1815,10 +1802,7 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Linked environments"),
     to: "/settings/connections",
     targetId: "linked-environments",
-    searchTerms: [
-      msg("link peer another machine vps agents work there handoff pairing code"),
-      msg("wake sleeping machine wake-on-lan magic packet"),
-    ],
+    searchTerms: [msg("link peer another machine vps agents work there handoff pairing code")],
   },
   {
     id: "remote-environments",

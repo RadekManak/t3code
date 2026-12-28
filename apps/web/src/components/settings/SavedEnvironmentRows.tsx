@@ -84,8 +84,6 @@ import {
   ServerUpdateProgress,
 } from "../ServerUpdateAction";
 import { CloudEnvironmentConnectRows } from "../cloud/CloudEnvironmentConnectList";
-import { useWakePresence, WakeSlots, WakeStatusText } from "~/fork/wake/WakePresence";
-import { useOpenWakeSettings } from "~/fork/wake/wakeState";
 import { useT3ConnectAuthPrompt } from "../clerk/useT3ConnectAuthPrompt";
 
 type SavedBackendListRowProps = {
@@ -240,9 +238,7 @@ export function SavedBackendListRow({
     state: connectionState,
     relayOnly,
   } = useConnectionDiagnosis(environment);
-  const wakePresence = useWakePresence(environmentId);
-  const setWakeSettingsOpen = useOpenWakeSettings();
-  const diagnosis = resumingServerUpdate || wakePresence !== null ? null : currentDiagnosis;
+  const diagnosis = resumingServerUpdate ? null : currentDiagnosis;
   const prepared = usePreparedConnection(environmentId);
   const connectedTarget = isConnected && prepared._tag === "Some" ? prepared.value.target : null;
   const mcpUrl = environmentMcpUrl({
@@ -258,7 +254,7 @@ export function SavedBackendListRow({
   const subtitleText = [
     environmentTransportLabel(environment, connectedTarget, messages),
     // The headline below names the failure in full.
-    diagnosis || wakePresence !== null ? null : resumingServerUpdate ? gt`Restarting` : status.text,
+    diagnosis ? null : resumingServerUpdate ? gt`Restarting` : status.text,
     enabled && versionMismatch ? serverVersion : null,
   ]
     .filter((value): value is string => value !== null)
@@ -271,18 +267,12 @@ export function SavedBackendListRow({
     (serverUpdateState.status === "idle" || serverUpdateState.status === "failed");
 
   const statusTooltip = `${
-    wakePresence !== null
-      ? wakePresence.state === "asleep"
-        ? gt`Asleep`
-        : wakePresence.state === "waking"
-          ? gt`Waking up`
-          : gt`Didn't wake up`
-      : unsupported
-        ? (connectionErrorText(environment.connection, messages) ??
-          connectionStatusText(environment.connection, messages))
-        : enabled
-          ? connectionStatusText(environment.connection, messages)
-          : gt`Switched off`
+    unsupported
+      ? (connectionErrorText(environment.connection, messages) ??
+        connectionStatusText(environment.connection, messages))
+      : enabled
+        ? connectionStatusText(environment.connection, messages)
+        : gt`Switched off`
   }${
     versionMismatch
       ? `\n${gt`Update available: ${{ serverVersion: versionMismatch.serverVersion }} → ${{ clientVersion: versionMismatch.clientVersion }}`}`
@@ -309,7 +299,6 @@ export function SavedBackendListRow({
                       status.tone === "error" &&
                       !resumingServerUpdate &&
                       !diagnosis &&
-                      wakePresence === null &&
                       "text-destructive",
                   )}
                 />
@@ -321,17 +310,6 @@ export function SavedBackendListRow({
               {statusTooltip}
             </TooltipPopup>
           </Tooltip>
-          {wakePresence === null ? null : (
-            <>
-              <span aria-hidden className="shrink-0">
-                ·
-              </span>
-              <WakeStatusText
-                presence={wakePresence}
-                onDetails={() => setWakeSettingsOpen(environmentId)}
-              />
-            </>
-          )}
           <span aria-hidden className="shrink-0">
             ·
           </span>
@@ -457,7 +435,6 @@ export function SavedBackendListRow({
           appearance="icon"
         />
       ) : null}
-      <WakeSlots target={environmentId} label={environment.label} />
       <span className="group/pin inline-flex">
         <SharedTooltipTrigger
           render={
