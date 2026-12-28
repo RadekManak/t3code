@@ -121,7 +121,7 @@ function AdvisorModelPicker(props: {
         )}
         isComposerOwned={false}
         triggerClassName={SETTINGS_PICKER_TRIGGER_CLASSNAME}
-        triggerAriaLabel={props.ariaLabel}
+        settingLabel={props.ariaLabel}
         {...(props.selection === null ? { triggerLabel: gt`Choose a model` } : {})}
         getModelDisabledReason={disabledReason}
         onInstanceModelChange={(nextInstanceId, nextModel) => {
