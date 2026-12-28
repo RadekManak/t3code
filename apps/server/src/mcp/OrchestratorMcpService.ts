@@ -309,11 +309,6 @@ export interface OrchestratorMcpServiceShape {
     scope: McpInvocationScope,
     input: OrchestratorMcpThreadForceStopInput,
   ) => Effect.Effect<OrchestrationV2ForceStopThreadResult, OrchestratorMcpFailure>;
-  /** fork: `consult_advisor` waits on a task it started like a `mode=wait` delegation; see fork/advisor. */
-  readonly awaitTaskFor?: (
-    scope: McpInvocationScope,
-    taskId: NodeId,
-  ) => Effect.Effect<OrchestratorMcpDelegateTaskResult, OrchestratorMcpFailure>;
 }
 
 export class OrchestratorMcpService extends Context.Service<
@@ -626,8 +621,8 @@ const selectsModel = (selection: ModelSelection, provider: ServerProvider, model
     (advertisedModel(provider, model)?.slug ?? model);
 
 /**
- * The options the user saved with their default or fallback model, when a delegated task runs that
- * model. An agent's own mode is left out: a saved one must not widen what the task may do.
+ * The options the user saved with their default or fallback model, when an agent starts work on that
+ * model. An agent's own mode is left out: a saved one must not widen what that work may do.
  */
 export function savedModelOptions(
   settings: Pick<ServerSettingsValues, "defaultModelSelection" | "fallbackModelSelection">,
@@ -3808,20 +3803,6 @@ const make = Effect.gen(function* () {
             : restore(readTask(scope, taskId, false, true));
         }),
       );
-    }),
-    // fork: the task delivers through this call until the wait ends, like a `mode=wait` delegation.
-    awaitTaskFor: Effect.fn("OrchestratorMcpService.awaitTaskFor")(function* (callerScope, taskId) {
-      const scope = yield* requireThreadScope(callerScope, "consult_advisor");
-      yield* threadManagement
-        .dispatch({
-          type: "delegated_task.wake-policy",
-          commandId: stableCommandId({ scope, requestKey: taskId, operation: "advisor-wake" }),
-          parentThreadId: scope.thread.threadId,
-          taskId,
-          completionWake: "settled_only",
-        })
-        .pipe(Effect.ignore);
-      return yield* awaitTask(scope, taskId, taskId, MAX_WAIT_TIMEOUT_MS);
     }),
     taskStatus: Effect.fn("OrchestratorMcpService.taskStatus")(function* (callerScope, taskId) {
       const scope = yield* requireThreadScope(callerScope, "task_status");
