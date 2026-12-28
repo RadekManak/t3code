@@ -1,0 +1,1767 @@
+{
+  "version": 1,
+  "sync_id": "7e29fb9cacc3",
+  "revision": 53,
+  "repo": "RadekManak/t3code",
+  "branch": "rebase",
+  "base": "main",
+  "shape": "synthetic",
+  "published_head": "b0a0d75f7068a9b179a7211ec7ec0dccdf62c4a8",
+  "inputs": {
+    "refs/rebasebot/sync/7e29fb9cacc3/heads/b0a0d75f7068a9b179a7211ec7ec0dccdf62c4a8": "b0a0d75f7068a9b179a7211ec7ec0dccdf62c4a8",
+    "refs/rebasebot/sync/7e29fb9cacc3/inputs/dest": "c6cb8f3ea8e3fb2f6728858642aa723a7b70bbcf",
+    "refs/rebasebot/sync/7e29fb9cacc3/inputs/onto": "1be7e267b44342544bbde1aceb999282330f6e98",
+    "refs/rebasebot/sync/7e29fb9cacc3/inputs/saved/6d94eab3b60e8ea665ad2824e6be6f77371b449a": "6d94eab3b60e8ea665ad2824e6be6f77371b449a",
+    "refs/rebasebot/sync/7e29fb9cacc3/inputs/saved/7025734a035060805bc0ccaf185a8bf0435929a9": "7025734a035060805bc0ccaf185a8bf0435929a9"
+  },
+  "saved": {
+    "refs/rebasebot/saved/7e29fb9cacc3/d1": "7025734a035060805bc0ccaf185a8bf0435929a9",
+    "refs/rebasebot/saved/7e29fb9cacc3/d14": "6d94eab3b60e8ea665ad2824e6be6f77371b449a"
+  },
+  "mapping": [
+    {
+      "original": "36c0535ce554e601ab9ab7eba1ca99f53d7dfba2",
+      "replayed": "cc417356cb43673d86dea687cf0629c3001769de",
+      "outcome": "Clean"
+    },
+    {
+      "original": "9c1675eee2f35b9f0e8049ea8b68534c4704f105",
+      "replayed": "4577fe529fd60dde28ab0d4fd1f63c919f4ee616",
+      "outcome": "Clean"
+    },
+    {
+      "original": "9578f8e32d40469a4f0e4e778c0235764c5c16e8",
+      "replayed": "e9118e80689a9fad567fb641694510323a8e8e1c",
+      "outcome": "Clean"
+    },
+    {
+      "original": "abed2ffb709248c8147dbbbd1546b512616d4ff7",
+      "replayed": "ee916469dd8793d8a6e1653ccd61b68cf2208455",
+      "outcome": "Clean"
+    },
+    {
+      "original": "92191a426827435b2b301b5e641ac159086f17ac",
+      "replayed": "e921a89c700e9217dc10b0ec2d3d374902d721f6",
+      "outcome": "Clean"
+    },
+    {
+      "original": "5c3a04939191c06d131210ec2568c0a159022d67",
+      "replayed": "9e8422de4c295f9423e51075a252a8f884d29ac1",
+      "outcome": "Proposed"
+    },
+    {
+      "original": "915df1bca6eca3c3b00ebd85e836e92d1bc3afbd",
+      "replayed": "e3941304b01b9f72ee35d3c31c730fffd80d5d7e",
+      "outcome": "Clean"
+    },
+    {
+      "original": "06f15b172fa880164ca5ea2a627ea0f7ca7022d0",
+      "replayed": "6cc48e853aaff99293e5af4d102c126b5e918e29",
+      "outcome": "Clean"
+    },
+    {
+      "original": "b9e18993c35db21ab06efc7c85e3f2671b2cf5fc",
+      "replayed": "d95cb2b82d5ba78d82c1ecad70955595011a2f0e",
+      "outcome": "Clean"
+    },
+    {
+      "original": "4abf4e966c3692c98e7fcd4f032b83dfce3626ff",
+      "replayed": "e84d14d1551f5648957b4c8a69f1f8f7f917ed07",
+      "outcome": "Proposed"
+    },
+    {
+      "original": "cd48d9384f8e914bdd2d906df6d3c13de8fee495",
+      "replayed": "005f6e2459dd07ebfa0df5e8f12390e4691cf59b",
+      "outcome": "Clean"
+    },
+    {
+      "original": "9ad172f9c75f6151a85ef6f0d5fb0207eb5d0aca",
+      "replayed": "229f566d329cc1ab73d411c71835879d1a3b955d",
+      "outcome": "Clean"
+    },
+    {
+      "original": "3a288b7814a584c9ae6054f7bf91b48a989a1517",
+      "replayed": "08606da832aa3a9a45ac58a63cf1d91fed08438d",
+      "outcome": "Clean"
+    },
+    {
+      "original": "2062d3d332aab682288b5a8ca338d0f7c0a8b338",
+      "replayed": "8041cdabf70c0df4a3eb366c2598dd2b3cfedf1d",
+      "outcome": "Clean"
+    },
+    {
+      "original": "a1e0ff6011ea45c2b2566535d9b54db3b9106592",
+      "replayed": "b0a0d75f7068a9b179a7211ec7ec0dccdf62c4a8",
+      "outcome": "Clean"
+    }
+  ],
+  "session": {
+    "version": 1,
+    "command": "",
+    "outcome": "ready",
+    "reason": "all checks passed",
+    "inputs": {
+      "dest_tip": "c6cb8f3ea8e3fb2f6728858642aa723a7b70bbcf",
+      "onto": "1be7e267b44342544bbde1aceb999282330f6e98",
+      "onto_arg": "refs/tags/v0.1.19-nightly.20261228.6911",
+      "committer": {
+        "name": "rebasebot-personal[bot]",
+        "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+        "date": "1798431313 +0000"
+      },
+      "merge_options": [
+        "merge.conflictStyle=diff3",
+        "merge.renames=true"
+      ],
+      "git_version": "git version 2.56.1",
+      "policy": {
+        "file": ".rebasebot.yaml",
+        "entry": "100644 blob d92007be516c8f60545b084e1e258f8f36be0938",
+        "strategy": "replay",
+        "upstream": "https://github.com/pingdotgg/t3code",
+        "onto": "latest-tag:v*-nightly.*",
+        "verify": [
+          ".github/fork/xref-guard.sh commits HEAD --not \"$REBASEBOT_ONTO\" \"$REBASEBOT_DEST\"",
+          ".github/fork/surface.sh check HEAD \"$REBASEBOT_ONTO\""
+        ],
+        "scripts": [
+          {
+            "path": ".github/fork/catalog-merge.mjs",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/catalog-merge.mjs",
+                "mode": "100755",
+                "oid": "7aedbe4e36c2c9f63c06fc06e960d61cc4dc6408"
+              }
+            ]
+          },
+          {
+            "path": ".github/fork/surface.sh",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/surface.sh",
+                "mode": "100755",
+                "oid": "0e07c160c3cd03b54b45de5ec5c72eabae420d33"
+              }
+            ]
+          },
+          {
+            "path": ".github/fork/xref-guard.sh",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/xref-guard.sh",
+                "mode": "100755",
+                "oid": "28221c1f5cbd5dd9bf0cb94b48b7682639a8610b"
+              }
+            ]
+          }
+        ],
+        "classify": [
+          {
+            "trailer": "Upstream-PR",
+            "as": "upstream-pr",
+            "line": 7
+          },
+          {
+            "subject": "^rebasebot: regenerate$",
+            "as": "drop",
+            "line": 0,
+            "default": true
+          },
+          {
+            "subject": "^rebasebot: refresh$",
+            "as": "drop",
+            "line": 0,
+            "default": true
+          }
+        ],
+        "rules": [
+          {
+            "paths": [
+              "apps/*/src/i18n/translations/*.json"
+            ],
+            "as": "driver",
+            "driver": "node .github/fork/catalog-merge.mjs %O %A %B %P",
+            "line": 10
+          }
+        ],
+        "pr": {
+          "title": "Merge https://github.com/pingdotgg/t3code/tree/{{.Onto.Ref}} ({{.Onto.Short}}) into main",
+          "pause_labels": [
+            "rebase/agent"
+          ],
+          "needs_resolver": [
+            "labels"
+          ],
+          "needs_resolver_labels": [
+            "rebase/manual"
+          ]
+        }
+      }
+    },
+    "plan": {
+      "strategy": "replay",
+      "source_old": "3d592c3f6405fc5fd3e51c00d76ab255c98f9fb2",
+      "source_new": "1be7e267b44342544bbde1aceb999282330f6e98",
+      "dest_tip": "c6cb8f3ea8e3fb2f6728858642aa723a7b70bbcf",
+      "previous_sync": "e590b9ace9363263eb410a331280aa7423bc87db",
+      "landing_merge": "c6cb8f3ea8e3fb2f6728858642aa723a7b70bbcf",
+      "carries": [
+        {
+          "sha": "36c0535ce554e601ab9ab7eba1ca99f53d7dfba2",
+          "subject": "fork: mark README as an unadvertised personal fork",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 0,
+          "base_tree": "bc12b4a9e3442763322d7c919feef70aa38362a3",
+          "tree": "d3066fb0b1a89c1217034f3341b1a0c4b306f6a7",
+          "reason": "brought in by merge c6cb8f3ea8e3 (Merge pull request #76 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "9c1675eee2f35b9f0e8049ea8b68534c4704f105",
+          "subject": "fork: point CLI releases and recovery links at the fork",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 1,
+          "base_tree": "d3066fb0b1a89c1217034f3341b1a0c4b306f6a7",
+          "tree": "7d6fd25b791e507eff69ac9b8d05a45ddc92ffad",
+          "reason": "brought in by merge c6cb8f3ea8e3 (Merge pull request #76 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "9578f8e32d40469a4f0e4e778c0235764c5c16e8",
+          "subject": "fork: gate carries on upstream compatibility",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 2,
+          "base_tree": "7d6fd25b791e507eff69ac9b8d05a45ddc92ffad",
+          "tree": "a8a4ca90e1f46ebe3bd2b9f8893eaf981726cbd7",
+          "reason": "brought in by merge c6cb8f3ea8e3 (Merge pull request #76 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "abed2ffb709248c8147dbbbd1546b512616d4ff7",
+          "subject": "fork: sync, CI, and release workflows",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 3,
+          "base_tree": "a8a4ca90e1f46ebe3bd2b9f8893eaf981726cbd7",
+          "tree": "adff24a802d7d6a00cafa636b9ce2b8a58318313",
+          "reason": "brought in by merge c6cb8f3ea8e3 (Merge pull request #76 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "92191a426827435b2b301b5e641ac159086f17ac",
+          "subject": "fork: let check:changed leave browser tests to CI",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 4,
+          "base_tree": "adff24a802d7d6a00cafa636b9ce2b8a58318313",
+          "tree": "fb30c6ccae86e5439b10978628af5f9db8b8a00c",
+          "reason": "brought in by merge c6cb8f3ea8e3 (Merge pull request #76 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "5c3a04939191c06d131210ec2568c0a159022d67",
+          "subject": "fork: compact every provider at its threshold and before its cache expires",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 5,
+          "base_tree": "fb30c6ccae86e5439b10978628af5f9db8b8a00c",
+          "tree": "69f4c4a4f41f249684dfb404e20b118c1ec7aa68",
+          "reason": "brought in by merge c6cb8f3ea8e3 (Merge pull request #76 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "915df1bca6eca3c3b00ebd85e836e92d1bc3afbd",
+          "subject": "fork: show model and API cost on turns, threads, and the sidebar",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 6,
+          "base_tree": "69f4c4a4f41f249684dfb404e20b118c1ec7aa68",
+          "tree": "ecb6f9549c3686966ad11037a13814191d867e03",
+          "reason": "brought in by merge c6cb8f3ea8e3 (Merge pull request #76 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "06f15b172fa880164ca5ea2a627ea0f7ca7022d0",
+          "subject": "fork: let agents consult another model as an advisor",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 7,
+          "base_tree": "ecb6f9549c3686966ad11037a13814191d867e03",
+          "tree": "add393a8e8e72354a03289f6b3ebb3238447e16c",
+          "reason": "brought in by merge c6cb8f3ea8e3 (Merge pull request #76 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "b9e18993c35db21ab06efc7c85e3f2671b2cf5fc",
+          "subject": "fork: resolve saved Tailscale peers by MagicDNS when linking",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 8,
+          "base_tree": "add393a8e8e72354a03289f6b3ebb3238447e16c",
+          "tree": "08d657af664694c1707a9397ae855ccaf296e646",
+          "reason": "brought in by merge c6cb8f3ea8e3 (Merge pull request #76 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "4abf4e966c3692c98e7fcd4f032b83dfce3626ff",
+          "subject": "fork: wake sleeping machines and deliver messages to them",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 9,
+          "base_tree": "08d657af664694c1707a9397ae855ccaf296e646",
+          "tree": "4f16442fd7baef879196cd4bd06299eaf87a88d8",
+          "reason": "brought in by merge c6cb8f3ea8e3 (Merge pull request #76 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "cd48d9384f8e914bdd2d906df6d3c13de8fee495",
+          "subject": "fork: keep the Windows and WSL servers on fixed ports",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 10,
+          "base_tree": "4f16442fd7baef879196cd4bd06299eaf87a88d8",
+          "tree": "5d83b3910297ac1b5618e4383fb451f79b68cc85",
+          "reason": "brought in by merge c6cb8f3ea8e3 (Merge pull request #76 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "9ad172f9c75f6151a85ef6f0d5fb0207eb5d0aca",
+          "subject": "fork: share threads as read-only snapshots",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 11,
+          "base_tree": "5d83b3910297ac1b5618e4383fb451f79b68cc85",
+          "tree": "6e37d1659ef4508edf9f1ea1bb7dd0c00a81e984",
+          "reason": "brought in by merge c6cb8f3ea8e3 (Merge pull request #76 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "3a288b7814a584c9ae6054f7bf91b48a989a1517",
+          "subject": "fork: share PR review guides as HTML",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 12,
+          "base_tree": "6e37d1659ef4508edf9f1ea1bb7dd0c00a81e984",
+          "tree": "c506f8009449be3c7967042a71ef49d9b989ee3d",
+          "reason": "brought in by merge c6cb8f3ea8e3 (Merge pull request #76 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "2062d3d332aab682288b5a8ca338d0f7c0a8b338",
+          "subject": "fork: keep retrying Codex Flex turns when capacity runs out",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 13,
+          "base_tree": "c506f8009449be3c7967042a71ef49d9b989ee3d",
+          "tree": "b90633578a4d16901872fe08775b5fad1fb54fd8",
+          "reason": "brought in by merge c6cb8f3ea8e3 (Merge pull request #76 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "a1e0ff6011ea45c2b2566535d9b54db3b9106592",
+          "subject": "fork: build the sync's rebasebot from its main branch",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 14,
+          "base_tree": "b90633578a4d16901872fe08775b5fad1fb54fd8",
+          "tree": "b4ff3b6669e3d2f7c5edf40fd5bea1c11c25bb59",
+          "reason": "brought in by merge c6cb8f3ea8e3 (Merge pull request #76 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        }
+      ],
+      "reproduction": {
+        "name": "plan-reproduces-dest",
+        "result": "pass",
+        "evidence": "replaying the 15 planned carries onto 3d592c3f6405 reproduces the destination tree"
+      },
+      "explain": [
+        "Previous sync e590b9ace936: a merge whose tree equals its second parent 3d592c3f6405, which does not contain its first parent; its subject is a sync subject.",
+        "Landing merge c6cb8f3ea8e3 brought the previous sync PR into dest. Its 15 carries replay first.",
+        "15 carries: 15 from the previous sync PR first, then 0 merged since.",
+        "Order: first-parent order of dest, then topological order within each merge.",
+        "Classify, first match wins; unmatched commits are untagged carries: 1. line 7: trailer Upstream-PR as upstream-pr; 2. default: /^rebasebot: regenerate$/ as drop; 3. default: /^rebasebot: refresh$/ as drop.",
+        "Path rules, first match wins, settle only conflicted paths, and Git's own merge is kept for comparison: 1. line 10: apps/*/src/i18n/translations/*.json as driver (node .github/fork/catalog-merge.mjs %O %A %B %P)."
+      ]
+    },
+    "results": [
+      {
+        "carry": {
+          "sha": "36c0535ce554e601ab9ab7eba1ca99f53d7dfba2",
+          "subject": "fork: mark README as an unadvertised personal fork"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "cc417356cb43673d86dea687cf0629c3001769de",
+        "parent_tree": "ba9f9ba25ed042cec7bf5949f9c86b81b5e39ee4",
+        "final_tree": "921391f22bc09faedc42424724919df8c087b9fa",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "9c1675eee2f35b9f0e8049ea8b68534c4704f105",
+          "subject": "fork: point CLI releases and recovery links at the fork"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "4577fe529fd60dde28ab0d4fd1f63c919f4ee616",
+        "parent_tree": "921391f22bc09faedc42424724919df8c087b9fa",
+        "final_tree": "cae55060dc8f83a132fb04edb3c62de5a616dd84",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "9578f8e32d40469a4f0e4e778c0235764c5c16e8",
+          "subject": "fork: gate carries on upstream compatibility"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "e9118e80689a9fad567fb641694510323a8e8e1c",
+        "parent_tree": "cae55060dc8f83a132fb04edb3c62de5a616dd84",
+        "final_tree": "cef96cdace3d2fc0b71a3386d9935c6860c5ba36",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "abed2ffb709248c8147dbbbd1546b512616d4ff7",
+          "subject": "fork: sync, CI, and release workflows"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "ee916469dd8793d8a6e1653ccd61b68cf2208455",
+        "parent_tree": "cef96cdace3d2fc0b71a3386d9935c6860c5ba36",
+        "final_tree": "47f5fbfb021bbed21533d9b44ce42008e3e87c97",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "92191a426827435b2b301b5e641ac159086f17ac",
+          "subject": "fork: let check:changed leave browser tests to CI"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "e921a89c700e9217dc10b0ec2d3d374902d721f6",
+        "parent_tree": "47f5fbfb021bbed21533d9b44ce42008e3e87c97",
+        "final_tree": "8b0240f50dc4c7c81dd8c4e5ca422becca93363d",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "5c3a04939191c06d131210ec2568c0a159022d67",
+          "subject": "fork: compact every provider at its threshold and before its cache expires"
+        },
+        "outcome": "Proposed",
+        "replayed_sha": "9e8422de4c295f9423e51075a252a8f884d29ac1",
+        "parent_tree": "8b0240f50dc4c7c81dd8c4e5ca422becca93363d",
+        "final_tree": "9ccc844cb7434680318e70868a69469b9432738a",
+        "git_tree": "344783bf47fdb54670e90004ea0aff58fe69173a",
+        "conflicts": [
+          {
+            "path": "apps/server/src/orchestration-v2/IdleCompaction.ts",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "6f4a2b85a0f0aa2ac20dcdba4ede3826d636dd8c"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "dcc1d5a620b2a8a6b1cfdfaa115ab8cd8c8c939b"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "b282149a7631c02befdf56c8a736ea66263efe43"
+              }
+            ]
+          },
+          {
+            "path": "apps/server/src/orchestration-v2/Orchestrator.ts",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "4007375c0a473f5ad3dd6188cdade7c0bf87f655"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "07adb3ec35eee082b5dfcbbd7d3f3e2cc92567d3"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "a2cc199b6944d316cc56551cf36027ac0851f110"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/components/ChatView.tsx",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "cb234eaddb524f6f1b1681def1b814dd73986ce0"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "4b9f3b9008fdc8a7f7df063334d3841036c8d6cc"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "92dfb0bf0ac60215e934a785ca47d4a5c723b9eb"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/components/settings/SettingsPanels.tsx",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "cc417922ae6c93ac7a36f31094b0a2e91450b634"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "d56d0e18dfd2703a47f4a95431232ea253aab57f"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "24308a665a7e55e1b621a36d613fb590a483d304"
+              }
+            ]
+          },
+          {
+            "path": "packages/client-runtime/src/state/contextWindow.ts",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "5ad98fddfc324d9dd33d4094d8304cc6d45c231f"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "95862d0005e7170e8badb08ef53438c19b9cc166"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "f077823d916a75ab5f3eff65b7d5985dd1b3fa18"
+              }
+            ]
+          }
+        ],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "flag",
+            "evidence": "5 lines the original carry deleted still in the result",
+            "path": "apps/server/src/orchestration-v2/IdleCompaction.ts",
+            "lines": [
+              "    .map((turn) =\u003e turn.tokenUsage!)",
+              "// Claude Code's idleCompaction defaults to 200K and won't go below 100K. Below",
+              "// saving.",
+              "// that a cold re-read is cheap, so compacting mostly loses context for little",
+              "const MIN_CONTEXT_TOKENS = COMPACTION_SUGGESTION_MIN_TOKENS;"
+            ],
+            "kind": "lost-deletion",
+            "id": "f31127ee999",
+            "accepted": {
+              "decision": "d10",
+              "reason": "Kept upstream's latestTokenUsage, the MIN_CONTEXT_TOKENS constant and its comment. isPromptCacheWarm (RestartContinuation.ts) and isStaleReturnCompaction still use them; the carry removed them only from compactionCandidate.",
+              "actor": {
+                "name": "fork-sync repair (claude-haiku-5-5)",
+                "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+                "kind": "agent"
+              }
+            }
+          },
+          {
+            "name": "intent-preserved",
+            "result": "flag",
+            "evidence": "1 line the original carry added missing from the result",
+            "path": "apps/server/src/orchestration-v2/Orchestrator.ts",
+            "lines": [
+              "    if (command.idleCompaction === \"beforeCacheExpires\") {"
+            ],
+            "kind": "lost-addition",
+            "id": "fb11968bd66",
+            "accepted": {
+              "decision": "d8",
+              "reason": "The /compact guard also skips restarted /compact runs, which upstream checks in continueRestartedRun. The carry's busy and dispatch structure is unchanged. f29524d0e8d is the closing line of that multi-line condition.",
+              "actor": {
+                "name": "fork-sync repair (claude-haiku-5-5)",
+                "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+                "kind": "agent"
+              }
+            }
+          },
+          {
+            "name": "intent-preserved",
+            "result": "flag",
+            "evidence": "1 line the original carry deleted still in the result",
+            "path": "apps/server/src/orchestration-v2/Orchestrator.ts",
+            "lines": [
+              "    ) {"
+            ],
+            "kind": "lost-deletion",
+            "id": "f29524d0e8d",
+            "accepted": {
+              "decision": "d9",
+              "reason": "The /compact guard also skips restarted /compact runs, which upstream checks in continueRestartedRun. The carry's busy and dispatch structure is unchanged. f29524d0e8d is the closing line of that multi-line condition.",
+              "actor": {
+                "name": "fork-sync repair (claude-haiku-5-5)",
+                "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+                "kind": "agent"
+              }
+            }
+          },
+          {
+            "name": "intent-preserved",
+            "result": "flag",
+            "evidence": "6 lines the original carry added missing from the result",
+            "path": "packages/client-runtime/src/state/contextWindow.ts",
+            "lines": [
+              "    const expiresAt = Date.parse(input.cacheExpiresAt ?? \"\");",
+              "    return Number.isFinite(expiresAt) ? expiresAt : null;",
+              "  if ((input.usedTokens ?? 0) \u003c COMPACTION_SUGGESTION_MIN_TOKENS) return null;",
+              "  if (input.cacheExpiresAt !== undefined) {",
+              "  if (input.provider !== \"claudeAgent\") return null;",
+              "  readonly cacheExpiresAt?: string | null | undefined;"
+            ],
+            "kind": "lost-addition",
+            "id": "f3bbf3dbfe4",
+            "accepted": {
+              "decision": "d13",
+              "reason": "The carry's local resumeCompactionAvailableAtMs moved verbatim to packages/shared/src/claudeCompaction.ts (checked line by line against the carry's version); contextWindow.ts re-exports it and shouldOfferResumeCompaction passes cacheExpiresAt through it.",
+              "actor": {
+                "name": "fork-sync repair (claude-haiku-5-5)",
+                "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+                "kind": "agent"
+              }
+            }
+          },
+          {
+            "name": "intent-preserved",
+            "result": "flag",
+            "evidence": "the result changes a path the original carry did not touch",
+            "path": "packages/shared/src/claudeCompaction.ts",
+            "kind": "outside-original",
+            "id": "f2218011acc",
+            "accepted": {
+              "decision": "d7",
+              "reason": "The port into packages/shared/src/claudeCompaction.ts needs cacheExpiresAt. A reported expiry now decides for any provider; without one, the claude provider check applies as upstream had it. The doc comment says so. The claude path is unchanged, since cacheExpiresAt is undefined there.",
+              "actor": {
+                "name": "fork-sync repair (claude-haiku-5-5)",
+                "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+                "kind": "agent"
+              }
+            }
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "flag",
+            "evidence": "4 lines upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/server/src/orchestration-v2/IdleCompaction.ts",
+            "line": 154,
+            "lines": [
+              "  const usage = latestTokenUsage(providerTurns, providerThread.id);",
+              "  if ((usage?.usedTokens ?? 0) \u003c MIN_CONTEXT_TOKENS) return null;",
+              "  const endMs = promptCacheEndMs(usage);",
+              "  if (endMs === null || nowMs \u003e= endMs) return null;"
+            ],
+            "kind": "lost",
+            "id": "ff1ccb5c969",
+            "accepted": {
+              "decision": "d11",
+              "reason": "The carry moves upstream's cache-window lines (latest usage, 200K floor, cache end) into idleWindowForProvider on purpose. compactionCandidate also serves threshold compaction, which must not need a cache window, and IdleCompactionService reads the window from idleWindowForProvider. The carry's window reads the latest turn by ordinal, not upstream's latest turn with usage; kept as the carry wrote it.",
+              "actor": {
+                "name": "fork-sync repair (claude-haiku-5-5)",
+                "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+                "kind": "agent"
+              }
+            }
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "flag",
+            "evidence": "7 lines upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "packages/shared/src/claudeCompaction.ts",
+            "line": 52,
+            "lines": [
+              " * When a Claude conversation of this size has sat past its prompt cache, so that compacting it",
+              " * before the next message is worth offering. Null when it never is.",
+              "  if (",
+              "    input.provider !== \"claudeAgent\" ||",
+              "    (input.usedTokens ?? 0) \u003c COMPACTION_SUGGESTION_MIN_TOKENS",
+              "  ) {",
+              "    return null;"
+            ],
+            "kind": "lost",
+            "id": "f3bd7a9d9f4",
+            "accepted": {
+              "decision": "d12",
+              "reason": "The port into packages/shared/src/claudeCompaction.ts needs cacheExpiresAt. A reported expiry now decides for any provider; without one, the claude provider check applies as upstream had it. The doc comment says so. The claude path is unchanged, since cacheExpiresAt is undefined there.",
+              "actor": {
+                "name": "fork-sync repair (claude-haiku-5-5)",
+                "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+                "kind": "agent"
+              }
+            }
+          }
+        ],
+        "evidence": "resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d1)"
+      },
+      {
+        "carry": {
+          "sha": "915df1bca6eca3c3b00ebd85e836e92d1bc3afbd",
+          "subject": "fork: show model and API cost on turns, threads, and the sidebar"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "e3941304b01b9f72ee35d3c31c730fffd80d5d7e",
+        "parent_tree": "9ccc844cb7434680318e70868a69469b9432738a",
+        "final_tree": "04552abcc1cd3c9acbf0dbf6fbc86d5638f38ba5",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "06f15b172fa880164ca5ea2a627ea0f7ca7022d0",
+          "subject": "fork: let agents consult another model as an advisor"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "6cc48e853aaff99293e5af4d102c126b5e918e29",
+        "parent_tree": "04552abcc1cd3c9acbf0dbf6fbc86d5638f38ba5",
+        "final_tree": "e87f2fdc9f0919b8e5ccd8f683244c622d51a557",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "b9e18993c35db21ab06efc7c85e3f2671b2cf5fc",
+          "subject": "fork: resolve saved Tailscale peers by MagicDNS when linking"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "d95cb2b82d5ba78d82c1ecad70955595011a2f0e",
+        "parent_tree": "e87f2fdc9f0919b8e5ccd8f683244c622d51a557",
+        "final_tree": "9261987d1c3693669b75aff1c137aef32c3af068",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "4abf4e966c3692c98e7fcd4f032b83dfce3626ff",
+          "subject": "fork: wake sleeping machines and deliver messages to them"
+        },
+        "outcome": "Proposed",
+        "replayed_sha": "e84d14d1551f5648957b4c8a69f1f8f7f917ed07",
+        "parent_tree": "9261987d1c3693669b75aff1c137aef32c3af068",
+        "final_tree": "c405ddf54e2c9c0399963cbae9527a80feda2700",
+        "git_tree": "05e77622ce8bdb828e93d61d0cf9e4706b660a11",
+        "conflicts": [
+          {
+            "path": "apps/mobile-nitro/src/state/threadOutbox.ts",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "85184717141a798e8264946f4090825e948d7087"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "86cfd2f973b5a631f20c45ba962a541276c1373b"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "f43be7580d6afe9b898287ee877cb4e466e5d843"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/components/settings/SavedEnvironmentRows.tsx",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "80d74d4a4da56f900d23de338e6cc486314d4638"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "b02e7c4dcc5bb678973029696104d3d7a5e36f90"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "e498d0c753defac882f79a91c4c6eaa691778c98"
+              }
+            ]
+          }
+        ],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the replay conflicted in apps/mobile-nitro/src/state/threadOutbox.ts, apps/web/src/components/settings/SavedEnvironmentRows.tsx; every original addition and deletion is present at its original anchor"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ],
+        "evidence": "resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d14)"
+      },
+      {
+        "carry": {
+          "sha": "cd48d9384f8e914bdd2d906df6d3c13de8fee495",
+          "subject": "fork: keep the Windows and WSL servers on fixed ports"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "005f6e2459dd07ebfa0df5e8f12390e4691cf59b",
+        "parent_tree": "c405ddf54e2c9c0399963cbae9527a80feda2700",
+        "final_tree": "127d0236f64730d5e7bd02b4f288700b8f61c22b",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "9ad172f9c75f6151a85ef6f0d5fb0207eb5d0aca",
+          "subject": "fork: share threads as read-only snapshots"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "229f566d329cc1ab73d411c71835879d1a3b955d",
+        "parent_tree": "127d0236f64730d5e7bd02b4f288700b8f61c22b",
+        "final_tree": "2ef65ae6f577dd733bf4d98005aa374c29518384",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "3a288b7814a584c9ae6054f7bf91b48a989a1517",
+          "subject": "fork: share PR review guides as HTML"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "08606da832aa3a9a45ac58a63cf1d91fed08438d",
+        "parent_tree": "2ef65ae6f577dd733bf4d98005aa374c29518384",
+        "final_tree": "3c9cfbab95f06eacbdbaf4b2e52a439ead0dd77d",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "2062d3d332aab682288b5a8ca338d0f7c0a8b338",
+          "subject": "fork: keep retrying Codex Flex turns when capacity runs out"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "8041cdabf70c0df4a3eb366c2598dd2b3cfedf1d",
+        "parent_tree": "3c9cfbab95f06eacbdbaf4b2e52a439ead0dd77d",
+        "final_tree": "d88b8e705b4a5250ad9ccb17a6aa2f67b33dd2f9",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "a1e0ff6011ea45c2b2566535d9b54db3b9106592",
+          "subject": "fork: build the sync's rebasebot from its main branch"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "b0a0d75f7068a9b179a7211ec7ec0dccdf62c4a8",
+        "parent_tree": "d88b8e705b4a5250ad9ccb17a6aa2f67b33dd2f9",
+        "final_tree": "3b006687f34e754131ad4ca9ce1e0023ebf0a80f",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      }
+    ],
+    "sync_merge": "95411fbbe8a7954d4accf8334611acf3f434ac78",
+    "head": "b0a0d75f7068a9b179a7211ec7ec0dccdf62c4a8",
+    "final_tree": "3b006687f34e754131ad4ca9ce1e0023ebf0a80f",
+    "final_checks": [
+      {
+        "name": "no-new-markers",
+        "result": "pass",
+        "evidence": "the final tree has no conflict markers beyond upstream's and the destination's"
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "flag",
+        "evidence": "4 lines upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+        "path": "apps/server/src/orchestration-v2/IdleCompaction.ts",
+        "line": 154,
+        "lines": [
+          "  const usage = latestTokenUsage(providerTurns, providerThread.id);",
+          "  if ((usage?.usedTokens ?? 0) \u003c MIN_CONTEXT_TOKENS) return null;",
+          "  const endMs = promptCacheEndMs(usage);",
+          "  if (endMs === null || nowMs \u003e= endMs) return null;"
+        ],
+        "kind": "lost",
+        "id": "fabe2e7fcd2",
+        "accepted": {
+          "decision": "d2",
+          "reason": "The carry moves upstream's cache-window lines (latest usage, 200K floor, cache end) into idleWindowForProvider on purpose. compactionCandidate also serves threshold compaction, which must not need a cache window, and IdleCompactionService reads the window from idleWindowForProvider. The carry's window reads the latest turn by ordinal, not upstream's latest turn with usage; kept as the carry wrote it.",
+          "actor": {
+            "name": "fork-sync repair (claude-haiku-5-5)",
+            "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+            "kind": "agent"
+          }
+        }
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "flag",
+        "evidence": "7 lines upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+        "path": "packages/shared/src/claudeCompaction.ts",
+        "line": 52,
+        "lines": [
+          " * When a Claude conversation of this size has sat past its prompt cache, so that compacting it",
+          " * before the next message is worth offering. Null when it never is.",
+          "  if (",
+          "    input.provider !== \"claudeAgent\" ||",
+          "    (input.usedTokens ?? 0) \u003c COMPACTION_SUGGESTION_MIN_TOKENS",
+          "  ) {",
+          "    return null;"
+        ],
+        "kind": "lost",
+        "id": "fa69c7558da",
+        "accepted": {
+          "decision": "d6",
+          "reason": "The port into packages/shared/src/claudeCompaction.ts needs cacheExpiresAt. A reported expiry now decides for any provider; without one, the claude provider check applies as upstream had it. The doc comment says so. The claude path is unchanged, since cacheExpiresAt is undefined there.",
+          "actor": {
+            "name": "fork-sync repair (claude-haiku-5-5)",
+            "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+            "kind": "agent"
+          }
+        }
+      },
+      {
+        "name": "intent-preserved",
+        "result": "flag",
+        "evidence": "5 lines the original carry deleted still in the result",
+        "path": "apps/server/src/orchestration-v2/IdleCompaction.ts",
+        "lines": [
+          "    .map((turn) =\u003e turn.tokenUsage!)",
+          "// Claude Code's idleCompaction defaults to 200K and won't go below 100K. Below",
+          "// saving.",
+          "// that a cold re-read is cheap, so compacting mostly loses context for little",
+          "const MIN_CONTEXT_TOKENS = COMPACTION_SUGGESTION_MIN_TOKENS;"
+        ],
+        "kind": "lost-deletion",
+        "id": "fab413521fc",
+        "accepted": {
+          "decision": "d3",
+          "reason": "Kept upstream's latestTokenUsage, the MIN_CONTEXT_TOKENS constant and its comment. isPromptCacheWarm (RestartContinuation.ts) and isStaleReturnCompaction still use them; the carry removed them only from compactionCandidate.",
+          "actor": {
+            "name": "fork-sync repair (claude-haiku-5-5)",
+            "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+            "kind": "agent"
+          }
+        }
+      },
+      {
+        "name": "intent-preserved",
+        "result": "flag",
+        "evidence": "1 line the original carry added missing from the result",
+        "path": "apps/server/src/orchestration-v2/Orchestrator.ts",
+        "lines": [
+          "    if (command.idleCompaction === \"beforeCacheExpires\") {"
+        ],
+        "kind": "lost-addition",
+        "id": "f033a144079",
+        "accepted": {
+          "decision": "d4",
+          "reason": "The /compact guard also skips restarted /compact runs, which upstream checks in continueRestartedRun. The carry's busy and dispatch structure is unchanged. f0b70981372 is the closing line of that multi-line condition.",
+          "actor": {
+            "name": "fork-sync repair (claude-haiku-5-5)",
+            "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+            "kind": "agent"
+          }
+        }
+      },
+      {
+        "name": "intent-preserved",
+        "result": "flag",
+        "evidence": "1 line the original carry deleted still in the result",
+        "path": "apps/server/src/orchestration-v2/Orchestrator.ts",
+        "lines": [
+          "    ) {"
+        ],
+        "kind": "lost-deletion",
+        "id": "f0b70981372",
+        "accepted": {
+          "decision": "d5",
+          "reason": "The /compact guard also skips restarted /compact runs, which upstream checks in continueRestartedRun. The carry's busy and dispatch structure is unchanged. f0b70981372 is the closing line of that multi-line condition.",
+          "actor": {
+            "name": "fork-sync repair (claude-haiku-5-5)",
+            "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+            "kind": "agent"
+          }
+        }
+      },
+      {
+        "name": "intent-preserved",
+        "result": "flag",
+        "evidence": "6 lines the original carry added missing from the result",
+        "path": "packages/client-runtime/src/state/contextWindow.ts",
+        "lines": [
+          "    const expiresAt = Date.parse(input.cacheExpiresAt ?? \"\");",
+          "    return Number.isFinite(expiresAt) ? expiresAt : null;",
+          "  if ((input.usedTokens ?? 0) \u003c COMPACTION_SUGGESTION_MIN_TOKENS) return null;",
+          "  if (input.cacheExpiresAt !== undefined) {",
+          "  if (input.provider !== \"claudeAgent\") return null;",
+          "  readonly cacheExpiresAt?: string | null | undefined;"
+        ],
+        "kind": "lost-addition",
+        "id": "fcbffa85ed6",
+        "accepted": {
+          "decision": "d13",
+          "reason": "on 5c3a04939191: The carry's local resumeCompactionAvailableAtMs moved verbatim to packages/shared/src/claudeCompaction.ts (checked line by line against the carry's version); contextWindow.ts re-exports it and shouldOfferResumeCompaction passes cacheExpiresAt through it.",
+          "actor": {
+            "name": "fork-sync repair (claude-haiku-5-5)",
+            "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+            "kind": "agent"
+          }
+        }
+      },
+      {
+        "name": "policy-from-destination",
+        "result": "pass",
+        "evidence": "the candidate keeps the destination's .rebasebot.yaml",
+        "path": ".rebasebot.yaml"
+      },
+      {
+        "name": "repository-check",
+        "result": "pass",
+        "evidence": "exited 0 after 228ms in an isolated checkout of b0a0d75f7068",
+        "kind": "passed",
+        "command": ".github/fork/xref-guard.sh commits HEAD --not \"$REBASEBOT_ONTO\" \"$REBASEBOT_DEST\""
+      },
+      {
+        "name": "repository-check",
+        "result": "pass",
+        "evidence": "exited 0 after 71ms in an isolated checkout of b0a0d75f7068",
+        "lines": [
+          "The fork edits 182 upstream files in place against 1be7e267b443."
+        ],
+        "kind": "passed",
+        "command": ".github/fork/surface.sh check HEAD \"$REBASEBOT_ONTO\""
+      }
+    ],
+    "session": {
+      "id": "7e29fb9cacc3",
+      "dir": "",
+      "ref": "refs/rebasebot/sessions/7e29fb9cacc3"
+    },
+    "published": false,
+    "decisions": [
+      {
+        "id": "d1",
+        "kind": "resolve",
+        "carry": "5c3a04939191c06d131210ec2568c0a159022d67",
+        "subject": "fork: compact every provider at its threshold and before its cache expires",
+        "parent_tree": "8b0240f50dc4c7c81dd8c4e5ca422becca93363d",
+        "tree": "9ccc844cb7434680318e70868a69469b9432738a",
+        "saved": "refs/rebasebot/saved/7e29fb9cacc3/d1",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d2",
+        "kind": "accept",
+        "carry": "final",
+        "subject": "final tree",
+        "parent_tree": "cba59ca27fe3b71fc2441e3529f037ff6b2c3958",
+        "tree": "747ae9ed22e14828136940abe58a11862abf8e22",
+        "flag": {
+          "name": "upstream-preserved",
+          "result": "flag",
+          "evidence": "4 lines upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+          "path": "apps/server/src/orchestration-v2/IdleCompaction.ts",
+          "line": 154,
+          "lines": [
+            "  const usage = latestTokenUsage(providerTurns, providerThread.id);",
+            "  if ((usage?.usedTokens ?? 0) \u003c MIN_CONTEXT_TOKENS) return null;",
+            "  const endMs = promptCacheEndMs(usage);",
+            "  if (endMs === null || nowMs \u003e= endMs) return null;"
+          ],
+          "kind": "lost",
+          "id": "fabe2e7fcd2"
+        },
+        "reason": "The carry moves upstream's cache-window lines (latest usage, 200K floor, cache end) into idleWindowForProvider on purpose. compactionCandidate also serves threshold compaction, which must not need a cache window, and IdleCompactionService reads the window from idleWindowForProvider. The carry's window reads the latest turn by ordinal, not upstream's latest turn with usage; kept as the carry wrote it.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d3",
+        "kind": "accept",
+        "carry": "final",
+        "subject": "final tree",
+        "parent_tree": "cba59ca27fe3b71fc2441e3529f037ff6b2c3958",
+        "tree": "747ae9ed22e14828136940abe58a11862abf8e22",
+        "flag": {
+          "name": "intent-preserved",
+          "result": "flag",
+          "evidence": "5 lines the original carry deleted still in the result",
+          "path": "apps/server/src/orchestration-v2/IdleCompaction.ts",
+          "lines": [
+            "    .map((turn) =\u003e turn.tokenUsage!)",
+            "// Claude Code's idleCompaction defaults to 200K and won't go below 100K. Below",
+            "// saving.",
+            "// that a cold re-read is cheap, so compacting mostly loses context for little",
+            "const MIN_CONTEXT_TOKENS = COMPACTION_SUGGESTION_MIN_TOKENS;"
+          ],
+          "kind": "lost-deletion",
+          "id": "fab413521fc"
+        },
+        "reason": "Kept upstream's latestTokenUsage, the MIN_CONTEXT_TOKENS constant and its comment. isPromptCacheWarm (RestartContinuation.ts) and isStaleReturnCompaction still use them; the carry removed them only from compactionCandidate.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d4",
+        "kind": "accept",
+        "carry": "final",
+        "subject": "final tree",
+        "parent_tree": "cba59ca27fe3b71fc2441e3529f037ff6b2c3958",
+        "tree": "747ae9ed22e14828136940abe58a11862abf8e22",
+        "flag": {
+          "name": "intent-preserved",
+          "result": "flag",
+          "evidence": "1 line the original carry added missing from the result",
+          "path": "apps/server/src/orchestration-v2/Orchestrator.ts",
+          "lines": [
+            "    if (command.idleCompaction === \"beforeCacheExpires\") {"
+          ],
+          "kind": "lost-addition",
+          "id": "f033a144079"
+        },
+        "reason": "The /compact guard also skips restarted /compact runs, which upstream checks in continueRestartedRun. The carry's busy and dispatch structure is unchanged. f0b70981372 is the closing line of that multi-line condition.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d5",
+        "kind": "accept",
+        "carry": "final",
+        "subject": "final tree",
+        "parent_tree": "cba59ca27fe3b71fc2441e3529f037ff6b2c3958",
+        "tree": "747ae9ed22e14828136940abe58a11862abf8e22",
+        "flag": {
+          "name": "intent-preserved",
+          "result": "flag",
+          "evidence": "1 line the original carry deleted still in the result",
+          "path": "apps/server/src/orchestration-v2/Orchestrator.ts",
+          "lines": [
+            "    ) {"
+          ],
+          "kind": "lost-deletion",
+          "id": "f0b70981372"
+        },
+        "reason": "The /compact guard also skips restarted /compact runs, which upstream checks in continueRestartedRun. The carry's busy and dispatch structure is unchanged. f0b70981372 is the closing line of that multi-line condition.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d6",
+        "kind": "accept",
+        "carry": "final",
+        "subject": "final tree",
+        "parent_tree": "cba59ca27fe3b71fc2441e3529f037ff6b2c3958",
+        "tree": "747ae9ed22e14828136940abe58a11862abf8e22",
+        "flag": {
+          "name": "upstream-preserved",
+          "result": "flag",
+          "evidence": "7 lines upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+          "path": "packages/shared/src/claudeCompaction.ts",
+          "line": 52,
+          "lines": [
+            " * When a Claude conversation of this size has sat past its prompt cache, so that compacting it",
+            " * before the next message is worth offering. Null when it never is.",
+            "  if (",
+            "    input.provider !== \"claudeAgent\" ||",
+            "    (input.usedTokens ?? 0) \u003c COMPACTION_SUGGESTION_MIN_TOKENS",
+            "  ) {",
+            "    return null;"
+          ],
+          "kind": "lost",
+          "id": "fa69c7558da"
+        },
+        "reason": "The port into packages/shared/src/claudeCompaction.ts needs cacheExpiresAt. A reported expiry now decides for any provider; without one, the claude provider check applies as upstream had it. The doc comment says so. The claude path is unchanged, since cacheExpiresAt is undefined there.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d7",
+        "kind": "accept",
+        "carry": "5c3a04939191c06d131210ec2568c0a159022d67",
+        "subject": "fork: compact every provider at its threshold and before its cache expires",
+        "parent_tree": "8b0240f50dc4c7c81dd8c4e5ca422becca93363d",
+        "tree": "9ccc844cb7434680318e70868a69469b9432738a",
+        "flag": {
+          "name": "intent-preserved",
+          "result": "flag",
+          "evidence": "the result changes a path the original carry did not touch",
+          "path": "packages/shared/src/claudeCompaction.ts",
+          "kind": "outside-original",
+          "id": "f2218011acc"
+        },
+        "reason": "The port into packages/shared/src/claudeCompaction.ts needs cacheExpiresAt. A reported expiry now decides for any provider; without one, the claude provider check applies as upstream had it. The doc comment says so. The claude path is unchanged, since cacheExpiresAt is undefined there.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d8",
+        "kind": "accept",
+        "carry": "5c3a04939191c06d131210ec2568c0a159022d67",
+        "subject": "fork: compact every provider at its threshold and before its cache expires",
+        "parent_tree": "8b0240f50dc4c7c81dd8c4e5ca422becca93363d",
+        "tree": "9ccc844cb7434680318e70868a69469b9432738a",
+        "flag": {
+          "name": "intent-preserved",
+          "result": "flag",
+          "evidence": "1 line the original carry added missing from the result",
+          "path": "apps/server/src/orchestration-v2/Orchestrator.ts",
+          "lines": [
+            "    if (command.idleCompaction === \"beforeCacheExpires\") {"
+          ],
+          "kind": "lost-addition",
+          "id": "fb11968bd66"
+        },
+        "reason": "The /compact guard also skips restarted /compact runs, which upstream checks in continueRestartedRun. The carry's busy and dispatch structure is unchanged. f29524d0e8d is the closing line of that multi-line condition.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d9",
+        "kind": "accept",
+        "carry": "5c3a04939191c06d131210ec2568c0a159022d67",
+        "subject": "fork: compact every provider at its threshold and before its cache expires",
+        "parent_tree": "8b0240f50dc4c7c81dd8c4e5ca422becca93363d",
+        "tree": "9ccc844cb7434680318e70868a69469b9432738a",
+        "flag": {
+          "name": "intent-preserved",
+          "result": "flag",
+          "evidence": "1 line the original carry deleted still in the result",
+          "path": "apps/server/src/orchestration-v2/Orchestrator.ts",
+          "lines": [
+            "    ) {"
+          ],
+          "kind": "lost-deletion",
+          "id": "f29524d0e8d"
+        },
+        "reason": "The /compact guard also skips restarted /compact runs, which upstream checks in continueRestartedRun. The carry's busy and dispatch structure is unchanged. f29524d0e8d is the closing line of that multi-line condition.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d10",
+        "kind": "accept",
+        "carry": "5c3a04939191c06d131210ec2568c0a159022d67",
+        "subject": "fork: compact every provider at its threshold and before its cache expires",
+        "parent_tree": "8b0240f50dc4c7c81dd8c4e5ca422becca93363d",
+        "tree": "9ccc844cb7434680318e70868a69469b9432738a",
+        "flag": {
+          "name": "intent-preserved",
+          "result": "flag",
+          "evidence": "5 lines the original carry deleted still in the result",
+          "path": "apps/server/src/orchestration-v2/IdleCompaction.ts",
+          "lines": [
+            "    .map((turn) =\u003e turn.tokenUsage!)",
+            "// Claude Code's idleCompaction defaults to 200K and won't go below 100K. Below",
+            "// saving.",
+            "// that a cold re-read is cheap, so compacting mostly loses context for little",
+            "const MIN_CONTEXT_TOKENS = COMPACTION_SUGGESTION_MIN_TOKENS;"
+          ],
+          "kind": "lost-deletion",
+          "id": "f31127ee999"
+        },
+        "reason": "Kept upstream's latestTokenUsage, the MIN_CONTEXT_TOKENS constant and its comment. isPromptCacheWarm (RestartContinuation.ts) and isStaleReturnCompaction still use them; the carry removed them only from compactionCandidate.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d11",
+        "kind": "accept",
+        "carry": "5c3a04939191c06d131210ec2568c0a159022d67",
+        "subject": "fork: compact every provider at its threshold and before its cache expires",
+        "parent_tree": "8b0240f50dc4c7c81dd8c4e5ca422becca93363d",
+        "tree": "9ccc844cb7434680318e70868a69469b9432738a",
+        "flag": {
+          "name": "upstream-preserved",
+          "result": "flag",
+          "evidence": "4 lines upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+          "path": "apps/server/src/orchestration-v2/IdleCompaction.ts",
+          "line": 154,
+          "lines": [
+            "  const usage = latestTokenUsage(providerTurns, providerThread.id);",
+            "  if ((usage?.usedTokens ?? 0) \u003c MIN_CONTEXT_TOKENS) return null;",
+            "  const endMs = promptCacheEndMs(usage);",
+            "  if (endMs === null || nowMs \u003e= endMs) return null;"
+          ],
+          "kind": "lost",
+          "id": "ff1ccb5c969"
+        },
+        "reason": "The carry moves upstream's cache-window lines (latest usage, 200K floor, cache end) into idleWindowForProvider on purpose. compactionCandidate also serves threshold compaction, which must not need a cache window, and IdleCompactionService reads the window from idleWindowForProvider. The carry's window reads the latest turn by ordinal, not upstream's latest turn with usage; kept as the carry wrote it.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d12",
+        "kind": "accept",
+        "carry": "5c3a04939191c06d131210ec2568c0a159022d67",
+        "subject": "fork: compact every provider at its threshold and before its cache expires",
+        "parent_tree": "8b0240f50dc4c7c81dd8c4e5ca422becca93363d",
+        "tree": "9ccc844cb7434680318e70868a69469b9432738a",
+        "flag": {
+          "name": "upstream-preserved",
+          "result": "flag",
+          "evidence": "7 lines upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+          "path": "packages/shared/src/claudeCompaction.ts",
+          "line": 52,
+          "lines": [
+            " * When a Claude conversation of this size has sat past its prompt cache, so that compacting it",
+            " * before the next message is worth offering. Null when it never is.",
+            "  if (",
+            "    input.provider !== \"claudeAgent\" ||",
+            "    (input.usedTokens ?? 0) \u003c COMPACTION_SUGGESTION_MIN_TOKENS",
+            "  ) {",
+            "    return null;"
+          ],
+          "kind": "lost",
+          "id": "f3bd7a9d9f4"
+        },
+        "reason": "The port into packages/shared/src/claudeCompaction.ts needs cacheExpiresAt. A reported expiry now decides for any provider; without one, the claude provider check applies as upstream had it. The doc comment says so. The claude path is unchanged, since cacheExpiresAt is undefined there.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d13",
+        "kind": "accept",
+        "carry": "5c3a04939191c06d131210ec2568c0a159022d67",
+        "subject": "fork: compact every provider at its threshold and before its cache expires",
+        "parent_tree": "8b0240f50dc4c7c81dd8c4e5ca422becca93363d",
+        "tree": "9ccc844cb7434680318e70868a69469b9432738a",
+        "flag": {
+          "name": "intent-preserved",
+          "result": "flag",
+          "evidence": "6 lines the original carry added missing from the result",
+          "path": "packages/client-runtime/src/state/contextWindow.ts",
+          "lines": [
+            "    const expiresAt = Date.parse(input.cacheExpiresAt ?? \"\");",
+            "    return Number.isFinite(expiresAt) ? expiresAt : null;",
+            "  if ((input.usedTokens ?? 0) \u003c COMPACTION_SUGGESTION_MIN_TOKENS) return null;",
+            "  if (input.cacheExpiresAt !== undefined) {",
+            "  if (input.provider !== \"claudeAgent\") return null;",
+            "  readonly cacheExpiresAt?: string | null | undefined;"
+          ],
+          "kind": "lost-addition",
+          "id": "f3bbf3dbfe4"
+        },
+        "reason": "The carry's local resumeCompactionAvailableAtMs moved verbatim to packages/shared/src/claudeCompaction.ts (checked line by line against the carry's version); contextWindow.ts re-exports it and shouldOfferResumeCompaction passes cacheExpiresAt through it.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d14",
+        "kind": "resolve",
+        "carry": "4abf4e966c3692c98e7fcd4f032b83dfce3626ff",
+        "subject": "fork: wake sleeping machines and deliver messages to them",
+        "parent_tree": "9261987d1c3693669b75aff1c137aef32c3af068",
+        "tree": "c405ddf54e2c9c0399963cbae9527a80feda2700",
+        "saved": "refs/rebasebot/saved/7e29fb9cacc3/d14",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      }
+    ],
+    "next_actions": []
+  }
+}
