@@ -6550,16 +6550,9 @@ interface ActiveClaudeTurnContext {
   // `requestedAt` starts the request's prompt cache lifetime.
   streamUsage: {
     readonly messageId: string;
-    readonly model?: string;
     requestedAt?: DateTime.Utc;
     usage: ClaudeMessageUsage | null;
   } | null;
-  latestCacheUsage?: import("@t3tools/contracts/orchestrationV2").OrchestrationV2ProviderTurnTokenUsage;
-  firstCacheMessageId?: string;
-  firstCacheRequest?: NonNullable<
-    import("@t3tools/contracts/orchestrationV2").OrchestrationV2ProviderTurnTokenUsage["firstCacheRequest"]
-  >;
-  lastCacheRequestEndedAt?: string;
   compactionTokens: number | undefined;
   readonly toolCalls: Map<string, ActiveClaudeToolCall>;
   readonly streamToolBlocks: Map<
@@ -7946,6 +7939,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
         const crashedSubagentIds = new Set<string>();
         const sessionSubagentTaskIdsByToolUseId = yield* Ref.make(new Map<string, string>());
         const subagentToolCalls = new Map<string, ActiveClaudeToolCall>();
+        const subagentProviderThreads = new Map<ThreadId, OrchestrationV2ProviderThread>();
         const pendingSubagentLaunchesByToolUseId = new Map<string, PendingClaudeSubagentLaunch>();
         const settledTurnByNativeThread = new Map<string, ActiveClaudeTurnContext>();
         // Runs T3 stopped reading at their turn's end, though Claude can keep working on their agents.
@@ -8580,26 +8574,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               )
                 adoptedCompactions.delete(context.nativeThreadId);
             }
-            const stream = context.streamUsage;
-            if (
-              context.firstCacheRequest === undefined &&
-              stream !== null &&
-              stream.messageId === context.firstCacheMessageId &&
-              stream.requestedAt !== undefined &&
-              stream.model !== undefined &&
-              typeof usage !== "number" &&
-              usage.cache_read_input_tokens != null
-            ) {
-              context.firstCacheRequest = {
-                startedAt: DateTime.formatIso(stream.requestedAt),
-                inputTokens: tokenUsage.inputTokens,
-                cacheReadTokens: tokenUsage.cachedInputTokens,
-                model: stream.model,
-                route: context.input.modelSelection.instanceId,
-              };
-            }
           }
-          context.latestCacheUsage = tokenUsage;
           // Marked before any await, so concurrent usage updates start one read.
           if (!("autoCompactThreshold" in tokenUsage) && !autoCompactThresholdReads.has(context)) {
             autoCompactThresholdReads.add(context);
@@ -8983,7 +8958,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             heldTurnNotificationsByNativeThread.get(nativeThreadId)?.values() ?? [],
             (entry) => entry.task,
           );
-          for (const task of [...(previous?.pendingBackgroundTasks ?? []), ...held]) {
+          for (const task of [...held, ...(previous?.pendingBackgroundTasks ?? [])]) {
             if (
               !tasks.some((owed) => owed.taskId === task.taskId) &&
               !roster.has(task.taskId) &&
@@ -11444,6 +11419,59 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
           input.registry.delete(toolCall.nativeItemId);
         });
 
+        // Claude runs a subagent inside its parent's session, so this record has no session or native
+        // ref to resume. It only carries the context size the subagent's thread shows. Snapshots of
+        // the thread's latest items include it through its owner node.
+        const emitSubagentContextUsage = Effect.fnUntraced(function* (
+          { childThreadId, childRootNodeId }: ClaudeSubagentProjectionTarget,
+          message: SDKAssistantMessage,
+        ) {
+          const reportedModel = message.message.model;
+          const usage: ClaudeMessageUsage | null | undefined = message.message.usage;
+          if (usage == null || !reportedModel || reportedModel === "<synthetic>") return;
+          const instanceId = adapterOptions.instanceId;
+          const model = canonicalClaudeSubagentModel(modelCatalog, reportedModel);
+          // The reported id omits the window, and a subagent on its parent's model shares its window.
+          const parentSelection = (yield* Ref.get(queryContext))?.lastTurn?.input.modelSelection;
+          const maxTokens = claudeContextWindow(
+            parentSelection?.model === model ? parentSelection : { instanceId, model },
+          );
+          const now = yield* DateTime.now;
+          const { usedTokens, inputTokens, cachedInputTokens, outputTokens } =
+            claudeProviderTurnTokenUsage(usage, maxTokens, DateTime.formatIso(now));
+          const previous = subagentProviderThreads.get(childThreadId);
+          // Claude repeats a message's usage on each of its blocks.
+          if (inputTokens <= 0 || previous?.contextUsage?.usedTokens === usedTokens) return;
+          const providerThread: OrchestrationV2ProviderThread = {
+            ...(previous ?? {
+              ...makeProviderThread({
+                idAllocator,
+                providerInstanceId: instanceId,
+                appThreadId: childThreadId,
+                ownerNodeId: childRootNodeId,
+                providerSessionId: null,
+                nativeThreadId: childThreadId,
+                now,
+              }),
+              nativeThreadRef: null,
+            }),
+            contextUsage: {
+              usedTokens,
+              ...(maxTokens === null ? {} : { maxTokens }),
+              inputTokens,
+              cachedInputTokens,
+              outputTokens,
+            },
+            updatedAt: now,
+          };
+          subagentProviderThreads.set(childThreadId, providerThread);
+          yield* emitProviderEvent({
+            type: "provider_thread.updated",
+            driver: CLAUDE_PROVIDER,
+            providerThread,
+          });
+        });
+
         const emitSubagentThinking = Effect.fnUntraced(function* (
           target: ClaudeSubagentProjectionTarget,
           message: SDKAssistantMessage,
@@ -11532,6 +11560,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             });
           }
           if (line.type !== "assistant") return false;
+          yield* emitSubagentContextUsage(target, line);
           yield* emitSubagentThinking(target, line, at);
           const assistantText = textFromClaudeContent(line.message.content);
           if (assistantText.length === 0) return false;
@@ -12578,18 +12607,6 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                     completedAt: input.completedAt,
                   }),
                   ...(promptDropped ? { promptDropped: true as const } : {}),
-                  ...(input.context.latestCacheUsage === undefined ||
-                  input.context.firstCacheRequest === undefined
-                    ? {}
-                    : {
-                        tokenUsage: {
-                          ...input.context.latestCacheUsage,
-                          firstCacheRequest: input.context.firstCacheRequest,
-                          ...(input.context.lastCacheRequestEndedAt === undefined
-                            ? {}
-                            : { lastCacheRequestEndedAt: input.context.lastCacheRequestEndedAt }),
-                        },
-                      }),
                   turnTokenUsage: normalizeClaudeTurnTokenUsage(
                     input.result,
                     input.context.subagentsByTaskId.size > 0 ||
@@ -13624,7 +13641,12 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               }
               held.set(notifiedTask.taskId, {
                 providerTurnId: turn.providerTurnId,
-                task: notifiedTask,
+                // Claude wakes for work that ended by itself, so the thread stays open until then. It
+                // does not wake for a stopped task or one whose notice went to a subagent.
+                task:
+                  message.status === "stopped" || Reflect.get(message, "owned_by_subagent") === true
+                    ? notifiedTask
+                    : { ...notifiedTask, awaited: true },
                 ...(message.run_id === undefined ? {} : { runId: message.run_id }),
               });
             }
@@ -14254,13 +14276,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                 for (const c of abandoned) context.toolCalls.delete(c.nativeItemId);
               }
               const usage: ClaudeMessageUsage = event.message.usage ?? {};
-              context.firstCacheMessageId ??= event.message.id;
-              delete context.lastCacheRequestEndedAt;
-              context.streamUsage = {
-                messageId: event.message.id,
-                model: event.message.model,
-                usage,
-              };
+              context.streamUsage = { messageId: event.message.id, usage };
               yield* emitContextUsage(context, usage, true);
             } else if (event.type === "message_stop") {
               if (reasoning.messageId !== null) {
@@ -14268,7 +14284,6 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                 reasoning.messageId = null;
                 yield* scheduleSteerBackgroundMoves(context, liveQuery);
               }
-              context.lastCacheRequestEndedAt = DateTime.formatIso(yield* DateTime.now);
             } else if (event.type === "message_delta") {
               const usage: typeof event.usage | null | undefined = event.usage;
               const stream = context.streamUsage;
@@ -15545,19 +15560,11 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
 
           const assistantParentToolUseId = parentToolUseIdFromSdkMessage(message);
           if (message.type === "assistant" && assistantParentToolUseId !== null) {
-            const thinking = message.message.content.flatMap((block) =>
-              block.type === "thinking" && block.thinking.trim().length > 0 ? [block.thinking] : [],
-            );
-            const subagent =
-              thinking.length === 0
-                ? undefined
-                : yield* resolveSubagentByToolUseId(context, assistantParentToolUseId);
+            const subagent = yield* resolveSubagentByToolUseId(context, assistantParentToolUseId);
             if (subagent !== undefined) {
-              yield* emitSubagentThinking(
-                subagentProjectionTarget(subagent),
-                message,
-                yield* DateTime.now,
-              );
+              const target = subagentProjectionTarget(subagent);
+              yield* emitSubagentContextUsage(target, message);
+              yield* emitSubagentThinking(target, message, yield* DateTime.now);
             }
           }
           const assistantText = assistantTextFromSdkMessage(message);

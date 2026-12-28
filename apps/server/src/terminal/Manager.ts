@@ -92,7 +92,6 @@ import type { deriveProviderInstanceConfigMap } from "../provider/ProviderInstan
 import * as ServerSettings from "../serverSettings.ts";
 import { increment, terminalSessionsTotal } from "../observability/Metrics.ts";
 import { expandHomeVariable } from "@t3tools/provider-core/server/pathExpansion";
-import { renewWhile } from "../fork/keepAwake/KeepAwakeHolds.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import * as WindowsProcessTable from "../process/windowsProcessTable.ts";
 import * as PortScanner from "../preview/PortScanner.ts";
@@ -4002,12 +4001,6 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
         mark: terminalActivityMark(session),
       }));
 
-    yield* renewWhile(
-      "terminal-program",
-      runningSessions.some(({ session }) => session.hasRunningSubprocess),
-      // Outlasts the slowest backed-off poll.
-      Duration.millis(MAX_SUBPROCESS_POLL_INTERVAL_MS + 30_000),
-    );
     if (runningSessions.length === 0) return undefined;
     const snapshotEveryTicks = Math.min(
       ...runningSessions.map(({ session }) => quietSnapshotEveryTicks(session)),
@@ -4924,6 +4917,8 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
         try: () => {
           session.inputCount += 1;
           process.write(PtyAdapter.ptyInput(data, binary));
+          // Without a viewer there is no delivery to compare, and a refused write must retire nothing.
+          if (viewerId === undefined) session.omittedQueries = [];
         },
         catch: writeError,
       });

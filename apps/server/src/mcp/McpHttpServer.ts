@@ -45,6 +45,7 @@ import * as SessionStore from "../auth/SessionStore.ts";
 import * as ServerConfig from "../config.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as DeviceService from "../device/DeviceService.ts";
+import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as HtmlRender from "../htmlRender/HtmlRender.ts";
 import * as MilestoneEvents from "../milestones/MilestoneEvents.ts";
 import * as ThreadCommandExecutor from "../orchestration-v2/ThreadCommandExecutor.ts";
@@ -135,11 +136,6 @@ import { HtmlPreviewTool, HtmlPreviewToolkit, HtmlRenderToolkit } from "./toolki
 import { MCP_HTTP_PATH } from "../httpCors.ts";
 import { requestUrl } from "../requestUrl.ts";
 import { routineSpan } from "@t3tools/shared/observability";
-import { advisorCallers } from "../fork/advisor/advisorAccess.ts";
-import * as EnvironmentWake from "../fork/wake/EnvironmentWake.ts";
-import { WakeHandlers, WakeToolkit } from "../fork/wake/WakeToolkit.ts";
-import * as AdvisorService from "../fork/advisor/AdvisorService.ts";
-import { AdvisorHandlers, AdvisorToolkit } from "../fork/advisor/AdvisorToolkit.ts";
 
 const mcpResourceMetadataUrl = (request: HttpServerRequest.HttpServerRequest) =>
   requestUrl(request).pipe(
@@ -349,18 +345,37 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
       agentFeedback: settings.agentFeedback.mode,
       workflows: settings.workflowsEnabled,
       threadGroups: settings.threadGroupsEnabled,
-      advisor: advisorCallers(settings),
     })),
     Effect.orElseSucceed(() => ({
       agentFeedback: "off" as const,
       workflows: false,
       threadGroups: false,
-      advisor: undefined,
     })),
   );
   const pullRequests = yield* Effect.serviceOption(PullRequestService.PullRequestService);
   const projections = yield* Effect.serviceOption(ProjectionStore.ProjectionStoreV2);
   const sessions = yield* Effect.serviceOption(SessionStore.SessionStore);
+  const environment = yield* Effect.serviceOption(ServerEnvironment.ServerEnvironment);
+  // The descriptor reads files, and every forwarded call passes here.
+  const environmentLabel = yield* Effect.cachedWithTTL(
+    Option.isNone(environment)
+      ? Effect.undefined
+      : Effect.map(environment.value.getDescriptor, ({ label }) => label),
+    "1 minute",
+  );
+  /** Names this environment to the agent that gets the linked thread's message. */
+  const withReceiverLabel = Effect.fnUntraced(function* (
+    invocation: McpInvocationContext.McpInvocationScope,
+  ) {
+    const client = invocation.client;
+    if (client?.senderThread === undefined) return invocation;
+    const receiverLabel = yield* environmentLabel;
+    if (receiverLabel === undefined) return invocation;
+    return {
+      ...invocation,
+      client: { ...client, senderThread: { ...client.senderThread, receiverLabel } },
+    };
+  });
   // Auth runs once per request, so a response that streams on ends when the outside client's
   // session is revoked or expires. `events/stream` ends itself first with
   // `notifications/events/terminated`, which cutting the body here would lose.
@@ -475,12 +490,12 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
       });
     }
     const asked = withModeLimit(
-      withLinkLabel(withSenderThread(invocation, request), request),
+      withLinkLabel(yield* withReceiverLabel(withSenderThread(invocation, request)), request),
       request,
     );
     if (asked === undefined) return invalidModeLimit;
     const limited = McpInvocationContext.withRuntimeModeCeiling(asked, runtimeModeCeiling);
-    const { agentFeedback, workflows, threadGroups, advisor } = yield* settingsFlags;
+    const { agentFeedback, workflows, threadGroups } = yield* settingsFlags;
     if (limited.client?.linked === true && linksDisabled !== undefined) {
       return linkedEnvironmentsOff;
     }
@@ -498,7 +513,6 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
       agentFeedback,
       workflows,
       threadGroups,
-      advisor,
       origin,
       ...(forge === undefined ? {} : { forge }),
       ...(toolExposure === undefined ? {} : { toolExposure }),
@@ -1796,24 +1810,6 @@ export const layerTools = Layer.mergeAll(
   layerDeviceToolkit,
   layerHtmlToolkit,
   layerMessageToolkit,
-  Layer.unwrap(
-    Effect.serviceOption(EnvironmentWake.EnvironmentWake).pipe(
-      Effect.map(
-        Option.match({
-          onNone: () => Layer.empty,
-          onSome: (wake) =>
-            toolkitRegistration(WakeToolkit, WakeHandlers).pipe(
-              Layer.provide(Layer.succeed(EnvironmentWake.EnvironmentWake, wake)),
-            ),
-        }),
-      ),
-    ),
-  ),
-  // fork: consult_advisor
-  toolkitRegistration(AdvisorToolkit, AdvisorHandlers).pipe(
-    Layer.provide(AdvisorService.layer),
-    Layer.provide(OrchestratorMcpService.layer),
-  ),
 );
 
 const enabledWhenFallbackClient = {

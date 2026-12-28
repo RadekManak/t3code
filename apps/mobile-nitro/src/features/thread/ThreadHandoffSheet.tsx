@@ -1,4 +1,4 @@
-import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
+import { useAtomValue } from "@effect/atom-react";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import {
   isAtomCommandInterrupted,
@@ -27,12 +27,6 @@ import { ScrollPage } from "../../ui/ScrollPage.tsx";
 import { useTheme } from "../../ui/theme.ts";
 import { impactHaptic } from "../../ui/uikit.ts";
 import { useHandoffProject } from "./useHandoffProject.tsx";
-import {
-  AsleepOptionLabel,
-  useAsleepHandoffTargets,
-  wakeMachine,
-  WakeHandoffStep,
-} from "../../fork/wake/WakeHandoff.tsx";
 
 /**
  * apps/mobile's ThreadHandoffSheet: lists the linked machines a thread can move to.
@@ -45,9 +39,9 @@ export function ThreadHandoffSheet() {
   const focused = useIsFocused();
   const params = useRoute().params as DetailRoutes["ThreadHandoff"];
   const { environmentId, threadId } = params;
-  const targetsAtom = threadHandoffEnvironment.options({ environmentId, input: { threadId } });
-  const targets = useAtomValue(targetsAtom);
-  const refreshTargets = useAtomRefresh(targetsAtom);
+  const targets = useAtomValue(
+    threadHandoffEnvironment.options({ environmentId, input: { threadId } }),
+  );
   const targetsData = AsyncResult.getOrElse(targets, () => null);
   const targetsError =
     targets._tag === "Failure"
@@ -89,22 +83,8 @@ export function ThreadHandoffSheet() {
   };
 
   const options = targetsData?.options ?? [];
-  const asleep = useAsleepHandoffTargets(
-    // The server lists a target it can wake with no reason; any reason is a real refusal.
-    options.flatMap((option) =>
-      option.projectId === null && !option.projectSelectionRequired && option.reason === null
-        ? [option.environmentId]
-        : [],
-    ),
-  );
-  const [waking, setWaking] = useState<EnvironmentId | null>(null);
-  const wakingOption = options.find((option) => option.environmentId === waking);
-  const wakingReady =
-    wakingOption !== undefined &&
-    (wakingOption.projectId !== null || wakingOption.projectSelectionRequired === true);
   const chosen = options.find((option) => option.environmentId === picked);
-  const needsProject =
-    chosen?.projectSelectionRequired === true && (waking === null || wakingReady);
+  const needsProject = chosen?.projectSelectionRequired === true;
   const project = useHandoffProject(
     { environmentId, threadId },
     picked,
@@ -112,65 +92,6 @@ export function ThreadHandoffSheet() {
     starting !== null || outboxWaiting,
     chosen?.projectChoices,
   );
-
-  const moveButton =
-    needsProject && picked !== undefined && (project.clone || project.projectId) ? (
-      <Button
-        label={project.clone ? m(msg("Add project and move")) : m(msg("Move"))}
-        tone="primary"
-        fullWidth
-        disabled={starting !== null || outboxWaiting}
-        onPress={() => {
-          if (project.clone) project.clone();
-          else void choose(picked, project.projectId);
-        }}
-      />
-    ) : null;
-
-  if (waking !== null)
-    return (
-      <ScrollPage
-        gap={16}
-        paddingTop={16}
-        paddingBottom={24}
-        paddingHorizontal={20}
-        background={theme.sheet}
-      >
-        <WakeHandoffStep
-          source={environmentId}
-          target={waking}
-          label={wakingOption?.label ?? waking}
-          ready={wakingReady}
-          refusal={wakingOption?.reason ?? null}
-          refresh={refreshTargets}
-          onBack={() => setWaking(null)}
-        >
-          {wakingOption?.projectSelectionRequired === true ? (
-            <>
-              {project.picker}
-              {moveButton}
-            </>
-          ) : (
-            <Button
-              label={
-                starting === waking
-                  ? m(msg`Moving to ${{ machine: wakingOption?.label ?? waking }}…`)
-                  : m(msg`Move to ${{ machine: wakingOption?.label ?? waking }}`)
-              }
-              tone="primary"
-              fullWidth
-              disabled={starting !== null || outboxWaiting}
-              onPress={() => void choose(waking)}
-            />
-          )}
-        </WakeHandoffStep>
-        {error === null ? null : (
-          <Text fontSize={14} color={theme.danger}>
-            {error}
-          </Text>
-        )}
-      </ScrollPage>
-    );
 
   return (
     <ScrollPage
@@ -213,8 +134,7 @@ export function ThreadHandoffSheet() {
                 key={option.environmentId}
                 onPress={() => {
                   if (disabled) return;
-                  if (option.projectSelectionRequired || asleep.has(option.environmentId))
-                    setPicked(option.environmentId);
+                  if (option.projectSelectionRequired) setPicked(option.environmentId);
                   else void choose(option.environmentId);
                 }}
                 layout={{
@@ -235,9 +155,7 @@ export function ThreadHandoffSheet() {
                       ? m(msg`Moving to ${{ machine: option.label }}…`)
                       : option.label}
                   </Text>
-                  {asleep.has(option.environmentId) ? (
-                    <AsleepOptionLabel target={option.environmentId} />
-                  ) : option.reason === null ? null : (
+                  {option.reason === null ? null : (
                     <Text fontSize={12} color={theme.muted}>
                       {option.reason}
                     </Text>
@@ -250,16 +168,15 @@ export function ThreadHandoffSheet() {
         </GroupedSection>
       )}
       {project.picker}
-      {moveButton}
-      {picked !== undefined && asleep.has(picked) ? (
+      {needsProject && picked !== undefined && (project.clone || project.projectId) ? (
         <Button
-          label={m(msg("Continue"))}
+          label={project.clone ? m(msg("Add project and move")) : m(msg("Move"))}
           tone="primary"
           fullWidth
-          disabled={outboxWaiting}
+          disabled={starting !== null || outboxWaiting}
           onPress={() => {
-            setWaking(picked);
-            wakeMachine(picked);
+            if (project.clone) project.clone();
+            else void choose(picked, project.projectId);
           }}
         />
       ) : null}

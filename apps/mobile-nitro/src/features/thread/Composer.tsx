@@ -1,5 +1,4 @@
 import { leadingBoundary } from "@t3tools/client-runtime/composer-editor/inline-context-references";
-import { noteWakeUse, wakeEnvironment, waitForWake } from "../../fork/wake/wakeState.ts";
 import { useAtomValue } from "@effect/atom-react";
 import {
   formatComposerModelMention,
@@ -252,7 +251,7 @@ function RoundButton(props: {
   readonly enabled?: boolean;
   /** A spinner in place of the icon; presses do nothing. */
   readonly busy?: boolean;
-  readonly tone?: "danger";
+  readonly tone?: "danger" | "secondary";
   /** A native menu over the button, opened by a long press. It takes the taps: give it `onPress`. */
   readonly menu?: React.ReactNode;
 }) {
@@ -260,6 +259,7 @@ function RoundButton(props: {
   const busy = props.busy === true;
   const enabled = (props.enabled ?? true) && !busy;
   const danger = props.tone === "danger";
+  const secondary = props.tone === "secondary";
   const sendSize = props.large ? 42 : 30;
   const sendIconSize = props.large ? 19 : 15;
   const iconSize = props.large ? 20 : 18;
@@ -271,21 +271,25 @@ function RoundButton(props: {
   } as const;
   const content = (
     <>
-      {props.filled ? (
+      {props.filled || (secondary && !busy) ? (
         <View
           layout={{
             width: sendSize,
             height: sendSize,
             justifyContent: "center",
             alignItems: "center",
+            ...(secondary ? { borderWidth: 1 } : {}),
           }}
           style={{
+            ...(secondary ? { borderColor: theme.secondaryFillBorder } : {}),
             background:
               !enabled && !busy
                 ? theme.composerSendDisabled
                 : danger
                   ? theme.dangerBackground
-                  : theme.primary,
+                  : secondary
+                    ? theme.secondaryFill
+                    : theme.primary,
             cornerRadius: sendSize / 2,
           }}
         >
@@ -295,7 +299,15 @@ function RoundButton(props: {
             <Icon
               name={props.icon}
               size={sendIconSize}
-              color={!enabled ? theme.tertiary : danger ? theme.danger : theme.primaryForeground}
+              color={
+                !enabled
+                  ? theme.tertiary
+                  : danger
+                    ? theme.danger
+                    : secondary
+                      ? theme.secondaryFillForeground
+                      : theme.primaryForeground
+              }
             />
           )}
         </View>
@@ -512,10 +524,13 @@ function ComposerNotice(props: {
   );
 }
 
-/** The model the next message runs on; opens the picker. Spelled out only on a multi-line draft. */
-function ModelChip(props: { readonly threadRef: ScopedThreadRef; readonly compact: boolean }) {
+function ModelChip(props: {
+  readonly threadRef: ScopedThreadRef;
+  readonly compact: boolean;
+  readonly summary: ReturnType<typeof useModelSummary>;
+}) {
   const theme = useTheme();
-  const summary = useModelSummary(props.threadRef);
+  const { summary } = props;
   const title = summary.effortLabel ? `${summary.label} · ${summary.effortLabel}` : summary.label;
   return (
     <Pressable
@@ -1030,14 +1045,19 @@ export const Composer = memo(function Composer(props: {
 
   const keptAttachments = queuedEdit === null ? [] : keptQueuedEditAttachments(queuedEdit, draft);
   const maxAudioBytes = picks.config?.environment.capabilities.fileAttachments?.maxUploadBytes;
-  const audioModel =
-    queuedEdit && !queuedEdit.followsThreadSelection
-      ? findModelOption(
+  const chipSelection = queuedEdit?.followsThreadSelection
+    ? (picks.stored ?? queuedEdit.modelSelection)
+    : (queuedEdit?.modelSelection ?? picks.selection);
+  const chipModel =
+    chipSelection === picks.selection
+      ? picks.current
+      : findModelOption(
           picks.config,
-          buildModelOptions(picks.config, queuedEdit.modelSelection, picks.projectId),
-          queuedEdit.modelSelection,
-        )
-      : picks.current;
+          buildModelOptions(picks.config, chipSelection, picks.projectId),
+          chipSelection,
+        );
+  const summary = useModelSummary(chipModel, chipSelection);
+  const audioModel = queuedEdit?.followsThreadSelection ? picks.current : chipModel;
   const acceptsAudio =
     dictationEnabled && maxAudioBytes !== undefined && audioModel?.supportsAudioInput === true;
   const canEdit = !uploading && !savingEdit && !handingOff;
@@ -1355,22 +1375,6 @@ export const Composer = memo(function Composer(props: {
       });
       return;
     }
-    if (!connected && props.onSend === undefined) {
-      const wake = appAtomRegistry.get(wakeEnvironment.choiceAtom(environmentId));
-      const needsTarget =
-        sending.length > 0 || queuedEdit !== null || sideChat !== null || approvals.length > 0;
-      if (wake.waker !== null && (needsTarget || wake.relay === null)) {
-        const draftBeforeWake = readComposerDraft(composerKey);
-        setUploading(true);
-        const ready = await waitForWake(wake.waker.environmentId, environmentId);
-        setUploading(false);
-        if (!ready) {
-          setError(m(msg("The environment is still offline. Try waking it again.")));
-          return;
-        }
-        if (readComposerDraft(composerKey) !== draftBeforeWake) return;
-      }
-    }
     if (queuedEdit !== null) {
       if (!isCurrentQueuedRunEdit(props.threadRef, queuedEdit)) return;
       const failure = await saveQueuedRunEdit(props.threadRef, text, sending, records);
@@ -1396,11 +1400,7 @@ export const Composer = memo(function Composer(props: {
       messageSent();
       releaseAttachments();
     };
-    const settle = (
-      failure: string | null,
-      restoreReviewComments?: () => void,
-      restoreText = true,
-    ) => {
+    const settle = (failure: string | null, restoreReviewComments?: () => void) => {
       release();
       // A message can wait while its server is removed, which cleared the drafts of its threads.
       const serverRemoved =
@@ -1412,12 +1412,7 @@ export const Composer = memo(function Composer(props: {
         return;
       }
       setError(failure);
-      if (restoreText) {
-        restoreDraft(text, records, sending, restoreReviewComments);
-      } else {
-        restoreDraftAttachments(draftKey, environmentId, sending);
-        restoreReviewComments?.();
-      }
+      restoreDraft(text, records, sending, restoreReviewComments);
     };
     const context: OrchestrationMessageContext | undefined =
       records.length > 0 ? { version: 1, records } : undefined;
@@ -1442,18 +1437,8 @@ export const Composer = memo(function Composer(props: {
       settle(failure);
       return;
     }
-    const relayRoute = appAtomRegistry.get(wakeEnvironment.threadChoiceAtom(props.threadRef));
-    const relayDraft =
-      (relayRoute.pending || relayRoute.relay !== null) &&
-      references.length === 0 &&
-      sideChat === null &&
-      approvals.length === 0
-        ? readComposerDraft(composerKey)
-        : null;
-    if (relayDraft === null) {
-      // A composer reopened during the upload, or text shared to this thread, may have saved a newer draft.
-      if (readComposerDraft(draftKey).text === typed) clearDraft();
-    } else setHandingOff(true);
+    // A composer reopened during the upload, or text shared to this thread, may have saved a newer draft.
+    if (readComposerDraft(draftKey).text === typed) clearDraft();
     editor.current?.blur();
     if (sideChat) {
       const reviewComments = takeReviewComments(
@@ -1548,10 +1533,6 @@ export const Composer = memo(function Composer(props: {
     if (result?._tag === "Failure" && isBackgroundWorkRefusal(Cause.squash(result.cause))) {
       props.run?.onBackgroundWorkRefusal();
     }
-    if (relayDraft !== null) {
-      setHandingOff(false);
-      if (failure === null && readComposerDraft(composerKey) === relayDraft) clearDraft();
-    }
     if (failure !== null) {
       setSentOverSuggestion(composerKey, null);
     } else {
@@ -1564,7 +1545,7 @@ export const Composer = memo(function Composer(props: {
         reviewComments.text.split("\n")[0]?.slice(0, 60) ?? "",
       );
     }
-    settle(failure, failure !== null ? reviewComments.restore : undefined, relayDraft === null);
+    settle(failure, failure !== null ? reviewComments.restore : undefined);
   };
   const send = async (followUp?: ActiveTurnComposerAction) => {
     if (!canSend || sendInFlightRef.current || !attachmentsCurrent()) return;
@@ -1872,7 +1853,7 @@ export const Composer = memo(function Composer(props: {
     <>
       {compactControl}
       {/* The expanded row spells out the model, as apps/mobile's expanded toolbar does. */}
-      <ModelChip threadRef={props.threadRef} compact={!expanded} />
+      <ModelChip threadRef={props.threadRef} compact={!expanded} summary={summary} />
       {expanded ? <View layout={{ flex: 1 }} /> : null}
       {dictation.isAvailable || dictating ? (
         <RoundButton
@@ -1886,6 +1867,7 @@ export const Composer = memo(function Composer(props: {
           }
           onPress={phase === "recording" ? dictation.stop : () => void startVoiceInput()}
           filled={false}
+          {...(phase === "recording" ? { tone: "secondary" as const } : {})}
           large={usesLargeControls}
           enabled={!dictation.sendQueued && (recording || editable)}
           busy={dictationBusy}
@@ -2171,7 +2153,6 @@ export const Composer = memo(function Composer(props: {
                   };
                 }}
                 onChange={(state) => {
-                  noteWakeUse();
                   // Mobile has no Tab key; a leading space has no other use in an empty draft.
                   if (
                     offeredPromptSuggestion !== null &&

@@ -29,7 +29,6 @@ export type ThreadActionMenuId =
   | "organize"
   | "hand-off"
   | "share-guest"
-  | "share-snapshot"
   | "move-workspace"
   | "continue-elsewhere"
   | "copy"
@@ -138,8 +137,6 @@ export interface ThreadActionMenuState {
   readonly snoozePresets: ReadonlyArray<SnoozePreset>;
   /** Guest links need their own grant, so the caller checks it instead of `canOperate`. */
   readonly canShareWithGuest?: boolean;
-  /** The thread's server offers read-only snapshots and this client may publish them. */
-  readonly canShareSnapshot?: boolean;
   /** The thread's machine offers links, this client may move threads, and no move is under way. */
   readonly canContinueElsewhere?: boolean;
   readonly canMoveWorkspace?: boolean;
@@ -176,7 +173,6 @@ export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean
     "project-settings",
     "mark-unread",
     "share-guest",
-    "share-snapshot",
     "copy",
     "copy-path",
     "copy-branch",
@@ -514,9 +510,6 @@ export function buildSidebarThreadMenuItems(
         handOff,
       ),
       { id: "copy-thread", label: resolve(msg("Copy link")) },
-      ...(state.canShareSnapshot
-        ? [{ id: "share-snapshot" as const, label: resolve(msg("Share as HTML…")) }]
-        : []),
       {
         id: "copy",
         label: resolve(msg({ context: "submenu of other things to copy" })`Copy other`),

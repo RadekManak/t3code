@@ -21,6 +21,7 @@ import {
   type ThreadHistoryAutoLoadState,
 } from "@t3tools/client-runtime/state/threads";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { markdownWithCodexArtifactTemplateNames } from "@t3tools/shared/codexArtifactTemplatesMarkdown";
 import { T, useGT, useLocale, useMessages } from "gt-react-native";
 import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import type * as React from "react";
@@ -49,9 +50,6 @@ import { ReadOnlyComposerBar } from "./ReadOnlyComposerBar";
 import { ThreadInspectorHeader, type ThreadInspectorPresentation } from "./thread-inspector-header";
 import { CommandOutputNotice } from "./thread-command-output";
 import { useOpenLinkedThread } from "./useOpenLinkedThread";
-import { wakeMachine } from "../../fork/wake/WakeHandoff";
-import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread";
-import { useEnvironmentPresentation } from "../../state/presentation";
 
 function ActivityRow(props: {
   readonly activity: ThreadFeedActivity;
@@ -167,6 +165,7 @@ function LinkedThreadEntry(props: {
 }) {
   const { entry } = props;
   const styles = useMarkdownPreviewStyles();
+  const m = useMessages();
   if (entry.type === "activity-group") {
     return (
       <View className="gap-1.5">
@@ -178,7 +177,12 @@ function LinkedThreadEntry(props: {
   }
   // A message the agent sent with a tool reads as its own words, as on the thread screen.
   if (entry.type === "sent-message") {
-    return <SelectableMarkdownText markdown={entry.text} textStyle={styles.nativeTextStyle} />;
+    return (
+      <SelectableMarkdownText
+        markdown={markdownWithCodexArtifactTemplateNames(entry.text, m)}
+        textStyle={styles.nativeTextStyle}
+      />
+    );
   }
   if (entry.type !== "message" || entry.message.text.trim() === "") return null;
   return entry.message.role === "user" ? (
@@ -188,7 +192,10 @@ function LinkedThreadEntry(props: {
       </Text>
     </View>
   ) : (
-    <SelectableMarkdownText markdown={entry.message.text} textStyle={styles.nativeTextStyle} />
+    <SelectableMarkdownText
+      markdown={markdownWithCodexArtifactTemplateNames(entry.message.text, m)}
+      textStyle={styles.nativeTextStyle}
+    />
   );
 }
 
@@ -287,7 +294,7 @@ export function LinkedThreadView(props: {
   const { view, error, retry } = useLinkedThreadView(target, focused && appActive);
   const projection = view?.thread.projection ?? null;
   const label = target.label;
-  const readFailure = error === null ? null : linkedThreadFailure(error, { via, label }, m);
+  const failure = error === null ? null : linkedThreadFailure(error, { via, label }, m);
   const [feedCache] = useState(() => createThreadFeedCache());
   const feed =
     projection === null
@@ -416,12 +423,6 @@ export function LinkedThreadView(props: {
   const working = projection !== null && isLinkedThreadWorking(projection);
   const connection = useConnectLinkedEnvironment(target);
   const connectState = connection.state;
-  // Only a machine saved here can show as awake again, so only it reads as asleep.
-  const savedHere = useEnvironmentPresentation(target.environmentId).presentation !== null;
-  const presence = useWakePresence(target.environmentId);
-  const wakePresence = savedHere ? presence : null;
-  // A sleeping machine can't be read; the notice below says so instead of an error.
-  const failure = wakePresence === null ? readFailure : null;
   const openThread = useOpenLinkedThread();
   const shown = useRef(true);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- records unmount, so a connect that resolves after the view is gone navigates nowhere
@@ -436,10 +437,6 @@ export function LinkedThreadView(props: {
     };
   }, []);
   const connect = async () => {
-    if (wakePresence !== null) {
-      wakeMachine(target.environmentId);
-      return;
-    }
     const outcome = await connection.connect();
     if (outcome.type === "unreachable" || !shown.current) return;
     // The read-only view gives way either way: the thread opens where the app is now connected,
@@ -559,7 +556,7 @@ export function LinkedThreadView(props: {
           }}
         >
           {view === null || projection === null ? (
-            wakePresence !== null ? null : failure === null ? (
+            failure === null ? (
               <View className="flex-row items-center gap-2 pt-6">
                 <AppActivityIndicator size="small" />
                 <Text className="text-sm text-foreground-muted">
@@ -618,17 +615,13 @@ export function LinkedThreadView(props: {
             action={
               <Button
                 tone="secondary"
-                label={wakePresence === null ? gt`Connect to interact` : gt`Wake to interact`}
-                loading={connectState.phase === "connecting" || wakePresence?.state === "waking"}
+                label={gt`Connect to interact`}
+                loading={connectState.phase === "connecting"}
                 onPress={() => void connect()}
               />
             }
             notice={
-              wakePresence !== null ? (
-                <View className="px-2">
-                  <WakePresenceLine presence={wakePresence} />
-                </View>
-              ) : connectState.phase === "connecting" ? (
+              connectState.phase === "connecting" ? (
                 <Text
                   accessibilityLiveRegion="polite"
                   className="px-2 text-xs text-foreground-muted"
