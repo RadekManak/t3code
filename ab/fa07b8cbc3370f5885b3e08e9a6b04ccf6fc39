@@ -1,0 +1,6 @@
+rebasebot: Proposed 7628da8e3a48 · fork: let agents consult another model as an advisor
+session 2360bc8da7e1 onto 6a7ec8d1c590
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d1)
+decision d1: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d2: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved fc06989b0c9: Upstream ProviderModelPicker removed triggerAriaLabel and added settingLabel, which upstream uses for this same purpose. The carry's triggerAriaLabel line is replaced by settingLabel={props.ariaLabel} at AdvisorSettingsSection.tsx:124. The trigger's accessible name is now the setting title followed by the chosen model.
+accepted intent-preserved fc06989b0c9 apps/web/src/fork/advisor/AdvisorSettingsSection.tsx by fork-sync repair (claude-haiku-5-5): Upstream ProviderModelPicker removed triggerAriaLabel and added settingLabel, which upstream uses for this same purpose. The carry's triggerAriaLabel line is replaced by settingLabel={props.ariaLabel} at AdvisorSettingsSection.tsx:124. The trigger's accessible name is now the setting title followed by the chosen model.
