@@ -1,3 +1,4 @@
+import { setBackgroundUse } from "@t3tools/client-runtime/connection";
 import { sendWake, wakeEnvironment } from "../fork/wake/wakeState.ts";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
@@ -562,7 +563,13 @@ export function startThreadOutbox(): Promise<boolean> {
         }
         appAtomRegistry.subscribe(
           sendableChatsAtom,
-          (chats) => appAtomRegistry.set(unsentAttachmentsAtom, chats),
+          (chats) => {
+            appAtomRegistry.set(unsentAttachmentsAtom, chats);
+            setBackgroundUse(
+              "messages",
+              chats.map(({ environmentId }) => environmentId),
+            );
+          },
           { immediate: true },
         );
         appAtomRegistry.subscribe(launchingChatsAtom, drain, { immediate: true });
