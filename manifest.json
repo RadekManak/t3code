@@ -1,0 +1,1447 @@
+{
+  "version": 1,
+  "sync_id": "6b486dab007a",
+  "revision": 55,
+  "repo": "RadekManak/t3code",
+  "branch": "rebase",
+  "base": "main",
+  "shape": "synthetic",
+  "published_head": "21352f8f2d2a17f36f169df8432ae1762f2ad448",
+  "inputs": {
+    "refs/rebasebot/sync/6b486dab007a/heads/21352f8f2d2a17f36f169df8432ae1762f2ad448": "21352f8f2d2a17f36f169df8432ae1762f2ad448",
+    "refs/rebasebot/sync/6b486dab007a/inputs/dest": "675170bef5fff8a37e514ea2fdfff7fb672d1718",
+    "refs/rebasebot/sync/6b486dab007a/inputs/onto": "930ba0f15c090940a00e99b8720066c6364e779f",
+    "refs/rebasebot/sync/6b486dab007a/inputs/saved/44e4842de124b574eebe3933c33dcdb36ee49161": "44e4842de124b574eebe3933c33dcdb36ee49161"
+  },
+  "saved": {
+    "refs/rebasebot/saved/6b486dab007a/d1": "44e4842de124b574eebe3933c33dcdb36ee49161"
+  },
+  "mapping": [
+    {
+      "original": "cc417356cb43673d86dea687cf0629c3001769de",
+      "replayed": "6182d2f61704a554a2b7512676ab53fd73cf5f02",
+      "outcome": "Clean"
+    },
+    {
+      "original": "4577fe529fd60dde28ab0d4fd1f63c919f4ee616",
+      "replayed": "905727904ade22e4a003fb99c062173983e4cc6f",
+      "outcome": "Clean"
+    },
+    {
+      "original": "e9118e80689a9fad567fb641694510323a8e8e1c",
+      "replayed": "0da3fb735d212968d6d731ccf82154adf3ca46a8",
+      "outcome": "Clean"
+    },
+    {
+      "original": "ee916469dd8793d8a6e1653ccd61b68cf2208455",
+      "replayed": "f9e19aa4c1d63934ceba401011c8a692efde53f2",
+      "outcome": "Clean"
+    },
+    {
+      "original": "e921a89c700e9217dc10b0ec2d3d374902d721f6",
+      "replayed": "83df05996a1cb73b45906c0cee5135705f192091",
+      "outcome": "Clean"
+    },
+    {
+      "original": "9e8422de4c295f9423e51075a252a8f884d29ac1",
+      "replayed": "f54f58258a88b6f2737a677aea0079e91f21de71",
+      "outcome": "Clean"
+    },
+    {
+      "original": "e3941304b01b9f72ee35d3c31c730fffd80d5d7e",
+      "replayed": "9ba5e2cf871334cdd991040e865f0db43cdb4177",
+      "outcome": "Clean"
+    },
+    {
+      "original": "6cc48e853aaff99293e5af4d102c126b5e918e29",
+      "replayed": "7628da8e3a48c7d1995ae4e792a82d9deea4e4fb",
+      "outcome": "Clean"
+    },
+    {
+      "original": "d95cb2b82d5ba78d82c1ecad70955595011a2f0e",
+      "replayed": "a23b37e04a579b6227ed890b1b8b06bfb05f93ba",
+      "outcome": "Clean"
+    },
+    {
+      "original": "e84d14d1551f5648957b4c8a69f1f8f7f917ed07",
+      "replayed": "acc539796a39d8e397d2ebb93a911736bf9dd358",
+      "outcome": "Proposed"
+    },
+    {
+      "original": "005f6e2459dd07ebfa0df5e8f12390e4691cf59b",
+      "replayed": "4f304967f01ac45968999cc08b81b2b569cba61c",
+      "outcome": "Clean"
+    },
+    {
+      "original": "229f566d329cc1ab73d411c71835879d1a3b955d",
+      "replayed": "e184ba098feb8cd3006d76f0ed63b7c15602ad6f",
+      "outcome": "Clean"
+    },
+    {
+      "original": "08606da832aa3a9a45ac58a63cf1d91fed08438d",
+      "replayed": "021cf574a0ee0629586e92941a46dddf5ff4ec96",
+      "outcome": "Clean"
+    },
+    {
+      "original": "8041cdabf70c0df4a3eb366c2598dd2b3cfedf1d",
+      "replayed": "223915209f61837d92583864873193984187dcbc",
+      "outcome": "Clean"
+    },
+    {
+      "original": "b0a0d75f7068a9b179a7211ec7ec0dccdf62c4a8",
+      "replayed": "21352f8f2d2a17f36f169df8432ae1762f2ad448",
+      "outcome": "Clean"
+    }
+  ],
+  "session": {
+    "version": 1,
+    "command": "",
+    "outcome": "ready",
+    "reason": "all checks passed",
+    "inputs": {
+      "dest_tip": "675170bef5fff8a37e514ea2fdfff7fb672d1718",
+      "onto": "930ba0f15c090940a00e99b8720066c6364e779f",
+      "onto_arg": "refs/tags/v0.1.19-nightly.20261228.6924",
+      "committer": {
+        "name": "rebasebot-personal[bot]",
+        "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+        "date": "1798454008 +0000"
+      },
+      "merge_options": [
+        "merge.conflictStyle=diff3",
+        "merge.renames=true"
+      ],
+      "git_version": "git version 2.56.1",
+      "policy": {
+        "file": ".rebasebot.yaml",
+        "entry": "100644 blob d92007be516c8f60545b084e1e258f8f36be0938",
+        "strategy": "replay",
+        "upstream": "https://github.com/pingdotgg/t3code",
+        "onto": "latest-tag:v*-nightly.*",
+        "verify": [
+          ".github/fork/xref-guard.sh commits HEAD --not \"$REBASEBOT_ONTO\" \"$REBASEBOT_DEST\"",
+          ".github/fork/surface.sh check HEAD \"$REBASEBOT_ONTO\""
+        ],
+        "scripts": [
+          {
+            "path": ".github/fork/catalog-merge.mjs",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/catalog-merge.mjs",
+                "mode": "100755",
+                "oid": "7aedbe4e36c2c9f63c06fc06e960d61cc4dc6408"
+              }
+            ]
+          },
+          {
+            "path": ".github/fork/surface.sh",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/surface.sh",
+                "mode": "100755",
+                "oid": "0e07c160c3cd03b54b45de5ec5c72eabae420d33"
+              }
+            ]
+          },
+          {
+            "path": ".github/fork/xref-guard.sh",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/xref-guard.sh",
+                "mode": "100755",
+                "oid": "28221c1f5cbd5dd9bf0cb94b48b7682639a8610b"
+              }
+            ]
+          }
+        ],
+        "classify": [
+          {
+            "trailer": "Upstream-PR",
+            "as": "upstream-pr",
+            "line": 7
+          },
+          {
+            "subject": "^rebasebot: regenerate$",
+            "as": "drop",
+            "line": 0,
+            "default": true
+          },
+          {
+            "subject": "^rebasebot: refresh$",
+            "as": "drop",
+            "line": 0,
+            "default": true
+          }
+        ],
+        "rules": [
+          {
+            "paths": [
+              "apps/*/src/i18n/translations/*.json"
+            ],
+            "as": "driver",
+            "driver": "node .github/fork/catalog-merge.mjs %O %A %B %P",
+            "line": 10
+          }
+        ],
+        "pr": {
+          "title": "Merge https://github.com/pingdotgg/t3code/tree/{{.Onto.Ref}} ({{.Onto.Short}}) into main",
+          "pause_labels": [
+            "rebase/agent"
+          ],
+          "needs_resolver": [
+            "labels"
+          ],
+          "needs_resolver_labels": [
+            "rebase/manual"
+          ]
+        }
+      }
+    },
+    "plan": {
+      "strategy": "replay",
+      "source_old": "1be7e267b44342544bbde1aceb999282330f6e98",
+      "source_new": "930ba0f15c090940a00e99b8720066c6364e779f",
+      "dest_tip": "675170bef5fff8a37e514ea2fdfff7fb672d1718",
+      "previous_sync": "95411fbbe8a7954d4accf8334611acf3f434ac78",
+      "landing_merge": "675170bef5fff8a37e514ea2fdfff7fb672d1718",
+      "carries": [
+        {
+          "sha": "cc417356cb43673d86dea687cf0629c3001769de",
+          "subject": "fork: mark README as an unadvertised personal fork",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 0,
+          "base_tree": "ba9f9ba25ed042cec7bf5949f9c86b81b5e39ee4",
+          "tree": "921391f22bc09faedc42424724919df8c087b9fa",
+          "reason": "brought in by merge 675170bef5ff (Merge pull request #77 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "4577fe529fd60dde28ab0d4fd1f63c919f4ee616",
+          "subject": "fork: point CLI releases and recovery links at the fork",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 1,
+          "base_tree": "921391f22bc09faedc42424724919df8c087b9fa",
+          "tree": "cae55060dc8f83a132fb04edb3c62de5a616dd84",
+          "reason": "brought in by merge 675170bef5ff (Merge pull request #77 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "e9118e80689a9fad567fb641694510323a8e8e1c",
+          "subject": "fork: gate carries on upstream compatibility",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 2,
+          "base_tree": "cae55060dc8f83a132fb04edb3c62de5a616dd84",
+          "tree": "cef96cdace3d2fc0b71a3386d9935c6860c5ba36",
+          "reason": "brought in by merge 675170bef5ff (Merge pull request #77 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "ee916469dd8793d8a6e1653ccd61b68cf2208455",
+          "subject": "fork: sync, CI, and release workflows",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 3,
+          "base_tree": "cef96cdace3d2fc0b71a3386d9935c6860c5ba36",
+          "tree": "47f5fbfb021bbed21533d9b44ce42008e3e87c97",
+          "reason": "brought in by merge 675170bef5ff (Merge pull request #77 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "e921a89c700e9217dc10b0ec2d3d374902d721f6",
+          "subject": "fork: let check:changed leave browser tests to CI",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 4,
+          "base_tree": "47f5fbfb021bbed21533d9b44ce42008e3e87c97",
+          "tree": "8b0240f50dc4c7c81dd8c4e5ca422becca93363d",
+          "reason": "brought in by merge 675170bef5ff (Merge pull request #77 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "9e8422de4c295f9423e51075a252a8f884d29ac1",
+          "subject": "fork: compact every provider at its threshold and before its cache expires",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 5,
+          "base_tree": "8b0240f50dc4c7c81dd8c4e5ca422becca93363d",
+          "tree": "9ccc844cb7434680318e70868a69469b9432738a",
+          "reason": "brought in by merge 675170bef5ff (Merge pull request #77 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "e3941304b01b9f72ee35d3c31c730fffd80d5d7e",
+          "subject": "fork: show model and API cost on turns, threads, and the sidebar",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 6,
+          "base_tree": "9ccc844cb7434680318e70868a69469b9432738a",
+          "tree": "04552abcc1cd3c9acbf0dbf6fbc86d5638f38ba5",
+          "reason": "brought in by merge 675170bef5ff (Merge pull request #77 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "6cc48e853aaff99293e5af4d102c126b5e918e29",
+          "subject": "fork: let agents consult another model as an advisor",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 7,
+          "base_tree": "04552abcc1cd3c9acbf0dbf6fbc86d5638f38ba5",
+          "tree": "e87f2fdc9f0919b8e5ccd8f683244c622d51a557",
+          "reason": "brought in by merge 675170bef5ff (Merge pull request #77 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "d95cb2b82d5ba78d82c1ecad70955595011a2f0e",
+          "subject": "fork: resolve saved Tailscale peers by MagicDNS when linking",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 8,
+          "base_tree": "e87f2fdc9f0919b8e5ccd8f683244c622d51a557",
+          "tree": "9261987d1c3693669b75aff1c137aef32c3af068",
+          "reason": "brought in by merge 675170bef5ff (Merge pull request #77 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "e84d14d1551f5648957b4c8a69f1f8f7f917ed07",
+          "subject": "fork: wake sleeping machines and deliver messages to them",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 9,
+          "base_tree": "9261987d1c3693669b75aff1c137aef32c3af068",
+          "tree": "c405ddf54e2c9c0399963cbae9527a80feda2700",
+          "reason": "brought in by merge 675170bef5ff (Merge pull request #77 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "005f6e2459dd07ebfa0df5e8f12390e4691cf59b",
+          "subject": "fork: keep the Windows and WSL servers on fixed ports",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 10,
+          "base_tree": "c405ddf54e2c9c0399963cbae9527a80feda2700",
+          "tree": "127d0236f64730d5e7bd02b4f288700b8f61c22b",
+          "reason": "brought in by merge 675170bef5ff (Merge pull request #77 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "229f566d329cc1ab73d411c71835879d1a3b955d",
+          "subject": "fork: share threads as read-only snapshots",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 11,
+          "base_tree": "127d0236f64730d5e7bd02b4f288700b8f61c22b",
+          "tree": "2ef65ae6f577dd733bf4d98005aa374c29518384",
+          "reason": "brought in by merge 675170bef5ff (Merge pull request #77 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "08606da832aa3a9a45ac58a63cf1d91fed08438d",
+          "subject": "fork: share PR review guides as HTML",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 12,
+          "base_tree": "2ef65ae6f577dd733bf4d98005aa374c29518384",
+          "tree": "3c9cfbab95f06eacbdbaf4b2e52a439ead0dd77d",
+          "reason": "brought in by merge 675170bef5ff (Merge pull request #77 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "8041cdabf70c0df4a3eb366c2598dd2b3cfedf1d",
+          "subject": "fork: keep retrying Codex Flex turns when capacity runs out",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 13,
+          "base_tree": "3c9cfbab95f06eacbdbaf4b2e52a439ead0dd77d",
+          "tree": "d88b8e705b4a5250ad9ccb17a6aa2f67b33dd2f9",
+          "reason": "brought in by merge 675170bef5ff (Merge pull request #77 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "b0a0d75f7068a9b179a7211ec7ec0dccdf62c4a8",
+          "subject": "fork: build the sync's rebasebot from its main branch",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 14,
+          "base_tree": "d88b8e705b4a5250ad9ccb17a6aa2f67b33dd2f9",
+          "tree": "3b006687f34e754131ad4ca9ce1e0023ebf0a80f",
+          "reason": "brought in by merge 675170bef5ff (Merge pull request #77 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        }
+      ],
+      "reproduction": {
+        "name": "plan-reproduces-dest",
+        "result": "pass",
+        "evidence": "replaying the 15 planned carries onto 1be7e267b443 reproduces the destination tree"
+      },
+      "explain": [
+        "Previous sync 95411fbbe8a7: a merge whose tree equals its second parent 1be7e267b443, which does not contain its first parent; its subject is a sync subject.",
+        "Landing merge 675170bef5ff brought the previous sync PR into dest. Its 15 carries replay first.",
+        "15 carries: 15 from the previous sync PR first, then 0 merged since.",
+        "Order: first-parent order of dest, then topological order within each merge.",
+        "Classify, first match wins; unmatched commits are untagged carries: 1. line 7: trailer Upstream-PR as upstream-pr; 2. default: /^rebasebot: regenerate$/ as drop; 3. default: /^rebasebot: refresh$/ as drop.",
+        "Path rules, first match wins, settle only conflicted paths, and Git's own merge is kept for comparison: 1. line 10: apps/*/src/i18n/translations/*.json as driver (node .github/fork/catalog-merge.mjs %O %A %B %P)."
+      ]
+    },
+    "results": [
+      {
+        "carry": {
+          "sha": "cc417356cb43673d86dea687cf0629c3001769de",
+          "subject": "fork: mark README as an unadvertised personal fork"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "6182d2f61704a554a2b7512676ab53fd73cf5f02",
+        "parent_tree": "1cb9c6ddbfb0a7f3f12eae7ee4734a54fa8a48dc",
+        "final_tree": "0ecffc2af05c8b4535f8747697f2430c16c481e7",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "4577fe529fd60dde28ab0d4fd1f63c919f4ee616",
+          "subject": "fork: point CLI releases and recovery links at the fork"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "905727904ade22e4a003fb99c062173983e4cc6f",
+        "parent_tree": "0ecffc2af05c8b4535f8747697f2430c16c481e7",
+        "final_tree": "0e5181790a29a972466611b90e8ad543a0a5413d",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "e9118e80689a9fad567fb641694510323a8e8e1c",
+          "subject": "fork: gate carries on upstream compatibility"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "0da3fb735d212968d6d731ccf82154adf3ca46a8",
+        "parent_tree": "0e5181790a29a972466611b90e8ad543a0a5413d",
+        "final_tree": "5796ce18ac8bbb17b5e22e2686c81e12eac67aa6",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "ee916469dd8793d8a6e1653ccd61b68cf2208455",
+          "subject": "fork: sync, CI, and release workflows"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "f9e19aa4c1d63934ceba401011c8a692efde53f2",
+        "parent_tree": "5796ce18ac8bbb17b5e22e2686c81e12eac67aa6",
+        "final_tree": "5581c617d2df165d7e41867d27b76db20482e0c7",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "e921a89c700e9217dc10b0ec2d3d374902d721f6",
+          "subject": "fork: let check:changed leave browser tests to CI"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "83df05996a1cb73b45906c0cee5135705f192091",
+        "parent_tree": "5581c617d2df165d7e41867d27b76db20482e0c7",
+        "final_tree": "b7e0ff3e5924a501e619a22b897904005c696df8",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "9e8422de4c295f9423e51075a252a8f884d29ac1",
+          "subject": "fork: compact every provider at its threshold and before its cache expires"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "f54f58258a88b6f2737a677aea0079e91f21de71",
+        "parent_tree": "b7e0ff3e5924a501e619a22b897904005c696df8",
+        "final_tree": "68bf4b54861dc9b0146f2b882fa1dccb3d41a8e0",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "e3941304b01b9f72ee35d3c31c730fffd80d5d7e",
+          "subject": "fork: show model and API cost on turns, threads, and the sidebar"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "9ba5e2cf871334cdd991040e865f0db43cdb4177",
+        "parent_tree": "68bf4b54861dc9b0146f2b882fa1dccb3d41a8e0",
+        "final_tree": "c9549f5a565091cbac6b71d03ef82dc08e75b339",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "6cc48e853aaff99293e5af4d102c126b5e918e29",
+          "subject": "fork: let agents consult another model as an advisor"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "7628da8e3a48c7d1995ae4e792a82d9deea4e4fb",
+        "parent_tree": "c9549f5a565091cbac6b71d03ef82dc08e75b339",
+        "final_tree": "2cbfe886b4b353ebd61177d1158531ad94ff1ed8",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "d95cb2b82d5ba78d82c1ecad70955595011a2f0e",
+          "subject": "fork: resolve saved Tailscale peers by MagicDNS when linking"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "a23b37e04a579b6227ed890b1b8b06bfb05f93ba",
+        "parent_tree": "2cbfe886b4b353ebd61177d1158531ad94ff1ed8",
+        "final_tree": "be02cc61a90869450c1a3bd040a3b37736324199",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "e84d14d1551f5648957b4c8a69f1f8f7f917ed07",
+          "subject": "fork: wake sleeping machines and deliver messages to them"
+        },
+        "outcome": "Proposed",
+        "replayed_sha": "acc539796a39d8e397d2ebb93a911736bf9dd358",
+        "parent_tree": "be02cc61a90869450c1a3bd040a3b37736324199",
+        "final_tree": "b3605dfdeeadfb9df202db64bddd81e91e7bd1f8",
+        "git_tree": "6103059c823fb771b4d618404c9986c739e729de",
+        "conflicts": [
+          {
+            "path": "apps/mobile-nitro/src/state/threadOutbox.ts",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "86cfd2f973b5a631f20c45ba962a541276c1373b"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "c081f728ca4b27d12cfb70c97e0d9353e28725af"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "f6edacceb1f690a0ad052f78a8cdaee848580767"
+              }
+            ]
+          },
+          {
+            "path": "apps/mobile-nitro/src/state/threads.ts",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "e1a653dcb68e9115db0a47ff1d5e962e9755cd31"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "4ee68090774f3c299d11ebed6207cebc6ed4f80b"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "827e74b11a161b68abc0d05a582ad227ed36b2a8"
+              }
+            ]
+          }
+        ],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "flag",
+            "evidence": "1 line the original carry added missing from the result",
+            "path": "apps/mobile-nitro/src/state/threadOutbox.ts",
+            "lines": [
+              "        appAtomRegistry.subscribe(newChatWakeRoutes, wakeNewChatHosts, { immediate: true });"
+            ],
+            "kind": "lost-addition",
+            "id": "fc0e42f65c1",
+            "accepted": {
+              "decision": "d2",
+              "reason": "Upstream restructured the outbox block and the send chain: the block was dedented, and its in-flight counter became try/finally in the carry's async sendMessage. The carry's relay send replaces the old chain on purpose. Each carry line is still present, at its new indentation or in the try/finally form. The in-flight count still goes up before the send and down when it settles, and the settings update still runs only on success.",
+              "actor": {
+                "name": "fork-sync repair (claude-haiku-5-5)",
+                "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+                "kind": "agent"
+              }
+            }
+          },
+          {
+            "name": "intent-preserved",
+            "result": "flag",
+            "evidence": "7 lines the original carry added missing from the result",
+            "path": "apps/mobile-nitro/src/state/threads.ts",
+            "lines": [
+              "      current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },",
+              "    );",
+              "    updateComposerSettings(input, ({ modelSelection: current, ...rest }) =\u003e",
+              "  const prepared = await compact();",
+              "  const result = prepared?._tag === \"Failure\" ? prepared : await send();",
+              "  if (result._tag === \"Success\" \u0026\u0026 pick !== undefined) {",
+              "  return result;"
+            ],
+            "kind": "lost-addition",
+            "id": "f5ed8d99c8d",
+            "accepted": {
+              "decision": "d3",
+              "reason": "Upstream restructured the outbox block and the send chain: the block was dedented, and its in-flight counter became try/finally in the carry's async sendMessage. The carry's relay send replaces the old chain on purpose. Each carry line is still present, at its new indentation or in the try/finally form. The in-flight count still goes up before the send and down when it settles, and the settings update still runs only on success.",
+              "actor": {
+                "name": "fork-sync repair (claude-haiku-5-5)",
+                "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+                "kind": "agent"
+              }
+            }
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "flag",
+            "evidence": "10 lines upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile-nitro/src/state/threads.ts",
+            "line": 484,
+            "lines": [
+              "  )",
+              "    .then((result) =\u003e {",
+              "      if (result._tag === \"Success\" \u0026\u0026 pick !== undefined) {",
+              "        updateComposerSettings(input, ({ modelSelection: current, ...rest }) =\u003e",
+              "          current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },",
+              "        );",
+              "      }",
+              "      return result;",
+              "    })",
+              "    .finally(() =\u003e appAtomRegistry.update(inFlight, (count) =\u003e count - 1));"
+            ],
+            "kind": "lost",
+            "id": "f68dfcc87bf",
+            "accepted": {
+              "decision": "d4",
+              "reason": "Upstream restructured the outbox block and the send chain: the block was dedented, and its in-flight counter became try/finally in the carry's async sendMessage. The carry's relay send replaces the old chain on purpose. Each carry line is still present, at its new indentation or in the try/finally form. The in-flight count still goes up before the send and down when it settles, and the settings update still runs only on success.",
+              "actor": {
+                "name": "fork-sync repair (claude-haiku-5-5)",
+                "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+                "kind": "agent"
+              }
+            }
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "flag",
+            "evidence": "6 lines upstream deleted since the original carry's parent back in the result, and the original carry did not add them",
+            "path": "apps/mobile-nitro/src/state/threads.ts",
+            "line": 512,
+            "lines": [
+              "    if (result._tag === \"Success\" \u0026\u0026 pick !== undefined) {",
+              "      updateComposerSettings(input, ({ modelSelection: current, ...rest }) =\u003e",
+              "        current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },",
+              "      );",
+              "    }",
+              "    return result;"
+            ],
+            "kind": "resurrected",
+            "id": "fd2f9ee79ab",
+            "accepted": {
+              "decision": "d5",
+              "reason": "Upstream restructured the outbox block and the send chain: the block was dedented, and its in-flight counter became try/finally in the carry's async sendMessage. The carry's relay send replaces the old chain on purpose. Each carry line is still present, at its new indentation or in the try/finally form. The in-flight count still goes up before the send and down when it settles, and the settings update still runs only on success.",
+              "actor": {
+                "name": "fork-sync repair (claude-haiku-5-5)",
+                "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+                "kind": "agent"
+              }
+            }
+          }
+        ],
+        "evidence": "resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d1)"
+      },
+      {
+        "carry": {
+          "sha": "005f6e2459dd07ebfa0df5e8f12390e4691cf59b",
+          "subject": "fork: keep the Windows and WSL servers on fixed ports"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "4f304967f01ac45968999cc08b81b2b569cba61c",
+        "parent_tree": "b3605dfdeeadfb9df202db64bddd81e91e7bd1f8",
+        "final_tree": "fa29b4cc6d822b081ca732e6652a731c5fee5d8d",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "229f566d329cc1ab73d411c71835879d1a3b955d",
+          "subject": "fork: share threads as read-only snapshots"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "e184ba098feb8cd3006d76f0ed63b7c15602ad6f",
+        "parent_tree": "fa29b4cc6d822b081ca732e6652a731c5fee5d8d",
+        "final_tree": "024f0d071cff5ecf83e0ad8abc609335caf96ad0",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "08606da832aa3a9a45ac58a63cf1d91fed08438d",
+          "subject": "fork: share PR review guides as HTML"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "021cf574a0ee0629586e92941a46dddf5ff4ec96",
+        "parent_tree": "024f0d071cff5ecf83e0ad8abc609335caf96ad0",
+        "final_tree": "545e79d66354e9d1ecc980bbb92d0520bdf831f2",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "8041cdabf70c0df4a3eb366c2598dd2b3cfedf1d",
+          "subject": "fork: keep retrying Codex Flex turns when capacity runs out"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "223915209f61837d92583864873193984187dcbc",
+        "parent_tree": "545e79d66354e9d1ecc980bbb92d0520bdf831f2",
+        "final_tree": "d96991fcc361124fbccec7a108feaa6be7506679",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "b0a0d75f7068a9b179a7211ec7ec0dccdf62c4a8",
+          "subject": "fork: build the sync's rebasebot from its main branch"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "21352f8f2d2a17f36f169df8432ae1762f2ad448",
+        "parent_tree": "d96991fcc361124fbccec7a108feaa6be7506679",
+        "final_tree": "156cef57d888c7a19425ecc54bfdfb282a8f4621",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      }
+    ],
+    "sync_merge": "dcbcb77be6aab378a6ed83ebe641bcfaf13b6b3a",
+    "head": "21352f8f2d2a17f36f169df8432ae1762f2ad448",
+    "final_tree": "156cef57d888c7a19425ecc54bfdfb282a8f4621",
+    "final_checks": [
+      {
+        "name": "no-new-markers",
+        "result": "pass",
+        "evidence": "the final tree has no conflict markers beyond upstream's and the destination's"
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "flag",
+        "evidence": "10 lines upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+        "path": "apps/mobile-nitro/src/state/threads.ts",
+        "line": 484,
+        "lines": [
+          "  )",
+          "    .then((result) =\u003e {",
+          "      if (result._tag === \"Success\" \u0026\u0026 pick !== undefined) {",
+          "        updateComposerSettings(input, ({ modelSelection: current, ...rest }) =\u003e",
+          "          current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },",
+          "        );",
+          "      }",
+          "      return result;",
+          "    })",
+          "    .finally(() =\u003e appAtomRegistry.update(inFlight, (count) =\u003e count - 1));"
+        ],
+        "kind": "lost",
+        "id": "f2090689fb1",
+        "accepted": {
+          "decision": "d8",
+          "reason": "Upstream restructured the outbox block and the send chain: the block was dedented, and its in-flight counter became try/finally in the carry's async sendMessage. The carry's relay send replaces the old chain on purpose. Each carry line is still present, at its new indentation or in the try/finally form. The in-flight count still goes up before the send and down when it settles, and the settings update still runs only on success.",
+          "actor": {
+            "name": "fork-sync repair (claude-haiku-5-5)",
+            "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+            "kind": "agent"
+          }
+        }
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "flag",
+        "evidence": "6 lines upstream deleted since the original carry's parent back in the result, and the original carry did not add them",
+        "path": "apps/mobile-nitro/src/state/threads.ts",
+        "line": 512,
+        "lines": [
+          "    if (result._tag === \"Success\" \u0026\u0026 pick !== undefined) {",
+          "      updateComposerSettings(input, ({ modelSelection: current, ...rest }) =\u003e",
+          "        current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },",
+          "      );",
+          "    }",
+          "    return result;"
+        ],
+        "kind": "resurrected",
+        "id": "f5ff3773ca3",
+        "accepted": {
+          "decision": "d9",
+          "reason": "Upstream restructured the outbox block and the send chain: the block was dedented, and its in-flight counter became try/finally in the carry's async sendMessage. The carry's relay send replaces the old chain on purpose. Each carry line is still present, at its new indentation or in the try/finally form. The in-flight count still goes up before the send and down when it settles, and the settings update still runs only on success.",
+          "actor": {
+            "name": "fork-sync repair (claude-haiku-5-5)",
+            "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+            "kind": "agent"
+          }
+        }
+      },
+      {
+        "name": "intent-preserved",
+        "result": "flag",
+        "evidence": "1 line the original carry added missing from the result",
+        "path": "apps/mobile-nitro/src/state/threadOutbox.ts",
+        "lines": [
+          "        appAtomRegistry.subscribe(newChatWakeRoutes, wakeNewChatHosts, { immediate: true });"
+        ],
+        "kind": "lost-addition",
+        "id": "f9f7d6009ef",
+        "accepted": {
+          "decision": "d6",
+          "reason": "Upstream restructured the outbox block and the send chain: the block was dedented, and its in-flight counter became try/finally in the carry's async sendMessage. The carry's relay send replaces the old chain on purpose. Each carry line is still present, at its new indentation or in the try/finally form. The in-flight count still goes up before the send and down when it settles, and the settings update still runs only on success.",
+          "actor": {
+            "name": "fork-sync repair (claude-haiku-5-5)",
+            "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+            "kind": "agent"
+          }
+        }
+      },
+      {
+        "name": "intent-preserved",
+        "result": "flag",
+        "evidence": "7 lines the original carry added missing from the result",
+        "path": "apps/mobile-nitro/src/state/threads.ts",
+        "lines": [
+          "      current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },",
+          "    );",
+          "    updateComposerSettings(input, ({ modelSelection: current, ...rest }) =\u003e",
+          "  const prepared = await compact();",
+          "  const result = prepared?._tag === \"Failure\" ? prepared : await send();",
+          "  if (result._tag === \"Success\" \u0026\u0026 pick !== undefined) {",
+          "  return result;"
+        ],
+        "kind": "lost-addition",
+        "id": "f936c27c8f5",
+        "accepted": {
+          "decision": "d7",
+          "reason": "Upstream restructured the outbox block and the send chain: the block was dedented, and its in-flight counter became try/finally in the carry's async sendMessage. The carry's relay send replaces the old chain on purpose. Each carry line is still present, at its new indentation or in the try/finally form. The in-flight count still goes up before the send and down when it settles, and the settings update still runs only on success.",
+          "actor": {
+            "name": "fork-sync repair (claude-haiku-5-5)",
+            "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+            "kind": "agent"
+          }
+        }
+      },
+      {
+        "name": "policy-from-destination",
+        "result": "pass",
+        "evidence": "the candidate keeps the destination's .rebasebot.yaml",
+        "path": ".rebasebot.yaml"
+      },
+      {
+        "name": "repository-check",
+        "result": "pass",
+        "evidence": "exited 0 after 98ms in an isolated checkout of 21352f8f2d2a",
+        "kind": "passed",
+        "command": ".github/fork/xref-guard.sh commits HEAD --not \"$REBASEBOT_ONTO\" \"$REBASEBOT_DEST\""
+      },
+      {
+        "name": "repository-check",
+        "result": "pass",
+        "evidence": "exited 0 after 39ms in an isolated checkout of 21352f8f2d2a",
+        "lines": [
+          "The fork edits 182 upstream files in place against 930ba0f15c09."
+        ],
+        "kind": "passed",
+        "command": ".github/fork/surface.sh check HEAD \"$REBASEBOT_ONTO\""
+      }
+    ],
+    "session": {
+      "id": "6b486dab007a",
+      "dir": "",
+      "ref": "refs/rebasebot/sessions/6b486dab007a"
+    },
+    "published": false,
+    "decisions": [
+      {
+        "id": "d1",
+        "kind": "resolve",
+        "carry": "e84d14d1551f5648957b4c8a69f1f8f7f917ed07",
+        "subject": "fork: wake sleeping machines and deliver messages to them",
+        "parent_tree": "be02cc61a90869450c1a3bd040a3b37736324199",
+        "tree": "b3605dfdeeadfb9df202db64bddd81e91e7bd1f8",
+        "saved": "refs/rebasebot/saved/6b486dab007a/d1",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d2",
+        "kind": "accept",
+        "carry": "e84d14d1551f5648957b4c8a69f1f8f7f917ed07",
+        "subject": "fork: wake sleeping machines and deliver messages to them",
+        "parent_tree": "be02cc61a90869450c1a3bd040a3b37736324199",
+        "tree": "b3605dfdeeadfb9df202db64bddd81e91e7bd1f8",
+        "flag": {
+          "name": "intent-preserved",
+          "result": "flag",
+          "evidence": "1 line the original carry added missing from the result",
+          "path": "apps/mobile-nitro/src/state/threadOutbox.ts",
+          "lines": [
+            "        appAtomRegistry.subscribe(newChatWakeRoutes, wakeNewChatHosts, { immediate: true });"
+          ],
+          "kind": "lost-addition",
+          "id": "fc0e42f65c1"
+        },
+        "reason": "Upstream restructured the outbox block and the send chain: the block was dedented, and its in-flight counter became try/finally in the carry's async sendMessage. The carry's relay send replaces the old chain on purpose. Each carry line is still present, at its new indentation or in the try/finally form. The in-flight count still goes up before the send and down when it settles, and the settings update still runs only on success.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d3",
+        "kind": "accept",
+        "carry": "e84d14d1551f5648957b4c8a69f1f8f7f917ed07",
+        "subject": "fork: wake sleeping machines and deliver messages to them",
+        "parent_tree": "be02cc61a90869450c1a3bd040a3b37736324199",
+        "tree": "b3605dfdeeadfb9df202db64bddd81e91e7bd1f8",
+        "flag": {
+          "name": "intent-preserved",
+          "result": "flag",
+          "evidence": "7 lines the original carry added missing from the result",
+          "path": "apps/mobile-nitro/src/state/threads.ts",
+          "lines": [
+            "      current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },",
+            "    );",
+            "    updateComposerSettings(input, ({ modelSelection: current, ...rest }) =\u003e",
+            "  const prepared = await compact();",
+            "  const result = prepared?._tag === \"Failure\" ? prepared : await send();",
+            "  if (result._tag === \"Success\" \u0026\u0026 pick !== undefined) {",
+            "  return result;"
+          ],
+          "kind": "lost-addition",
+          "id": "f5ed8d99c8d"
+        },
+        "reason": "Upstream restructured the outbox block and the send chain: the block was dedented, and its in-flight counter became try/finally in the carry's async sendMessage. The carry's relay send replaces the old chain on purpose. Each carry line is still present, at its new indentation or in the try/finally form. The in-flight count still goes up before the send and down when it settles, and the settings update still runs only on success.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d4",
+        "kind": "accept",
+        "carry": "e84d14d1551f5648957b4c8a69f1f8f7f917ed07",
+        "subject": "fork: wake sleeping machines and deliver messages to them",
+        "parent_tree": "be02cc61a90869450c1a3bd040a3b37736324199",
+        "tree": "b3605dfdeeadfb9df202db64bddd81e91e7bd1f8",
+        "flag": {
+          "name": "upstream-preserved",
+          "result": "flag",
+          "evidence": "10 lines upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+          "path": "apps/mobile-nitro/src/state/threads.ts",
+          "line": 484,
+          "lines": [
+            "  )",
+            "    .then((result) =\u003e {",
+            "      if (result._tag === \"Success\" \u0026\u0026 pick !== undefined) {",
+            "        updateComposerSettings(input, ({ modelSelection: current, ...rest }) =\u003e",
+            "          current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },",
+            "        );",
+            "      }",
+            "      return result;",
+            "    })",
+            "    .finally(() =\u003e appAtomRegistry.update(inFlight, (count) =\u003e count - 1));"
+          ],
+          "kind": "lost",
+          "id": "f68dfcc87bf"
+        },
+        "reason": "Upstream restructured the outbox block and the send chain: the block was dedented, and its in-flight counter became try/finally in the carry's async sendMessage. The carry's relay send replaces the old chain on purpose. Each carry line is still present, at its new indentation or in the try/finally form. The in-flight count still goes up before the send and down when it settles, and the settings update still runs only on success.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d5",
+        "kind": "accept",
+        "carry": "e84d14d1551f5648957b4c8a69f1f8f7f917ed07",
+        "subject": "fork: wake sleeping machines and deliver messages to them",
+        "parent_tree": "be02cc61a90869450c1a3bd040a3b37736324199",
+        "tree": "b3605dfdeeadfb9df202db64bddd81e91e7bd1f8",
+        "flag": {
+          "name": "upstream-preserved",
+          "result": "flag",
+          "evidence": "6 lines upstream deleted since the original carry's parent back in the result, and the original carry did not add them",
+          "path": "apps/mobile-nitro/src/state/threads.ts",
+          "line": 512,
+          "lines": [
+            "    if (result._tag === \"Success\" \u0026\u0026 pick !== undefined) {",
+            "      updateComposerSettings(input, ({ modelSelection: current, ...rest }) =\u003e",
+            "        current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },",
+            "      );",
+            "    }",
+            "    return result;"
+          ],
+          "kind": "resurrected",
+          "id": "fd2f9ee79ab"
+        },
+        "reason": "Upstream restructured the outbox block and the send chain: the block was dedented, and its in-flight counter became try/finally in the carry's async sendMessage. The carry's relay send replaces the old chain on purpose. Each carry line is still present, at its new indentation or in the try/finally form. The in-flight count still goes up before the send and down when it settles, and the settings update still runs only on success.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d6",
+        "kind": "accept",
+        "carry": "final",
+        "subject": "final tree",
+        "parent_tree": "dcbcb77be6aab378a6ed83ebe641bcfaf13b6b3a",
+        "tree": "156cef57d888c7a19425ecc54bfdfb282a8f4621",
+        "flag": {
+          "name": "intent-preserved",
+          "result": "flag",
+          "evidence": "1 line the original carry added missing from the result",
+          "path": "apps/mobile-nitro/src/state/threadOutbox.ts",
+          "lines": [
+            "        appAtomRegistry.subscribe(newChatWakeRoutes, wakeNewChatHosts, { immediate: true });"
+          ],
+          "kind": "lost-addition",
+          "id": "f9f7d6009ef"
+        },
+        "reason": "Upstream restructured the outbox block and the send chain: the block was dedented, and its in-flight counter became try/finally in the carry's async sendMessage. The carry's relay send replaces the old chain on purpose. Each carry line is still present, at its new indentation or in the try/finally form. The in-flight count still goes up before the send and down when it settles, and the settings update still runs only on success.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d7",
+        "kind": "accept",
+        "carry": "final",
+        "subject": "final tree",
+        "parent_tree": "dcbcb77be6aab378a6ed83ebe641bcfaf13b6b3a",
+        "tree": "156cef57d888c7a19425ecc54bfdfb282a8f4621",
+        "flag": {
+          "name": "intent-preserved",
+          "result": "flag",
+          "evidence": "7 lines the original carry added missing from the result",
+          "path": "apps/mobile-nitro/src/state/threads.ts",
+          "lines": [
+            "      current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },",
+            "    );",
+            "    updateComposerSettings(input, ({ modelSelection: current, ...rest }) =\u003e",
+            "  const prepared = await compact();",
+            "  const result = prepared?._tag === \"Failure\" ? prepared : await send();",
+            "  if (result._tag === \"Success\" \u0026\u0026 pick !== undefined) {",
+            "  return result;"
+          ],
+          "kind": "lost-addition",
+          "id": "f936c27c8f5"
+        },
+        "reason": "Upstream restructured the outbox block and the send chain: the block was dedented, and its in-flight counter became try/finally in the carry's async sendMessage. The carry's relay send replaces the old chain on purpose. Each carry line is still present, at its new indentation or in the try/finally form. The in-flight count still goes up before the send and down when it settles, and the settings update still runs only on success.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d8",
+        "kind": "accept",
+        "carry": "final",
+        "subject": "final tree",
+        "parent_tree": "dcbcb77be6aab378a6ed83ebe641bcfaf13b6b3a",
+        "tree": "156cef57d888c7a19425ecc54bfdfb282a8f4621",
+        "flag": {
+          "name": "upstream-preserved",
+          "result": "flag",
+          "evidence": "10 lines upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+          "path": "apps/mobile-nitro/src/state/threads.ts",
+          "line": 484,
+          "lines": [
+            "  )",
+            "    .then((result) =\u003e {",
+            "      if (result._tag === \"Success\" \u0026\u0026 pick !== undefined) {",
+            "        updateComposerSettings(input, ({ modelSelection: current, ...rest }) =\u003e",
+            "          current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },",
+            "        );",
+            "      }",
+            "      return result;",
+            "    })",
+            "    .finally(() =\u003e appAtomRegistry.update(inFlight, (count) =\u003e count - 1));"
+          ],
+          "kind": "lost",
+          "id": "f2090689fb1"
+        },
+        "reason": "Upstream restructured the outbox block and the send chain: the block was dedented, and its in-flight counter became try/finally in the carry's async sendMessage. The carry's relay send replaces the old chain on purpose. Each carry line is still present, at its new indentation or in the try/finally form. The in-flight count still goes up before the send and down when it settles, and the settings update still runs only on success.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      },
+      {
+        "id": "d9",
+        "kind": "accept",
+        "carry": "final",
+        "subject": "final tree",
+        "parent_tree": "dcbcb77be6aab378a6ed83ebe641bcfaf13b6b3a",
+        "tree": "156cef57d888c7a19425ecc54bfdfb282a8f4621",
+        "flag": {
+          "name": "upstream-preserved",
+          "result": "flag",
+          "evidence": "6 lines upstream deleted since the original carry's parent back in the result, and the original carry did not add them",
+          "path": "apps/mobile-nitro/src/state/threads.ts",
+          "line": 512,
+          "lines": [
+            "    if (result._tag === \"Success\" \u0026\u0026 pick !== undefined) {",
+            "      updateComposerSettings(input, ({ modelSelection: current, ...rest }) =\u003e",
+            "        current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },",
+            "      );",
+            "    }",
+            "    return result;"
+          ],
+          "kind": "resurrected",
+          "id": "f5ff3773ca3"
+        },
+        "reason": "Upstream restructured the outbox block and the send chain: the block was dedented, and its in-flight counter became try/finally in the carry's async sendMessage. The carry's relay send replaces the old chain on purpose. Each carry line is still present, at its new indentation or in the try/finally form. The in-flight count still goes up before the send and down when it settles, and the settings update still runs only on success.",
+        "actor": {
+          "name": "fork-sync repair (claude-haiku-5-5)",
+          "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+          "kind": "agent"
+        },
+        "status": "active"
+      }
+    ],
+    "next_actions": []
+  }
+}
