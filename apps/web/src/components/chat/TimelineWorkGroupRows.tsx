@@ -1,4 +1,3 @@
-import { TurnModelChip } from "../../fork/cost/TurnModelChip";
 import { TimelinePendingApprovalRow } from "./TimelinePendingApprovalRow";
 import {
   type WorkEntryIconName,
@@ -344,6 +343,7 @@ function ExpandedWorkGroupEntries({
           tabIndex={0}
           role="region"
           aria-label={gt`Tool calls`}
+          aria-keyshortcuts="Space Shift+Space"
           data-tool-group-scroll
           style={{
             maxHeight: `calc(min(18rem, 50dvh) + ${expandedContentHeight}px + var(${workGroupOverflowAllowanceVar}, 0px))`,
@@ -442,7 +442,6 @@ export function WorkingTimelineRow({ row }: { row: Extract<TimelineRow, { kind: 
             {shimmer ? <ActivityShimmerOverlay>{label}</ActivityShimmerOverlay> : null}
           </span>
         )}
-        {shimmer ? null : <TurnModelChip runId={null} />}
         {backgroundWorktreeSetup ? (
           <BackgroundWorktreeSetupChip snapshot={backgroundWorktreeSetup} />
         ) : null}

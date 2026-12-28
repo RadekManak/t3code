@@ -80,6 +80,7 @@ import {
   takeCachedAndroidNotificationPath,
 } from "./lib/appLinking";
 import { consumeAndroidLaunchIntent } from "./native/androidLaunchIntent";
+import { consumeIosLaunchURL } from "./native/iosLaunchURL";
 import { hasCloudPublicConfig } from "./features/cloud/publicConfig";
 import { WelcomeAfterSignOut } from "./features/connection/WelcomeRouteScreen";
 import { takeScheduledTaskNewLink } from "./features/settings/scheduled-task-editor-state";
@@ -144,7 +145,6 @@ import { installAppUpdateChecks } from "./features/updates/app-updates";
 import { installStoreUpdateChecks } from "./features/app-store/storeUpdate";
 import { markLaunchSettled } from "./lib/launchSettled";
 import { perfProbe } from "./features/development/perf-probe-hooks";
-import { noteWakeTouch } from "./fork/wake/wakeState";
 
 import "../global.css";
 
@@ -195,7 +195,8 @@ const appLinking = {
     (await consumeInitialAppURL({
       getInitialURL: () => Linking.getInitialURL(),
       clearInitialURL: () => Linking.clearInitialURL(),
-      consumeNativeLaunchIntent: () => consumeAndroidLaunchIntent("url"),
+      consumeNativeLaunchIntent: (url) =>
+        Platform.OS === "ios" ? consumeIosLaunchURL(url) : consumeAndroidLaunchIntent("url"),
       cloudConfigured: hasCloudPublicConfig(),
       isAndroid: Platform.OS === "android",
     })) ?? (await launchWorkspaceURL()),
@@ -451,10 +452,7 @@ function AppContent() {
             ? { flex: 1, backgroundColor: navigationTheme.colors.background }
             : undefined
         }
-        onTouchStartCapture={() => {
-          noteWakeTouch();
-          perfProbe?.touchStart();
-        }}
+        onTouchStartCapture={perfProbe?.touchStart}
         onTouchEndCapture={perfProbe?.touchEnd}
         onTouchCancelCapture={perfProbe?.touchEnd}
       >

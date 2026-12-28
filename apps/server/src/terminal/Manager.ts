@@ -92,7 +92,6 @@ import type { deriveProviderInstanceConfigMap } from "../provider/ProviderInstan
 import * as ServerSettings from "../serverSettings.ts";
 import { increment, terminalSessionsTotal } from "../observability/Metrics.ts";
 import { expandHomeVariable } from "@t3tools/provider-core/server/pathExpansion";
-import { renewWhile } from "../fork/keepAwake/KeepAwakeHolds.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import * as WindowsProcessTable from "../process/windowsProcessTable.ts";
 import * as PortScanner from "../preview/PortScanner.ts";
@@ -1803,7 +1802,9 @@ function snapshotHistory(
 // concatenated string makes V8 flatten it.
 class HeldString {
   private readonly chunks: string[];
+  // oxlint-disable-next-line no-unused-private-class-members -- `append` reads it through the union it narrows
   private readonly isOsc: boolean;
+  // oxlint-disable-next-line no-unused-private-class-members -- `append` reads it through the union it narrows
   private lastCodeUnit: string;
   length: number;
 
@@ -4002,12 +4003,6 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
         mark: terminalActivityMark(session),
       }));
 
-    yield* renewWhile(
-      "terminal-program",
-      runningSessions.some(({ session }) => session.hasRunningSubprocess),
-      // Outlasts the slowest backed-off poll.
-      Duration.millis(MAX_SUBPROCESS_POLL_INTERVAL_MS + 30_000),
-    );
     if (runningSessions.length === 0) return undefined;
     const snapshotEveryTicks = Math.min(
       ...runningSessions.map(({ session }) => quietSnapshotEveryTicks(session)),
