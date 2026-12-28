@@ -3,7 +3,9 @@ import * as NodeHttpPlatform from "@effect/platform-node/NodeHttpPlatform";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
 import { THREAD_SNAPSHOT_CSP } from "@t3tools/contracts/threadSnapshot";
-import { ThreadId } from "@t3tools/contracts/baseSchemas";
+import { CommandId, MessageId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -11,10 +13,19 @@ import * as Layer from "effect/Layer";
 import * as HttpRouter from "effect/http/HttpRouter";
 
 import * as ServerConfig from "../../config.ts";
+import * as ProviderReplayHarness from "../../../testkit/ProviderReplayHarness.ts";
+import { CodexProviderCapabilities } from "../../orchestration-v2/Adapters/CodexAdapterSupport.ts";
+import * as Orchestrator from "../../orchestration-v2/Orchestrator.ts";
+import * as ProviderAdapterRegistry from "../../orchestration-v2/ProviderAdapterRegistry.ts";
+import * as SqlitePersistence from "../../persistence/Sqlite.ts";
+import * as ProviderRegistry from "../../provider/ProviderRegistry.ts";
 import * as Gitleaks from "./Gitleaks.ts";
+import * as GitleaksBinary from "./GitleaksBinary.ts";
+import * as SnapshotWorker from "./SnapshotWorker.ts";
 import * as ThreadSnapshotCapture from "./ThreadSnapshotCapture.ts";
 import * as ThreadSnapshotHttp from "./ThreadSnapshotHttp.ts";
 import * as ThreadSnapshotStore from "./ThreadSnapshotStore.ts";
+import { prepareDraft, publishDocument } from "./threadSnapshotJobs.ts";
 import * as Snapshots from "./ThreadSnapshots.ts";
 
 const threadId = ThreadId.make("thread:snapshot-test");
@@ -103,7 +114,13 @@ const recording = {
 const layerCapture = Layer.succeed(
   ThreadSnapshotCapture.ThreadSnapshotCapture,
   ThreadSnapshotCapture.ThreadSnapshotCapture.of({
-    capture: (input) =>
+    open: () =>
+      Effect.succeed({
+        thread: { title: "Canary thread" } as ThreadSnapshotCapture.OpenedThread["thread"],
+        workspaceRoots: [WORKTREE],
+        items: [],
+      }),
+    capture: (_opened, input) =>
       Effect.succeed({
         document: {
           ...recording,
@@ -114,8 +131,6 @@ const layerCapture = Layer.succeed(
               .map((file) => [file, { text: FILE_TEXT, truncated: false }]),
           ),
         },
-        title: "Canary thread",
-        workspaceRoots: [WORKTREE],
         candidateFiles: [{ path: FILE_PATH, sizeBytes: FILE_TEXT.length }],
       }),
   }),
@@ -127,7 +142,7 @@ const layerScanner = Layer.succeed(
   Gitleaks.Gitleaks.of({
     scan: (strings) =>
       Effect.succeed(
-        strings.some((text) => text.includes(TOKEN))
+        [...strings].some((text) => text.includes(TOKEN))
           ? { status: "scanned", secrets: [{ rule: "github-pat", value: TOKEN }] }
           : { status: "scanned", secrets: [] },
       ),
@@ -148,19 +163,38 @@ const layerViewer = Layer.effect(
   }),
 ).pipe(Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "t3-snapshot-test-" })));
 
-const layerSnapshots = (scanner: typeof layerScanner) =>
-  Snapshots.layer.pipe(
-    Layer.provideMerge(ThreadSnapshotStore.layer),
-    Layer.provide(Layer.mergeAll(layerCapture, scanner)),
-    Layer.provideMerge(layerViewer),
-    Layer.provide(
-      Layer.succeed(HostProcess.HomeDirectory, HOME).pipe(
-        Layer.merge(Layer.succeed(HostProcess.Hostname, HOSTNAME)),
-        Layer.merge(Layer.succeed(HostProcess.Username, USERNAME)),
-      ),
-    ),
-    Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
-  );
+// The jobs the child process runs, run here so a test can stand in for the capture and scanner.
+const layerWorker = Layer.effect(
+  SnapshotWorker.SnapshotWorker,
+  Effect.map(
+    Effect.context<ThreadSnapshotCapture.ThreadSnapshotCapture | Gitleaks.Gitleaks>(),
+    (services) =>
+      SnapshotWorker.SnapshotWorker.of({
+        prepare: (request) =>
+          prepareDraft(request).pipe(
+            Effect.map((prepared) => ({ ...prepared, draft: Buffer.from(prepared.draft) })),
+            Effect.provideContext(services),
+          ),
+        publish: (request, draft) => publishDocument(request, new TextDecoder().decode(draft)),
+      }),
+  ),
+).pipe(Layer.provide([layerCapture, layerScanner]));
+
+const layerSnapshots = Snapshots.layer.pipe(
+  Layer.provideMerge(ThreadSnapshotStore.layer),
+  Layer.provide([
+    layerWorker,
+    ProviderRegistry.layerEmpty,
+    Layer.succeed(GitleaksBinary.GitleaksBinary, { find: Effect.succeed(null) }),
+  ]),
+  Layer.provideMerge(layerViewer),
+  Layer.provide([
+    Layer.succeed(HostProcess.HomeDirectory, HOME),
+    Layer.succeed(HostProcess.Hostname, HOSTNAME),
+    Layer.succeed(HostProcess.Username, USERNAME),
+  ]),
+  Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
+);
 
 const publishedText = (code: string) =>
   Effect.gen(function* () {
@@ -222,7 +256,7 @@ it.effect(
       // `<` never reaches the page as itself inside the document, so it cannot close the script.
       const embedded = html.slice(html.indexOf('id="t3-snapshot">'), html.lastIndexOf("</script>"));
       assert.isFalse(embedded.includes("</"));
-    }).pipe(Effect.provide(layerSnapshots(layerScanner))),
+    }).pipe(Effect.provide(layerSnapshots)),
 );
 
 it.effect("what the owner turns on is kept, and an unmasked finding is restored", () =>
@@ -248,7 +282,7 @@ it.effect("what the owner turns on is kept, and an unmasked finding is restored"
     }
     assert.isFalse(html.includes(TOKEN));
     assert.isFalse(html.includes(PRIVATE_IP));
-  }).pipe(Effect.provide(layerSnapshots(layerScanner))),
+  }).pipe(Effect.provide(layerSnapshots)),
 );
 
 it.effect("a turn left out takes its messages and attachments with it", () =>
@@ -278,7 +312,7 @@ it.effect("a turn left out takes its messages and attachments with it", () =>
       .publish({ draftId: other.draftId, unmaskIds: ["f999"], ...shapedOff })
       .pipe(Effect.flip);
     assert.strictEqual(unknownFinding.reason, "invalid_selection");
-  }).pipe(Effect.provide(layerSnapshots(layerScanner))),
+  }).pipe(Effect.provide(layerSnapshots)),
 );
 
 it.effect("a snapshot keeps opening in the viewer that made it after the viewer changes", () =>
@@ -301,7 +335,7 @@ it.effect("a snapshot keeps opening in the viewer that made it after the viewer 
     assert.isTrue((yield* publishedText(second)).includes("VIEWER_TWO"));
     yield* snapshots.revoke(second);
     assert.isFalse((yield* publishedText(first)).includes("VIEWER_TWO"));
-  }).pipe(Effect.provide(layerSnapshots(layerScanner))),
+  }).pipe(Effect.provide(layerSnapshots)),
 );
 
 it.effect("a draft is spent by publishing, and a revoked link opens nothing", () =>
@@ -358,41 +392,82 @@ it.effect("a draft is spent by publishing, and a revoked link opens nothing", ()
     const missing = yield* snapshots.revoke(code).pipe(Effect.flip);
     assert.strictEqual(missing.reason, "snapshot_unavailable");
     assert.deepStrictEqual(yield* snapshots.list({}), []);
-  }).pipe(Effect.scoped, Effect.provide(layerSnapshots(layerScanner))),
+  }).pipe(Effect.scoped, Effect.provide(layerSnapshots)),
 );
 
-// The scanner is the real one: found on PATH, or downloaded against its pinned checksum. Where
-// neither works the draft says so, which is the other outcome the design allows.
-it.live("the real scanner masks a credential, or the draft reports that it could not run", () =>
+const instanceId = ProviderInstanceId.make("codex");
+const adapter = {
+  instanceId,
+  driver: ProviderDriverKind.make("codex"),
+  getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
+  planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" as const }),
+  openSession: () => Effect.die("No provider process needed for snapshots"),
+} as ProviderAdapter.ProviderAdapter["Service"];
+const layerServices = Layer.mergeAll(NodeServices.layer, NodeCrypto.layer);
+const layerServer = layerViewer.pipe(Layer.provideMerge(layerServices));
+const layerLive = Snapshots.layerLive.pipe(
+  Layer.provide(ProviderRegistry.layerEmpty),
+  Layer.provideMerge(
+    ProviderReplayHarness.layerWithRegistry(
+      { name: "thread-snapshots" },
+      ProviderAdapterRegistry.layerFromAdapters([adapter]),
+      {
+        databaseLayer: SqlitePersistence.layerConfig.pipe(Layer.provide(layerServer), Layer.orDie),
+        runEffectWorker: false,
+      },
+    ),
+  ),
+  Layer.provideMerge(layerServer),
+);
+
+// The real child process, database file and scanner. The scanner is found on PATH or downloaded
+// against its pinned checksum. Where neither works the draft says so, which the design allows.
+it.live("a stored thread is prepared and published by the child process", () =>
   Effect.gen(function* () {
+    const orchestrator = yield* Orchestrator.OrchestratorV2;
+    yield* orchestrator.dispatch({
+      type: "thread.create",
+      commandId: CommandId.make("create:snapshot"),
+      threadId,
+      projectId: ProjectId.make("project:snapshot"),
+      title: "Stored thread",
+      modelSelection: { instanceId, model: "gpt-5.1-codex" },
+      runtimeMode: "full-access",
+      interactionMode: "default",
+      branch: null,
+      worktreePath: null,
+      createdBy: "user",
+      creationSource: "web",
+    });
+    yield* orchestrator.dispatch({
+      type: "message.dispatch",
+      commandId: CommandId.make("message:snapshot"),
+      threadId,
+      messageId: MessageId.make("message:snapshot"),
+      text: `STORED_TEXT Mail ${EMAIL}. Token ${TOKEN}.`,
+      attachments: [],
+      dispatchMode: { type: "defer_start" },
+      createdBy: "user",
+      creationSource: "web",
+    });
+
     const snapshots = yield* Snapshots.ThreadSnapshots;
     const draft = yield* snapshots.prepare(capturedOnly);
-    const { code } = yield* snapshots.publish({
+    const { code, title } = yield* snapshots.publish({
       draftId: draft.draftId,
       unmaskIds: [],
       ...shapedOff,
     });
+    assert.strictEqual(title, "Stored thread");
     const html = yield* publishedText(code);
-    if (draft.credentialScan === "unavailable") {
-      assert.isFalse(draft.findings.some((finding) => finding.kind === "credential"));
-      return;
-    }
-    assert.strictEqual(draft.credentialScan, "findings");
-    assert.isFalse(html.includes(TOKEN));
-  }).pipe(
-    Effect.provide(
-      Snapshots.layer.pipe(
-        Layer.provideMerge(ThreadSnapshotStore.layer),
-        Layer.provide(Layer.mergeAll(layerCapture, Gitleaks.layer)),
-        Layer.provideMerge(layerViewer),
-        Layer.provide(
-          Layer.succeed(HostProcess.HomeDirectory, HOME).pipe(
-            Layer.merge(Layer.succeed(HostProcess.Hostname, HOSTNAME)),
-            Layer.merge(Layer.succeed(HostProcess.Username, USERNAME)),
-          ),
-        ),
-        Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
-      ),
-    ),
-  ),
+    assert.include(html, "STORED_TEXT");
+    assert.isFalse(html.includes(EMAIL));
+    assert.strictEqual(html.includes(TOKEN), draft.credentialScan === "unavailable");
+
+    // The child's own refusal arrives as the reason the client shows.
+    const missing = yield* snapshots
+      .prepare({ ...capturedOnly, threadId: ThreadId.make("thread:missing") })
+      .pipe(Effect.flip);
+    assert.strictEqual(missing.reason, "thread_unavailable");
+  }).pipe(Effect.provide(layerLive)),
 );

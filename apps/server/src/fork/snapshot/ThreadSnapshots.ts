@@ -1,7 +1,6 @@
 import {
   THREAD_SNAPSHOT_ROUTE_PREFIX,
   ThreadSnapshotError,
-  type ThreadSnapshotCredentialScan,
   type ThreadSnapshotDraft,
   type ThreadSnapshotFinding,
   type ThreadSnapshotOptions,
@@ -9,15 +8,8 @@ import {
   type ThreadSnapshotPublished,
   type ThreadSnapshotPublishInput,
   type ThreadSnapshotRevoked,
-  type ThreadSnapshotVariant,
 } from "@t3tools/contracts/threadSnapshot";
 import { type ThreadId } from "@t3tools/contracts/baseSchemas";
-import {
-  resolveSnapshot,
-  shapeSnapshot,
-  type SnapshotJson,
-} from "@t3tools/shared/fork/threadSnapshot";
-import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -25,23 +17,22 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 
-import * as Gitleaks from "./Gitleaks.ts";
-import * as ThreadSnapshotCapture from "./ThreadSnapshotCapture.ts";
+import * as ServerConfig from "../../config.ts";
+import * as ProviderRegistry from "../../provider/ProviderRegistry.ts";
+import * as GitleaksBinary from "./GitleaksBinary.ts";
+import * as SnapshotWorker from "./SnapshotWorker.ts";
 import * as ThreadSnapshotStore from "./ThreadSnapshotStore.ts";
-import { makeDraftShelf, makePageReader, makeViewerReader, scriptJson } from "./snapshotPages.ts";
-import { documentStrings, markDocument, scanStrings } from "./threadSnapshotRedaction.ts";
+import { makeDraftShelf, makePageReader, makeViewerReader } from "./snapshotPages.ts";
 
-const MAX_DOCUMENT_BYTES = 64 * 1024 * 1024;
-
-/** Prepared and not yet published: the marked capture, and what was found in it. */
+/** Prepared and not yet published. */
 interface Draft {
   readonly threadId: ThreadId;
   readonly title: string;
   readonly includeToolOutput: boolean;
   readonly includeFiles: ReadonlyArray<string>;
-  readonly document: SnapshotJson;
   readonly findings: ReadonlyArray<ThreadSnapshotFinding>;
-  readonly variants: ReadonlyArray<ThreadSnapshotVariant>;
+  /** The marked capture as the worker wrote it, kept as bytes: only the worker reads it. */
+  readonly draft: Uint8Array;
 }
 
 export class ThreadSnapshots extends Context.Service<
@@ -76,95 +67,54 @@ const published = (
   options: meta.options,
 });
 
-const isRecord = (value: SnapshotJson | undefined): value is { [key: string]: SnapshotJson } =>
-  value !== null && typeof value === "object" && !Array.isArray(value);
-
-/**
- * The draft as the review sheet gets it: the images' bytes stay on the server, which the
- * preview shows from the thread's own assets instead, and only their sizes go.
- */
-function withoutAssetBytes(document: SnapshotJson) {
-  const assetBytes: Record<string, number> = {};
-  if (!isRecord(document)) return { document, assetBytes };
-  const strip = (section: "attachments" | "media") => {
-    const assets = document[section];
-    if (!isRecord(assets)) return assets ?? {};
-    return Object.fromEntries(
-      Object.entries(assets).map(([key, asset]) => {
-        if (!isRecord(asset) || typeof asset.dataUri !== "string") return [key, asset];
-        assetBytes[`${section}/${key}`] = asset.dataUri.length;
-        return [key, { ...asset, dataUri: asset.dataUri.slice(0, asset.dataUri.indexOf(",") + 1) }];
-      }),
-    );
-  };
-  return {
-    document: { ...document, attachments: strip("attachments"), media: strip("media") },
-    assetBytes,
-  };
-}
-
-/** The draft travels as text, so the client parses the same JSON the server will shape. */
-const draftJson = (document: SnapshotJson) => JSON.stringify(document);
-
 const make = Effect.gen(function* () {
-  const capture = yield* ThreadSnapshotCapture.ThreadSnapshotCapture;
+  const config = yield* ServerConfig.ServerConfig;
+  const providers = yield* ProviderRegistry.ProviderRegistry;
+  const gitleaks = yield* GitleaksBinary.GitleaksBinary;
+  const worker = yield* SnapshotWorker.SnapshotWorker;
   const store = yield* ThreadSnapshotStore.ThreadSnapshotStore;
-  const gitleaks = yield* Gitleaks.Gitleaks;
   const readViewer = yield* makeViewerReader;
   const readPage = yield* makePageReader;
-  const homeDirectory = yield* HostProcess.HomeDirectory;
-  const hostname = yield* HostProcess.Hostname;
-  const username = yield* HostProcess.Username;
   const random = yield* SecureRandom.SecureRandom;
   const drafts = makeDraftShelf<Draft>();
 
   const prepare = Effect.fn("ThreadSnapshots.prepare")(function* (
     input: ThreadSnapshotPrepareInput,
   ) {
-    const captured = yield* capture.capture({
+    const { summary, sent, draft } = yield* worker.prepare({
       threadId: input.threadId,
       includeToolOutput: input.includeToolOutput,
       includeFiles: input.includeFiles,
+      dbPath: config.dbPath,
+      attachmentsDir: config.attachmentsDir,
+      providers: yield* providers.getProviders,
+      gitleaks: yield* gitleaks.find,
     });
-    const scan = yield* gitleaks.scan(documentStrings(captured.document));
-    const secrets = scan.status === "scanned" ? scan.secrets : [];
-    const plan = scanStrings(captured.document, {
-      homeDirectory,
-      hostname,
-      ...(username === null ? {} : { username }),
-      workspaceRoots: captured.workspaceRoots,
-      secrets,
-    });
-    const marked = markDocument(captured.document, plan);
-    const credentialScan: ThreadSnapshotCredentialScan =
-      scan.status === "unavailable" ? "unavailable" : secrets.length > 0 ? "findings" : "clean";
     const now = yield* Clock.currentTimeMillis;
     const draftId = Buffer.from(yield* random.randomBytes(16)).toString("base64url");
     const expiresAt = drafts.put(
       draftId,
       {
         threadId: input.threadId,
-        title: captured.title,
+        title: summary.title,
         includeToolOutput: input.includeToolOutput,
         includeFiles: input.includeFiles,
-        document: marked.document,
-        findings: plan.findings,
-        variants: marked.variants,
+        findings: summary.findings,
+        draft,
       },
       now,
     );
-    const sent = withoutAssetBytes(marked.document);
     return {
       status: "draft",
       draftId,
       threadId: input.threadId,
       expiresAt: DateTime.formatIso(DateTime.makeUnsafe(expiresAt)),
-      findings: plan.findings,
-      variants: marked.variants,
-      document: draftJson(sent.document),
-      assetBytes: sent.assetBytes,
-      candidateFiles: captured.candidateFiles,
-      credentialScan,
+      findings: summary.findings,
+      variants: summary.variants,
+      document: sent,
+      assetBytes: summary.assetBytes,
+      candidateFiles: summary.candidateFiles,
+      credentialScan: summary.credentialScan,
     } satisfies ThreadSnapshotDraft;
   });
 
@@ -179,20 +129,6 @@ const make = Effect.gen(function* () {
       return yield* new ThreadSnapshotError({ reason: "invalid_selection" });
     }
 
-    const shaped = shapeSnapshot(draft.document, {
-      includeToolOutput: draft.includeToolOutput,
-      includeReasoning: input.includeReasoning,
-      includePlans: input.includePlans,
-      excludeRunIds: new Set(input.excludeRunIds),
-    });
-    const document = Buffer.from(
-      scriptJson(resolveSnapshot(shaped, draft.variants, new Set(input.unmaskIds))),
-    );
-    if (document.length > MAX_DOCUMENT_BYTES) {
-      return yield* new ThreadSnapshotError({ reason: "capture_failed" });
-    }
-    const viewer = yield* readViewer;
-    if (viewer === null) return yield* new ThreadSnapshotError({ reason: "viewer_unavailable" });
     const options: ThreadSnapshotOptions = {
       includeToolOutput: draft.includeToolOutput,
       includeReasoning: input.includeReasoning,
@@ -200,6 +136,9 @@ const make = Effect.gen(function* () {
       includeFiles: draft.includeFiles,
       excludeRunIds: input.excludeRunIds,
     };
+    const document = yield* worker.publish({ options, unmaskIds: input.unmaskIds }, draft.draft);
+    const viewer = yield* readViewer;
+    if (viewer === null) return yield* new ThreadSnapshotError({ reason: "viewer_unavailable" });
     const meta = {
       threadId: draft.threadId,
       title: draft.title,
@@ -239,9 +178,9 @@ const make = Effect.gen(function* () {
 
 export const layer = Layer.effect(ThreadSnapshots, make);
 
-/** The service with the capture, store and scanner it reads through. */
+/** The service with the store, scanner and worker it uses. */
 export const layerLive = layer.pipe(
   Layer.provide(
-    Layer.mergeAll(ThreadSnapshotCapture.layer, ThreadSnapshotStore.layer, Gitleaks.layer),
+    Layer.mergeAll(ThreadSnapshotStore.layer, GitleaksBinary.layer, SnapshotWorker.layer),
   ),
 );

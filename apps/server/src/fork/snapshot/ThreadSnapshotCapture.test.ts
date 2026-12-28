@@ -29,7 +29,6 @@ import * as ProjectionStore from "../../orchestration-v2/ProjectionStore.ts";
 import * as ProjectStore from "../../orchestration-v2/ProjectStore.ts";
 import * as ProviderAdapterRegistry from "../../orchestration-v2/ProviderAdapterRegistry.ts";
 import * as ProviderReplayHarness from "../../../testkit/ProviderReplayHarness.ts";
-import * as ProviderRegistry from "../../provider/ProviderRegistry.ts";
 import * as ThreadSnapshotCapture from "./ThreadSnapshotCapture.ts";
 
 const instanceId = ProviderInstanceId.make("codex");
@@ -55,7 +54,6 @@ const layerOrchestration = Layer.mergeAll(
 const layerTest = ThreadSnapshotCapture.layer.pipe(
   Layer.provideMerge(ProjectStore.layer.pipe(Layer.provide(layerDatabase))),
   Layer.provideMerge(layerOrchestration),
-  Layer.provide(ProviderRegistry.layerEmpty),
   Layer.provideMerge(layerConfig),
   Layer.provideMerge(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)),
 );
@@ -162,8 +160,11 @@ it.effect("captures the whole thread, however far back, as a document the viewer
     });
 
     const capture = yield* ThreadSnapshotCapture.ThreadSnapshotCapture;
-    const captured = yield* capture.capture({
-      threadId,
+    const opened = yield* capture.open(threadId);
+    const { attachmentsDir } = yield* ServerConfig.ServerConfig;
+    const options = { attachmentsDir, providers: [], includeToolOutput: false, includeFiles: [] };
+    const captured = yield* capture.capture(opened, {
+      ...options,
       includeToolOutput: true,
       includeFiles: [`${checkout}/src/auth.ts`],
     });
@@ -204,18 +205,17 @@ it.effect("captures the whole thread, however far back, as a document the viewer
       document.files[`${checkout}/src/auth.ts`]?.text,
       "export const token = 2;\n",
     );
-    assert.deepEqual(captured.workspaceRoots, [checkout]);
+    assert.deepEqual(opened.workspaceRoots, [checkout]);
 
     const notReferenced = yield* capture
-      .capture({ threadId, includeToolOutput: false, includeFiles: [`${checkout}/src/other.ts`] })
+      .capture(opened, { ...options, includeFiles: [`${checkout}/src/other.ts`] })
       .pipe(Effect.flip);
     assert.strictEqual(notReferenced.reason, "invalid_selection");
 
-    const withoutOutput = yield* capture.capture({
-      threadId,
-      includeToolOutput: false,
-      includeFiles: [],
-    });
-    assert.deepEqual(decodeDocument(withoutOutput.document).files, {});
+    // Rows read their own detail when the items could not be read together.
+    const withoutOutput = yield* capture.capture({ ...opened, items: [] }, options);
+    const withoutOutputDocument = decodeDocument(withoutOutput.document);
+    assert.deepEqual(withoutOutputDocument.files, {});
+    assert.deepEqual(withoutOutputDocument.items, document.items);
   }).pipe(Effect.scoped, Effect.provide(layerTest)),
 );
