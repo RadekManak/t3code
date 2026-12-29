@@ -8306,5 +8306,7 @@
   "768b9a26068535b1": "Arquivos rastreados editados",
   "57b6da999c6ba69d": "Exclui arquivos não rastreados e ignorados, incluindo .env.",
   "5558452323257b22": "Imediatamente",
-  "69753ecd20aba656": [["count", "plural", { "one": ["Após ", ["count"], " dia"], "other": ["Após ", ["count"], " dias"] }]]
+  "69753ecd20aba656": [["count", "plural", { "one": ["Após ", ["count"], " dia"], "other": ["Após ", ["count"], " dias"] }]],
+  "73ba7f879c71f3f1": "Usa a duração de cache informada pelo provedor ou uma que o T3 Code aprende com suas conversas. Conversas sem nenhuma das duas ficam como estão.",
+  "3e44ce0eecbffab4": "Compacta ao atingir entre 100.000 e 1.000.000 de tokens. Deixe em branco para usar o valor do ambiente do servidor ou o padrão do Antigravity."
 }
