@@ -6,23 +6,23 @@ import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 
 import type { EnvironmentOption } from "../components/BranchToolbar.logic";
 import {
-  deriveLogicalProjectKeyFromSettings,
+  selectGroupProjectPerEnvironment,
   selectProjectGroupingSettings,
 } from "@t3tools/client-runtime/state/project-grouping";
 import { useProjects } from "../state/entities";
 import { useEnvironments, usePrimaryEnvironmentId } from "../state/environments";
 import { useClientSettings } from "./useSettings";
-import { useSleepingEnvironments } from "~/fork/wake/wakeState";
 
 export function useLogicalProjectEnvironments(
   activeProject: EnvironmentProject | null,
   scratchDraft: boolean,
+  /** An unsent chat can move machine, so each machine offers the chat's own folder of the repository. */
+  unsentChat = false,
 ): readonly EnvironmentOption[] {
   const { environments } = useEnvironments();
   const allProjects = useProjects();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
-  const sleeping = useSleepingEnvironments();
 
   if (!activeProject) return [];
   const environmentById = new Map(
@@ -42,9 +42,10 @@ export function useLogicalProjectEnvironments(
   };
   if (scratchDraft) {
     for (const environment of environments) {
-      const scratchRoot = sleeping.has(environment.environmentId)
-        ? (environment.serverConfig?.scratchWorkspaceRoot ?? null)
-        : availableScratchWorkspaceRoot(environment.connection.phase, environment.serverConfig);
+      const scratchRoot = availableScratchWorkspaceRoot(
+        environment.connection.phase,
+        environment.serverConfig,
+      );
       if (scratchRoot === null && environment.environmentId !== activeProject.environmentId)
         continue;
       const scratchProject =
@@ -54,18 +55,16 @@ export function useLogicalProjectEnvironments(
               (p) =>
                 p.environmentId === environment.environmentId && isScratchProject(p, scratchRoot),
             );
-      // A sleeping machine cannot open its scratch project, so it needs one already known.
-      if (sleeping.has(environment.environmentId) && scratchProject === undefined) continue;
       pushEnvironment(environment.environmentId, scratchProject?.id ?? null);
     }
   } else {
-    const logicalKey = deriveLogicalProjectKeyFromSettings(activeProject, projectGroupingSettings);
-    const seen = new Set<string>();
-    for (const p of allProjects) {
-      if (seen.has(p.environmentId)) continue;
-      if (deriveLogicalProjectKeyFromSettings(p, projectGroupingSettings) !== logicalKey) continue;
-      seen.add(p.environmentId);
-      pushEnvironment(p.environmentId, p.id);
+    for (const project of selectGroupProjectPerEnvironment(
+      activeProject,
+      allProjects,
+      projectGroupingSettings,
+      { sameFolder: unsentChat },
+    )) {
+      pushEnvironment(project.environmentId, project.id);
     }
   }
   envs.sort((a, b) => {
