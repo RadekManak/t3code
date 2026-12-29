@@ -1,0 +1,9 @@
+rebasebot: Proposed e8074fed3d75 · fork: share threads as read-only snapshots
+session 6b96db35f5d7 onto 946f06c6b57d
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d1)
+conflict: apps/web/package.json (CONFLICT (contents))
+decision d1: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d2: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved fe7d9a1813d: Merged, not lost: upstream's MIMALLOC_ALLOW_THP=0 build env and the carry's second vite.snapshot.config.ts build step now share one build line, with the env var applied to both builds. The old single-purpose lines are gone; both behaviors remain.
+decision d3: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for upstream-preserved f5b295baf57: Merged, not lost: upstream's MIMALLOC_ALLOW_THP=0 build env and the carry's second vite.snapshot.config.ts build step now share one build line, with the env var applied to both builds. The old single-purpose lines are gone; both behaviors remain.
+accepted intent-preserved fe7d9a1813d apps/web/package.json by fork-sync repair (claude-haiku-5-5): Merged, not lost: upstream's MIMALLOC_ALLOW_THP=0 build env and the carry's second vite.snapshot.config.ts build step now share one build line, with the env var applied to both builds. The old single-purpose lines are gone; both behaviors remain.
+accepted upstream-preserved f5b295baf57 apps/web/package.json by fork-sync repair (claude-haiku-5-5): Merged, not lost: upstream's MIMALLOC_ALLOW_THP=0 build env and the carry's second vite.snapshot.config.ts build step now share one build line, with the env var applied to both builds. The old single-purpose lines are gone; both behaviors remain.
