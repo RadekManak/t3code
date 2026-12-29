@@ -35,6 +35,7 @@ import {
   parseClaudeWorkflowRunHandles,
 } from "./claudeWorkflowProgress.ts";
 import {
+  claudeAutoMemoryRestores,
   createClaudeAutoMemoryRestoreCollector,
   isUnchangedSinceRemovedWrite,
 } from "./claudeAutoMemoryRollback.ts";
@@ -44,6 +45,7 @@ import {
   claudeCopyOf,
   claudeCursorInTranscript,
   claudeTranscriptLines,
+  claudeTranscriptLinesHold,
   claudeTranscriptReader,
   type ClaudeTranscriptReadOptions,
   claudePreparedCompactionTail,
@@ -6575,16 +6577,9 @@ interface ActiveClaudeTurnContext {
   // `requestedAt` starts the request's prompt cache lifetime.
   streamUsage: {
     readonly messageId: string;
-    readonly model?: string;
     requestedAt?: DateTime.Utc;
     usage: ClaudeMessageUsage | null;
   } | null;
-  latestCacheUsage?: import("@t3tools/contracts/orchestrationV2").OrchestrationV2ProviderTurnTokenUsage;
-  firstCacheMessageId?: string;
-  firstCacheRequest?: NonNullable<
-    import("@t3tools/contracts/orchestrationV2").OrchestrationV2ProviderTurnTokenUsage["firstCacheRequest"]
-  >;
-  lastCacheRequestEndedAt?: string;
   compactionTokens: number | undefined;
   readonly toolCalls: Map<string, ActiveClaudeToolCall>;
   readonly streamToolBlocks: Map<
@@ -7714,6 +7709,14 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
       }),
     );
 
+  // The newest lines of a transcript, for a lookup that reads the whole file when they do not
+  // settle it. Empty when they cannot be trusted to be the file's last lines.
+  const newestTranscriptLines = (transcriptPath: string) =>
+    readTail(transcriptPath, CLAUDE_TRANSCRIPT_TAIL_BYTES).pipe(
+      Effect.map((tail) => (tail.isIncomplete ? [] : tail.lines)),
+      Effect.orElseSucceed((): Array<string> => []),
+    );
+
   const recordedSteers = Effect.fnUntraced(
     function* (cwd: string | null, nativeThreadId: string) {
       const transcriptPath = yield* locateClaudeTranscriptFor(cwd, nativeThreadId);
@@ -8707,26 +8710,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               )
                 adoptedCompactions.delete(context.nativeThreadId);
             }
-            const stream = context.streamUsage;
-            if (
-              context.firstCacheRequest === undefined &&
-              stream !== null &&
-              stream.messageId === context.firstCacheMessageId &&
-              stream.requestedAt !== undefined &&
-              stream.model !== undefined &&
-              typeof usage !== "number" &&
-              usage.cache_read_input_tokens != null
-            ) {
-              context.firstCacheRequest = {
-                startedAt: DateTime.formatIso(stream.requestedAt),
-                inputTokens: tokenUsage.inputTokens,
-                cacheReadTokens: tokenUsage.cachedInputTokens,
-                model: stream.model,
-                route: context.input.modelSelection.instanceId,
-              };
-            }
           }
-          context.latestCacheUsage = tokenUsage;
           // Marked before any await, so concurrent usage updates start one read.
           if (!("autoCompactThreshold" in tokenUsage) && !autoCompactThresholdReads.has(context)) {
             autoCompactThresholdReads.add(context);
@@ -12777,18 +12761,6 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                     completedAt: input.completedAt,
                   }),
                   ...(promptDropped ? { promptDropped: true as const } : {}),
-                  ...(input.context.latestCacheUsage === undefined ||
-                  input.context.firstCacheRequest === undefined
-                    ? {}
-                    : {
-                        tokenUsage: {
-                          ...input.context.latestCacheUsage,
-                          firstCacheRequest: input.context.firstCacheRequest,
-                          ...(input.context.lastCacheRequestEndedAt === undefined
-                            ? {}
-                            : { lastCacheRequestEndedAt: input.context.lastCacheRequestEndedAt }),
-                        },
-                      }),
                   turnTokenUsage: normalizeClaudeTurnTokenUsage(
                     input.result,
                     input.context.subagentsByTaskId.size > 0 ||
@@ -14457,13 +14429,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                 for (const c of abandoned) context.toolCalls.delete(c.nativeItemId);
               }
               const usage: ClaudeMessageUsage = event.message.usage ?? {};
-              context.firstCacheMessageId ??= event.message.id;
-              delete context.lastCacheRequestEndedAt;
-              context.streamUsage = {
-                messageId: event.message.id,
-                model: event.message.model,
-                usage,
-              };
+              context.streamUsage = { messageId: event.message.id, usage };
               yield* emitContextUsage(context, usage, true);
             } else if (event.type === "message_stop") {
               if (reasoning.messageId !== null) {
@@ -14471,7 +14437,6 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                 reasoning.messageId = null;
                 yield* scheduleSteerBackgroundMoves(context, liveQuery);
               }
-              context.lastCacheRequestEndedAt = DateTime.formatIso(yield* DateTime.now);
             } else if (event.type === "message_delta") {
               const usage: typeof event.usage | null | undefined = event.usage;
               const stream = context.streamUsage;
@@ -17042,7 +17007,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             const transcriptPath = yield* locateClaudeTranscript(input.nativeThreadId);
             if (transcriptPath === undefined) return;
             const projectsDir = yield* claudeProjectsDir;
-            const collector = createClaudeAutoMemoryRestoreCollector((filePath) => {
+            const isMemoryPath = (filePath: string) => {
               const relative = path.relative(projectsDir, path.resolve(filePath));
               const [project, folder, ...rest] = relative.split(path.sep);
               return (
@@ -17051,16 +17016,29 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                 folder === "memory" &&
                 rest.length > 0
               );
-            });
-            yield* fileSystem.stream(transcriptPath).pipe(
-              Stream.decodeText(),
-              Stream.splitLines,
-              Stream.runForEach((line) => Effect.sync(() => collector.push(line))),
-            );
-            const restores = collector.resolve({
+            };
+            const range = {
               headUuid: yield* getNativeConversationHeadId(input.providerThread),
               cursorUuid: input.cursorUuid,
-            });
+            };
+            // A walk that reaches the cursor within the newest lines is the walk of the whole file.
+            let restores =
+              range.cursorUuid === null
+                ? undefined
+                : claudeAutoMemoryRestores({
+                    ...range,
+                    transcriptLines: yield* newestTranscriptLines(transcriptPath),
+                    isMemoryPath,
+                  });
+            if (restores === undefined) {
+              const collector = createClaudeAutoMemoryRestoreCollector(isMemoryPath);
+              yield* fileSystem.stream(transcriptPath).pipe(
+                Stream.decodeText(),
+                Stream.splitLines,
+                Stream.runForEach((line) => Effect.sync(() => collector.push(line))),
+              );
+              restores = collector.resolve(range) ?? [];
+            }
             for (const restore of restores) {
               const current = yield* fileSystem
                 .readFileString(restore.filePath)
@@ -19056,7 +19034,11 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
           ) {
             if (visited.has(nativeThreadId)) return undefined;
             const seen = new Set(visited).add(nativeThreadId);
-            const transcript = yield* readTranscript(nativeThreadId, { path: transcriptPath });
+            const sourcePath = transcriptPath ?? (yield* locateClaudeTranscript(nativeThreadId));
+            if (sourcePath === undefined) return undefined;
+            const newest = yield* newestTranscriptLines(sourcePath);
+            if (claudeTranscriptLinesHold(newest, cursor)) return cursor;
+            const transcript = yield* readTranscript(nativeThreadId, { path: sourcePath });
             if (transcript === undefined) return undefined;
             const found = claudeCursorInTranscript(transcript.entries, cursor);
             if (found.uuid !== undefined) return found.uuid;
@@ -19148,13 +19130,28 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
           const kept = path.join(projectDir, `${forked.sessionId}.jsonl`);
           return {
             ...forked,
-            // Unlike a rename, a link never replaces a file that is already there, but some
-            // file systems have no links.
+            // Run uninterrupted. It never replaces a file that is already there: only a new file is
+            // the caller's to discard. Some file systems have no links, so there an empty file
+            // claims the name before the rename.
             keep: fileSystem.link(copy, kept).pipe(
               Effect.catchIf(
                 (error) => error.reason._tag !== "AlreadyExists",
-                () => fileSystem.rename(copy, kept),
+                () =>
+                  fileSystem
+                    .writeFileString(kept, "", { flag: "wx", mode: 0o600 })
+                    .pipe(
+                      Effect.andThen(
+                        fileSystem
+                          .rename(copy, kept)
+                          .pipe(
+                            Effect.onError(() =>
+                              fileSystem.remove(kept, { force: true }).pipe(Effect.ignore),
+                            ),
+                          ),
+                      ),
+                    ),
               ),
+              Effect.as(kept),
             ),
           };
         });
@@ -20399,6 +20396,8 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                 options: forkOptions,
                 threadId: forkInput.targetThreadId,
               };
+              // The caller can still cancel while the inner scope removes the temporary home.
+              const scope = yield* Effect.scope;
               const forked =
                 sourcePath === undefined
                   ? // Nothing to copy; the SDK reports the missing session.
@@ -20408,7 +20407,15 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                       providerSessionId: input.providerSessionId,
                     })
                   : yield* forkInOwnHome(sourcePath, fork).pipe(
-                      Effect.tap(({ keep }) => keep),
+                      Effect.tap(({ keep }) =>
+                        Effect.acquireRelease(keep, (kept, exit) =>
+                          Exit.isFailure(exit)
+                            ? fileSystem
+                                .remove(kept, { force: true })
+                                .pipe(Effect.ignore({ log: "Warn" }))
+                            : Effect.void,
+                        ).pipe(Scope.provide(scope)),
+                      ),
                       Effect.scoped,
                     );
               yield* Ref.update(openedNativeThreads, (current) => {
@@ -20447,6 +20454,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                 now,
               });
             },
+            Effect.scoped,
             (effect, forkInput) =>
               effect.pipe(
                 Effect.mapError(

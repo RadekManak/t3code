@@ -1,4 +1,3 @@
-import { DelegateCost } from "../../fork/cost/DelegateCost";
 import { useAtomValue } from "@effect/atom-react";
 import { threadKey } from "@t3tools/client-runtime/state/entities";
 import { ThreadDetailsControl } from "./ThreadDetailsControl";
@@ -710,10 +709,11 @@ export const ThreadRelationshipsPanel = memo(function ThreadRelationshipsPanel(p
     !isParentThreadRelationship(edge, props.threadId) &&
     isFinishedAgentStatus(edge.status) &&
     graph.nodes.get(threadId)?.missing === true;
+  const liveShellIds = new Set(relationshipShells.map((thread) => thread.id));
   const unlistedThreadIds = relationshipRows
     .filter(
       (row) =>
-        !relationshipShells.some((thread) => thread.id === row.threadId) &&
+        !liveShellIds.has(row.threadId) &&
         (row.edge.kind !== "subagent" ||
           isAgentWithoutThread(row) ||
           !subagentsByThreadId.get(row.threadId)?.title),
@@ -755,7 +755,6 @@ export const ThreadRelationshipsPanel = memo(function ThreadRelationshipsPanel(p
     if (edge.kind !== "subagent" || isParent) return "related";
     return isFinishedAgentStatus(edge.status) ? "previous" : "active";
   });
-  const liveShellIds = new Set(relationshipShells.map((thread) => thread.id));
   const hasOmittedAppOwnedChild = (rows: ReadonlyArray<ThreadRelationshipWalkRow>) =>
     rows.some(({ threadId, edge }) => {
       if (edge.kind !== "subagent" || isParentThreadRelationship(edge, props.threadId)) {
@@ -1050,17 +1049,6 @@ export const ThreadRelationshipsPanel = memo(function ThreadRelationshipsPanel(p
     ) : (
       <LineageTooltipContent title={threadTitle} hint={hint} />
     );
-    const elapsed =
-      agent &&
-      !failed &&
-      !parked &&
-      (deriveSubagentElapsedMs(agent, 0) !== null || canStopWorkflow) ? (
-        <span
-          className={`shrink-0 text-2xs font-normal tabular-nums text-muted-foreground ${canStopWorkflow ? "min-w-6 text-end" : ""} ${trailingVisibilityClass}`}
-        >
-          <AgentElapsed environmentId={props.environmentId} agent={agent} compact />
-        </span>
-      ) : null;
     const relationshipContent = (
       <>
         <ThreadRelationshipIcon
@@ -1078,23 +1066,18 @@ export const ThreadRelationshipsPanel = memo(function ThreadRelationshipsPanel(p
             {threadTitle}
           </span>
         </span>
-        {isSubagent && !isParent && elapsed === null ? (
-          <DelegateCost environmentId={props.environmentId} threadId={threadId} />
-        ) : null}
         {agent ? null : (
           <ArrowRightIcon className="size-3 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
         )}
-        {elapsed !== null ? (
-          isSubagent && !isParent ? (
-            <DelegateCost
-              environmentId={props.environmentId}
-              threadId={threadId}
-              className={trailingVisibilityClass}
-              fallback={elapsed}
-            />
-          ) : (
-            elapsed
-          )
+        {agent &&
+        !failed &&
+        !parked &&
+        (deriveSubagentElapsedMs(agent, 0) !== null || canStopWorkflow) ? (
+          <span
+            className={`shrink-0 text-2xs font-normal tabular-nums text-muted-foreground ${canStopWorkflow ? "min-w-6 text-end" : ""} ${trailingVisibilityClass}`}
+          >
+            <AgentElapsed environmentId={props.environmentId} agent={agent} compact />
+          </span>
         ) : !isMergeTarget ? (
           <span
             className={
