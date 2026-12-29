@@ -1,4 +1,3 @@
-import { withCacheDeadline } from "../fork/compaction/storedCacheLifetime.ts";
 import type { ProjectThreadAwarenessV2Input } from "@t3tools/shared/agentAwareness";
 import {
   type PlanId,
@@ -907,10 +906,6 @@ export interface OlderSettledThreadsListing {
 }
 
 export interface ProjectionStoreV2Shape {
-  readonly withCacheDeadline: (
-    instanceId: ProviderInstanceId,
-    turn: OrchestrationV2ProviderTurn,
-  ) => Effect.Effect<OrchestrationV2ProviderTurn>;
   readonly searchThreadStream: (
     input: OrchestrationV2SearchThreadInput,
   ) => Stream.Stream<OrchestrationV2SearchThreadResult, ProjectionStoreV2Error>;
@@ -3221,7 +3216,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
     const LIVE_NODES_INDEX = sql.literal("INDEXED BY orchestration_v2_projection_nodes_live_idx");
     // An item's attempt has the same root as its node, or is the item's own node. A step whose
     // node is gone (see StepRetention) belongs to its run's last attempt.
-    // Two lookups, because SQLite before 3.50 (Node 22.16) cannot order by an outer query's column.
+    // Two lookups, because one that prefers the matching attempt has to sort instead of using the index.
     const itemAttemptId = sql`COALESCE((
       SELECT attempt_id FROM orchestration_v2_projection_run_attempts
       WHERE run_id = item.run_id AND root_node_id = COALESCE(node.root_node_id, item.node_id)
@@ -15419,9 +15414,6 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         return writes;
       }),
       applyStoredEvents,
-      withCacheDeadline: readOnReader((instanceId, turn) =>
-        withCacheDeadline(sql, instanceId, turn),
-      ),
       getAgentAwarenessSnapshot: readOnReader(getAgentAwarenessSnapshot),
       getShellSnapshot: readOnReader(getShellSnapshot),
       getLiveSessionCwds: readOnReader(getLiveSessionCwds),
