@@ -1,0 +1,5 @@
+rebasebot: Proposed 10d3c18d30e7 · fork: wake sleeping machines and deliver messages to them
+session 36b834a41247 onto 33d3f5594d16
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d1)
+conflict: apps/mobile-nitro/src/state/threadOutbox.ts (CONFLICT (contents))
+decision d1: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
