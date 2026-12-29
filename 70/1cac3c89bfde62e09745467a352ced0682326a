@@ -1,0 +1,29 @@
+rebasebot: Pending c05f7a7acbe8 · fork: compact every provider at its threshold and before its cache expires
+session 943f348ee427 onto aeb0d6df6cba
+evidence: .rebasebot.yaml rules settled 22 conflicted paths (driver apps/mobile/src/i18n/translations/de.json, line 10; driver apps/mobile/src/i18n/translations/en.json, line 10; driver apps/mobile/src/i18n/translations/es.json, line 10; driver apps/mobile/src/i18n/translations/fr.json, line 10; driver apps/mobile/src/i18n/translations/ja.json, line 10; driver apps/mobile/src/i18n/translations/ko.json, line 10; driver apps/mobile/src/i18n/translations/pl.json, line 10; driver apps/mobile/src/i18n/translations/pt-BR.json, line 10; driver apps/mobile/src/i18n/translations/ru.json, line 10; driver apps/mobile/src/i18n/translations/sv.json, line 10; driver apps/mobile/src/i18n/translations/zh.json, line 10; driver apps/web/src/i18n/translations/de.json, line 10; driver apps/web/src/i18n/translations/en.json, line 10; driver apps/web/src/i18n/translations/es.json, line 10; driver apps/web/src/i18n/translations/fr.json, line 10; driver apps/web/src/i18n/translations/ja.json, line 10; driver apps/web/src/i18n/translations/ko.json, line 10; driver apps/web/src/i18n/translations/pl.json, line 10; driver apps/web/src/i18n/translations/pt-BR.json, line 10; driver apps/web/src/i18n/translations/ru.json, line 10; driver apps/web/src/i18n/translations/sv.json, line 10; driver apps/web/src/i18n/translations/zh.json, line 10); 2 conflicted paths still need a resolver, and git_tree bbb647503cc3 is Git's own merge
+conflict: apps/server/src/orchestration-v2/Orchestrator.ts (CONFLICT (contents))
+conflict: apps/web/src/components/chat/ChatComposer.tsx (CONFLICT (contents))
+rule: driver on apps/mobile/src/i18n/translations/de.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/en.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/es.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/fr.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ja.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ko.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pl.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ru.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/sv.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/zh.json, applied true
+rule: driver on apps/web/src/i18n/translations/de.json, applied true
+rule: driver on apps/web/src/i18n/translations/en.json, applied true
+rule: driver on apps/web/src/i18n/translations/es.json, applied true
+rule: driver on apps/web/src/i18n/translations/fr.json, applied true
+rule: driver on apps/web/src/i18n/translations/ja.json, applied true
+rule: driver on apps/web/src/i18n/translations/ko.json, applied true
+rule: driver on apps/web/src/i18n/translations/pl.json, applied true
+rule: driver on apps/web/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/web/src/i18n/translations/ru.json, applied true
+rule: driver on apps/web/src/i18n/translations/sv.json, applied true
+rule: driver on apps/web/src/i18n/translations/zh.json, applied true
+fail no-new-markers f73a9a6b139 apps/server/src/orchestration-v2/Orchestrator.ts
+fail no-new-markers f31a2dfef63 apps/web/src/components/chat/ChatComposer.tsx
