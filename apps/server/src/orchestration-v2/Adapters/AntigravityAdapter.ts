@@ -2,11 +2,7 @@ import { ANTIGRAVITY_DEFAULT_MODEL } from "@t3tools/contracts/model";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ProviderSetupError } from "@t3tools/contracts/providerSetup";
-import type { AntigravitySettings } from "@t3tools/contracts/settings";
 import type { ServerProviderModel } from "@t3tools/contracts/server";
-import { readAntigravityTurnCacheUsage } from "../../fork/compaction/antigravityCacheUsage.ts";
-import { antigravityCompactionMetadata } from "../../fork/compaction/antigravityCompactionState.ts";
-import { antigravityCompactThreshold } from "../../fork/compaction/providerCompactionPolicy.ts";
 import type { SelfInvocation } from "@t3tools/shared/nodeRuntime";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Deferred from "effect/Deferred";
@@ -136,11 +132,11 @@ export interface AntigravityAdapterOptions {
   readonly instanceId: ProviderInstanceId;
   readonly selfInvocation: SelfInvocation;
   readonly environment?: NodeJS.ProcessEnv;
-  readonly autoCompactWindow?: AntigravitySettings["autoCompactWindow"];
-  readonly makeRuntime: (
-    input: AntigravityAdapterRuntimeInput,
-  ) => Effect.Effect<
-    AcpSessionRuntime.AcpSessionRuntime["Service"],
+  readonly makeRuntime: (input: AntigravityAdapterRuntimeInput) => Effect.Effect<
+    AcpSessionRuntime.AcpSessionRuntime["Service"] & {
+      /** The log agy writes, when it joined a process that was started with another one. */
+      readonly profileMcpLogFile?: string | undefined;
+    },
     EffectAcpErrors.AcpError | ProviderSetupError,
     Scope.Scope
   >;
@@ -209,7 +205,7 @@ export function makeAntigravityAcpAdapterFlavor(
   const makeRuntime = Effect.fn("AntigravityAdapter.makeRuntime")(
     function* (input: AcpAdapterRuntimeInput) {
       const scope = yield* Scope.fork(yield* Effect.scope);
-      const profileMcpLogFile =
+      const newLogFile =
         profileDirectory === undefined
           ? undefined
           : options.path.join(
@@ -225,13 +221,14 @@ export function makeAntigravityAcpAdapterFlavor(
           Scope.close(scope, Exit.void),
           options.makeRuntime({
             ...input,
-            ...(profileMcpLogFile === undefined ? {} : { profileMcpLogFile }),
+            ...(newLogFile === undefined ? {} : { profileMcpLogFile: newLogFile }),
             clientFileReads: true,
             sessionSystemPromptAppend: PULL_REQUEST_LINKING_INSTRUCTIONS,
             eagerMcpServers: ["t3-code"],
           }),
         )
         .pipe(Effect.provideService(Scope.Scope, scope));
+      const profileMcpLogFile = runtime.profileMcpLogFile ?? newLogFile;
       const prompt: typeof runtime.prompt = (...args) =>
         runtime.prompt(...args).pipe(
           Effect.catchTags({
@@ -528,18 +525,6 @@ export function makeAntigravityAcpAdapterFlavor(
     extractSubagentUpdate: extractAntigravitySubagentUpdate,
     supportsImagePrompts: true,
     compactViaAdvertisedCommand: true,
-    updateNativeMetadata: antigravityCompactionMetadata,
-    readTurnCacheUsage: (input) => readAntigravityTurnCacheUsage(options.instanceId, input),
-    decorateContextUsage: (usage) => {
-      const autoCompactThreshold = antigravityCompactThreshold(
-        options.autoCompactWindow,
-        usage.maxTokens,
-      );
-      return autoCompactThreshold !== undefined &&
-        (usage.maxTokens == null || autoCompactThreshold < usage.maxTokens)
-        ? { ...usage, autoCompactThreshold }
-        : usage;
-    },
     requiresSignIn: isAntigravitySignInRequiredError,
     promptFailure: antigravityPromptFailure,
     checksVersionAtHandshake: true,

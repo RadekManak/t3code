@@ -269,7 +269,6 @@ import {
   remoteProjectSourceIcon,
   sourceControlHostIcon,
 } from "./CommandPaletteAddProject";
-import { useWakePaletteItems } from "~/fork/wake/wakePalette";
 import { useCommandPaletteThreadActions } from "./CommandPaletteThreadActions";
 import {
   CommandPaletteThreadQueryContext,
@@ -1859,8 +1858,7 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
-  const wakePaletteItems = useWakePaletteItems();
-  actionItems.push(...currentThreadActionItems, ...wakePaletteItems);
+  actionItems.push(...currentThreadActionItems);
 
   actionItems.push({
     kind: "action",

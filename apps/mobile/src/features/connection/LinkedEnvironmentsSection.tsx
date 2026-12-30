@@ -31,7 +31,6 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { ProblemRow } from "../settings/components/ProblemRow";
 import { SettingsSection } from "../settings/components/SettingsSection";
 import { accessLabel, LINK_SYMBOL } from "../threads/LinkRequestCard";
-import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread";
 
 /** The machines `environmentId`'s agents can work on, with what each link needs. */
 export function LinkedEnvironmentsSection(props: {
@@ -160,14 +159,13 @@ export function LinkedEnvironmentsSection(props: {
           const status = peerLinkStatusText(health, m);
           const healthy = health.kind === "reachable" && health.expiresInDays === null;
           return (
-            <LinkedEnvironmentRow
+            <ListRow
               key={link.environmentId}
-              target={link.environmentId}
+              icon={LINK_SYMBOL}
               label={link.label}
-              unreachable={health.kind === "unreachable"}
-              healthy={healthy}
-              status={status}
+              oneLine
               disabled={forgetting.has(link.environmentId)}
+              {...(healthy ? { description: status } : { problem: status })}
               onPress={() => open(link, status)}
             />
           );
@@ -177,33 +175,5 @@ export function LinkedEnvironmentsSection(props: {
         <ListRow icon="plus" label={gt`Link an environment`} onPress={() => props.onLink(null)} />
       ) : null}
     </SettingsSection>
-  );
-}
-
-/** A sleeping machine that can be woken reads as asleep, never as an error. */
-function LinkedEnvironmentRow(props: {
-  readonly target: EnvironmentId;
-  readonly label: string;
-  readonly unreachable: boolean;
-  readonly healthy: boolean;
-  readonly status: string;
-  readonly disabled: boolean;
-  readonly onPress: () => void;
-}) {
-  const presence = useWakePresence(props.target);
-  const asleep = props.unreachable && presence !== null;
-  return (
-    <ListRow
-      icon={LINK_SYMBOL}
-      label={props.label}
-      oneLine
-      disabled={props.disabled}
-      {...(asleep
-        ? { meta: <WakePresenceLine presence={presence} /> }
-        : props.healthy
-          ? { description: props.status }
-          : { problem: props.status })}
-      onPress={props.onPress}
-    />
   );
 }

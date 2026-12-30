@@ -716,7 +716,6 @@ const openCodexHarness = Effect.fn("CodexAdapter.test.openCodexHarness")(functio
     readonly attachmentsDir?: string;
     readonly runtimePolicy?: Partial<ProviderAdapter.ProviderAdapterRuntimePolicy>;
     readonly ensureThread?: boolean;
-    readonly settings?: CodexSettings;
   } = {},
 ) {
   const scenario = options.scenario ?? "codex-test";
@@ -733,7 +732,7 @@ const openCodexHarness = Effect.fn("CodexAdapter.test.openCodexHarness")(functio
     : baseServerConfig;
   const adapter = yield* CodexAdapter.makeCodexAdapter({
     instanceId: CODEX_DEFAULT_INSTANCE_ID,
-    settings: options.settings ?? DEFAULT_CODEX_SETTINGS,
+    settings: DEFAULT_CODEX_SETTINGS,
     environment: {},
     clientFactory: {
       open: () =>
@@ -2113,7 +2112,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
         url: "http://127.0.0.1:43123/mcp",
         tool_timeout_sec: 3_900,
         http_headers: { Authorization: "Bearer secret-codex-token" },
-        disabled_tools: ["t3_thread_wait", "delegate_task", "consult_advisor"],
+        disabled_tools: ["t3_thread_wait", "delegate_task"],
       });
       assert.deepEqual(config["mcp_servers.t3-code-direct"], {
         url: "http://127.0.0.1:43123/mcp",
@@ -2122,7 +2121,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
           Authorization: "Bearer secret-codex-token",
           "t3-direct-tools": "1",
         },
-        enabled_tools: ["t3_thread_wait", "delegate_task", "consult_advisor"],
+        enabled_tools: ["t3_thread_wait", "delegate_task"],
         omit_tools_from: ["code_mode", "deferred"],
       });
     }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
@@ -4487,80 +4486,6 @@ describe("CodexAdapter retries, failure classification, reasoning & media", () =
       }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
 
-  it.effect.each([
-    { outcome: "retry", settings: DEFAULT_CODEX_SETTINGS },
-    {
-      outcome: "standard",
-      settings: { ...DEFAULT_CODEX_SETTINGS, flexRetryMinutes: "0", flexExhausted: "standard" },
-    },
-    { outcome: "fail", settings: { ...DEFAULT_CODEX_SETTINGS, flexRetryMinutes: "0" } },
-  ] as const)("retries a Flex turn Codex gave up on, then $outcome", ({ outcome, settings }) =>
-    Effect.gen(function* () {
-      const flexError = {
-        message: "Flex capacity unavailable.",
-        codexErrorInfo: "flexUnavailable",
-      };
-      let attempts = 0;
-      const { harness, thread, controller } = yield* openCodexHarness({
-        scenario: `flex-${outcome}`,
-        settings,
-        client: {
-          onTurnStart: ({ threadId, turnId, controller }) =>
-            Effect.gen(function* () {
-              if (attempts++ === 0) {
-                yield* controller.emitError({ threadId, turnId, willRetry: false, ...flexError });
-                yield* controller.completeTurn({
-                  threadId,
-                  turnId,
-                  status: "failed",
-                  error: flexError,
-                });
-                return;
-              }
-              // Ends past the shared 10-minute budget, inside the default 20-minute Flex window.
-              if (outcome === "retry") yield* Effect.sleep("11 minutes");
-              yield* controller.completeTurn({ threadId, turnId, status: "completed" });
-            }),
-        },
-      });
-      const turn = yield* thread.startTurn("Continue.");
-      if (outcome === "fail") {
-        assert.equal((yield* turn.awaitTerminal()).status, "failed");
-        assert.lengthOf(
-          controller.requests().filter((r) => r.method === "turn/start"),
-          1,
-        );
-        return;
-      }
-      const retrying = yield* harness.awaitEventOf(
-        "turn_item.updated",
-        (event) => event.turnItem.type === "error" && event.turnItem.status === "running",
-      );
-      if (retrying.turnItem.type !== "error") return;
-      assert.deepEqual(retrying.turnItem.retry, {
-        attempt: 1,
-        maxAttempts: null,
-        retryDelayMs: outcome === "standard" ? 0 : 2_000,
-      });
-      assert.equal(
-        retrying.turnItem.failure.message,
-        outcome === "standard"
-          ? "Flex capacity unavailable. Switched to the Standard tier."
-          : "Flex capacity unavailable.",
-      );
-      yield* TestClock.adjust("2 seconds");
-      yield* TestClock.adjust("11 minutes");
-      assert.equal((yield* turn.awaitTerminal()).status, "completed");
-      const retryStart = controller.requests().filter((r) => r.method === "turn/start")[1];
-      assert.equal(
-        Predicate.hasProperty(retryStart?.params, "serviceTier")
-          ? retryStart.params.serviceTier
-          : undefined,
-        outcome === "standard" ? "default" : undefined,
-      );
-    }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
-  );
-
   it.effect.each(["during-backoff", "during-retried-turn"] as const)(
     "stops a capacity retry cleanly (%s)",
     (phase) =>
@@ -6043,6 +5968,61 @@ describe("CodexAdapter background commands, Stop containment & MCP apps", () => 
       assert.isFalse(yield* hasPendingBackgroundWork);
       assert.lengthOf(continuationRequests, 1);
     }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
+  );
+
+  it.effect.each(["released", "kept by a persistent monitor"] as const)(
+    "ignores a cancelled command's late completion after its native thread closes (turn %s)",
+    (turn) =>
+      Effect.gen(function* () {
+        const { harness, thread, controller, nativeThreadId, continuationRequests } =
+          yield* openCodexHarness({
+            scenario: "codex-bg-cancelled-thread-closed",
+            client: {
+              onTurnStart: ({ threadId, turnId, controller }) =>
+                Effect.gen(function* () {
+                  yield* controller.emitCommand({
+                    threadId,
+                    turnId,
+                    id: "bg-cmd",
+                    command: BG_COMMAND,
+                    processId: "4242",
+                    status: "inProgress",
+                  });
+                  if (turn === "kept by a persistent monitor") {
+                    yield* controller.emitItem({
+                      phase: "started",
+                      threadId,
+                      turnId,
+                      item: {
+                        type: "dynamicToolCall",
+                        id: "persistent-monitor",
+                        namespace: "grok",
+                        tool: "monitor",
+                        status: "inProgress",
+                        arguments: { persistent: true, command: "tail -f" },
+                      },
+                    });
+                  }
+                  yield* controller.completeTurn({ threadId, turnId, status: "completed" });
+                }),
+            },
+          });
+        yield* thread.turn("Start bg.");
+        yield* harness.awaitEventOf(
+          "turn_item.updated",
+          (e) => e.turnItem.type === "command_execution" && e.turnItem.status === "cancelled",
+        );
+        yield* controller.emitNotification("thread/closed", { threadId: nativeThreadId() });
+        yield* controller.emitCommand({
+          threadId: nativeThreadId(),
+          turnId: "fake-codex-turn-1",
+          id: "bg-cmd",
+          command: BG_COMMAND,
+          processId: "4242",
+          status: "completed",
+        });
+        assert.isEmpty(continuationRequests);
+      }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
 
   it.effect("keeps commands interrupted after native thread closure and waits on awaitClosed", () =>
