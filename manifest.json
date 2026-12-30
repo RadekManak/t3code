@@ -1,0 +1,2002 @@
+{
+  "version": 1,
+  "sync_id": "ee2774f46c29",
+  "revision": 65,
+  "repo": "RadekManak/t3code",
+  "branch": "rebase",
+  "base": "main",
+  "shape": "synthetic",
+  "published_head": "ed01bc0879cabdae6db1289db73690e458b46754",
+  "inputs": {
+    "refs/rebasebot/sync/ee2774f46c29/heads/ed01bc0879cabdae6db1289db73690e458b46754": "ed01bc0879cabdae6db1289db73690e458b46754",
+    "refs/rebasebot/sync/ee2774f46c29/inputs/dest": "9bc27378475b95f6517ebf5c088e3bec7fe554d2",
+    "refs/rebasebot/sync/ee2774f46c29/inputs/onto": "1017fcf747f99ef8a5840b992bf2e4a7181bd5ce"
+  },
+  "mapping": [
+    {
+      "original": "9de715541ab835c4f952b14b1e30f72678e87d2c",
+      "replayed": "3edd04563d96b311d3dcdd58229ef2789506a528",
+      "outcome": "Clean"
+    },
+    {
+      "original": "0d17ab05c36e6e1dc91d2f6c041ce2cd45e2edfd",
+      "replayed": "f6c9be868b85a7c7de944703da8abfa932155a74",
+      "outcome": "Clean"
+    },
+    {
+      "original": "6d35838950d9514369a2623b2a3abe8834210965",
+      "replayed": "dca3ee48fbf1c9e24772731ad564d8ea29e8e975",
+      "outcome": "Clean"
+    },
+    {
+      "original": "886cf2abfc71b0ef08df9e4eedab15c5fc356df2",
+      "replayed": "705ace75907dde5eeb5cd6e3f53c462cea83a9d8",
+      "outcome": "Clean"
+    },
+    {
+      "original": "a8d2889f84e41c315b375482581550298b72503c",
+      "replayed": "227f060e4f0b133ac6e20f934e6ca686f31124b0",
+      "outcome": "Clean"
+    },
+    {
+      "original": "1b2e0c91208e08034b4f79c716c20e6595ee427b",
+      "replayed": "9ab949db5ab8e7527e3b40b8219497cebfe34899",
+      "outcome": "Pending"
+    },
+    {
+      "original": "d1237ad6a3c89b07693fc3e05d942b2183e376b4",
+      "replayed": "a027317ac8b82312662fe5fb8a722ac31dfa9949",
+      "outcome": "Clean"
+    },
+    {
+      "original": "d3e1ca0c789b368be5910a147f0a2b13fd74b504",
+      "replayed": "a02182fc97485db4dff90b1eb83169ddb08a82f0",
+      "outcome": "Clean"
+    },
+    {
+      "original": "5bc937a0329f1c13cc5ccf7a00e30cc02b9118da",
+      "replayed": "6b48524823ac03f141a249f856a742a7502b8cbb",
+      "outcome": "Clean"
+    },
+    {
+      "original": "14594dc7036e4451c0df9c8867a210db400cb355",
+      "replayed": "a4bf79706e6c8c5981ae4b63dfa51c7e60669680",
+      "outcome": "Pending"
+    },
+    {
+      "original": "799fe742bca2fe9e35f9d28624fe052ec95923ff",
+      "replayed": "6c8443902ce59f752b2ea8321573d2a2c0bcf056",
+      "outcome": "Clean"
+    },
+    {
+      "original": "dd0335e5cf57c46eae33d99c26d2ce932abebde5",
+      "replayed": "a89d131cb9af75b8ad3be0b9a45bb35a1d9c726c",
+      "outcome": "Clean"
+    },
+    {
+      "original": "c6348dc17933634a3a29281568adca87c9014565",
+      "replayed": "9031ed0a4686dfca52a46fab6666f0b7e33b31a8",
+      "outcome": "Clean"
+    },
+    {
+      "original": "8615c9744b07dd3b8b47b5d9931f624b7d52cebb",
+      "replayed": "a1fb88c88602f076d4fdfe85f79db6916bfde001",
+      "outcome": "Clean"
+    },
+    {
+      "original": "5ab4e58795eb8c2d30ddfdb7fa5443d41e042a3b",
+      "replayed": "ed01bc0879cabdae6db1289db73690e458b46754",
+      "outcome": "Clean"
+    }
+  ],
+  "session": {
+    "version": 1,
+    "command": "",
+    "outcome": "needs-resolver",
+    "reason": "2 carries have unresolved conflicts",
+    "inputs": {
+      "dest_tip": "9bc27378475b95f6517ebf5c088e3bec7fe554d2",
+      "onto": "1017fcf747f99ef8a5840b992bf2e4a7181bd5ce",
+      "onto_arg": "refs/tags/v0.1.19-nightly.20261230.7005",
+      "committer": {
+        "name": "rebasebot-personal[bot]",
+        "email": "365940976+rebasebot-personal[bot]@users.noreply.github.com",
+        "date": "1798594552 +0000"
+      },
+      "merge_options": [
+        "merge.conflictStyle=diff3",
+        "merge.renames=true"
+      ],
+      "git_version": "git version 2.56.1",
+      "policy": {
+        "file": ".rebasebot.yaml",
+        "entry": "100644 blob d92007be516c8f60545b084e1e258f8f36be0938",
+        "strategy": "replay",
+        "upstream": "https://github.com/pingdotgg/t3code",
+        "onto": "latest-tag:v*-nightly.*",
+        "verify": [
+          ".github/fork/xref-guard.sh commits HEAD --not \"$REBASEBOT_ONTO\" \"$REBASEBOT_DEST\"",
+          ".github/fork/surface.sh check HEAD \"$REBASEBOT_ONTO\""
+        ],
+        "scripts": [
+          {
+            "path": ".github/fork/catalog-merge.mjs",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/catalog-merge.mjs",
+                "mode": "100755",
+                "oid": "7aedbe4e36c2c9f63c06fc06e960d61cc4dc6408"
+              }
+            ]
+          },
+          {
+            "path": ".github/fork/surface.sh",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/surface.sh",
+                "mode": "100755",
+                "oid": "0e07c160c3cd03b54b45de5ec5c72eabae420d33"
+              }
+            ]
+          },
+          {
+            "path": ".github/fork/xref-guard.sh",
+            "chain": [
+              {
+                "path": ".github",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork",
+                "mode": "040000"
+              },
+              {
+                "path": ".github/fork/xref-guard.sh",
+                "mode": "100755",
+                "oid": "28221c1f5cbd5dd9bf0cb94b48b7682639a8610b"
+              }
+            ]
+          }
+        ],
+        "classify": [
+          {
+            "trailer": "Upstream-PR",
+            "as": "upstream-pr",
+            "line": 7
+          },
+          {
+            "subject": "^rebasebot: regenerate$",
+            "as": "drop",
+            "line": 0,
+            "default": true
+          },
+          {
+            "subject": "^rebasebot: refresh$",
+            "as": "drop",
+            "line": 0,
+            "default": true
+          }
+        ],
+        "rules": [
+          {
+            "paths": [
+              "apps/*/src/i18n/translations/*.json"
+            ],
+            "as": "driver",
+            "driver": "node .github/fork/catalog-merge.mjs %O %A %B %P",
+            "line": 10
+          }
+        ],
+        "pr": {
+          "title": "Merge https://github.com/pingdotgg/t3code/tree/{{.Onto.Ref}} ({{.Onto.Short}}) into main",
+          "pause_labels": [
+            "rebase/agent"
+          ],
+          "needs_resolver": [
+            "labels"
+          ],
+          "needs_resolver_labels": [
+            "rebase/manual"
+          ]
+        }
+      }
+    },
+    "plan": {
+      "strategy": "replay",
+      "source_old": "33d3f5594d1658f663cce7adc42fe86ec191a724",
+      "source_new": "1017fcf747f99ef8a5840b992bf2e4a7181bd5ce",
+      "dest_tip": "9bc27378475b95f6517ebf5c088e3bec7fe554d2",
+      "previous_sync": "f1725783bb53ef44ab9f7b66e701e21d19d94182",
+      "landing_merge": "9bc27378475b95f6517ebf5c088e3bec7fe554d2",
+      "carries": [
+        {
+          "sha": "9de715541ab835c4f952b14b1e30f72678e87d2c",
+          "subject": "fork: mark README as an unadvertised personal fork",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 0,
+          "base_tree": "1faac5509b2a5229021e0f65c4c3e927c43bc7e7",
+          "tree": "5ef9cb1bf390208e24a43b677c60e77a9377777b",
+          "reason": "brought in by merge 9bc27378475b (Merge pull request #84 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "0d17ab05c36e6e1dc91d2f6c041ce2cd45e2edfd",
+          "subject": "fork: point CLI releases and recovery links at the fork",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 1,
+          "base_tree": "5ef9cb1bf390208e24a43b677c60e77a9377777b",
+          "tree": "469ef97c924b128845cbcb74d213132c77ffeee4",
+          "reason": "brought in by merge 9bc27378475b (Merge pull request #84 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "6d35838950d9514369a2623b2a3abe8834210965",
+          "subject": "fork: gate carries on upstream compatibility",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 2,
+          "base_tree": "469ef97c924b128845cbcb74d213132c77ffeee4",
+          "tree": "9aac2db99d3284388b8a071e82b9a912d0b30cff",
+          "reason": "brought in by merge 9bc27378475b (Merge pull request #84 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "886cf2abfc71b0ef08df9e4eedab15c5fc356df2",
+          "subject": "fork: sync, CI, and release workflows",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 3,
+          "base_tree": "9aac2db99d3284388b8a071e82b9a912d0b30cff",
+          "tree": "e31cf56fbc539181cbdd2d84585682ffe219dedd",
+          "reason": "brought in by merge 9bc27378475b (Merge pull request #84 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "a8d2889f84e41c315b375482581550298b72503c",
+          "subject": "fork: let check:changed leave browser tests to CI",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 4,
+          "base_tree": "e31cf56fbc539181cbdd2d84585682ffe219dedd",
+          "tree": "0090fa25b660e93d60ff2408be419639fdb96b44",
+          "reason": "brought in by merge 9bc27378475b (Merge pull request #84 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "1b2e0c91208e08034b4f79c716c20e6595ee427b",
+          "subject": "fork: compact every provider at its threshold and before its cache expires",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 5,
+          "base_tree": "0090fa25b660e93d60ff2408be419639fdb96b44",
+          "tree": "887c1234e95421ab3d77fc953f86d4bc41a89bc2",
+          "reason": "brought in by merge 9bc27378475b (Merge pull request #84 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "d1237ad6a3c89b07693fc3e05d942b2183e376b4",
+          "subject": "fork: show model and API cost on turns, threads, and the sidebar",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 6,
+          "base_tree": "887c1234e95421ab3d77fc953f86d4bc41a89bc2",
+          "tree": "d5679da9682bd67b8236b1b9443bc5e291798063",
+          "reason": "brought in by merge 9bc27378475b (Merge pull request #84 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "d3e1ca0c789b368be5910a147f0a2b13fd74b504",
+          "subject": "fork: let agents consult another model as an advisor",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 7,
+          "base_tree": "d5679da9682bd67b8236b1b9443bc5e291798063",
+          "tree": "a86ddad259c69cd3d15a4c6425a72c489fd96eb6",
+          "reason": "brought in by merge 9bc27378475b (Merge pull request #84 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "5bc937a0329f1c13cc5ccf7a00e30cc02b9118da",
+          "subject": "fork: resolve saved Tailscale peers by MagicDNS when linking",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 8,
+          "base_tree": "a86ddad259c69cd3d15a4c6425a72c489fd96eb6",
+          "tree": "ebfc2f02882f2c8dc35a034f9220e02438d81c7a",
+          "reason": "brought in by merge 9bc27378475b (Merge pull request #84 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "14594dc7036e4451c0df9c8867a210db400cb355",
+          "subject": "fork: wake sleeping machines and deliver messages to them",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 9,
+          "base_tree": "ebfc2f02882f2c8dc35a034f9220e02438d81c7a",
+          "tree": "3c528ac254effbb6ab8486bcda5678ea974e68ce",
+          "reason": "brought in by merge 9bc27378475b (Merge pull request #84 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "799fe742bca2fe9e35f9d28624fe052ec95923ff",
+          "subject": "fork: keep the Windows and WSL servers on fixed ports",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 10,
+          "base_tree": "3c528ac254effbb6ab8486bcda5678ea974e68ce",
+          "tree": "79cc77edb5f9accfaa2e32340babf42237986432",
+          "reason": "brought in by merge 9bc27378475b (Merge pull request #84 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "dd0335e5cf57c46eae33d99c26d2ce932abebde5",
+          "subject": "fork: share threads as read-only snapshots",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 11,
+          "base_tree": "79cc77edb5f9accfaa2e32340babf42237986432",
+          "tree": "162626eda7bf39f3112c1adb396068c4ab278539",
+          "reason": "brought in by merge 9bc27378475b (Merge pull request #84 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "c6348dc17933634a3a29281568adca87c9014565",
+          "subject": "fork: share PR review guides as HTML",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 12,
+          "base_tree": "162626eda7bf39f3112c1adb396068c4ab278539",
+          "tree": "0c84407b598348044a9a3e775675f75c998393d6",
+          "reason": "brought in by merge 9bc27378475b (Merge pull request #84 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "8615c9744b07dd3b8b47b5d9931f624b7d52cebb",
+          "subject": "fork: keep retrying Codex Flex turns when capacity runs out",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 13,
+          "base_tree": "0c84407b598348044a9a3e775675f75c998393d6",
+          "tree": "d4e4f936ca4123fba3a4a9cd2d9e24a440b9711e",
+          "reason": "brought in by merge 9bc27378475b (Merge pull request #84 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        },
+        {
+          "sha": "5ab4e58795eb8c2d30ddfdb7fa5443d41e042a3b",
+          "subject": "fork: build the sync's rebasebot from its main branch",
+          "author": "Radek Maňák \u003c30719917+RadekManak@users.noreply.github.com\u003e",
+          "kind": "commit",
+          "phase": 1,
+          "first_parent_index": 0,
+          "topo_index": 14,
+          "base_tree": "d4e4f936ca4123fba3a4a9cd2d9e24a440b9711e",
+          "tree": "8adde832d7a5eddcf9289e25c343656b9b9f20bf",
+          "reason": "brought in by merge 9bc27378475b (Merge pull request #84 from RadekManak/rebase)",
+          "tag": "untagged",
+          "classified": "no classify entry matches"
+        }
+      ],
+      "reproduction": {
+        "name": "plan-reproduces-dest",
+        "result": "pass",
+        "evidence": "replaying the 15 planned carries onto 33d3f5594d16 reproduces the destination tree"
+      },
+      "explain": [
+        "Previous sync f1725783bb53: a merge whose tree equals its second parent 33d3f5594d16, which does not contain its first parent; its subject is a sync subject.",
+        "Landing merge 9bc27378475b brought the previous sync PR into dest. Its 15 carries replay first.",
+        "15 carries: 15 from the previous sync PR first, then 0 merged since.",
+        "Order: first-parent order of dest, then topological order within each merge.",
+        "Classify, first match wins; unmatched commits are untagged carries: 1. line 7: trailer Upstream-PR as upstream-pr; 2. default: /^rebasebot: regenerate$/ as drop; 3. default: /^rebasebot: refresh$/ as drop.",
+        "Path rules, first match wins, settle only conflicted paths, and Git's own merge is kept for comparison: 1. line 10: apps/*/src/i18n/translations/*.json as driver (node .github/fork/catalog-merge.mjs %O %A %B %P)."
+      ]
+    },
+    "results": [
+      {
+        "carry": {
+          "sha": "9de715541ab835c4f952b14b1e30f72678e87d2c",
+          "subject": "fork: mark README as an unadvertised personal fork"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "3edd04563d96b311d3dcdd58229ef2789506a528",
+        "parent_tree": "8ddfda2b30ed3bba3b17444943f0e16d419e8c55",
+        "final_tree": "772582e6b04996a5ec23b632c03fbeb5e9f2a892",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "0d17ab05c36e6e1dc91d2f6c041ce2cd45e2edfd",
+          "subject": "fork: point CLI releases and recovery links at the fork"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "f6c9be868b85a7c7de944703da8abfa932155a74",
+        "parent_tree": "772582e6b04996a5ec23b632c03fbeb5e9f2a892",
+        "final_tree": "8f0a090eb2a8b6baf8766d426a93e549dc4ebd14",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "6d35838950d9514369a2623b2a3abe8834210965",
+          "subject": "fork: gate carries on upstream compatibility"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "dca3ee48fbf1c9e24772731ad564d8ea29e8e975",
+        "parent_tree": "8f0a090eb2a8b6baf8766d426a93e549dc4ebd14",
+        "final_tree": "c734a5690401173d89b91abd0d990151b16b9cca",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "886cf2abfc71b0ef08df9e4eedab15c5fc356df2",
+          "subject": "fork: sync, CI, and release workflows"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "705ace75907dde5eeb5cd6e3f53c462cea83a9d8",
+        "parent_tree": "c734a5690401173d89b91abd0d990151b16b9cca",
+        "final_tree": "37ddadeb5c1a48f606242d8dbcc03007eb86af39",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "a8d2889f84e41c315b375482581550298b72503c",
+          "subject": "fork: let check:changed leave browser tests to CI"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "227f060e4f0b133ac6e20f934e6ca686f31124b0",
+        "parent_tree": "37ddadeb5c1a48f606242d8dbcc03007eb86af39",
+        "final_tree": "ef889902efbea484c8326f08bcb2b8ee405f9199",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "1b2e0c91208e08034b4f79c716c20e6595ee427b",
+          "subject": "fork: compact every provider at its threshold and before its cache expires"
+        },
+        "outcome": "Pending",
+        "replayed_sha": "9ab949db5ab8e7527e3b40b8219497cebfe34899",
+        "parent_tree": "ef889902efbea484c8326f08bcb2b8ee405f9199",
+        "final_tree": "38392592deaab0cfffa0718a8e9a1bb238d04652",
+        "git_tree": "28983664185e52593ab6fb6846fa3edd63ffc835",
+        "conflicts": [
+          {
+            "path": "docs/user/composer.md",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "40a8ccb00484e3c92a0657f1c34b7f22bd4d0bc8"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "4a13790c0f562f27b3d10bb5170a7139fcc5c8e7"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "89f135c2ba467ef9069c8681dfa0f7baaf4303b4"
+              }
+            ]
+          }
+        ],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "fail",
+            "evidence": "4 conflict marker lines, 4 more than the parent",
+            "path": "docs/user/composer.md",
+            "line": 181,
+            "id": "ff96f2e6d36"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/de.json",
+            "line": 8583,
+            "lines": [
+              "  \"e093287cf174e3bb\": \"Keine Berechtigung zum Ändern\",",
+              "  \"73ba7f879c71f3f1\": \"Verwendet die Cache-Lebensdauer, die der Anbieter meldet, oder eine, die T3 Code aus deinen Threads lernt. Threads ohne beides bleiben unverändert.\",",
+              "  \"3e44ce0eecbffab4\": \"Bei 100.000 bis 1.000.000 Tokens komprimieren. Leer lassen, um die Einstellung aus der Serverumgebung oder den Antigravity-Standard zu verwenden.\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/en.json",
+            "line": 7931,
+            "lines": [
+              "  \"e093287cf174e3bb\": \"No permission to change it\",",
+              "  \"73ba7f879c71f3f1\": \"Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.\",",
+              "  \"3e44ce0eecbffab4\": \"Compact after 100,000 to 1,000,000 tokens. Leave empty to use the server environment override or Antigravity's default.\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/es.json",
+            "line": 8423,
+            "lines": [
+              "  \"e093287cf174e3bb\": \"Sin permiso para cambiarlo\",",
+              "  \"73ba7f879c71f3f1\": \"Usa la duración de caché que informa el proveedor, o una que T3 Code aprende de tus hilos. Los hilos sin ninguna de las dos no se tocan.\",",
+              "  \"3e44ce0eecbffab4\": \"Compacta al alcanzar entre 100.000 y 1.000.000 de tokens. Déjalo vacío para usar el valor del entorno del servidor o el predeterminado de Antigravity.\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/fr.json",
+            "line": 8443,
+            "lines": [
+              "  \"e093287cf174e3bb\": \"Pas d'autorisation de le modifier\",",
+              "  \"73ba7f879c71f3f1\": \"Utilise la durée de cache indiquée par le fournisseur, ou une durée que T3 Code apprend de vos fils. Les fils sans l'une ni l'autre restent inchangés.\",",
+              "  \"3e44ce0eecbffab4\": \"Compacter entre 100 000 et 1 000 000 de jetons. Laissez vide pour utiliser le réglage de l’environnement du serveur ou la valeur par défaut d’Antigravity.\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/ja.json",
+            "line": 8439,
+            "lines": [
+              "  \"e093287cf174e3bb\": \"変更する権限がありません\",",
+              "  \"73ba7f879c71f3f1\": \"プロバイダーが報告するキャッシュ有効期間、または T3 Code がスレッドから学習した有効期間を使います。どちらもないスレッドはそのままにします。\",",
+              "  \"3e44ce0eecbffab4\": \"100,000〜1,000,000 トークンで圧縮します。空欄の場合はサーバー環境の上書き設定または Antigravity の既定値を使用します。\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/ko.json",
+            "line": 7703,
+            "lines": [
+              "  \"e093287cf174e3bb\": \"변경 권한 없음\",",
+              "  \"73ba7f879c71f3f1\": \"제공자가 보고하는 캐시 수명이나 T3 Code가 스레드에서 학습한 수명을 사용합니다. 둘 다 없는 스레드는 그대로 둡니다.\",",
+              "  \"3e44ce0eecbffab4\": \"100,000~1,000,000토큰에 도달하면 압축합니다. 비워 두면 서버 환경의 재정의 값이나 Antigravity 기본값을 사용합니다.\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/pl.json",
+            "line": 9063,
+            "lines": [
+              "  \"e093287cf174e3bb\": \"Brak uprawnień do zmiany\",",
+              "  \"73ba7f879c71f3f1\": \"Używa czasu życia pamięci podręcznej zgłaszanego przez dostawcę lub wyuczonego przez T3 Code z Twoich wątków. Wątki bez żadnego z nich pozostają bez zmian.\",",
+              "  \"3e44ce0eecbffab4\": \"Kompaktuj po osiągnięciu od 100 000 do 1 000 000 tokenów. Pozostaw puste, aby użyć wartości ze środowiska serwera lub domyślnej wartości Antigravity.\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/pt-BR.json",
+            "line": 8387,
+            "lines": [
+              "  \"e093287cf174e3bb\": \"Sem permissão para alterar\",",
+              "  \"73ba7f879c71f3f1\": \"Usa a duração de cache informada pelo provedor ou uma que o T3 Code aprende com suas conversas. Conversas sem nenhuma das duas ficam como estão.\",",
+              "  \"3e44ce0eecbffab4\": \"Compacta ao atingir entre 100.000 e 1.000.000 de tokens. Deixe em branco para usar o valor do ambiente do servidor ou o padrão do Antigravity.\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/ru.json",
+            "line": 8874,
+            "lines": [
+              "  \"e093287cf174e3bb\": \"Нет прав на изменение\",",
+              "  \"73ba7f879c71f3f1\": \"Использует время жизни кеша, которое сообщает провайдер, или то, которое T3 Code узнаёт из ваших тредов. Треды без того и другого остаются без изменений.\",",
+              "  \"3e44ce0eecbffab4\": \"Сжимать контекст при достижении 100 000–1 000 000 токенов. Оставьте поле пустым, чтобы использовать настройку среды сервера или значение Antigravity по умолчанию.\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/sv.json",
+            "line": 8183,
+            "lines": [
+              "  \"e093287cf174e3bb\": \"Ingen behörighet att ändra\",",
+              "  \"73ba7f879c71f3f1\": \"Använder cachelivslängden som leverantören rapporterar, eller en som T3 Code lär sig från dina trådar. Trådar utan någon av dem lämnas orörda.\",",
+              "  \"3e44ce0eecbffab4\": \"Komprimera vid 100 000 till 1 000 000 token. Lämna tomt för att använda servermiljöns inställning eller Antigravitys standardvärde.\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+            "path": "apps/mobile/src/i18n/translations/zh.json",
+            "line": 7482,
+            "lines": [
+              "  \"e093287cf174e3bb\": \"无权更改\",",
+              "  \"73ba7f879c71f3f1\": \"使用提供方报告的缓存有效期，或 T3 Code 从你的线程中学到的有效期。两者都没有的线程保持不变。\",",
+              "  \"3e44ce0eecbffab4\": \"达到 100,000 至 1,000,000 个令牌时压缩。留空则使用服务器环境中的覆盖值或 Antigravity 的默认值。\""
+            ],
+            "kind": "moved-edit"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/de.json",
+            "line": 8670,
+            "lines": [
+              "  \"3e97b85dbe7cd3ff\": \"Review\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/en.json",
+            "line": 8018,
+            "lines": [
+              "  \"3e97b85dbe7cd3ff\": \"review\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/es.json",
+            "line": 8510,
+            "lines": [
+              "  \"3e97b85dbe7cd3ff\": \"revisión\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/fr.json",
+            "line": 8530,
+            "lines": [
+              "  \"3e97b85dbe7cd3ff\": \"revue\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/ja.json",
+            "line": 8526,
+            "lines": [
+              "  \"3e97b85dbe7cd3ff\": \"レビュー\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/ko.json",
+            "line": 7790,
+            "lines": [
+              "  \"3e97b85dbe7cd3ff\": \"리뷰\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/pl.json",
+            "line": 9152,
+            "lines": [
+              "  \"3e97b85dbe7cd3ff\": \"przegląd\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/pt-BR.json",
+            "line": 8474,
+            "lines": [
+              "  \"3e97b85dbe7cd3ff\": \"revisão\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/ru.json",
+            "line": 8972,
+            "lines": [
+              "  \"3e97b85dbe7cd3ff\": \"ревью\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/sv.json",
+            "line": 8270,
+            "lines": [
+              "  \"3e97b85dbe7cd3ff\": \"granskning\""
+            ],
+            "kind": "lost"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "note",
+            "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+            "path": "apps/mobile/src/i18n/translations/zh.json",
+            "line": 7569,
+            "lines": [
+              "  \"3e97b85dbe7cd3ff\": \"审查\""
+            ],
+            "kind": "lost"
+          }
+        ],
+        "evidence": ".rebasebot.yaml rules settled 11 conflicted paths (driver apps/mobile/src/i18n/translations/de.json, line 10; driver apps/mobile/src/i18n/translations/en.json, line 10; driver apps/mobile/src/i18n/translations/es.json, line 10; driver apps/mobile/src/i18n/translations/fr.json, line 10; driver apps/mobile/src/i18n/translations/ja.json, line 10; driver apps/mobile/src/i18n/translations/ko.json, line 10; driver apps/mobile/src/i18n/translations/pl.json, line 10; driver apps/mobile/src/i18n/translations/pt-BR.json, line 10; driver apps/mobile/src/i18n/translations/ru.json, line 10; driver apps/mobile/src/i18n/translations/sv.json, line 10; driver apps/mobile/src/i18n/translations/zh.json, line 10); 1 conflicted path still needs a resolver, and git_tree 28983664185e is Git's own merge",
+        "rules": [
+          {
+            "path": "apps/mobile/src/i18n/translations/de.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/en.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/es.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/fr.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/ja.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/ko.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/pl.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/pt-BR.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/ru.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/sv.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          },
+          {
+            "path": "apps/mobile/src/i18n/translations/zh.json",
+            "rule": "driver",
+            "line": 10,
+            "applied": true,
+            "evidence": "merged by the driver node .github/fork/catalog-merge.mjs %O %A %B %P from the destination, which exited 0; markers still fail and line-level preservation findings are advisory notes"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "d1237ad6a3c89b07693fc3e05d942b2183e376b4",
+          "subject": "fork: show model and API cost on turns, threads, and the sidebar"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "a027317ac8b82312662fe5fb8a722ac31dfa9949",
+        "parent_tree": "38392592deaab0cfffa0718a8e9a1bb238d04652",
+        "final_tree": "34d8e7c9f2dad2f1236bd377b62a7b9ef435dfe9",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "d3e1ca0c789b368be5910a147f0a2b13fd74b504",
+          "subject": "fork: let agents consult another model as an advisor"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "a02182fc97485db4dff90b1eb83169ddb08a82f0",
+        "parent_tree": "34d8e7c9f2dad2f1236bd377b62a7b9ef435dfe9",
+        "final_tree": "cb47c7a2cb34c9d1636fa7b08237b10396c39f9d",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "5bc937a0329f1c13cc5ccf7a00e30cc02b9118da",
+          "subject": "fork: resolve saved Tailscale peers by MagicDNS when linking"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "6b48524823ac03f141a249f856a742a7502b8cbb",
+        "parent_tree": "cb47c7a2cb34c9d1636fa7b08237b10396c39f9d",
+        "final_tree": "a9b3f14fde9d8e7bb13151136a043cdd9deca04d",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "14594dc7036e4451c0df9c8867a210db400cb355",
+          "subject": "fork: wake sleeping machines and deliver messages to them"
+        },
+        "outcome": "Pending",
+        "replayed_sha": "a4bf79706e6c8c5981ae4b63dfa51c7e60669680",
+        "parent_tree": "a9b3f14fde9d8e7bb13151136a043cdd9deca04d",
+        "final_tree": "ff85c66909085242bc686ebdefa53f53ce2cbe59",
+        "conflicts": [
+          {
+            "path": "apps/mobile-nitro/src/features/settings/EnvironmentRows.tsx",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "bb31004d16f48f9b5a7245a3a2f2261260db5ffd"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "2eddbc4e522547878781a7b86dcca397d4b5b86a"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "b9eaa2057520bda4685d59fbce2b581ddf70a460"
+              }
+            ]
+          },
+          {
+            "path": "apps/mobile/src/features/connection/LinkedEnvironmentsSection.tsx",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "6d91ae2532ebc3fd57c2c9b76db85575c578a007"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "92884262c801238ce7e56b9e9c72b558204bd573"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "8134e1d17d81ab6beea4aaf2539159acfee4f979"
+              }
+            ]
+          },
+          {
+            "path": "apps/web/src/components/settings/LinkedEnvironmentsSettings.tsx",
+            "types": [
+              "CONFLICT (contents)"
+            ],
+            "stages": [
+              {
+                "stage": 1,
+                "mode": "100644",
+                "oid": "5cf8245d2a4d557f0d98edfae945952f17ad2fd6"
+              },
+              {
+                "stage": 2,
+                "mode": "100644",
+                "oid": "2df7608951904820125038286facaaf9984196c1"
+              },
+              {
+                "stage": 3,
+                "mode": "100644",
+                "oid": "cdf89dd183ef25d231cf0547ee5c0c767b4d67a1"
+              }
+            ]
+          }
+        ],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "fail",
+            "evidence": "8 conflict marker lines, 8 more than the parent",
+            "path": "apps/mobile-nitro/src/features/settings/EnvironmentRows.tsx",
+            "line": 27,
+            "id": "fc6b9822b15"
+          },
+          {
+            "name": "no-new-markers",
+            "result": "fail",
+            "evidence": "12 conflict marker lines, 12 more than the parent",
+            "path": "apps/mobile/src/features/connection/LinkedEnvironmentsSection.tsx",
+            "line": 19,
+            "id": "f4aa74a5db1"
+          },
+          {
+            "name": "no-new-markers",
+            "result": "fail",
+            "evidence": "4 conflict marker lines, 4 more than the parent",
+            "path": "apps/web/src/components/settings/LinkedEnvironmentsSettings.tsx",
+            "line": 196,
+            "id": "f36e7467b5e"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the replay conflicted in apps/mobile-nitro/src/features/settings/EnvironmentRows.tsx, apps/mobile/src/features/connection/LinkedEnvironmentsSection.tsx, apps/web/src/components/settings/LinkedEnvironmentsSettings.tsx; every original addition and deletion is present at its original anchor; 3 paths with conflict markers are checked once resolved"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions; 3 paths with conflict markers are checked once resolved"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "799fe742bca2fe9e35f9d28624fe052ec95923ff",
+          "subject": "fork: keep the Windows and WSL servers on fixed ports"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "6c8443902ce59f752b2ea8321573d2a2c0bcf056",
+        "parent_tree": "ff85c66909085242bc686ebdefa53f53ce2cbe59",
+        "final_tree": "8f70928955d54a47de604928557962acd1a89d13",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "dd0335e5cf57c46eae33d99c26d2ce932abebde5",
+          "subject": "fork: share threads as read-only snapshots"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "a89d131cb9af75b8ad3be0b9a45bb35a1d9c726c",
+        "parent_tree": "8f70928955d54a47de604928557962acd1a89d13",
+        "final_tree": "268a7dcf1f4c7eb5b6c7c8c373312cec5bc0235c",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "c6348dc17933634a3a29281568adca87c9014565",
+          "subject": "fork: share PR review guides as HTML"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "9031ed0a4686dfca52a46fab6666f0b7e33b31a8",
+        "parent_tree": "268a7dcf1f4c7eb5b6c7c8c373312cec5bc0235c",
+        "final_tree": "2ca5e4484cbda280defb7f2b71a22b734631ef3c",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "8615c9744b07dd3b8b47b5d9931f624b7d52cebb",
+          "subject": "fork: keep retrying Codex Flex turns when capacity runs out"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "a1fb88c88602f076d4fdfe85f79db6916bfde001",
+        "parent_tree": "2ca5e4484cbda280defb7f2b71a22b734631ef3c",
+        "final_tree": "eff324cf0cf12b05ba6fa251da9fdfcf4f615b99",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      },
+      {
+        "carry": {
+          "sha": "5ab4e58795eb8c2d30ddfdb7fa5443d41e042a3b",
+          "subject": "fork: build the sync's rebasebot from its main branch"
+        },
+        "outcome": "Clean",
+        "replayed_sha": "ed01bc0879cabdae6db1289db73690e458b46754",
+        "parent_tree": "eff324cf0cf12b05ba6fa251da9fdfcf4f615b99",
+        "final_tree": "e357e8d934153c88159380f2180f17f80a0ead12",
+        "conflicts": [],
+        "blocked_by": [],
+        "checks": [
+          {
+            "name": "no-new-markers",
+            "result": "pass",
+            "evidence": "no conflict markers beyond those in the parent"
+          },
+          {
+            "name": "intent-preserved",
+            "result": "pass",
+            "evidence": "the result equals plain Git's clean replay of the original on the same parent"
+          },
+          {
+            "name": "upstream-preserved",
+            "result": "pass",
+            "evidence": "every line upstream added or deleted since the original's parent survives, except the original's own deletions"
+          }
+        ]
+      }
+    ],
+    "sync_merge": "da62c63e64474d63e7530015c1e0c027b74823fe",
+    "head": "ed01bc0879cabdae6db1289db73690e458b46754",
+    "final_tree": "e357e8d934153c88159380f2180f17f80a0ead12",
+    "final_checks": [
+      {
+        "name": "no-new-markers",
+        "result": "fail",
+        "evidence": "8 conflict marker lines, 8 more than upstream and the destination",
+        "path": "apps/mobile-nitro/src/features/settings/EnvironmentRows.tsx",
+        "line": 27,
+        "id": "f97500a11e8"
+      },
+      {
+        "name": "no-new-markers",
+        "result": "fail",
+        "evidence": "12 conflict marker lines, 12 more than upstream and the destination",
+        "path": "apps/mobile/src/features/connection/LinkedEnvironmentsSection.tsx",
+        "line": 19,
+        "id": "f0ebf5525bc"
+      },
+      {
+        "name": "no-new-markers",
+        "result": "fail",
+        "evidence": "4 conflict marker lines, 4 more than upstream and the destination",
+        "path": "apps/web/src/components/settings/LinkedEnvironmentsSettings.tsx",
+        "line": 196,
+        "id": "ffcce45f32c"
+      },
+      {
+        "name": "no-new-markers",
+        "result": "fail",
+        "evidence": "4 conflict marker lines, 4 more than upstream and the destination",
+        "path": "docs/user/composer.md",
+        "line": 181,
+        "id": "fbb967484c2"
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+        "path": "apps/mobile/src/i18n/translations/de.json",
+        "line": 8670,
+        "lines": [
+          "  \"3e97b85dbe7cd3ff\": \"Review\""
+        ],
+        "kind": "lost"
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+        "path": "apps/mobile/src/i18n/translations/en.json",
+        "line": 8018,
+        "lines": [
+          "  \"3e97b85dbe7cd3ff\": \"review\""
+        ],
+        "kind": "lost"
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+        "path": "apps/mobile/src/i18n/translations/es.json",
+        "line": 8510,
+        "lines": [
+          "  \"3e97b85dbe7cd3ff\": \"revisión\""
+        ],
+        "kind": "lost"
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+        "path": "apps/mobile/src/i18n/translations/fr.json",
+        "line": 8530,
+        "lines": [
+          "  \"3e97b85dbe7cd3ff\": \"revue\""
+        ],
+        "kind": "lost"
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+        "path": "apps/mobile/src/i18n/translations/ja.json",
+        "line": 8526,
+        "lines": [
+          "  \"3e97b85dbe7cd3ff\": \"レビュー\""
+        ],
+        "kind": "lost"
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+        "path": "apps/mobile/src/i18n/translations/ko.json",
+        "line": 7790,
+        "lines": [
+          "  \"3e97b85dbe7cd3ff\": \"리뷰\""
+        ],
+        "kind": "lost"
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+        "path": "apps/mobile/src/i18n/translations/pl.json",
+        "line": 9152,
+        "lines": [
+          "  \"3e97b85dbe7cd3ff\": \"przegląd\""
+        ],
+        "kind": "lost"
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+        "path": "apps/mobile/src/i18n/translations/pt-BR.json",
+        "line": 8474,
+        "lines": [
+          "  \"3e97b85dbe7cd3ff\": \"revisão\""
+        ],
+        "kind": "lost"
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+        "path": "apps/mobile/src/i18n/translations/ru.json",
+        "line": 8972,
+        "lines": [
+          "  \"3e97b85dbe7cd3ff\": \"ревью\""
+        ],
+        "kind": "lost"
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+        "path": "apps/mobile/src/i18n/translations/sv.json",
+        "line": 8270,
+        "lines": [
+          "  \"3e97b85dbe7cd3ff\": \"granskning\""
+        ],
+        "kind": "lost"
+      },
+      {
+        "name": "upstream-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: 1 line upstream changed since the original carry's parent missing from the result, and the original carry did not delete them (line numbers refer to the parent)",
+        "path": "apps/mobile/src/i18n/translations/zh.json",
+        "line": 7569,
+        "lines": [
+          "  \"3e97b85dbe7cd3ff\": \"审查\""
+        ],
+        "kind": "lost"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+        "path": "apps/mobile/src/i18n/translations/de.json",
+        "line": 8583,
+        "lines": [
+          "  \"e093287cf174e3bb\": \"Keine Berechtigung zum Ändern\",",
+          "  \"73ba7f879c71f3f1\": \"Verwendet die Cache-Lebensdauer, die der Anbieter meldet, oder eine, die T3 Code aus deinen Threads lernt. Threads ohne beides bleiben unverändert.\",",
+          "  \"3e44ce0eecbffab4\": \"Bei 100.000 bis 1.000.000 Tokens komprimieren. Leer lassen, um die Einstellung aus der Serverumgebung oder den Antigravity-Standard zu verwenden.\",",
+          "  \"3577edc7f922cdce\": \"Kosten\",",
+          "  \"0daa9d17b82c8db1\": \"Modelle\",",
+          "  \"406524b012e5efdb\": \"Die Umgebung ist noch offline. Versuche erneut, sie aufzuwecken.\",",
+          "  \"a98a0a23e1aab4ff\": \"Diese Nachricht ist abgelaufen.\",",
+          "  \"02da35530eecabd3\": \"Deine vorherige Nachricht wird noch gesendet.\",",
+          "  \"1ce5ffa024fe9e79\": \"Diese Nachricht wartet darauf, dass eine andere Umgebung ihren Rechner aufweckt. Bearbeite sie, sobald diese Umgebung erreichbar ist.\",",
+          "  \"dac42f8ded3363fd\": \"Schläft, wird beim Senden geweckt.\",",
+          "  \"66e4b3e778f6dc5b\": [\"Nach \", [\"machine\"], \" verschieben\"],",
+          "  \"96a6eae064901604\": [\"Auf \", [\"machine\"], \" fortsetzen\"],",
+          "  \"5666d2228e208a95\": [[\"machine\"], \" ist nicht aufgewacht\"],",
+          "  \"956003c12ba92a04\": \"Er hat innerhalb von 3 Minuten nicht geantwortet.\",",
+          "  \"1d11d7a433cfee14\": [[\"machine\"], \" wird geweckt\"],",
+          "  \"df1e499e12da91dc\": \"Seine Projekte erscheinen hier, sobald er bereit ist. Du kannst das schließen; er wird weiter geweckt.\",",
+          "  \"aa1e798abc8cc7a3\": \"Schläft\",",
+          "  \"e7c358fa76939b8c\": [\"Wird geweckt… \", [\"elapsed\"]],",
+          "  \"e04d912dbca32734\": \"Nicht aufgewacht\",",
+          "  \"5dca87ca3e13a92f\": \"Schläft. Wird beim Senden geweckt.\",",
+          "  \"af17dc27ea011e23\": [\"Warten auf \", [\"label\"]],",
+          "  \"4f5e3777acf68172\": \"Er wird gerade geweckt und erhält diese Nachricht, sobald er bereit ist.\",",
+          "  \"0c5c10c196f711a3\": \"Verknüpfung abgelaufen, neu verknüpfen\",",
+          "  \"84174559b6f347eb\": [[\"label\"], \" hat diese Nachricht nicht angenommen.\"],",
+          "  \"6b3d94ec9d3ee148\": [[\"label\"], \" ist nicht aufgewacht\"],",
+          "  \"e293f1e2a0116dc3\": \"Zum Bedienen wecken\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" ist wach, kann diesen Thread aber nicht übernehmen\"],",
+          "  \"f9b8bd116c11b425\": \"Flex-Wiederholungsfenster\",",
+          "  \"fc0c10b3b8f1e39b\": \"Minuten, in denen erneut versucht wird, wenn OpenAI keine Flex-Kapazität hat. 0 überspringt Wiederholungen. Leer lassen für 20.\",",
+          "  \"329bf035f0b4ef5d\": \"Wenn Flex nicht verfügbar bleibt\",",
+          "  \"dc84be1eafc98036\": \"Was nach dem Wiederholungsfenster passiert.\",",
+          "  \"9d10a5f44b9204ee\": \"Runde fehlschlagen lassen\",",
+          "  \"0932a04da016abc6\": \"Auf der Standard-Stufe ausführen\""
+        ],
+        "kind": "moved-edit"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+        "path": "apps/mobile/src/i18n/translations/en.json",
+        "line": 7931,
+        "lines": [
+          "  \"e093287cf174e3bb\": \"No permission to change it\",",
+          "  \"73ba7f879c71f3f1\": \"Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.\",",
+          "  \"3e44ce0eecbffab4\": \"Compact after 100,000 to 1,000,000 tokens. Leave empty to use the server environment override or Antigravity's default.\",",
+          "  \"3577edc7f922cdce\": \"Cost\",",
+          "  \"0daa9d17b82c8db1\": \"Models\",",
+          "  \"406524b012e5efdb\": \"The environment is still offline. Try waking it again.\",",
+          "  \"a98a0a23e1aab4ff\": \"This message expired.\",",
+          "  \"02da35530eecabd3\": \"Still sending your previous message.\",",
+          "  \"1ce5ffa024fe9e79\": \"This message is waiting on another environment to wake its machine. Edit it once that environment is reachable.\",",
+          "  \"dac42f8ded3363fd\": \"Asleep, wakes when you send.\",",
+          "  \"66e4b3e778f6dc5b\": [\"Move to \", [\"machine\"]],",
+          "  \"96a6eae064901604\": [\"Continue on \", [\"machine\"]],",
+          "  \"5666d2228e208a95\": [[\"machine\"], \" didn't wake up\"],",
+          "  \"956003c12ba92a04\": \"It didn't answer within 3 minutes.\",",
+          "  \"1d11d7a433cfee14\": [\"Waking \", [\"machine\"]],",
+          "  \"df1e499e12da91dc\": \"Its projects show up here when it's ready. You can close this; it keeps waking.\",",
+          "  \"aa1e798abc8cc7a3\": \"Asleep\",",
+          "  \"e7c358fa76939b8c\": [\"Waking… \", [\"elapsed\"]],",
+          "  \"e04d912dbca32734\": \"Didn't wake up\",",
+          "  \"5dca87ca3e13a92f\": \"Asleep. Wakes when you send.\",",
+          "  \"af17dc27ea011e23\": [\"Waiting for \", [\"label\"]],",
+          "  \"4f5e3777acf68172\": \"It's waking up and gets this message when it's ready.\",",
+          "  \"0c5c10c196f711a3\": \"Link expired, relink\",",
+          "  \"84174559b6f347eb\": [[\"label\"], \" didn't take this message.\"],",
+          "  \"6b3d94ec9d3ee148\": [[\"label\"], \" didn't wake up\"],",
+          "  \"e293f1e2a0116dc3\": \"Wake to interact\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" is awake but can't take this thread\"],",
+          "  \"f9b8bd116c11b425\": \"Flex retry window\",",
+          "  \"fc0c10b3b8f1e39b\": \"Minutes to keep retrying when OpenAI has no Flex capacity. 0 skips retrying. Leave empty for 20.\",",
+          "  \"329bf035f0b4ef5d\": \"When Flex stays unavailable\",",
+          "  \"dc84be1eafc98036\": \"What happens after the retry window.\",",
+          "  \"9d10a5f44b9204ee\": \"Fail the turn\",",
+          "  \"0932a04da016abc6\": \"Run on the Standard tier\""
+        ],
+        "kind": "moved-edit"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+        "path": "apps/mobile/src/i18n/translations/es.json",
+        "line": 8423,
+        "lines": [
+          "  \"e093287cf174e3bb\": \"Sin permiso para cambiarlo\",",
+          "  \"73ba7f879c71f3f1\": \"Usa la duración de caché que informa el proveedor, o una que T3 Code aprende de tus hilos. Los hilos sin ninguna de las dos no se tocan.\",",
+          "  \"3e44ce0eecbffab4\": \"Compacta al alcanzar entre 100.000 y 1.000.000 de tokens. Déjalo vacío para usar el valor del entorno del servidor o el predeterminado de Antigravity.\",",
+          "  \"3577edc7f922cdce\": \"Coste\",",
+          "  \"0daa9d17b82c8db1\": \"Modelos\",",
+          "  \"406524b012e5efdb\": \"El entorno sigue sin conexión. Intenta activarlo de nuevo.\",",
+          "  \"a98a0a23e1aab4ff\": \"Este mensaje ha caducado.\",",
+          "  \"02da35530eecabd3\": \"Aún se está enviando tu mensaje anterior.\",",
+          "  \"1ce5ffa024fe9e79\": \"Este mensaje está esperando a que otro entorno despierte su equipo. Edítalo cuando ese entorno esté disponible.\",",
+          "  \"dac42f8ded3363fd\": \"En reposo, se reactiva al enviar.\",",
+          "  \"66e4b3e778f6dc5b\": [\"Mover a \", [\"machine\"]],",
+          "  \"96a6eae064901604\": [\"Continuar en \", [\"machine\"]],",
+          "  \"5666d2228e208a95\": [[\"machine\"], \" no se reactivó\"],",
+          "  \"956003c12ba92a04\": \"No respondió en 3 minutos.\",",
+          "  \"1d11d7a433cfee14\": [\"Reactivando \", [\"machine\"]],",
+          "  \"df1e499e12da91dc\": \"Sus proyectos aparecerán aquí cuando esté lista. Puedes cerrar esto; se seguirá reactivando.\",",
+          "  \"aa1e798abc8cc7a3\": \"En reposo\",",
+          "  \"e7c358fa76939b8c\": [\"Reactivando… \", [\"elapsed\"]],",
+          "  \"e04d912dbca32734\": \"No se reactivó\",",
+          "  \"5dca87ca3e13a92f\": \"En reposo. Se reactiva al enviar.\",",
+          "  \"af17dc27ea011e23\": [\"Esperando a \", [\"label\"]],",
+          "  \"4f5e3777acf68172\": \"Se está reactivando y recibirá este mensaje cuando esté lista.\",",
+          "  \"0c5c10c196f711a3\": \"Vínculo caducado, vuelve a vincular\",",
+          "  \"84174559b6f347eb\": [[\"label\"], \" no aceptó este mensaje.\"],",
+          "  \"6b3d94ec9d3ee148\": [[\"label\"], \" no se reactivó\"],",
+          "  \"e293f1e2a0116dc3\": \"Reactivar para interactuar\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" está activo, pero no puede recibir este hilo\"],",
+          "  \"f9b8bd116c11b425\": \"Ventana de reintentos de Flex\",",
+          "  \"fc0c10b3b8f1e39b\": \"Minutos para seguir reintentando cuando OpenAI no tiene capacidad Flex. 0 omite los reintentos. Déjalo vacío para usar 20.\",",
+          "  \"329bf035f0b4ef5d\": \"Cuando Flex sigue sin estar disponible\",",
+          "  \"dc84be1eafc98036\": \"Qué ocurre después de la ventana de reintentos.\",",
+          "  \"9d10a5f44b9204ee\": \"Hacer fallar el turno\",",
+          "  \"0932a04da016abc6\": \"Ejecutar en el nivel Standard\""
+        ],
+        "kind": "moved-edit"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+        "path": "apps/mobile/src/i18n/translations/fr.json",
+        "line": 8443,
+        "lines": [
+          "  \"e093287cf174e3bb\": \"Pas d'autorisation de le modifier\",",
+          "  \"73ba7f879c71f3f1\": \"Utilise la durée de cache indiquée par le fournisseur, ou une durée que T3 Code apprend de vos fils. Les fils sans l'une ni l'autre restent inchangés.\",",
+          "  \"3e44ce0eecbffab4\": \"Compacter entre 100 000 et 1 000 000 de jetons. Laissez vide pour utiliser le réglage de l’environnement du serveur ou la valeur par défaut d’Antigravity.\",",
+          "  \"3577edc7f922cdce\": \"Coût\",",
+          "  \"0daa9d17b82c8db1\": \"Modèles\",",
+          "  \"406524b012e5efdb\": \"L’environnement est toujours hors ligne. Essayez de le réveiller à nouveau.\",",
+          "  \"a98a0a23e1aab4ff\": \"Ce message a expiré.\",",
+          "  \"02da35530eecabd3\": \"Envoi de votre message précédent en cours.\",",
+          "  \"1ce5ffa024fe9e79\": \"Ce message attend qu’un autre environnement réveille sa machine. Modifiez-le lorsque cet environnement sera joignable.\",",
+          "  \"dac42f8ded3363fd\": \"En veille, se réveille à l'envoi.\",",
+          "  \"66e4b3e778f6dc5b\": [\"Déplacer vers \", [\"machine\"]],",
+          "  \"96a6eae064901604\": [\"Continuer sur \", [\"machine\"]],",
+          "  \"5666d2228e208a95\": [[\"machine\"], \" ne s'est pas réveillé\"],",
+          "  \"956003c12ba92a04\": \"Elle n'a pas répondu en 3 minutes.\",",
+          "  \"1d11d7a433cfee14\": [\"Réveil de \", [\"machine\"]],",
+          "  \"df1e499e12da91dc\": \"Ses projets s'afficheront ici dès qu'elle sera prête. Vous pouvez fermer ceci ; le réveil continue.\",",
+          "  \"aa1e798abc8cc7a3\": \"En veille\",",
+          "  \"e7c358fa76939b8c\": [\"Réveil… \", [\"elapsed\"]],",
+          "  \"e04d912dbca32734\": \"Ne s'est pas réveillée\",",
+          "  \"5dca87ca3e13a92f\": \"En veille. Se réveille à l'envoi.\",",
+          "  \"af17dc27ea011e23\": [\"En attente de \", [\"label\"]],",
+          "  \"4f5e3777acf68172\": \"Elle se réveille et recevra ce message dès qu'elle sera prête.\",",
+          "  \"0c5c10c196f711a3\": \"Lien expiré, reliez à nouveau\",",
+          "  \"84174559b6f347eb\": [[\"label\"], \" n'a pas accepté ce message.\"],",
+          "  \"6b3d94ec9d3ee148\": [[\"label\"], \" ne s'est pas réveillé\"],",
+          "  \"e293f1e2a0116dc3\": \"Réveiller pour interagir\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" est réveillé, mais ne peut pas reprendre ce fil\"],",
+          "  \"f9b8bd116c11b425\": \"Fenêtre de nouvelles tentatives Flex\",",
+          "  \"fc0c10b3b8f1e39b\": \"Minutes pendant lesquelles réessayer quand OpenAI n’a pas de capacité Flex. 0 désactive les nouvelles tentatives. Laissez vide pour 20.\",",
+          "  \"329bf035f0b4ef5d\": \"Quand Flex reste indisponible\",",
+          "  \"dc84be1eafc98036\": \"Ce qui se passe après la fenêtre de nouvelles tentatives.\",",
+          "  \"9d10a5f44b9204ee\": \"Faire échouer le tour\",",
+          "  \"0932a04da016abc6\": \"Exécuter sur le niveau Standard\""
+        ],
+        "kind": "moved-edit"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+        "path": "apps/mobile/src/i18n/translations/ja.json",
+        "line": 8439,
+        "lines": [
+          "  \"e093287cf174e3bb\": \"変更する権限がありません\",",
+          "  \"73ba7f879c71f3f1\": \"プロバイダーが報告するキャッシュ有効期間、または T3 Code がスレッドから学習した有効期間を使います。どちらもないスレッドはそのままにします。\",",
+          "  \"3e44ce0eecbffab4\": \"100,000〜1,000,000 トークンで圧縮します。空欄の場合はサーバー環境の上書き設定または Antigravity の既定値を使用します。\",",
+          "  \"3577edc7f922cdce\": \"コスト\",",
+          "  \"0daa9d17b82c8db1\": \"モデル\",",
+          "  \"406524b012e5efdb\": \"環境はまだオフラインです。もう一度起動を試してください。\",",
+          "  \"a98a0a23e1aab4ff\": \"このメッセージは期限切れです。\",",
+          "  \"02da35530eecabd3\": \"前のメッセージをまだ送信中です。\",",
+          "  \"1ce5ffa024fe9e79\": \"このメッセージは、別の環境がマシンを起動するのを待っています。その環境に接続できるようになってから編集してください。\",",
+          "  \"dac42f8ded3363fd\": \"スリープ中。送信するとスリープ解除します。\",",
+          "  \"66e4b3e778f6dc5b\": [[\"machine\"], \" に移動\"],",
+          "  \"96a6eae064901604\": [[\"machine\"], \" で続ける\"],",
+          "  \"5666d2228e208a95\": [[\"machine\"], \" がスリープから復帰しませんでした\"],",
+          "  \"956003c12ba92a04\": \"3 分以内に応答がありませんでした。\",",
+          "  \"1d11d7a433cfee14\": [[\"machine\"], \" をスリープ解除中\"],",
+          "  \"df1e499e12da91dc\": \"準備ができるとプロジェクトがここに表示されます。閉じてもスリープ解除は続きます。\",",
+          "  \"aa1e798abc8cc7a3\": \"スリープ中\",",
+          "  \"e7c358fa76939b8c\": [\"スリープ解除中… \", [\"elapsed\"]],",
+          "  \"e04d912dbca32734\": \"復帰しませんでした\",",
+          "  \"5dca87ca3e13a92f\": \"スリープ中です。送信するとスリープ解除します。\",",
+          "  \"af17dc27ea011e23\": [[\"label\"], \" を待っています\"],",
+          "  \"4f5e3777acf68172\": \"スリープ解除中です。準備ができるとこのメッセージを受け取ります。\",",
+          "  \"0c5c10c196f711a3\": \"リンクの期限切れ。再リンクしてください\",",
+          "  \"84174559b6f347eb\": [[\"label\"], \" はこのメッセージを受け付けませんでした。\"],",
+          "  \"6b3d94ec9d3ee148\": [[\"label\"], \" がスリープから復帰しませんでした\"],",
+          "  \"e293f1e2a0116dc3\": \"スリープ解除して操作\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" は起動していますが、このスレッドを引き継げません\"],",
+          "  \"f9b8bd116c11b425\": \"Flex の再試行時間\",",
+          "  \"fc0c10b3b8f1e39b\": \"OpenAI に Flex の空きがないときに再試行を続ける分数。0 で再試行しません。空欄で 20 分。\",",
+          "  \"329bf035f0b4ef5d\": \"Flex が利用できないままの場合\",",
+          "  \"dc84be1eafc98036\": \"再試行時間が過ぎた後の動作。\",",
+          "  \"9d10a5f44b9204ee\": \"ターンを失敗にする\",",
+          "  \"0932a04da016abc6\": \"Standard ティアで実行\""
+        ],
+        "kind": "moved-edit"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+        "path": "apps/mobile/src/i18n/translations/ko.json",
+        "line": 7703,
+        "lines": [
+          "  \"e093287cf174e3bb\": \"변경 권한 없음\",",
+          "  \"73ba7f879c71f3f1\": \"제공자가 보고하는 캐시 수명이나 T3 Code가 스레드에서 학습한 수명을 사용합니다. 둘 다 없는 스레드는 그대로 둡니다.\",",
+          "  \"3e44ce0eecbffab4\": \"100,000~1,000,000토큰에 도달하면 압축합니다. 비워 두면 서버 환경의 재정의 값이나 Antigravity 기본값을 사용합니다.\",",
+          "  \"3577edc7f922cdce\": \"비용\",",
+          "  \"0daa9d17b82c8db1\": \"모델\",",
+          "  \"406524b012e5efdb\": \"환경이 아직 오프라인입니다. 다시 깨워 보세요.\",",
+          "  \"a98a0a23e1aab4ff\": \"이 메시지는 만료되었습니다.\",",
+          "  \"02da35530eecabd3\": \"이전 메시지를 아직 보내는 중입니다.\",",
+          "  \"1ce5ffa024fe9e79\": \"이 메시지는 다른 환경이 컴퓨터를 깨우기를 기다리고 있습니다. 해당 환경에 연결할 수 있게 되면 편집하세요.\",",
+          "  \"dac42f8ded3363fd\": \"절전 중이며 보내면 깨어납니다.\",",
+          "  \"66e4b3e778f6dc5b\": [[\"machine\"], \"(으)로 이동\"],",
+          "  \"96a6eae064901604\": [[\"machine\"], \"에서 계속\"],",
+          "  \"5666d2228e208a95\": [[\"machine\"], \"이(가) 깨어나지 않았습니다\"],",
+          "  \"956003c12ba92a04\": \"3분 안에 응답하지 않았습니다.\",",
+          "  \"1d11d7a433cfee14\": [[\"machine\"], \" 깨우는 중\"],",
+          "  \"df1e499e12da91dc\": \"준비되면 프로젝트가 여기에 표시됩니다. 닫아도 계속 깨웁니다.\",",
+          "  \"aa1e798abc8cc7a3\": \"절전 중\",",
+          "  \"e7c358fa76939b8c\": [\"깨우는 중… \", [\"elapsed\"]],",
+          "  \"e04d912dbca32734\": \"깨어나지 않음\",",
+          "  \"5dca87ca3e13a92f\": \"절전 중입니다. 보내면 깨어납니다.\",",
+          "  \"af17dc27ea011e23\": [[\"label\"], \" 기다리는 중\"],",
+          "  \"4f5e3777acf68172\": \"깨어나는 중이며 준비되면 이 메시지를 받습니다.\",",
+          "  \"0c5c10c196f711a3\": \"연결이 만료됨, 다시 연결하세요\",",
+          "  \"84174559b6f347eb\": [[\"label\"], \"이(가) 이 메시지를 받지 않았습니다.\"],",
+          "  \"6b3d94ec9d3ee148\": [[\"label\"], \"이(가) 깨어나지 않았습니다\"],",
+          "  \"e293f1e2a0116dc3\": \"깨워서 사용하기\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \"이(가) 깨어 있지만 이 스레드를 넘겨받을 수 없습니다\"],",
+          "  \"f9b8bd116c11b425\": \"Flex 재시도 시간\",",
+          "  \"fc0c10b3b8f1e39b\": \"OpenAI에 Flex 용량이 없을 때 재시도를 계속할 시간(분)입니다. 0이면 재시도하지 않습니다. 비워 두면 20분입니다.\",",
+          "  \"329bf035f0b4ef5d\": \"Flex를 계속 사용할 수 없을 때\",",
+          "  \"dc84be1eafc98036\": \"재시도 시간이 지난 후의 동작입니다.\",",
+          "  \"9d10a5f44b9204ee\": \"턴 실패 처리\",",
+          "  \"0932a04da016abc6\": \"Standard 티어로 실행\""
+        ],
+        "kind": "moved-edit"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+        "path": "apps/mobile/src/i18n/translations/pl.json",
+        "line": 9063,
+        "lines": [
+          "  \"e093287cf174e3bb\": \"Brak uprawnień do zmiany\",",
+          "  \"73ba7f879c71f3f1\": \"Używa czasu życia pamięci podręcznej zgłaszanego przez dostawcę lub wyuczonego przez T3 Code z Twoich wątków. Wątki bez żadnego z nich pozostają bez zmian.\",",
+          "  \"3e44ce0eecbffab4\": \"Kompaktuj po osiągnięciu od 100 000 do 1 000 000 tokenów. Pozostaw puste, aby użyć wartości ze środowiska serwera lub domyślnej wartości Antigravity.\",",
+          "  \"3577edc7f922cdce\": \"Koszt\",",
+          "  \"0daa9d17b82c8db1\": \"Modele\",",
+          "  \"406524b012e5efdb\": \"Środowisko jest nadal offline. Spróbuj wybudzić je ponownie.\",",
+          "  \"a98a0a23e1aab4ff\": \"Ta wiadomość wygasła.\",",
+          "  \"02da35530eecabd3\": \"Trwa jeszcze wysyłanie Twojej poprzedniej wiadomości.\",",
+          "  \"1ce5ffa024fe9e79\": \"Ta wiadomość czeka, aż inne środowisko wybudzi swój komputer. Edytuj ją, gdy to środowisko będzie osiągalne.\",",
+          "  \"dac42f8ded3363fd\": \"Uśpiony, wybudzi się po wysłaniu.\",",
+          "  \"66e4b3e778f6dc5b\": [\"Przenieś na \", [\"machine\"]],",
+          "  \"96a6eae064901604\": [\"Kontynuuj na \", [\"machine\"]],",
+          "  \"5666d2228e208a95\": [[\"machine\"], \" się nie wybudził\"],",
+          "  \"956003c12ba92a04\": \"Nie odpowiedział w ciągu 3 minut.\",",
+          "  \"1d11d7a433cfee14\": [\"Wybudzanie \", [\"machine\"]],",
+          "  \"df1e499e12da91dc\": \"Jego projekty pojawią się tutaj, gdy będzie gotowy. Możesz to zamknąć; wybudzanie trwa dalej.\",",
+          "  \"aa1e798abc8cc7a3\": \"Uśpiony\",",
+          "  \"e7c358fa76939b8c\": [\"Wybudzanie… \", [\"elapsed\"]],",
+          "  \"e04d912dbca32734\": \"Nie wybudził się\",",
+          "  \"5dca87ca3e13a92f\": \"Uśpiony. Wybudzi się po wysłaniu.\",",
+          "  \"af17dc27ea011e23\": [\"Czekanie na \", [\"label\"]],",
+          "  \"4f5e3777acf68172\": \"Wybudza się i otrzyma tę wiadomość, gdy będzie gotowy.\",",
+          "  \"0c5c10c196f711a3\": \"Połączenie wygasło, połącz ponownie\",",
+          "  \"84174559b6f347eb\": [[\"label\"], \" nie przyjął tej wiadomości.\"],",
+          "  \"6b3d94ec9d3ee148\": [[\"label\"], \" się nie wybudził\"],",
+          "  \"e293f1e2a0116dc3\": \"Wybudź, aby korzystać\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" działa, ale nie może przejąć tego wątku\"],",
+          "  \"f9b8bd116c11b425\": \"Okno ponawiania Flex\",",
+          "  \"fc0c10b3b8f1e39b\": \"Liczba minut ponawiania, gdy OpenAI nie ma dostępnej przepustowości Flex. 0 pomija ponawianie. Pozostaw puste, aby użyć 20.\",",
+          "  \"329bf035f0b4ef5d\": \"Gdy Flex nadal jest niedostępny\",",
+          "  \"dc84be1eafc98036\": \"Co się dzieje po upływie okna ponawiania.\",",
+          "  \"9d10a5f44b9204ee\": \"Zakończ turę błędem\",",
+          "  \"0932a04da016abc6\": \"Uruchom w warstwie Standard\""
+        ],
+        "kind": "moved-edit"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+        "path": "apps/mobile/src/i18n/translations/pt-BR.json",
+        "line": 8387,
+        "lines": [
+          "  \"e093287cf174e3bb\": \"Sem permissão para alterar\",",
+          "  \"73ba7f879c71f3f1\": \"Usa a duração de cache informada pelo provedor ou uma que o T3 Code aprende com suas conversas. Conversas sem nenhuma das duas ficam como estão.\",",
+          "  \"3e44ce0eecbffab4\": \"Compacta ao atingir entre 100.000 e 1.000.000 de tokens. Deixe em branco para usar o valor do ambiente do servidor ou o padrão do Antigravity.\",",
+          "  \"3577edc7f922cdce\": \"Custo\",",
+          "  \"0daa9d17b82c8db1\": \"Modelos\",",
+          "  \"406524b012e5efdb\": \"O ambiente continua offline. Tente ativá-lo novamente.\",",
+          "  \"a98a0a23e1aab4ff\": \"Esta mensagem expirou.\",",
+          "  \"02da35530eecabd3\": \"Ainda enviando sua mensagem anterior.\",",
+          "  \"1ce5ffa024fe9e79\": \"Esta mensagem está aguardando outro ambiente acordar a máquina dele. Edite-a quando esse ambiente estiver acessível.\",",
+          "  \"dac42f8ded3363fd\": \"Em repouso, desperta quando você envia.\",",
+          "  \"66e4b3e778f6dc5b\": [\"Mover para \", [\"machine\"]],",
+          "  \"96a6eae064901604\": [\"Continuar em \", [\"machine\"]],",
+          "  \"5666d2228e208a95\": [[\"machine\"], \" não despertou\"],",
+          "  \"956003c12ba92a04\": \"Ela não respondeu em 3 minutos.\",",
+          "  \"1d11d7a433cfee14\": [\"Despertando \", [\"machine\"]],",
+          "  \"df1e499e12da91dc\": \"Os projetos dela aparecem aqui quando estiver pronta. Você pode fechar isto; ela continua despertando.\",",
+          "  \"aa1e798abc8cc7a3\": \"Em repouso\",",
+          "  \"e7c358fa76939b8c\": [\"Despertando… \", [\"elapsed\"]],",
+          "  \"e04d912dbca32734\": \"Não despertou\",",
+          "  \"5dca87ca3e13a92f\": \"Em repouso. Desperta quando você envia.\",",
+          "  \"af17dc27ea011e23\": [\"Aguardando \", [\"label\"]],",
+          "  \"4f5e3777acf68172\": \"Ela está despertando e recebe esta mensagem quando estiver pronta.\",",
+          "  \"0c5c10c196f711a3\": \"Vínculo expirado, vincule novamente\",",
+          "  \"84174559b6f347eb\": [[\"label\"], \" não aceitou esta mensagem.\"],",
+          "  \"6b3d94ec9d3ee148\": [[\"label\"], \" não despertou\"],",
+          "  \"e293f1e2a0116dc3\": \"Despertar para interagir\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" está ativo, mas não pode receber este thread\"],",
+          "  \"f9b8bd116c11b425\": \"Janela de novas tentativas do Flex\",",
+          "  \"fc0c10b3b8f1e39b\": \"Minutos para continuar tentando quando a OpenAI não tem capacidade Flex. 0 desativa as novas tentativas. Deixe vazio para usar 20.\",",
+          "  \"329bf035f0b4ef5d\": \"Quando o Flex continua indisponível\",",
+          "  \"dc84be1eafc98036\": \"O que acontece depois da janela de novas tentativas.\",",
+          "  \"9d10a5f44b9204ee\": \"Falhar o turno\",",
+          "  \"0932a04da016abc6\": \"Executar no nível Standard\""
+        ],
+        "kind": "moved-edit"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+        "path": "apps/mobile/src/i18n/translations/ru.json",
+        "line": 8874,
+        "lines": [
+          "  \"e093287cf174e3bb\": \"Нет прав на изменение\",",
+          "  \"73ba7f879c71f3f1\": \"Использует время жизни кеша, которое сообщает провайдер, или то, которое T3 Code узнаёт из ваших тредов. Треды без того и другого остаются без изменений.\",",
+          "  \"3e44ce0eecbffab4\": \"Сжимать контекст при достижении 100 000–1 000 000 токенов. Оставьте поле пустым, чтобы использовать настройку среды сервера или значение Antigravity по умолчанию.\",",
+          "  \"3577edc7f922cdce\": \"Стоимость\",",
+          "  \"0daa9d17b82c8db1\": \"Модели\",",
+          "  \"406524b012e5efdb\": \"Среда ещё не в сети. Попробуйте разбудить её снова.\",",
+          "  \"a98a0a23e1aab4ff\": \"Срок доставки этого сообщения истёк.\",",
+          "  \"02da35530eecabd3\": \"Предыдущее сообщение ещё отправляется.\",",
+          "  \"1ce5ffa024fe9e79\": \"Это сообщение ждёт, пока другая среда разбудит свой компьютер. Отредактируйте его, когда эта среда станет доступна.\",",
+          "  \"dac42f8ded3363fd\": \"Спит, проснётся при отправке.\",",
+          "  \"66e4b3e778f6dc5b\": [\"Перенести на \", [\"machine\"]],",
+          "  \"96a6eae064901604\": [\"Продолжить на \", [\"machine\"]],",
+          "  \"5666d2228e208a95\": [[\"machine\"], \" не проснулся\"],",
+          "  \"956003c12ba92a04\": \"Машина не ответила за 3 минуты.\",",
+          "  \"1d11d7a433cfee14\": [\"Пробуждаем \", [\"machine\"]],",
+          "  \"df1e499e12da91dc\": \"Проекты появятся здесь, когда машина будет готова. Это окно можно закрыть: пробуждение продолжится.\",",
+          "  \"aa1e798abc8cc7a3\": \"Спит\",",
+          "  \"e7c358fa76939b8c\": [\"Пробуждение… \", [\"elapsed\"]],",
+          "  \"e04d912dbca32734\": \"Не проснулась\",",
+          "  \"5dca87ca3e13a92f\": \"Спит. Проснётся при отправке.\",",
+          "  \"af17dc27ea011e23\": [\"Ожидание \", [\"label\"]],",
+          "  \"4f5e3777acf68172\": \"Машина просыпается и получит это сообщение, когда будет готова.\",",
+          "  \"0c5c10c196f711a3\": \"Связь истекла, свяжите заново\",",
+          "  \"84174559b6f347eb\": [[\"label\"], \" не принял это сообщение.\"],",
+          "  \"6b3d94ec9d3ee148\": [[\"label\"], \" не проснулся\"],",
+          "  \"e293f1e2a0116dc3\": \"Разбудить для работы\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" не спит, но не может принять этот тред\"],",
+          "  \"f9b8bd116c11b425\": \"Окно повторов Flex\",",
+          "  \"fc0c10b3b8f1e39b\": \"Сколько минут повторять попытки, когда у OpenAI нет мощностей Flex. 0 отключает повторы. Оставьте пустым для 20.\",",
+          "  \"329bf035f0b4ef5d\": \"Если Flex остаётся недоступен\",",
+          "  \"dc84be1eafc98036\": \"Что происходит после окна повторов.\",",
+          "  \"9d10a5f44b9204ee\": \"Завершить ход с ошибкой\",",
+          "  \"0932a04da016abc6\": \"Выполнить на уровне Standard\""
+        ],
+        "kind": "moved-edit"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+        "path": "apps/mobile/src/i18n/translations/sv.json",
+        "line": 8183,
+        "lines": [
+          "  \"e093287cf174e3bb\": \"Ingen behörighet att ändra\",",
+          "  \"73ba7f879c71f3f1\": \"Använder cachelivslängden som leverantören rapporterar, eller en som T3 Code lär sig från dina trådar. Trådar utan någon av dem lämnas orörda.\",",
+          "  \"3e44ce0eecbffab4\": \"Komprimera vid 100 000 till 1 000 000 token. Lämna tomt för att använda servermiljöns inställning eller Antigravitys standardvärde.\",",
+          "  \"3577edc7f922cdce\": \"Kostnad\",",
+          "  \"0daa9d17b82c8db1\": \"Modeller\",",
+          "  \"406524b012e5efdb\": \"Miljön är fortfarande offline. Försök väcka den igen.\",",
+          "  \"a98a0a23e1aab4ff\": \"Det här meddelandet har gått ut.\",",
+          "  \"02da35530eecabd3\": \"Skickar fortfarande ditt förra meddelande.\",",
+          "  \"1ce5ffa024fe9e79\": \"Det här meddelandet väntar på att en annan miljö ska väcka sin dator. Redigera det när den miljön går att nå.\",",
+          "  \"dac42f8ded3363fd\": \"Sover, vaknar när du skickar.\",",
+          "  \"66e4b3e778f6dc5b\": [\"Flytta till \", [\"machine\"]],",
+          "  \"96a6eae064901604\": [\"Fortsätt på \", [\"machine\"]],",
+          "  \"5666d2228e208a95\": [[\"machine\"], \" vaknade inte\"],",
+          "  \"956003c12ba92a04\": \"Den svarade inte inom 3 minuter.\",",
+          "  \"1d11d7a433cfee14\": [\"Väcker \", [\"machine\"]],",
+          "  \"df1e499e12da91dc\": \"Dess projekt visas här när den är redo. Du kan stänga det här; den fortsätter att vakna.\",",
+          "  \"aa1e798abc8cc7a3\": \"Sover\",",
+          "  \"e7c358fa76939b8c\": [\"Väcker… \", [\"elapsed\"]],",
+          "  \"e04d912dbca32734\": \"Vaknade inte\",",
+          "  \"5dca87ca3e13a92f\": \"Sover. Vaknar när du skickar.\",",
+          "  \"af17dc27ea011e23\": [\"Väntar på \", [\"label\"]],",
+          "  \"4f5e3777acf68172\": \"Den håller på att vakna och får meddelandet när den är redo.\",",
+          "  \"0c5c10c196f711a3\": \"Länken har gått ut, länka igen\",",
+          "  \"84174559b6f347eb\": [[\"label\"], \" tog inte emot meddelandet.\"],",
+          "  \"6b3d94ec9d3ee148\": [[\"label\"], \" vaknade inte\"],",
+          "  \"e293f1e2a0116dc3\": \"Väck för att använda\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" är vaken men kan inte ta emot den här tråden\"],",
+          "  \"f9b8bd116c11b425\": \"Fönster för nya försök med Flex\",",
+          "  \"fc0c10b3b8f1e39b\": \"Antal minuter att fortsätta försöka när OpenAI saknar Flex-kapacitet. 0 hoppar över nya försök. Lämna tomt för 20.\",",
+          "  \"329bf035f0b4ef5d\": \"När Flex förblir otillgängligt\",",
+          "  \"dc84be1eafc98036\": \"Vad som händer efter fönstret för nya försök.\",",
+          "  \"9d10a5f44b9204ee\": \"Låt omgången misslyckas\",",
+          "  \"0932a04da016abc6\": \"Kör på Standard-nivån\""
+        ],
+        "kind": "moved-edit"
+      },
+      {
+        "name": "intent-preserved",
+        "result": "note",
+        "evidence": ".rebasebot.yaml declares a driver rule (line 10) that settled this path; review: lines the original carry added are present, but not where the original put them",
+        "path": "apps/mobile/src/i18n/translations/zh.json",
+        "line": 7482,
+        "lines": [
+          "  \"e093287cf174e3bb\": \"无权更改\",",
+          "  \"73ba7f879c71f3f1\": \"使用提供方报告的缓存有效期，或 T3 Code 从你的线程中学到的有效期。两者都没有的线程保持不变。\",",
+          "  \"3e44ce0eecbffab4\": \"达到 100,000 至 1,000,000 个令牌时压缩。留空则使用服务器环境中的覆盖值或 Antigravity 的默认值。\",",
+          "  \"3577edc7f922cdce\": \"费用\",",
+          "  \"0daa9d17b82c8db1\": \"模型\",",
+          "  \"406524b012e5efdb\": \"环境仍然离线，请尝试重新唤醒。\",",
+          "  \"a98a0a23e1aab4ff\": \"此消息已过期。\",",
+          "  \"02da35530eecabd3\": \"仍在发送上一条消息。\",",
+          "  \"1ce5ffa024fe9e79\": \"此消息正在等待另一个环境唤醒其计算机。请在该环境可访问后再编辑。\",",
+          "  \"dac42f8ded3363fd\": \"睡眠中，发送时会唤醒。\",",
+          "  \"66e4b3e778f6dc5b\": [\"移至 \", [\"machine\"]],",
+          "  \"96a6eae064901604\": [\"在 \", [\"machine\"], \" 上继续\"],",
+          "  \"5666d2228e208a95\": [[\"machine\"], \" 未能唤醒\"],",
+          "  \"956003c12ba92a04\": \"它在 3 分钟内没有响应。\",",
+          "  \"1d11d7a433cfee14\": [\"正在唤醒 \", [\"machine\"]],",
+          "  \"df1e499e12da91dc\": \"准备就绪后，它的项目会显示在这里。你可以关闭此窗口，唤醒会继续进行。\",",
+          "  \"aa1e798abc8cc7a3\": \"睡眠中\",",
+          "  \"e7c358fa76939b8c\": [\"正在唤醒… \", [\"elapsed\"]],",
+          "  \"e04d912dbca32734\": \"未能唤醒\",",
+          "  \"5dca87ca3e13a92f\": \"睡眠中。发送时会唤醒。\",",
+          "  \"af17dc27ea011e23\": [\"正在等待 \", [\"label\"]],",
+          "  \"4f5e3777acf68172\": \"它正在唤醒，准备就绪后会收到这条消息。\",",
+          "  \"0c5c10c196f711a3\": \"关联已过期，请重新关联\",",
+          "  \"84174559b6f347eb\": [[\"label\"], \" 未接收此消息。\"],",
+          "  \"6b3d94ec9d3ee148\": [[\"label\"], \" 未能唤醒\"],",
+          "  \"e293f1e2a0116dc3\": \"唤醒以进行操作\",",
+          "  \"3e1ebcbb36ab077c\": [[\"machine\"], \" 已唤醒，但无法接收此线程\"],",
+          "  \"f9b8bd116c11b425\": \"Flex 重试时长\",",
+          "  \"fc0c10b3b8f1e39b\": \"OpenAI 没有 Flex 容量时持续重试的分钟数。0 表示不重试。留空则为 20。\",",
+          "  \"329bf035f0b4ef5d\": \"Flex 仍不可用时\",",
+          "  \"dc84be1eafc98036\": \"重试时长结束后的处理方式。\",",
+          "  \"9d10a5f44b9204ee\": \"让这一轮失败\",",
+          "  \"0932a04da016abc6\": \"改用 Standard 层级运行\""
+        ],
+        "kind": "moved-edit"
+      },
+      {
+        "name": "policy-from-destination",
+        "result": "pass",
+        "evidence": "the candidate keeps the destination's .rebasebot.yaml",
+        "path": ".rebasebot.yaml"
+      },
+      {
+        "name": "repository-check",
+        "result": "fail",
+        "evidence": "not run: 2 carries are unresolved or wait on unresolved carries, so the candidate is incomplete",
+        "kind": "not-run",
+        "command": ".github/fork/xref-guard.sh commits HEAD --not \"$REBASEBOT_ONTO\" \"$REBASEBOT_DEST\"",
+        "id": "f4214dc43ef"
+      },
+      {
+        "name": "repository-check",
+        "result": "fail",
+        "evidence": "not run: 2 carries are unresolved or wait on unresolved carries, so the candidate is incomplete",
+        "kind": "not-run",
+        "command": ".github/fork/surface.sh check HEAD \"$REBASEBOT_ONTO\"",
+        "id": "f4214dc43ef"
+      }
+    ],
+    "session": {
+      "id": "ee2774f46c29",
+      "dir": "",
+      "ref": "refs/rebasebot/sessions/ee2774f46c29"
+    },
+    "published": false,
+    "next_actions": []
+  }
+}
