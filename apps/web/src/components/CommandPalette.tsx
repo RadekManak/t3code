@@ -269,7 +269,6 @@ import {
   remoteProjectSourceIcon,
   sourceControlHostIcon,
 } from "./CommandPaletteAddProject";
-import { useWakePaletteItems } from "~/fork/wake/wakePalette";
 import { useCommandPaletteThreadActions } from "./CommandPaletteThreadActions";
 import {
   CommandPaletteThreadQueryContext,
@@ -1859,8 +1858,7 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
-  const wakePaletteItems = useWakePaletteItems();
-  actionItems.push(...currentThreadActionItems, ...wakePaletteItems);
+  actionItems.push(...currentThreadActionItems);
 
   actionItems.push({
     kind: "action",
@@ -3303,12 +3301,6 @@ function OpenCommandPaletteDialog(props: {
       } else {
         void submitBrowseFolder(resolvedAddProjectPath);
       }
-      return;
-    }
-
-    if (event.shiftKey && (event.key === "Home" || event.key === "End")) {
-      // Base UI's list navigation would cancel these; they extend the text selection.
-      (event as typeof event & { preventBaseUIHandler?: () => void }).preventBaseUIHandler?.();
       return;
     }
 
