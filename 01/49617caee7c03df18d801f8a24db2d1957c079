@@ -1,0 +1,5 @@
+rebasebot: Proposed cdbbc23c6db3 · fork: wake sleeping machines and deliver messages to them
+session a764a7bed553 onto 1f9a4589f41f
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d2, carried forward from parent 3fb1b4a1d7b8)
+conflict: apps/server/src/peer/RemoteDelegation.ts (CONFLICT (contents))
+decision d2: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
