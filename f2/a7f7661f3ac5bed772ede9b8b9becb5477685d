@@ -1,0 +1,4 @@
+rebasebot: Pending a084de073b52 · fork: compact every provider at its threshold and before its cache expires
+session a764a7bed553 onto 1f9a4589f41f
+conflict: apps/server/src/orchestration-v2/Adapters/AntigravityAdapter.ts (CONFLICT (contents))
+fail no-new-markers f232f601f00 apps/server/src/orchestration-v2/Adapters/AntigravityAdapter.ts
