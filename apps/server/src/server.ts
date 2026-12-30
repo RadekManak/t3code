@@ -228,18 +228,14 @@ import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import * as EnvironmentAuthPolicy from "./auth/EnvironmentAuthPolicy.ts";
 import * as CloudHttp from "./cloud/http.ts";
 import * as GuestHttp from "./guest/http.ts";
-import * as EnvironmentWake from "./fork/wake/EnvironmentWake.ts";
-import * as WakeRelay from "./fork/wake/WakeRelay.ts";
-import * as WakeHttp from "./fork/wake/wakeHttp.ts";
-import * as GuideSnapshots from "./fork/snapshot/GuideSnapshots.ts";
-import * as ThreadSnapshotHttp from "./fork/snapshot/ThreadSnapshotHttp.ts";
-import * as ThreadSnapshots from "./fork/snapshot/ThreadSnapshots.ts";
 import * as LinkThreadHttp from "./peer/linkThreadHttp.ts";
 import * as CloudLink from "./cloud/CloudLink.ts";
 import * as HostEnrollment from "./cloud/HostEnrollment.ts";
 import * as ConnectReachability from "./cloud/ConnectReachability.ts";
 import { pendingServiceUpdateExists } from "./cloud/updateHandoff.ts";
 import * as RelayTracing from "./cloud/relayTracing.ts";
+import * as AccountSignIn from "./cloud/AccountSignIn.ts";
+import * as CloudConnectRenewal from "./cloud/ConnectRenewal.ts";
 import * as CloudManagedEndpointRuntime from "./cloud/ManagedEndpointRuntime.ts";
 import * as RelayClientLedger from "./cloud/RelayClientLedger.ts";
 import {
@@ -1047,7 +1043,11 @@ const layerCommandReadiness = HttpRouter.middleware(
 const layerMakeRoutes = Layer.mergeAll(
   Layer.mergeAll(
     HttpApiBuilder.layer(EnvironmentHttpApi).pipe(
-      Layer.provide(AuthHttp.layer),
+      Layer.provide(
+        AuthHttp.layer.pipe(
+          Layer.provide(CloudConnectRenewal.layer.pipe(Layer.provide(AccountSignIn.layer))),
+        ),
+      ),
       Layer.provide(McpOAuthHttp.layer.pipe(Layer.provide(McpOAuth.layer))),
       Layer.provide(PeerClientPairingHttp.layer.pipe(Layer.provide(PeerClientPairing.layerIssuer))),
       Layer.provide(CloudHttp.layer),
@@ -1066,9 +1066,7 @@ const layerMakeRoutes = Layer.mergeAll(
     ServerHttp.layerAssetRoute,
     ServerHttp.layerAttachmentUploadRoute,
     GuestHttp.layer,
-    ThreadSnapshotHttp.layer,
     LinkThreadHttp.layer,
-    WakeHttp.layer,
     DeviceHubProxy.layer,
     ServerBrowserStream.routeLayer,
     PreviewTunnel.routeLayer,
@@ -1105,7 +1103,6 @@ const layerMakeRoutes = Layer.mergeAll(
   // Shares the WebSocket's ProviderMaintenanceRunner, so its updates queue behind manual ones.
   ProviderAutoUpdate.layer,
 ).pipe(
-  Layer.provideMerge(GuideSnapshots.layerLive),
   Layer.provide(
     PullRequestReviewGuideService.layer.pipe(Layer.provide(PullRequestReviewGuides.layer)),
   ),
@@ -1141,8 +1138,7 @@ const layerMakeRoutes = Layer.mergeAll(
   // Links to other environments, shared by clients (WebSocket) and agents (/mcp).
   Layer.provide(
     Layer.mergeAll(PeerForwarding.layer, PeerThreadRelay.layer, PeerClientPairing.layer).pipe(
-      Layer.provideMerge(Layer.merge(PeerMcpClient.layer, WakeRelay.layer)),
-      Layer.provideMerge(EnvironmentWake.layer),
+      Layer.provideMerge(PeerMcpClient.layer),
       Layer.provideMerge(PeerLinks.layer),
     ),
   ),
@@ -1537,7 +1533,6 @@ export const layerApplication = Layer.unwrap(
 
     return layerServerApplication.pipe(
       Layer.provide(CloudLink.layer.pipe(Layer.provideMerge(ConnectReachability.layer))),
-      Layer.provideMerge(ThreadSnapshots.layerLive),
       Layer.provideMerge(layerRuntimeServices),
       // Serve and session recovery can shut down together while the HTTP listener still owns its port.
       Layer.merge(layerTailscaleServe),

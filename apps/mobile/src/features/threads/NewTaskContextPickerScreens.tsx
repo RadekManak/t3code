@@ -51,7 +51,6 @@ import {
   useConnectionDiagnosis,
 } from "../connection/ConnectionDiagnosisDetails";
 import { environmentStatusText } from "../connection/environmentStatusText";
-import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread";
 
 const BRANCH_SEARCH_DEBOUNCE_MS = 150;
 
@@ -72,9 +71,7 @@ function EnvironmentPickerRow(props: {
   const { diagnosis, state } = useConnectionDiagnosis(props.environmentId, presentation);
   const { onReconnectEnvironment } = useRemoteConnections();
   const connection = presentation?.connection;
-  const wakePresence = useWakePresence(props.environmentId);
   const status =
-    (wakePresence?.state === "asleep" ? gt`Asleep, wakes when you send.` : null) ??
     diagnosis?.headline ??
     (connection ? environmentStatusText({ ...connection, error: null }, messages) : gt`Offline`);
   return (
@@ -97,20 +94,12 @@ function EnvironmentPickerRow(props: {
             <Text className="text-base font-t3-medium text-foreground" numberOfLines={1}>
               {props.title}
             </Text>
-            {wakePresence === null ? (
-              <View className="flex-row items-center gap-1.5">
-                <ConnectionStatusDot
-                  state={connection?.phase ?? "offline"}
-                  pulse={false}
-                  size={6}
-                />
-                <Text className="shrink text-xs text-foreground-muted" numberOfLines={2}>
-                  {status}
-                </Text>
-              </View>
-            ) : (
-              <WakePresenceLine presence={wakePresence} />
-            )}
+            <View className="flex-row items-center gap-1.5">
+              <ConnectionStatusDot state={connection?.phase ?? "offline"} pulse={false} size={6} />
+              <Text className="shrink text-xs text-foreground-muted" numberOfLines={2}>
+                {status}
+              </Text>
+            </View>
           </View>
           {props.selected ? (
             <SymbolView name="checkmark" size={16} tintColorClassName="accent-icon" />
@@ -380,10 +369,13 @@ export function NewTaskBranchPickerRouteScreen() {
       project={flow.selectedProject}
       branches={filterNewTaskBranches(branchState.refs, branchQuery)}
       selectedBranchName={
-        flow.selectedBranchName ??
-        flow.availableBranches.find((branch) => branch.current)?.name ??
-        flow.availableBranches.find((branch) => branch.isDefault)?.name ??
-        null
+        // The thread starts from the pull request, not a branch; null would mark the current one.
+        flow.workspaceMode === "worktree" && flow.pullRequestReference
+          ? ""
+          : (flow.selectedBranchName ??
+            flow.availableBranches.find((branch) => branch.current)?.name ??
+            flow.availableBranches.find((branch) => branch.isDefault)?.name ??
+            null)
       }
       query={branchQuery}
       onQueryChange={setBranchQuery}

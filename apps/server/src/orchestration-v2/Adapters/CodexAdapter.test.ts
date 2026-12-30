@@ -68,6 +68,7 @@ import {
 import { MCP_APP_OUTPUT_KEY, readMcpAppReference } from "@t3tools/shared/mcpApp";
 
 import { resolveAttachmentPath, resolveAttachmentPathById } from "../../attachmentStore.ts";
+import { agentTools } from "../../mcp/resolveAgentTools.ts";
 import * as PortScanner from "../../preview/PortScanner.ts";
 import { isCodexAudio } from "../../provider/CodexAudio.ts";
 import soundWire from "../../provider/testFixtures/codexSoundWire.json" with { type: "json" };
@@ -715,7 +716,6 @@ const openCodexHarness = Effect.fn("CodexAdapter.test.openCodexHarness")(functio
     readonly attachmentsDir?: string;
     readonly runtimePolicy?: Partial<ProviderAdapter.ProviderAdapterRuntimePolicy>;
     readonly ensureThread?: boolean;
-    readonly settings?: CodexSettings;
   } = {},
 ) {
   const scenario = options.scenario ?? "codex-test";
@@ -732,7 +732,7 @@ const openCodexHarness = Effect.fn("CodexAdapter.test.openCodexHarness")(functio
     : baseServerConfig;
   const adapter = yield* CodexAdapter.makeCodexAdapter({
     instanceId: CODEX_DEFAULT_INSTANCE_ID,
-    settings: options.settings ?? DEFAULT_CODEX_SETTINGS,
+    settings: DEFAULT_CODEX_SETTINGS,
     environment: {},
     clientFactory: {
       open: () =>
@@ -2050,6 +2050,8 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
         ?.params as { readonly config?: Record<string, unknown> };
       const config = startParams?.config ?? {};
       assert.equal(config[T3_THREAD_ENV_KEY], `thread-${scenario}`);
+      // Codex finds a server's saved tools by its env, so one that changes per load loses them.
+      assert.notProperty(config, "mcp_servers.envprobe.env.T3CODE_LISTENER_OWNER");
       // A gateway that only gets a browser server's package as an argument is another server.
       for (const name of ["envprobe", "gateway", "wrapped"])
         assert.equal(config[`mcp_servers.${name}.env.T3CODE_THREAD_ID`], `thread-${scenario}`);
@@ -2110,7 +2112,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
         url: "http://127.0.0.1:43123/mcp",
         tool_timeout_sec: 3_900,
         http_headers: { Authorization: "Bearer secret-codex-token" },
-        disabled_tools: ["t3_thread_wait", "delegate_task", "consult_advisor"],
+        disabled_tools: ["t3_thread_wait", "delegate_task"],
       });
       assert.deepEqual(config["mcp_servers.t3-code-direct"], {
         url: "http://127.0.0.1:43123/mcp",
@@ -2119,10 +2121,120 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
           Authorization: "Bearer secret-codex-token",
           "t3-direct-tools": "1",
         },
-        enabled_tools: ["t3_thread_wait", "delegate_task", "consult_advisor"],
+        enabled_tools: ["t3_thread_wait", "delegate_task"],
         omit_tools_from: ["code_mode", "deferred"],
       });
     }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
+  );
+
+  it.effect(
+    "reloads a changed MCP command on the same Codex thread once background work ends",
+    () =>
+      Effect.gen(function* () {
+        const scenario = "changed-mcp-command";
+        const sessions = yield* McpProviderSessions.McpProviderSessions;
+        const tools = (role: string) =>
+          agentTools(
+            [
+              {
+                name: "notes",
+                transport: { type: "stdio", command: "notes", args: [role], env: [] },
+              },
+            ],
+            [],
+          );
+        let role = "reader";
+        yield* sessions.set({
+          environmentId: EnvironmentId.make("environment-codex-mcp"),
+          threadId: ThreadId.make(`thread-${scenario}`),
+          providerSessionId: `provider-session-${scenario}`,
+          providerInstanceId: CODEX_DEFAULT_INSTANCE_ID,
+          endpoint: "http://127.0.0.1:43123/mcp",
+          authorizationHeader: "Bearer test",
+          browserToolsAvailable: true,
+          tools: tools(role),
+          refreshGatewayTools: (thread) =>
+            Effect.gen(function* () {
+              const session = yield* sessions.read(thread.id);
+              if (!session) return;
+              const updated = { ...session, tools: tools(role) };
+              yield* sessions.set(updated);
+              return updated;
+            }),
+          relayCommands: (session) => {
+            const transport = session.tools?.servers[0]?.transport;
+            assert.equal(transport?.type, "stdio");
+            const url = `${session.endpoint}/up/~${transport?.type === "stdio" && transport.args[0]}`;
+            return Effect.succeed({
+              ...session,
+              tools: {
+                ...session.tools!,
+                servers: [{ name: "notes", transport: { type: "http", url, headers: [] } }],
+              },
+            });
+          },
+        });
+        const command = { id: "bg-cmd", command: "sleep 60", processId: "4242" };
+        const { thread, controller, nativeThreadId } = yield* openCodexHarness({
+          scenario,
+          client: {
+            onTurnStart: ({ threadId, turnId, controller }) =>
+              Effect.gen(function* () {
+                if (turnId === "fake-codex-turn-1")
+                  yield* controller.emitCommand({
+                    ...command,
+                    threadId,
+                    turnId,
+                    status: "inProgress",
+                  });
+                yield* controller.completeTurn({ threadId, turnId, status: "completed" });
+              }),
+            onRequest: (method, _params, _ctrl, fallback) =>
+              method === "thread/backgroundTerminals/list"
+                ? Effect.succeed({ data: [{ processId: "4242" }], nextCursor: null })
+                : fallback(),
+          },
+        });
+        const id = nativeThreadId();
+        yield* thread.turn("Read.");
+        role = "sender";
+        yield* thread.turn("Wait.");
+        // New routes would drop the MCP sessions the running work holds.
+        assert.equal(
+          (yield* sessions.read(ThreadId.make(`thread-${scenario}`)))?.tools?.fingerprint,
+          tools("reader").fingerprint,
+        );
+        yield* controller.emitCommand({
+          ...command,
+          threadId: id,
+          turnId: "fake-codex-turn-1",
+          status: "completed",
+        });
+        yield* thread.turn("Write.");
+        yield* thread.turn("Continue.");
+        const requests = controller
+          .requests()
+          .filter(({ method }) =>
+            ["thread/unsubscribe", "thread/resume", "turn/start"].includes(method),
+          );
+        assert.deepEqual(
+          requests.map(({ method }) => method),
+          [
+            "turn/start",
+            "turn/start",
+            "thread/unsubscribe",
+            "thread/resume",
+            "turn/start",
+            "turn/start",
+          ],
+        );
+        assert.include(requests[3]?.params, { threadId: id });
+        assert.nestedPropertyVal(
+          requests[3]?.params,
+          "config.mcp_servers\\.notes.url",
+          "http://127.0.0.1:43123/mcp/up/~sender",
+        );
+      }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
 
   it.effect("asks Codex to refresh MCP tools when a server says its list changed", () =>
@@ -3624,7 +3736,20 @@ describe("CodexAdapter compaction, hooks, audio, effort & thread resume", () => 
               : fallback(),
         },
       });
+      const load = harness.session.listenerLoadId?.(thread.currentProviderThread());
+      assert.isString(load);
       const resumed = yield* thread.resume();
+      assert.equal(harness.session.listenerLoadId?.(resumed), load);
+      const ownerKey = "shell_environment_policy.set.T3CODE_LISTENER_OWNER";
+      const owner = `${encodeURIComponent(harness.session.providerSessionId)}/${load}`;
+      for (const request of controller.requests()) {
+        if (request.method === "thread/start" || request.method === "thread/resume") {
+          assert.equal(
+            (request.params as { config: Record<string, unknown> }).config[ownerKey],
+            owner,
+          );
+        }
+      }
       yield* harness.session.resumeThread({
         providerThread: { ...thread.currentProviderThread(), appThreadId: null },
         modelSelection: CODEX_TEST_MODEL_SELECTION,
@@ -4359,80 +4484,6 @@ describe("CodexAdapter retries, failure classification, reasoning & media", () =
           assert.lengthOf(retryItems, maxRetries === 0 ? 0 : 1);
         }
       }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
-  );
-
-  it.effect.each([
-    { outcome: "retry", settings: DEFAULT_CODEX_SETTINGS },
-    {
-      outcome: "standard",
-      settings: { ...DEFAULT_CODEX_SETTINGS, flexRetryMinutes: "0", flexExhausted: "standard" },
-    },
-    { outcome: "fail", settings: { ...DEFAULT_CODEX_SETTINGS, flexRetryMinutes: "0" } },
-  ] as const)("retries a Flex turn Codex gave up on, then $outcome", ({ outcome, settings }) =>
-    Effect.gen(function* () {
-      const flexError = {
-        message: "Flex capacity unavailable.",
-        codexErrorInfo: "flexUnavailable",
-      };
-      let attempts = 0;
-      const { harness, thread, controller } = yield* openCodexHarness({
-        scenario: `flex-${outcome}`,
-        settings,
-        client: {
-          onTurnStart: ({ threadId, turnId, controller }) =>
-            Effect.gen(function* () {
-              if (attempts++ === 0) {
-                yield* controller.emitError({ threadId, turnId, willRetry: false, ...flexError });
-                yield* controller.completeTurn({
-                  threadId,
-                  turnId,
-                  status: "failed",
-                  error: flexError,
-                });
-                return;
-              }
-              // Ends past the shared 10-minute budget, inside the default 20-minute Flex window.
-              if (outcome === "retry") yield* Effect.sleep("11 minutes");
-              yield* controller.completeTurn({ threadId, turnId, status: "completed" });
-            }),
-        },
-      });
-      const turn = yield* thread.startTurn("Continue.");
-      if (outcome === "fail") {
-        assert.equal((yield* turn.awaitTerminal()).status, "failed");
-        assert.lengthOf(
-          controller.requests().filter((r) => r.method === "turn/start"),
-          1,
-        );
-        return;
-      }
-      const retrying = yield* harness.awaitEventOf(
-        "turn_item.updated",
-        (event) => event.turnItem.type === "error" && event.turnItem.status === "running",
-      );
-      if (retrying.turnItem.type !== "error") return;
-      assert.deepEqual(retrying.turnItem.retry, {
-        attempt: 1,
-        maxAttempts: null,
-        retryDelayMs: outcome === "standard" ? 0 : 2_000,
-      });
-      assert.equal(
-        retrying.turnItem.failure.message,
-        outcome === "standard"
-          ? "Flex capacity unavailable. Switched to the Standard tier."
-          : "Flex capacity unavailable.",
-      );
-      yield* TestClock.adjust("2 seconds");
-      yield* TestClock.adjust("11 minutes");
-      assert.equal((yield* turn.awaitTerminal()).status, "completed");
-      const retryStart = controller.requests().filter((r) => r.method === "turn/start")[1];
-      assert.equal(
-        Predicate.hasProperty(retryStart?.params, "serviceTier")
-          ? retryStart.params.serviceTier
-          : undefined,
-        outcome === "standard" ? "default" : undefined,
-      );
-    }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
 
   it.effect.each(["during-backoff", "during-retried-turn"] as const)(

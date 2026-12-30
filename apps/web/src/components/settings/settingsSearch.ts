@@ -1,4 +1,3 @@
-import { ADVISOR_SETTINGS_SEARCH_ITEMS } from "../../fork/advisor/advisorSettingsSearch";
 import { HOSTED_APP_CHANNEL } from "~/branding";
 import { isElectron } from "~/env";
 import { isMacPlatform, isWindowsPlatform, normalizeSearchText } from "~/lib/utils";
@@ -447,12 +446,6 @@ const SETTINGS_ROWS = [
     searchTerms: [msg("reasoning effort thinking bars graph word label level composer")],
   },
   {
-    id: "show-turn-cost",
-    title: msg("Show turn cost"),
-    to: "/settings/appearance",
-    searchTerms: [msg("price dollars usd api spend tokens turn chip model")],
-  },
-  {
     id: "math-rendering",
     title: msg("Render math"),
     to: "/settings/appearance",
@@ -783,6 +776,12 @@ const SETTINGS_ROWS = [
     ],
   },
   {
+    id: "speech-cleanup-instructions",
+    title: msg("Cleanup instructions"),
+    to: "/settings/voice",
+    searchTerms: [msg("Custom cleanup instructions")],
+  },
+  {
     id: "speech-post-processing-model",
     title: msg("Cleanup model"),
     to: "/settings/voice",
@@ -793,7 +792,7 @@ const SETTINGS_ROWS = [
     id: "speech-correction-word",
     title: msg("Correction cue"),
     to: "/settings/voice",
-    searchTerms: [msg("speech voice cleanup sorry scratch that fix mistake")],
+    searchTerms: [msg("Cleanup"), msg("speech voice cleanup sorry scratch that fix mistake")],
   },
   {
     id: "speech-silence-filtering",
@@ -1030,11 +1029,6 @@ const SETTINGS_ROWS = [
     searchTerms: [msg("composer rich text tiptap bold italic markdown styled wysiwyg")],
   },
   {
-    id: "prompt-cache-status",
-    title: msg("Show prompt cache status"),
-    to: "/settings/chat",
-  },
-  {
     id: "send-shortcut",
     title: msg("Send shortcut"),
     to: "/settings/chat",
@@ -1068,7 +1062,6 @@ const SETTINGS_ROWS = [
       ),
     ],
   },
-  ...ADVISOR_SETTINGS_SEARCH_ITEMS, // fork: consult_advisor
   {
     id: "file-link-open-target",
     title: msg("Open file links in"),
@@ -1795,10 +1788,7 @@ const SETTINGS_ROWS = [
     title: msg("Linked environments"),
     to: "/settings/connections",
     targetId: "linked-environments",
-    searchTerms: [
-      msg("link peer another machine vps agents work there handoff pairing code"),
-      msg("wake sleeping machine wake-on-lan magic packet"),
-    ],
+    searchTerms: [msg("link peer another machine vps agents work there handoff pairing code")],
   },
   {
     id: "remote-environments",
@@ -2028,6 +2018,7 @@ const SETTINGS_SUBSECTIONS = {
       "speech-models",
       "transcription-test",
       "speech-project-dictionary",
+      "speech-cleanup-instructions",
       "speech-post-processing-model",
       "speech-correction-word",
     ],
