@@ -144,6 +144,7 @@ import {
   useThreadActions,
 } from "../hooks/useThreadActions";
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
+import { newThreadOnBranch } from "../hooks/useThreadActionMenu";
 import { useProjectPin } from "../hooks/useProjectGroupUpdate";
 import { useSidebarProjectGroups } from "../hooks/useSidebarProjectGroups";
 import { isCommandPaletteOpen, openCommandPalette } from "../commandPaletteBus";
@@ -185,8 +186,6 @@ import {
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { canShareWithGuestAtom } from "./chat/guestShareAvailability";
 import { openGuestShareDialog } from "./chat/guestShareDialogState";
-import { openThreadSnapshotDialog } from "../fork/snapshot/threadSnapshotDialogState";
-import { canShareSnapshotAtom } from "../fork/snapshot/threadSnapshots";
 import { threadCanStartHandoff } from "@t3tools/client-runtime/state/peerLinks";
 import { canMoveThreadWorkspace, openThreadWorkspaceDialog } from "../state/threadWorkspace";
 import { openThreadHandoffDialog, readCanMoveThreads } from "../state/threadHandoff";
@@ -3499,9 +3498,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 canShareWithGuest: appAtomRegistry.get(
                   canShareWithGuestAtom(threadRef.environmentId),
                 ),
-                canShareSnapshot: appAtomRegistry.get(
-                  canShareSnapshotAtom(threadRef.environmentId),
-                ),
                 canMoveWorkspace: canMoveThreadWorkspace(thread),
                 canContinueElsewhere:
                   threadCanStartHandoff(thread.handoff) &&
@@ -3551,6 +3547,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           return;
         }
         switch (clicked.value) {
+          case "new-thread-on-branch":
+            if (isMobile) setOpenMobile(false);
+            return newThreadOnBranch(thread, handleNewThread, messages);
           case "group":
             openThreadGroupDialog({ kind: "add", threads: [thread] });
             return;
@@ -3601,9 +3600,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             return;
           case "share-guest":
             openGuestShareDialog(threadRef);
-            return;
-          case "share-snapshot":
-            openThreadSnapshotDialog(threadRef);
             return;
           case "move-workspace":
             openThreadWorkspaceDialog(threadRef, "project");

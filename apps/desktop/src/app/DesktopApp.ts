@@ -48,7 +48,6 @@ import * as DesktopWslBackend from "../wsl/DesktopWslBackend.ts";
 import * as DesktopWslEnvironment from "../wsl/DesktopWslEnvironment.ts";
 import * as DesktopRendererHistory from "../telemetry/DesktopRendererHistory.ts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
-import * as FixedPorts from "../fork/FixedPorts.ts";
 import { msg } from "gt-i18n";
 import { m } from "../i18n/messages.ts";
 
@@ -197,6 +196,8 @@ const restartOnFeatureFlagChange = Effect.fn("desktop.restartOnFeatureFlagChange
         const flags = snapshot.environment.T3CODE_FEATURE_FLAGS ?? undefined;
         if (flags === startedWith || (yield* Ref.get(state.quitting))) return;
         startedWith = flags;
+        // A backend that refused an owned home stays stopped while the user answers the prompt.
+        if (!(yield* backend.snapshot).desiredRunning) return;
         yield* logBootstrapInfo("restarting backend for changed T3CODE_FEATURE_FLAGS");
         yield* backend.stop();
         yield* backend.start;
@@ -274,28 +275,7 @@ const startLocalBackend = Effect.gen(function* () {
     return false;
   }
 
-  const fixedPort = FixedPorts.fixedPrimaryPort(
-    environment.platform,
-    settings,
-    environment.configuredBackendPort,
-  );
-  if (
-    Option.isSome(fixedPort) &&
-    !(yield* FixedPorts.isPortFree(fixedPort.value, DESKTOP_BACKEND_PORT_PROBE_HOSTS))
-  ) {
-    yield* logBootstrapWarning("bootstrap found the fixed backend port in use", {
-      port: fixedPort.value,
-    });
-    yield* (yield* ElectronDialog.ElectronDialog).showErrorBox(
-      FixedPorts.primaryPortTakenTitle(),
-      FixedPorts.primaryPortTakenMessage(fixedPort.value),
-    );
-    yield* (yield* ElectronApp.ElectronApp).quit;
-    return false;
-  }
-  const backendPortSelection = yield* resolveDesktopBackendPort(
-    Option.orElse(fixedPort, () => environment.configuredBackendPort),
-  );
+  const backendPortSelection = yield* resolveDesktopBackendPort(environment.configuredBackendPort);
   const backendPort = backendPortSelection.port;
   yield* logBootstrapInfo(
     backendPortSelection.selectedByScan

@@ -45,7 +45,6 @@ import {
 import { subjectSet } from "./runReferences.ts";
 import * as WorkflowStore from "./WorkflowStore.ts";
 import { withoutRoutineSpans } from "@t3tools/shared/observability";
-import { holdingAwake } from "../fork/keepAwake/KeepAwakeHolds.ts";
 
 /** A step that could not be completed. Its run is paused until someone resumes it. */
 export class StepFailed extends Schema.TaggedError<StepFailed>()("StepFailed", {
@@ -345,7 +344,6 @@ const stepAs = <A, I, X, E>(
           ? Effect.fail(Cause.squash(cause) as E)
           : Effect.failCause(cause as Cause.Cause<E>),
       ),
-      holdingAwake(`workflow-step:${run.runId}:${name}`),
     );
     return journaled(
       run,
@@ -613,7 +611,9 @@ const waitClaimed = Effect.fnUntraced(function* <A, I>(
     name: `wait/${name}/open`,
     execute: Effect.gen(function* () {
       const timeout =
-        options.timeout === undefined ? undefined : Duration.fromInputUnsafe(options.timeout);
+        options.timeout === undefined
+          ? undefined
+          : durationOf(`${kind}("${name}")'s timeout`, options.timeout);
       const deadline =
         timeout === undefined || !Duration.isFinite(timeout)
           ? null

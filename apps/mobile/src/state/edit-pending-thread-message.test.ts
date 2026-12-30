@@ -13,9 +13,7 @@ const state = vi.hoisted(() => ({
   confirm: vi.fn(async () => true),
   remove: vi.fn(async () => true),
   flush: vi.fn(async () => {}),
-  releaseRelay: vi.fn(async () => true),
 }));
-vi.mock("../fork/wake/wakeOutbox", () => ({ releaseWakeRelayForEdit: state.releaseRelay }));
 vi.mock("./atom-registry", () => ({
   appAtomRegistry: {
     get: (atom: string) => (atom === "dispatching" ? state.dispatching : state.held),
@@ -83,7 +81,6 @@ beforeEach(() => {
   state.confirm.mockResolvedValue(true);
   state.remove.mockResolvedValue(true);
   state.flush.mockResolvedValue(undefined);
-  state.releaseRelay.mockReset().mockResolvedValue(true);
 });
 describe("editing a pending message", () => {
   it("locks delivery and persists text, attachments, and freshContext before removing the queued copy", async () => {
@@ -111,32 +108,5 @@ describe("editing a pending message", () => {
     state.remove.mockResolvedValueOnce(false);
     expect(await editPendingThreadMessage(message)).toBe(false);
     expect(state.draft.text).toBe("Existing draft");
-  });
-
-  it("restores pinned text only when the waker releases its copy", async () => {
-    const pinned: QueuedThreadMessage = {
-      ...message,
-      attachments: [],
-      wakeRelay: {
-        environmentId: EnvironmentId.make("waker"),
-        command: {
-          type: "message.dispatch",
-          threadId: message.threadId,
-          commandId: message.commandId,
-          messageId: message.messageId,
-          text: message.text,
-          attachments: [],
-          createdBy: "user",
-          creationSource: "mobile",
-          dispatchMode: { type: "start_immediately" },
-        },
-      },
-    };
-    state.releaseRelay.mockResolvedValueOnce(false);
-    expect(await editPendingThreadMessage(pinned)).toBe(false);
-    expect(state.remove).not.toHaveBeenCalled();
-    expect(state.draft.text).toBe("Existing draft");
-    expect(await editPendingThreadMessage(pinned)).toBe(true);
-    expect(state.draft.text).toBe("Existing draft\n\nQueued task");
   });
 });
