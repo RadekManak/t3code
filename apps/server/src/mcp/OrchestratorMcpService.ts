@@ -207,6 +207,7 @@ import { WITHHELD, withoutWebhookUrlToken } from "../scheduledTasks/webhookUrlTo
 import * as SecretRequests from "../secrets/SecretRequests.ts";
 import * as PeerForwarding from "../peer/PeerForwarding.ts";
 import * as RemoteDelegation from "../peer/RemoteDelegation.ts";
+import { openQuestionsText } from "../peer/remoteQuestion.ts";
 
 const DEFAULT_SECRET_REQUEST_TIMEOUT_MS = 10 * 60 * 1_000;
 const MAX_SECRET_REQUEST_TIMEOUT_MS = 60 * 60 * 1_000;
@@ -311,11 +312,6 @@ export interface OrchestratorMcpServiceShape {
     scope: McpInvocationScope,
     input: OrchestratorMcpThreadForceStopInput,
   ) => Effect.Effect<OrchestrationV2ForceStopThreadResult, OrchestratorMcpFailure>;
-  /** fork: `consult_advisor` waits on a task it started like a `mode=wait` delegation; see fork/advisor. */
-  readonly awaitTaskFor?: (
-    scope: McpInvocationScope,
-    taskId: NodeId,
-  ) => Effect.Effect<OrchestratorMcpDelegateTaskResult, OrchestratorMcpFailure>;
 }
 
 export class OrchestratorMcpService extends Context.Service<
@@ -2898,6 +2894,12 @@ const make = Effect.gen(function* () {
     ) {
       yield* acknowledgeTask(scope, task.id, source);
     }
+    // A parent that reads the result here may never get the completion message that says this too.
+    const next = terminal
+      ? openQuestionsText([task]).trimEnd()
+      : task.completionDelivery?.state === "disposed"
+        ? ""
+        : ORCHESTRATOR_MCP_RUNNING_TASK_NEXT;
     return {
       taskId: task.id,
       childThreadId: null,
@@ -2928,6 +2930,7 @@ const make = Effect.gen(function* () {
       hasPendingQuestion: false,
       pendingApproval: null,
       waitTimedOut,
+      ...(next === "" ? {} : { next }),
     } satisfies OrchestratorMcpDelegateTaskResult;
   });
 
@@ -3941,20 +3944,6 @@ const make = Effect.gen(function* () {
             : restore(readTask(scope, taskId, "delegate_task"));
         }),
       );
-    }),
-    // fork: the task delivers through this call until the wait ends, like a `mode=wait` delegation.
-    awaitTaskFor: Effect.fn("OrchestratorMcpService.awaitTaskFor")(function* (callerScope, taskId) {
-      const scope = yield* requireThreadScope(callerScope, "consult_advisor");
-      yield* threadManagement
-        .dispatch({
-          type: "delegated_task.wake-policy",
-          commandId: stableCommandId({ scope, requestKey: taskId, operation: "advisor-wake" }),
-          parentThreadId: scope.thread.threadId,
-          taskId,
-          completionWake: "settled_only",
-        })
-        .pipe(Effect.ignore);
-      return yield* awaitTask(scope, taskId, taskId, MAX_WAIT_TIMEOUT_MS);
     }),
     taskStatus: Effect.fn("OrchestratorMcpService.taskStatus")(function* (callerScope, taskId) {
       const scope = yield* requireThreadScope(callerScope, "task_status");

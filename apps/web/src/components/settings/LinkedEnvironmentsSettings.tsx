@@ -1,6 +1,3 @@
-import { useLinkWakePresence, WakeGroupedLinks, WakeLinkAction } from "~/fork/wake/WakeLinks";
-import { wakeDotClassName, WakeStatusText } from "~/fork/wake/WakePresence";
-import { RemovedWakeLinks, WakeSettingsAction } from "~/fork/wake/WakeSettings";
 import { useAtomValue } from "@effect/atom-react";
 import {
   linkBackBlockLabel,
@@ -28,8 +25,10 @@ import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import * as Result from "effect/Result";
 import { PlusIcon } from "lucide-react";
-import { getMessages, T, useGT, useMessages, Var } from "gt-react";
+import { getMessages, part, plural, T, useGT, useMessages, Var } from "gt-react";
 import { type ReactNode, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { cn } from "../../lib/utils";
 import { textDirection } from "../../textDirection";
 
 import { requestConfirmDialog } from "~/confirmDialog";
@@ -102,6 +101,9 @@ const linkFailureToast = (title: string, failure: unknown, message: string) =>
       failure._tag === "PeerLinkError",
   );
 
+/** A machine that links to its short-lived VMs has thousands of links, too many rows to draw at once. */
+const LINKS_PER_PAGE = 100;
+
 export function LinkedEnvironmentsSettings({
   environmentId,
   environmentLabel,
@@ -130,6 +132,7 @@ export function LinkedEnvironmentsSettings({
       refreshOnShow: true,
     },
   );
+  const [shown, setShown] = useState(LINKS_PER_PAGE);
   const canLink = useAtomValue(peerLinkEnvironment.link.permissionAtom(environmentId));
   const search = searchableSetting("linked-environments");
   // A batch needs at least two other machines this app has saved.
@@ -169,13 +172,39 @@ export function LinkedEnvironmentsSettings({
           description={gt`Link another machine running T3 Code, such as a VPS, so agents here can launch and drive threads there.`}
         />
       ) : (
-        <WakeGroupedLinks
-          waker={environmentId}
-          links={links.data.links}
-          renderRow={(link) => <LinkedEnvironmentRow environmentId={environmentId} link={link} />}
-        />
+        <>
+          {links.data.links.slice(0, shown).map((link) => (
+            <LinkedEnvironmentRow
+              key={link.environmentId}
+              environmentId={environmentId}
+              link={link}
+            />
+          ))}
+          {links.data.links.length > shown ? (
+            <div className={cn(ITEM_ROW_CLASSNAME, "grid")}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={(event) => {
+                  const lastRow = event.currentTarget.parentElement?.previousElementSibling;
+                  flushSync(() => setShown(shown + LINKS_PER_PAGE));
+                  // The new rows are before the button, so without this Tab would skip them.
+                  const firstNewRow = lastRow?.nextElementSibling;
+                  if (firstNewRow instanceof HTMLElement) firstNewRow.focus();
+                }}
+              >
+                {gt`${plural(
+                  { count: links.data.links.length - shown },
+                  {
+                    one: part`Show more (${{ count: links.data.links.length - shown }} left)`,
+                    other: part`Show more (${{ count: links.data.links.length - shown }} left)`,
+                  },
+                )}`}
+              </Button>
+            </div>
+          ) : null}
+        </>
       )}
-      {links.data ? <RemovedWakeLinks waker={environmentId} linked={links.data.links} /> : null}
     </SettingsSection>
   );
 }
@@ -193,25 +222,22 @@ function LinkedEnvironmentRow({
   const health = peerLinkHealth(link, DateTime.makeUnsafe(nowMinute));
   const canUnlink = useAtomValue(peerLinkEnvironment.unlink.permissionAtom(environmentId));
   const { busy, forget } = useForgetPeerLink(environmentId, link);
-  const wake = useLinkWakePresence(link.environmentId, health.kind === "reachable");
   const status = peerLinkStatusText(health, m);
   return (
-    <div className={ITEM_ROW_CLASSNAME}>
+    <div className={ITEM_ROW_CLASSNAME} tabIndex={-1}>
       <div className={ITEM_ROW_INNER_CLASSNAME}>
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex min-h-5 items-center gap-1.5">
             <ConnectionStatusDot
               tooltipText={status}
               dotClassName={
-                wake
-                  ? wakeDotClassName(wake.state)
-                  : health.kind === "reachable"
-                    ? health.expiresInDays === null
-                      ? "bg-success"
-                      : "bg-warning"
-                    : health.kind === "expired" || health.kind === "failing"
-                      ? "bg-destructive"
-                      : "bg-muted-foreground/30"
+                health.kind === "reachable"
+                  ? health.expiresInDays === null
+                    ? "bg-success"
+                    : "bg-warning"
+                  : health.kind === "expired" || health.kind === "failing"
+                    ? "bg-destructive"
+                    : "bg-muted-foreground/30"
               }
               pingClassName={null}
             />
@@ -220,20 +246,12 @@ function LinkedEnvironmentRow({
             </h3>
           </div>
           <p className="text-xs text-muted-foreground">
-            {m(accessConfig[link.access].label)} ·{" "}
-            {wake ? <WakeStatusText presence={wake} dot={false} /> : status}
+            {m(accessConfig[link.access].label)} · {status}
           </p>
           <p className="truncate text-xs text-muted-foreground/80">{link.urls.join(", ")}</p>
         </div>
-        <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
-          <WakeLinkAction waker={environmentId} target={link.environmentId} presence={wake} />
-          <WakeSettingsAction
-            waker={environmentId}
-            target={link.environmentId}
-            label={link.label}
-            linked={link.status !== "expired"}
-          />
-          {canUnlink ? (
+        {canUnlink ? (
+          <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
             <Button
               size="xs"
               variant="destructive-outline"
@@ -242,8 +260,8 @@ function LinkedEnvironmentRow({
             >
               {busy ? gt`Forgetting…` : gt`Forget`}
             </Button>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );
