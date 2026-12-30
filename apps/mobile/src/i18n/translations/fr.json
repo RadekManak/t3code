@@ -8529,5 +8529,7 @@
   "9ccddfede1724878": "espaces",
   "e3b04ad131fd5924": "réduire les fichiers",
   "427c3fd406560dff": "daltonisme",
-  "3e97b85dbe7cd3ff": "revue"
+  "3e97b85dbe7cd3ff": "revue",
+  "73ba7f879c71f3f1": "Utilise la durée de cache indiquée par le fournisseur, ou une durée que T3 Code apprend de vos fils. Les fils sans l'une ni l'autre restent inchangés.",
+  "3e44ce0eecbffab4": "Compacter entre 100 000 et 1 000 000 de jetons. Laissez vide pour utiliser le réglage de l’environnement du serveur ou la valeur par défaut d’Antigravity."
 }
