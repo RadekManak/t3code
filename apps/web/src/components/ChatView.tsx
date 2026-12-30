@@ -442,6 +442,7 @@ import { ComposerSurface } from "./chat/ComposerSurface";
 import { hasAvailableCompactionProvider } from "./chat/compaction.logic";
 import {
   deriveLatestContextWindowSnapshot,
+  threadPromptCacheDeadline,
   hasDismissedResumeCompaction,
   keptProviderTurns,
   latestProviderTurnTokenUsage,
@@ -1844,6 +1845,12 @@ export default function ChatView(props: ChatViewProps) {
     isCompacting,
     runlessWorkStartedAt,
   });
+  const supportsPromptCacheDeadline =
+    serverConfig?.environment.capabilities.providerCompaction === true;
+  const promptCacheDeadline =
+    supportsPromptCacheDeadline && serverProjection !== null
+      ? threadPromptCacheDeadline(serverProjection.providerTurns, activeProviderThread)
+      : undefined;
   // Of the rows, the snapshot reads only the latest completed compaction.
   const activeContextWindow = deriveLatestContextWindowSnapshot(
     serverCompactionRows,
@@ -3134,6 +3141,9 @@ export default function ChatView(props: ChatViewProps) {
           usedTokens: activeContextWindow.usedTokens,
           updatedAt: activeContextWindow.updatedAt,
           promptCacheTtlMs: activeThreadLiveTokenUsage?.promptCacheTtlMs,
+          cacheExpiresAt: supportsPromptCacheDeadline
+            ? (promptCacheDeadline?.expiresAt ?? null)
+            : undefined,
         })
       : null;
   const resumeCompactionAvailable = useDeadlinePassed(resumeCompactionDeadlineMs);
@@ -4625,6 +4635,11 @@ export default function ChatView(props: ChatViewProps) {
                                     : composerBannerItems
                                 }
                                 resumeCompactionTokens={resumeCompactionTokens}
+                                promptCacheDeadline={
+                                  !hasPendingHandoff && !freshSessionPending
+                                    ? promptCacheDeadline
+                                    : undefined
+                                }
                                 keepFullHistory={keepFullHistory}
                                 onToggleKeepFullHistory={toggleKeepFullHistoryStable}
                                 sideChatAvailable={sideChat.available}
@@ -4913,6 +4928,7 @@ export default function ChatView(props: ChatViewProps) {
                     model: activeUsageModel,
                     sources: serverConfig?.usageLimitSources ?? EMPTY_USAGE_LIMIT_SOURCES,
                     contextWindow: contextWindowIsSelectedProviders ? activeContextWindow : null,
+                    promptCacheDeadline,
                   }}
                   taskList={detailsTaskList}
                 />
