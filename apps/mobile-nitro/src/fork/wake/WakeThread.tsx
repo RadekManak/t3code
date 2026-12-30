@@ -22,7 +22,7 @@ export function useWakePresence(target: EnvironmentId) {
   return useAtomValue(wakeEnvironment.presenceAtom(target));
 }
 
-function useElapsed(startedAt: DateTime.Utc | null) {
+export function useElapsed(startedAt: DateTime.Utc | null) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (startedAt === null) return;
