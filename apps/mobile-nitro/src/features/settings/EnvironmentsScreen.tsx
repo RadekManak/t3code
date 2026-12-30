@@ -24,6 +24,7 @@ import { type StackNavigationProp, useNavigation } from "nitro-ui-navigation";
 import { Text, View } from "nitro-ui-renderer";
 import { useRef, useState } from "react";
 
+import { useElapsed, useWakePresence } from "../../fork/wake/WakeThread.tsx";
 import { m as mNow, useMessages } from "../../i18n/messages.ts";
 import { copyText } from "../../platform/native.ts";
 import type { SettingsRoutes } from "../../routes.ts";
@@ -212,12 +213,24 @@ function EnvironmentRow(props: {
   const { environmentId, label } = entry.target;
   const access = useEnvironmentAccess(presentation);
   const off = !entry.enabled && connection.phase !== "unsupported";
+  const wake = useWakePresence(environmentId);
+  const elapsed = useElapsed(wake?.state === "waking" ? wake.startedAt : null);
   // The last freeze stays known after a machine drops; the drop is what matters then.
   const freeze = access.connected
     ? hostFreezeNotice(label, serverConfig?.lastEventLoopStall, m)
     : null;
   const line: { readonly text: string; readonly tone: EnvironmentTone } =
-    entry.serverUpdateRequired === true && !off
+    wake !== null
+      ? {
+          text:
+            wake.state === "asleep"
+              ? m(msg("Asleep"))
+              : wake.state === "waking"
+                ? m(msg`Waking… ${{ elapsed }}`)
+                : m(msg("Didn't wake up")),
+          tone: wake.state === "failed" ? "danger" : "muted",
+        }
+      : entry.serverUpdateRequired === true && !off
       ? { text: m(msg("Update required")), tone: "warning" }
       : freeze !== null
         ? { text: freeze.title, tone: "warning" }
@@ -270,7 +283,7 @@ function EnvironmentRow(props: {
           leading={
             <MachineTile
               kind={resolveEnvironmentMachineKind(serverConfig)}
-              dot={off ? null : phaseColor(theme, connection.phase)}
+              dot={off ? null : phaseColor(theme, wake === null ? connection.phase : "available")}
               dimmed={off}
             />
           }
