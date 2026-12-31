@@ -1,5 +1,3 @@
-import { PromptCacheDeadline, PromptCacheRequest } from "./fork/promptCache.ts";
-import { AntigravityCompactionState } from "./fork/antigravityCompactionState.ts";
 import { OrchestrationMessageContext } from "./composerContext.ts";
 import { withRecordIdTable } from "./orchestrationV2IdTable.ts";
 import { withCompactShellWire } from "./orchestrationV2ShellWire.ts";
@@ -347,9 +345,6 @@ export const OrchestrationV2ProviderTurnTokenUsage = Schema.Struct({
   cachedInputTokens: Schema.optional(NonNegativeInt),
   outputTokens: Schema.optional(NonNegativeInt),
   reasoningOutputTokens: Schema.optional(NonNegativeInt),
-  firstCacheRequest: Schema.optionalKey(PromptCacheRequest),
-  lastCacheRequestEndedAt: Schema.optionalKey(Schema.String),
-  promptCacheDeadline: Schema.optionalKey(PromptCacheDeadline),
   promptCacheTtlMs: Schema.optional(PositiveInt),
   autoCompactThreshold: Schema.optional(PositiveInt),
   promptCacheExpiresAt: Schema.optional(Schema.String),
@@ -540,7 +535,11 @@ export const OrchestrationV2LimitRecovery = Schema.Struct({
   runId: RunId,
   resetAt: IsoDateTime,
   autoResume: Schema.Boolean,
+  // A per-thread choice survives settling the parent. Request IDs rotate across retries.
+  explicitResume: Schema.optional(Schema.Boolean),
   snooze: Schema.optional(Schema.Boolean),
+  /** Automatic resumes of this run that a server crash cut before the provider accepted them. */
+  crashedResumes: Schema.optional(NonNegativeInt),
 });
 export type OrchestrationV2LimitRecovery = typeof OrchestrationV2LimitRecovery.Type;
 
@@ -813,7 +812,7 @@ export function withMessageSenderNote(
   const agent = message.createdBy === "agent";
   const note =
     agent && message.linkedSender !== undefined
-      ? `[T3 Code: the agent in T3 thread ${JSON.stringify(message.linkedSender.threadId)} on linked environment ${JSON.stringify(message.linkedSender.environmentId)} sent this message, not the user. You are running on ${message.linkedSender.receiverLabel === undefined ? "the machine it was sent to" : JSON.stringify(message.linkedSender.receiverLabel)}, not on that environment.]`
+      ? `[T3 Code: the agent in T3 thread ${JSON.stringify(message.linkedSender.threadId)} on another environment ${JSON.stringify(message.linkedSender.environmentId)} sent this message, not the user. You are running on ${message.linkedSender.receiverLabel === undefined ? "the machine it was sent to" : JSON.stringify(message.linkedSender.receiverLabel)}, not on that environment.]`
       : agent && message.senderThreadId !== undefined
         ? `[T3 Code: the agent in T3 thread ${JSON.stringify(message.senderThreadId)} sent this message, not the user.]`
         : message.scheduledTaskId !== undefined
@@ -982,6 +981,7 @@ export type OrchestrationV2ThreadLaunchWorkspaceStrategy =
   typeof OrchestrationV2ThreadLaunchWorkspaceStrategy.Type;
 
 export const ORCHESTRATION_V2_WORKSPACE_PREPARATION_FAILURE_CODE = "workspace_preparation_failed";
+export const SKILL_REQUIRES_NEW_TURN_CODE = "skill_requires_new_turn";
 /** On a failed run or a rejected command: background work blocks it until the user presses Stop. */
 export const ORCHESTRATION_V2_BACKGROUND_WORK_RUNNING_CODE = "background_work_running";
 
@@ -1241,6 +1241,8 @@ export const OrchestrationV2Subagent = Schema.Struct({
   completionDelivery: Schema.optional(OrchestrationV2DelegatedCompletionTaskDelivery),
   // The run whose unfinished task was cancelled, committed with its Stop.
   cancelledRunId: Schema.optional(RunId),
+  /** Questions a linked task left open when its run ended. Their answers start new work. */
+  openQuestionRequestIds: Schema.optional(Schema.Array(RuntimeRequestId)),
   status: Schema.Literals([
     "idle",
     "pending",
@@ -1442,7 +1444,6 @@ export const OrchestrationV2PendingBackgroundTask = kindUnionWithFallback(
 export type OrchestrationV2PendingBackgroundTask = typeof OrchestrationV2PendingBackgroundTask.Type;
 
 export const OrchestrationV2ProviderThreadNativeMetadata = Schema.Struct({
-  antigravityCompaction: Schema.optionalKey(AntigravityCompactionState),
   cursorStoreCwd: Schema.optional(TrimmedNonEmptyString),
   modelSelection: Schema.optional(ModelSelection),
   title: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
@@ -2138,6 +2139,13 @@ export const OrchestrationV2ModelSwitch = Schema.Struct({
 export type OrchestrationV2ModelSwitch = typeof OrchestrationV2ModelSwitch.Type;
 
 const AssistantMessagePhase = Schema.Literals(["commentary", "partial_answer", "final_answer"]);
+
+/**
+ * `toolNonExecutionKind` of a tool that Stop caught while it still waited for approval, so it
+ * never ran. Claude's own kinds do not say that: it also reports "user-rejected" for a tool
+ * stopped while running.
+ */
+export const TOOL_STOPPED_AWAITING_APPROVAL = "awaiting-approval";
 
 const OrchestrationV2TurnItemBaseFields = {
   /** Wire-only cursor for collapsed work; persisted items keep their complete history. */
@@ -2968,8 +2976,7 @@ export const latestResultCompletedAt = (
     OrchestrationV2ThreadShell,
     "latestRunQuiet" | "lastResultAt" | "latestRunCompletedAt"
   >,
-) =>
-  (shell.latestRunQuiet === true ? shell.lastResultAt : null) ?? shell.latestRunCompletedAt ?? null;
+) => (shell.latestRunQuiet === true ? shell.lastResultAt : shell.latestRunCompletedAt) ?? null;
 
 export const OrchestrationV2ThreadShellPatch = Schema.Struct({
   createdBy: Schema.optionalKey(OrchestrationV2ThreadShell.fields.createdBy),
@@ -4147,6 +4154,8 @@ export const OrchestrationV2Command = Schema.Union([
     threadId: ThreadId,
     queuedRunId: RunId,
     targetRunId: RunId,
+    /** Consent to interrupt only this attempt to start the queued skill. */
+    restartForSkillAttemptId: Schema.optional(RunAttemptId),
     /** A scheduled task's own promotion: refused unless it steers the turn as is. */
     unattended: Schema.optional(Schema.Boolean),
   }),
@@ -4469,6 +4478,7 @@ const OrchestrationV2InternalCommand = Schema.Union([
     result: Schema.String,
     executedModel: Schema.optional(Schema.String),
     remoteResultRunId: Schema.optional(RunId),
+    openQuestionRequestIds: OrchestrationV2Subagent.fields.openQuestionRequestIds,
     /**
      * `ran-out`: the run there ended by itself; `stopped`: a stop from here reached it. Either
      * sets `remoteChild.stoppedThere` on a task this report completes. On a task already

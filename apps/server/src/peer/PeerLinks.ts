@@ -47,7 +47,6 @@ import * as ServerSecretStore from "../auth/ServerSecretStore.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as PeerNameLookup from "./PeerNameLookup.ts";
-import * as TailscalePeerUrls from "./TailscalePeerUrls.ts";
 
 const PeerHttpApi = HttpApi.make(EnvironmentHttpApi.identifier)
   .add(EnvironmentHttpApi.groups.metadata)
@@ -120,6 +119,10 @@ export class PeerLinks extends Context.Service<
       input: PeerLinkCreateInput,
     ) => Effect.Effect<{ readonly link: PeerLink; readonly alreadyLinked: boolean }, PeerLinkError>;
     readonly list: Effect.Effect<ReadonlyArray<PeerLinkSummary>, PeerLinkError>;
+    /** One link as `list` shows it, asking only that peer. */
+    readonly summary: (
+      environmentId: EnvironmentId,
+    ) => Effect.Effect<Option.Option<PeerLinkSummary>, PeerLinkError>;
     /** The unexpired links' names, from what is stored, without asking any peer. */
     readonly names: Effect.Effect<ReadonlyArray<PeerLinkName>, PeerLinkError>;
     /** The stored link, without asking the peer whether it answers. */
@@ -308,7 +311,6 @@ const make = Effect.gen(function* () {
   const environment = yield* ServerEnvironment.ServerEnvironment;
   const serverSettings = yield* ServerSettings.ServerSettingsService;
   const isOwnLoopback = yield* LoopbackHost;
-  const resolveTailscaleUrls = yield* TailscalePeerUrls.make;
   const disabled = managedCapabilityDenial(serverSettings.managedPolicy, "linkedEnvironments");
 
   /** A fresh name for one link's token; the row records it. */
@@ -535,7 +537,7 @@ const make = Effect.gen(function* () {
     name: string,
   ) {
     const [valid, invalid] = Arr.separate(
-      yield* Effect.forEach(yield* resolveTailscaleUrls(urls), (url) =>
+      yield* Effect.forEach(urls, (url) =>
         Effect.gen(function* () {
           const origin = yield* peerOrigin(url);
           // Loopback is this machine, where anything may answer as the one picked.
@@ -781,7 +783,11 @@ const make = Effect.gen(function* () {
     link: PeerLink,
     now: DateTime.Utc,
   ): Effect.fn.Return<PeerLinkSummary> {
-    if (DateTime.isLessThanOrEqualTo(link.expiresAt, now)) return { ...link, status: "expired" };
+    const expired = DateTime.isLessThanOrEqualTo(link.expiresAt, now);
+    if (disabled !== undefined) {
+      return { ...link, status: expired ? "expired" : "unreachable", lastError: disabled };
+    }
+    if (expired) return { ...link, status: "expired" };
     // A race over no addresses never settles.
     if (link.urls.length === 0) return { ...link, status: "unreachable" };
     const answered = yield* Effect.raceAll(
@@ -798,13 +804,6 @@ const make = Effect.gen(function* () {
   const list: PeerLinks["Service"]["list"] = Effect.gen(function* () {
     const links = yield* Effect.forEach(yield* readRows, toLink);
     const now = yield* DateTime.now;
-    if (disabled !== undefined) {
-      return links.map((link) => ({
-        ...link,
-        status: DateTime.isLessThanOrEqualTo(link.expiresAt, now) ? "expired" : "unreachable",
-        lastError: disabled,
-      }));
-    }
     return yield* Effect.forEach(links, (link) => statusOf(link, now), {
       concurrency: "unbounded",
     });
@@ -829,6 +828,14 @@ const make = Effect.gen(function* () {
         }),
       ),
     );
+
+  const summary: PeerLinks["Service"]["summary"] = Effect.fn("PeerLinks.summary")(
+    function* (environmentId) {
+      const link = yield* get(environmentId);
+      if (Option.isNone(link)) return Option.none();
+      return Option.some(yield* statusOf(link.value, yield* DateTime.now));
+    },
+  );
 
   /** Best effort: a peer that is gone or too old to revoke lets its session expire instead. */
   const revokeAtPeer = Effect.fn("PeerLinks.revokeAtPeer")(
@@ -996,6 +1003,7 @@ const make = Effect.gen(function* () {
     link,
     linkUnlessLinked,
     list,
+    summary,
     names,
     get,
     unlink,
