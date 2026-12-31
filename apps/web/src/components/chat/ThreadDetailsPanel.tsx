@@ -2,13 +2,11 @@ import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/base
 import type { EditorId } from "@t3tools/contracts/editor";
 import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
 import type { ProjectScript } from "@t3tools/contracts/project";
-import { ThreadDetailsSnapshots } from "../../fork/snapshot/ThreadDetailsSnapshots";
 
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 
 import type { ComposerThreadTarget, DraftId } from "../../composerDraftStore";
-import { ThreadDetailsCost } from "../../fork/cost/ThreadDetailsCost";
 import { useT3ProjectFileState } from "../../hooks/useT3ProjectFileScripts";
 import { type EnvMode, type EnvironmentOption } from "../BranchToolbar.logic";
 import { BranchToolbar } from "../BranchToolbar";
@@ -95,7 +93,7 @@ interface ThreadDetailsPanelProps extends Pick<
   onStartFromOriginChange: (startFromOrigin: boolean) => void;
   onCheckoutPullRequestRequest?: (reference: string) => void;
   onComposerFocusRequest: () => void;
-  onOpenChanges?: () => void;
+  onOpenChanges?: (repositoryPath: string | null, scope: "branch" | "unstaged") => void;
   onRunProjectScript: (script: ProjectScript) => void;
   onAddProjectScript: ComponentProps<typeof ProjectScriptsControl>["onAddScript"];
   onUpdateProjectScript: ComponentProps<typeof ProjectScriptsControl>["onUpdateScript"];
@@ -318,6 +316,8 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               reachesTracked={props.worktreePath === null ? tracksFolders : taskFolder !== null}
               onTaskFolderChange={taskFolderQuery.refresh}
               explainsEmpty={!folderIsRepo}
+              workspaceMutationId={props.workspaceMutationId}
+              onOpenChanges={showChanges ? props.onOpenChanges : undefined}
               showActions={visible.gitActions}
             />
           ) : null,
@@ -341,17 +341,6 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
                 showSideChats={visible.sideChats}
               />
             ) : null,
-          cost:
-            props.isServerThread && visible.cost ? (
-              <ThreadDetailsCost environmentId={props.environmentId} threadId={props.threadId} />
-            ) : null,
-          shared:
-            props.isServerThread && visible.shared ? (
-              <ThreadDetailsSnapshots
-                environmentId={props.environmentId}
-                threadId={props.threadId}
-              />
-            ) : null,
           tasks:
             visible.tasks && props.taskList ? (
               <ThreadDetailsTasks plan={props.taskList} compact={density !== "full"} />
@@ -365,10 +354,7 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
           ) : null,
           context:
             visible.context && props.usage.contextWindow ? (
-              <ThreadDetailsContext
-                usage={props.usage.contextWindow}
-                promptCacheDeadline={props.usage.promptCacheDeadline}
-              />
+              <ThreadDetailsContext usage={props.usage.contextWindow} />
             ) : null,
           machineLoad: visible.machineLoad ? (
             <ThreadDetailsMachineLoad environmentId={props.environmentId} />

@@ -16,13 +16,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { threadOutboxRetryDelayMs, type QueuedThreadMessage } from "./thread-outbox-model";
 
-vi.mock("../fork/wake/wakeState", async () => {
-  const { Atom } = await import("effect/reactivity");
-  const unavailable = Atom.make({ waker: null, relay: null, setup: null, pending: false });
-  const rows = Atom.make([]);
-  return { wakeEnvironment: { threadChoiceAtom: () => unavailable, messagesAtom: () => rows } };
-});
-
 const state = vi.hoisted(() => ({
   draftText: "Keep this draft separate",
   cleanups: [] as Array<() => void>,
@@ -202,6 +195,7 @@ import {
 
 const sendingMessageIds = () => Object.keys(appAtomRegistry.get(dispatchingQueuedMessageIdsAtom));
 import { createThreadOutboxDelivery } from "./threadOutboxDelivery";
+import { editPendingThreadMessage } from "./edit-pending-thread-message";
 import { workspaceConnections } from "./workspace";
 
 const message = (overrides: Partial<QueuedThreadMessage> = {}): QueuedThreadMessage => ({
@@ -414,39 +408,6 @@ afterEach(() => {
 });
 
 describe("queued task operation access", () => {
-  it("uses the original message and command IDs when the target reconnects without its waker", async () => {
-    setOperateGrant("secondary", true);
-    const queued = message();
-    await state.manager.enqueue({
-      ...queued,
-      wakeRelay: {
-        environmentId: EnvironmentId.make("offline-waker"),
-        command: {
-          type: "message.dispatch",
-          commandId: queued.commandId,
-          threadId: queued.threadId,
-          messageId: queued.messageId,
-          text: queued.text,
-          attachments: [],
-          createdBy: "user",
-          creationSource: "mobile",
-          dispatchMode: { type: "start_immediately" },
-        },
-      },
-    });
-    await runDrain();
-    expect(state.start).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        environmentId: queued.environmentId,
-        input: expect.objectContaining({
-          commandId: queued.commandId,
-          message: expect.objectContaining({ messageId: queued.messageId, text: queued.text }),
-        }),
-      }),
-    );
-    expect(remaining()).toEqual([]);
-  });
-
   it("parks a connected read-only target, then delivers its unchanged queue after a grant", async () => {
     const queued = message();
     await state.manager.enqueue(queued);
@@ -679,6 +640,28 @@ describe("queued delivery timing", () => {
     finishFirst.resolve(AsyncResult.success({}));
     await allDelivered.promise.finally(release);
     expect(state.start).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not hand a sent message back for editing while its removal is retried", async () => {
+    setOperateGrant("secondary", true);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    state.cleanups.push(() => vi.useRealTimers());
+    const backingOff = Promise.withResolvers<void>();
+    const release = appAtomRegistry.subscribe(retryingQueuedMessageIdsAtom, (ids) => {
+      if (Object.keys(ids).length > 0) backingOff.resolve();
+    });
+    state.removeStoredMessage.mockRejectedValueOnce(new Error("The file could not be deleted"));
+    const sent = message();
+    await state.manager.enqueue(sent);
+    startDelivery();
+    await backingOff.promise.finally(release);
+
+    expect(await editPendingThreadMessage(sent)).toBe(false);
+    expect(remaining()).toEqual([sent]);
+
+    await deliveryAfter(() => void vi.advanceTimersByTimeAsync(1_000));
+    expect(remaining()).toEqual([]);
+    expect(state.start).toHaveBeenCalledOnce();
   });
 
   it("sends another thread's message while one thread's send is still running", async () => {

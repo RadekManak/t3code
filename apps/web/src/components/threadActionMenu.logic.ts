@@ -29,7 +29,6 @@ export type ThreadActionMenuId =
   | "organize"
   | "hand-off"
   | "share-guest"
-  | "share-snapshot"
   | "move-workspace"
   | "continue-elsewhere"
   | "copy"
@@ -128,6 +127,8 @@ export interface ThreadActionMenuState {
   readonly isRunning: boolean;
   /** The server marks unread against the latest run's completion, so in-flight runs cannot be. */
   readonly hasCompletedRun: boolean;
+  /** False when `thread.toggleRead` would mark read or refuse, so hide its hint on Mark unread. */
+  readonly canToggleUnread?: boolean;
   readonly supports: {
     readonly settlement: boolean;
     readonly autoSettleOptOut: boolean;
@@ -138,8 +139,6 @@ export interface ThreadActionMenuState {
   readonly snoozePresets: ReadonlyArray<SnoozePreset>;
   /** Guest links need their own grant, so the caller checks it instead of `canOperate`. */
   readonly canShareWithGuest?: boolean;
-  /** The thread's server offers read-only snapshots and this client may publish them. */
-  readonly canShareSnapshot?: boolean;
   /** The thread's machine offers links, this client may move threads, and no move is under way. */
   readonly canContinueElsewhere?: boolean;
   readonly canMoveWorkspace?: boolean;
@@ -176,7 +175,6 @@ export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean
     "project-settings",
     "mark-unread",
     "share-guest",
-    "share-snapshot",
     "copy",
     "copy-path",
     "copy-branch",
@@ -265,14 +263,17 @@ export const THREAD_ACTION_SHORTCUTS: Partial<Record<ThreadActionMenuId, Keybind
   pin: "thread.pin",
   unpin: "thread.pin",
   "regenerate-title": "thread.regenerateTitle",
+  "mark-unread": "thread.toggleRead",
 };
 
 function withShortcutDetails(
   items: ReadonlyArray<ContextMenuItem<ThreadActionMenuId>>,
   shortcutLabel: ThreadActionMenuState["shortcutLabel"],
+  canToggleUnread: boolean,
 ): ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> {
   if (!shortcutLabel) return items;
   return items.map((item) => {
+    if (item.id === "mark-unread" && !canToggleUnread) return item;
     const command = THREAD_ACTION_SHORTCUTS[item.id];
     const label = command ? shortcutLabel(command) : null;
     return label ? { ...item, detail: label } : item;
@@ -518,9 +519,6 @@ export function buildSidebarThreadMenuItems(
         handOff,
       ),
       { id: "copy-thread", label: resolve(msg("Copy link")) },
-      ...(state.canShareSnapshot
-        ? [{ id: "share-snapshot" as const, label: resolve(msg("Share as HTML…")) }]
-        : []),
       {
         id: "copy",
         label: resolve(msg({ context: "submenu of other things to copy" })`Copy other`),
@@ -542,7 +540,11 @@ export function buildSidebarThreadMenuItems(
       },
     ],
   ]);
-  const items = withShortcutDetails(groupedItems, state.shortcutLabel);
+  const items = withShortcutDetails(
+    groupedItems,
+    state.shortcutLabel,
+    state.canToggleUnread !== false,
+  );
   return state.canOperate ? items : lockForReadOnly(items, state.canTriage === true);
 }
 
@@ -714,6 +716,10 @@ export function buildThreadActionMenuItems(
       icon: "trash",
     },
   ];
-  const items = withShortcutDetails(menuItems, state.shortcutLabel);
+  const items = withShortcutDetails(
+    menuItems,
+    state.shortcutLabel,
+    state.canToggleUnread !== false,
+  );
   return state.canOperate ? items : lockForReadOnly(items, state.canTriage === true);
 }

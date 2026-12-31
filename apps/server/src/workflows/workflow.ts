@@ -45,7 +45,6 @@ import {
 import { subjectSet } from "./runReferences.ts";
 import * as WorkflowStore from "./WorkflowStore.ts";
 import { withoutRoutineSpans } from "@t3tools/shared/observability";
-import { holdingAwake } from "../fork/keepAwake/KeepAwakeHolds.ts";
 
 /** A step that could not be completed. Its run is paused until someone resumes it. */
 export class StepFailed extends Schema.TaggedError<StepFailed>()("StepFailed", {
@@ -345,7 +344,6 @@ const stepAs = <A, I, X, E>(
           ? Effect.fail(Cause.squash(cause) as E)
           : Effect.failCause(cause as Cause.Cause<E>),
       ),
-      holdingAwake(`workflow-step:${run.runId}:${name}`),
     );
     return journaled(
       run,
@@ -548,11 +546,6 @@ export const answerStamped = (
   };
 };
 
-const sameAddress = (left: WorkflowStore.SignalAddress, right: WorkflowStore.SignalAddress) =>
-  "runId" in left
-    ? "runId" in right && left.runId === right.runId && left.wait === right.wait
-    : "channel" in right && left.workflow === right.workflow && left.channel === right.channel;
-
 const waitClaimed = Effect.fnUntraced(function* <A, I>(
   run: RunContext["Service"],
   kind: "wait" | "ask" | "queue",
@@ -593,12 +586,12 @@ const waitClaimed = Effect.fnUntraced(function* <A, I>(
         ) ?? sent;
       if (Result.isFailure(yield* fits(value))) {
         // Kept when it went to a channel: another run, or another version, may read it.
-        if (sameAddress(early.address, here)) yield* run.store.mailDelete(early.signalId);
+        if (WorkflowStore.sameAddress(early.address, here)) yield* run.store.mailDelete(early);
         passed.add(early.signalId);
         continue;
       }
       const woke = { expired: false, value };
-      const outcome = yield* run.store.mailDeliver(early.signalId, run.runId, name, woke);
+      const outcome = yield* run.store.mailDeliver(early, run.runId, name, woke);
       // Another wait on the same key took that one; there may be a next.
       if (outcome === "gone") continue;
       // Another signal claimed this wait first: its wake, or the sweep, carries what it claimed.
