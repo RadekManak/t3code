@@ -1,0 +1,7 @@
+rebasebot: Proposed 93668ebf45c6 · fork: keep retrying Codex Flex turns when capacity runs out
+session 65d0ce5c5660 onto 48bdf8192613
+evidence: resolved by fork-sync repair (claude-opus-5-6) in a repair worktree (decision d23)
+conflict: docs/user/providers-codex.md (CONFLICT (contents))
+decision d23: resolve, active by fork-sync repair (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d24: accept, active by fork-sync repair (claude-opus-5-6) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f9ab4545fb3: Reworded, not lost. Upstream condensed this page, so the Flex tier note was shortened and added to upstream's shorter list.
+accepted intent-preserved f9ab4545fb3 docs/user/providers-codex.md by fork-sync repair (claude-opus-5-6): Reworded, not lost. Upstream condensed this page, so the Flex tier note was shortened and added to upstream's shorter list.
