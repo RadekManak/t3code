@@ -48,7 +48,6 @@ import * as DesktopWslBackend from "../wsl/DesktopWslBackend.ts";
 import * as DesktopWslEnvironment from "../wsl/DesktopWslEnvironment.ts";
 import * as DesktopRendererHistory from "../telemetry/DesktopRendererHistory.ts";
 import * as HostProcess from "@t3tools/shared/HostProcess";
-import * as FixedPorts from "../fork/FixedPorts.ts";
 import { msg } from "gt-i18n";
 import { m } from "../i18n/messages.ts";
 
@@ -276,28 +275,7 @@ const startLocalBackend = Effect.gen(function* () {
     return false;
   }
 
-  const fixedPort = FixedPorts.fixedPrimaryPort(
-    environment.platform,
-    settings,
-    environment.configuredBackendPort,
-  );
-  if (
-    Option.isSome(fixedPort) &&
-    !(yield* FixedPorts.isPortFree(fixedPort.value, DESKTOP_BACKEND_PORT_PROBE_HOSTS))
-  ) {
-    yield* logBootstrapWarning("bootstrap found the fixed backend port in use", {
-      port: fixedPort.value,
-    });
-    yield* (yield* ElectronDialog.ElectronDialog).showErrorBox(
-      FixedPorts.primaryPortTakenTitle(),
-      FixedPorts.primaryPortTakenMessage(fixedPort.value),
-    );
-    yield* (yield* ElectronApp.ElectronApp).quit;
-    return false;
-  }
-  const backendPortSelection = yield* resolveDesktopBackendPort(
-    Option.orElse(fixedPort, () => environment.configuredBackendPort),
-  );
+  const backendPortSelection = yield* resolveDesktopBackendPort(environment.configuredBackendPort);
   const backendPort = backendPortSelection.port;
   yield* logBootstrapInfo(
     backendPortSelection.selectedByScan
@@ -514,6 +492,7 @@ const scopedProgram = Effect.scoped(
     yield* Effect.annotateLogsScoped({ scope: "desktop", runId });
     yield* Effect.annotateCurrentSpan({ scope: "desktop", runId });
 
+    const lifecycle = yield* DesktopLifecycle.DesktopLifecycle;
     const shutdown = yield* DesktopShutdown.DesktopShutdown;
     const rendererHistory = yield* DesktopRendererHistory.DesktopRendererHistory;
     const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
@@ -529,6 +508,8 @@ const scopedProgram = Effect.scoped(
     );
 
     yield* startup;
+    // Until here a signal interrupts startup, which could not observe a shutdown request.
+    yield* lifecycle.takeOverSignals;
     yield* shutdown.awaitRequest;
   }),
 );

@@ -75,8 +75,6 @@ export interface TimelineRowSharedState {
   windowsDrivePaths?: boolean | undefined;
   skills: ReadonlyArray<ProviderMentionSkill>;
   runs: ReadonlyArray<HandoffTimelineRun>;
-  /** Runs shown with a "Worked for" row, which carries their model chip. */
-  forkFoldedRunIds?: ReadonlySet<RunId>;
   activeThreadEnvironmentId: EnvironmentId;
   onRevertToTurnCount: (targetTurnCount: number, messageId: MessageId) => void;
   onUseArtifactTemplate: (template: CodexArtifactTemplate) => void;
@@ -137,6 +135,9 @@ export interface TimelineRowActivityState {
 export const TimelineRowCtx = createContext<TimelineRowSharedState>(null!);
 
 export const TimelineRowActivityCtx = createContext<TimelineRowActivityState>(null!);
+
+/** Rows, and entries of expanded tool groups, that the current text selection covers. */
+export const SelectedTimelineRowIdsCtx = createContext<ReadonlyArray<string>>([]);
 
 export interface WorkGroupViewState {
   scrollPositions: Map<string, WorkGroupScrollAnchor>;

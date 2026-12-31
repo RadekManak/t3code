@@ -4,7 +4,6 @@ import {
   type CodexSteerState,
   type CodexSteerUpdate,
 } from "./CodexSteerReceipts.ts";
-import { codexCacheRoute, CODEX_SUBSCRIPTION_ROUTE } from "@t3tools/shared/fork/compactionMessage";
 import * as DocumentText from "../../provider/DocumentText.ts";
 import { brokenRuntimeError } from "../../provider/providerCompatibility.ts";
 import {
@@ -61,6 +60,7 @@ import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
   isOrchestrationV2WorkActive,
+  TOOL_STOPPED_AWAITING_APPROVAL,
   OrchestrationV2ProviderGoal,
   parseGoalCommand,
   isDelegatedAppThread,
@@ -103,7 +103,7 @@ import {
 } from "@t3tools/contracts/settings";
 import { imageMimeTypeFromBytes } from "@t3tools/shared/image";
 import { userTextOfExpandedCitations } from "@t3tools/shared/assistantCitations";
-import { SKILL_MENTION_PATTERN } from "@t3tools/shared/composerInlineTokens";
+import { matchSkillMentions, SKILL_MENTION_PATTERN } from "@t3tools/shared/composerInlineTokens";
 import { trackAgentProcess, AgentScope } from "@t3tools/shared/AgentScope";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
@@ -234,12 +234,6 @@ import {
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import { buildWorkspaceInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
-import {
-  CODEX_FLEX_FALLBACK_MESSAGE,
-  CODEX_STANDARD_SERVICE_TIER,
-  codexFlexRetryWindowMs,
-  nextCodexFlexRetryStep,
-} from "../../fork/flexRetry/codexFlexRetry.ts";
 
 import {
   CODEX_DRIVER_KIND,
@@ -573,7 +567,7 @@ function codexSkillMentionText(text: string): string {
 }
 
 function mentionsCodexSkill(text: string, skillNames: ReadonlySet<string>): boolean {
-  return text.matchAll(SKILL_MENTION_PATTERN).some((match) => skillNames.has(match[2] ?? ""));
+  return matchSkillMentions(text).some(({ name }) => skillNames.has(name));
 }
 
 /** A skill named only in a quoted reply is not invoked. Quotes are removed only after a match. */
@@ -1590,17 +1584,11 @@ function failureResetAt(
 }
 
 interface ActiveCodexTurnContext extends CodexSteerState {
-  firstCacheRequest?: NonNullable<
-    import("@t3tools/contracts/orchestrationV2").OrchestrationV2ProviderTurnTokenUsage["firstCacheRequest"]
-  >;
-  latestCacheUsage?: ReturnType<typeof codexProviderTurnTokenUsage>;
   promptPending?: boolean;
   modelOutputSinceLateInterrupt?: true;
   hookStopReason?: string;
   appliedServiceTier?: string;
-  turnRetryAttempts?: Partial<
-    Record<"capacity" | "lateInterrupt" | "flex" | "flexStandard", number>
-  >;
+  turnRetryAttempts?: Partial<Record<"capacity" | "lateInterrupt", number>>;
   turnRetryPending?: Deferred.Deferred<ActiveCodexTurnContext | undefined>;
   closedCommandItemIds?: ReadonlySet<string>;
   cancelledImageItemIds?: Set<string>;
@@ -1640,6 +1628,8 @@ interface ActiveCodexTurnContext extends CodexSteerState {
   >;
   // Modern approval requests omit paths; keep the kinds without retaining patch bodies.
   readonly fileChangeKindsByItem: Map<string, CodexFileChangeKinds>;
+  /** Items whose approval Stop found unanswered, so they never ran. */
+  stoppedAwaitingApprovalItemIds?: Set<string>;
   readonly messagePhases: Map<string, "commentary" | "partial_answer" | "final_answer">;
   readonly asyncMessageIds: Set<string>;
   readonly finalAnswerItemIds: Set<string>;
@@ -1671,15 +1661,13 @@ interface ActiveCodexProviderRetry {
   readonly startedAt: DateTime.Utc;
   readonly itemOrdinal: number;
   readonly id: TurnItemId | undefined;
-  /** Flex retries outlast the shared budget by the user's retry window. */
-  readonly budgetMs?: number;
 }
 
 function retryRemainingMs(state: ActiveCodexProviderRetry, now: DateTime.Utc) {
   return Math.max(
     0,
     DateTime.toEpochMillis(state.startedAt) +
-      (state.budgetMs ?? PROVIDER_RETRY_BUDGET_MS) -
+      PROVIDER_RETRY_BUDGET_MS -
       DateTime.toEpochMillis(now),
   );
 }
@@ -1823,6 +1811,8 @@ type PendingCodexRuntimeRequest =
       readonly type: "approval";
       readonly requestKind: ProviderRequestKind;
       readonly decision: Deferred.Deferred<ProviderApprovalDecision, never>;
+      /** The command or file change that cannot start before this is answered. */
+      readonly gatedItem?: { readonly context: ActiveCodexTurnContext; readonly itemId: string };
     }
   | {
       readonly type: "user_input";
@@ -4009,6 +3999,10 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               completedAt,
               updatedAt: completedAt,
               type: "command_execution",
+              ...(status === "interrupted" &&
+              context.stoppedAwaitingApprovalItemIds?.has(tracked.id) === true
+                ? { toolNonExecutionKind: TOOL_STOPPED_AWAITING_APPROVAL }
+                : {}),
               input: tracked.command,
               ...(tracked.aggregatedOutput === undefined
                 ? {}
@@ -5663,7 +5657,12 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               startedAt,
               completedAt,
               updatedAt,
-              ...(item.status === "declined" ? { toolNonExecutionKind: "declined" } : {}),
+              ...(item.status === "declined"
+                ? { toolNonExecutionKind: "declined" }
+                : override?.status === "interrupted" &&
+                    context.stoppedAwaitingApprovalItemIds?.has(item.id) === true
+                  ? { toolNonExecutionKind: TOOL_STOPPED_AWAITING_APPROVAL }
+                  : {}),
               type: "file_change",
               fileName: firstChange.path,
               // A lone added or deleted file's contents can themselves look like a patch.
@@ -6534,13 +6533,6 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
           }).pipe(Effect.orDie),
         );
 
-        let cacheRoute = adapterOptions.resolveRuntime ? CODEX_SUBSCRIPTION_ROUTE : undefined;
-        yield* client.handleServerNotification("account/updated", ({ authMode }) =>
-          Effect.sync(() => {
-            if (!adapterOptions.resolveRuntime) cacheRoute = codexCacheRoute(authMode);
-          }),
-        );
-
         yield* client.handleServerNotification("account/rateLimits/updated", (payload) =>
           Effect.gen(function* () {
             const previous = yield* Ref.getAndUpdate(rateLimitSnapshot, (previous) =>
@@ -6609,21 +6601,6 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               DateTime.formatIso(yield* DateTime.now),
             );
             context.latestContextUsage = tokenUsage;
-            if (tokenUsage.inputTokens > 0) {
-              if (cacheRoute !== undefined) {
-                context.firstCacheRequest ??= {
-                  startedAt: DateTime.formatIso(context.startedAt),
-                  inputTokens: tokenUsage.inputTokens,
-                  cacheReadTokens: tokenUsage.cachedInputTokens,
-                  model:
-                    reroutedTurnModels.get(payload.turnId) ??
-                    subagentSelections.get(payload.threadId)?.model ??
-                    context.input.modelSelection.model,
-                  route: cacheRoute,
-                };
-              }
-              context.latestCacheUsage = tokenUsage;
-            }
             yield* emitProviderEvent({
               type: "provider_turn.updated",
               driver: CODEX_PROVIDER,
@@ -6944,7 +6921,6 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               failure,
               startedAt: previous?.startedAt ?? updatedAt,
               itemOrdinal,
-              ...(previous?.budgetMs === undefined ? {} : { budgetMs: previous.budgetMs }),
             };
             yield* Ref.update(providerRetries, (current) => {
               const updated = new Map(current);
@@ -7650,6 +7626,10 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 type: "approval",
                 requestKind: "command",
                 decision,
+                // Network and follow-up approvals come from a command that is already running.
+                ...(payload.approvalId == null && payload.networkApprovalContext == null
+                  ? { gatedItem: { context, itemId: payload.itemId } }
+                  : {}),
               });
               return updated;
             });
@@ -7679,6 +7659,8 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 }),
               ),
             );
+            // An answer that lands after an unconfirmed Stop lets the command run after all.
+            context.stoppedAwaitingApprovalItemIds?.delete(payload.itemId);
             if (resolved === "acceptForSession" || resolved === "acceptAlways") {
               allowance.add("command");
             }
@@ -7723,6 +7705,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 type: "approval",
                 requestKind: "file-change",
                 decision,
+                gatedItem: { context, itemId: payload.itemId },
               });
               return updated;
             });
@@ -7752,6 +7735,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 }),
               ),
             );
+            context.stoppedAwaitingApprovalItemIds?.delete(payload.itemId);
             if (resolved === "acceptForSession" || resolved === "acceptAlways") {
               allowance.add("file-change");
             }
@@ -8795,17 +8779,6 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 startedAt: input.context.startedAt,
                 completedAt: input.completedAt,
                 ...(input.promptDropped === true ? { promptDropped: true } : {}),
-                ...(input.context.latestCacheUsage === undefined
-                  ? {}
-                  : {
-                      tokenUsage: {
-                        ...input.context.latestCacheUsage,
-                        ...(input.context.firstCacheRequest === undefined
-                          ? {}
-                          : { firstCacheRequest: input.context.firstCacheRequest }),
-                        lastCacheRequestEndedAt: input.context.latestCacheUsage.updatedAt,
-                      },
-                    }),
                 turnTokenUsage: completeCodexTurnTokenUsage(
                   usageStateForThread(
                     input.context.providerThread.nativeThreadRef?.nativeId ??
@@ -9118,9 +9091,8 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               (context.turnRetryAttempts?.lateInterrupt === undefined &&
                 context.promptPending === false)) &&
             Option.isSome(decodeLateInterrupt(message));
-          const flex = code === "flexUnavailable";
-          if (code !== "serverOverloaded" && !lateInterrupt && !flex) return false;
-          const reason = lateInterrupt ? "lateInterrupt" : flex ? "flex" : "capacity";
+          if (code !== "serverOverloaded" && !lateInterrupt) return false;
+          const reason = lateInterrupt ? "lateInterrupt" : "capacity";
           const maxAttempts = lateInterrupt
             ? CODEX_LATE_INTERRUPT_MAX_RETRIES
             : CODEX_CAPACITY_MAX_RETRIES;
@@ -9131,46 +9103,22 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               if (context.turnRetryPending !== undefined) return true;
               const attempt = (context.turnRetryAttempts?.[reason] ?? 0) + 1;
               const backoff = Math.min(2_000 * 2 ** (attempt - 1), 30_000);
+              const retryDelayMs =
+                reason === "capacity" &&
+                context.input.message.createdBy === "agent" &&
+                isDelegatedAppThread(context.input.appThread)
+                  ? Math.min(30_000, backoff + (yield* Random.nextIntBetween(0, 1_000)))
+                  : backoff;
               const now = yield* DateTime.now;
               const previous = (yield* Ref.get(providerRetries)).get(context.providerTurnId);
-              const flexStep = flex
-                ? nextCodexFlexRetryStep(
-                    adapterOptions.settings,
-                    attempt,
-                    previous === undefined
-                      ? 0
-                      : DateTime.toEpochMillis(now) - DateTime.toEpochMillis(previous.startedAt),
-                    context.turnRetryAttempts?.flexStandard !== undefined,
-                  )
-                : undefined;
-              const retryDelayMs =
-                flexStep === undefined
-                  ? reason === "capacity" &&
-                    context.input.message.createdBy === "agent" &&
-                    isDelegatedAppThread(context.input.appThread)
-                    ? Math.min(30_000, backoff + (yield* Random.nextIntBetween(0, 1_000)))
-                    : backoff
-                  : flexStep.kind === "retry"
-                    ? flexStep.delayMs
-                    : 0;
               if (
-                flexStep?.kind === "fail" ||
-                (flexStep === undefined &&
-                  (attempt > maxAttempts ||
-                    (previous !== undefined && retryRemainingMs(previous, now) <= retryDelayMs))) ||
+                attempt > maxAttempts ||
+                (previous !== undefined && retryRemainingMs(previous, now) <= retryDelayMs) ||
                 (yield* Ref.get(interruptingNativeTurns)).has(terminal.nativeTurnId)
               )
                 return false;
 
-              const toStandard = flexStep?.kind === "standard";
-              const budgetMs = flex
-                ? codexFlexRetryWindowMs(adapterOptions.settings) + PROVIDER_RETRY_BUDGET_MS
-                : previous?.budgetMs;
-              context.turnRetryAttempts = {
-                ...context.turnRetryAttempts,
-                [reason]: attempt,
-                ...(toStandard ? { flexStandard: 1 } : {}),
-              };
+              context.turnRetryAttempts = { ...context.turnRetryAttempts, [reason]: attempt };
               const pending = yield* Deferred.make<ActiveCodexTurnContext | undefined>();
               context.turnRetryPending = pending;
               const state: ActiveCodexProviderRetry = {
@@ -9178,15 +9126,13 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                 nativeMessage: message ?? "Selected model is at capacity.",
                 nativeCode: code,
                 failure: makeProviderFailure({
-                  message: toStandard
-                    ? CODEX_FLEX_FALLBACK_MESSAGE
-                    : (context.latestProviderFailure?.failure.message ?? terminal.failureMessage),
+                  message:
+                    context.latestProviderFailure?.failure.message ?? terminal.failureMessage,
                   code,
                   class: "provider_error",
                   retryable: true,
                 }),
-                retry: { attempt, maxAttempts: flex ? null : maxAttempts, retryDelayMs },
-                ...(budgetMs === undefined ? {} : { budgetMs }),
+                retry: { attempt, maxAttempts, retryDelayMs },
                 itemOrdinal:
                   previous?.itemOrdinal ??
                   (yield* resolveItemOrdinal(context, codexFailureItemKey(context))),
@@ -9228,15 +9174,12 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                       }),
                     );
                     if (!claimed) return;
-                    // A speed changed during the failed attempt outlives the retry.
-                    const serviceTier = toStandard
-                      ? CODEX_STANDARD_SERVICE_TIER
-                      : context.appliedServiceTier;
                     // Notifications before the RPC response also take the terminalization permit.
                     yield* startNativeTurn(
                       {
                         ...context.input,
-                        ...(serviceTier === undefined
+                        // A speed changed during the failed attempt outlives the retry.
+                        ...(context.appliedServiceTier === undefined
                           ? {}
                           : {
                               modelSelection: {
@@ -9246,7 +9189,7 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
                                     (option) =>
                                       option.id !== "serviceTier" && option.id !== "fastMode",
                                   ),
-                                  { id: "serviceTier", value: serviceTier },
+                                  { id: "serviceTier", value: context.appliedServiceTier },
                                 ],
                               },
                             }),
@@ -11084,6 +11027,16 @@ export const makeCodexAdapter = Effect.fn("makeCodexAdapter")(function* (
               });
               for (const context of interruptTargetContexts) {
                 yield* trackInterruptTarget(context);
+              }
+              const runningCommands = yield* Ref.get(runningCommandItemsByTurn);
+              for (const pending of (yield* Ref.get(pendingRuntimeRequests)).values()) {
+                if (pending.type !== "approval" || pending.gatedItem === undefined) continue;
+                const { context, itemId } = pending.gatedItem;
+                if (!trackedInterruptNativeTurnIds.has(context.nativeTurnId)) continue;
+                // Codex asks again for a command that already ran in the sandbox and failed.
+                const command = runningCommands.get(context.nativeTurnId)?.get(itemId);
+                if (command?.processId !== undefined || command?.aggregatedOutput) continue;
+                (context.stoppedAwaitingApprovalItemIds ??= new Set()).add(itemId);
               }
               const registeredActiveTurns = yield* Ref.get(activeTurns);
               for (const target of interruptTargets) {

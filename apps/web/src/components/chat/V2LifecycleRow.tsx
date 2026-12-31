@@ -1,4 +1,3 @@
-import { DelegateCost } from "../../fork/cost/DelegateCost";
 import { T, Var, msg, useGT, useMessages, type Msg } from "gt-react";
 import { textDirection } from "~/textDirection";
 import { runStopReasonLabel } from "@t3tools/client-runtime/contract-labels";
@@ -38,6 +37,7 @@ import {
   formatSubagentDisplayTitle,
   subagentCardDetail,
 } from "@t3tools/client-runtime/state/subagent-display";
+import { selectLatestSubagentsByChildThread } from "@t3tools/client-runtime/state/thread-relationships";
 import type { ThreadId, EnvironmentId, NodeId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type {
@@ -427,11 +427,23 @@ export function SubagentNotificationLink(props: {
   const agent = useAtomValue(
     environmentThreadDetails.threadOutlineAtom(props.parentRef),
     (thread) =>
+      // A resumed provider subagent has one record per run; the latest one started before this notice is meant.
+      (props.taskIds === undefined
+        ? selectLatestSubagentsByChildThread(
+            thread?.projection.subagents.filter(
+              (agent) =>
+                agent.origin === "provider_native" &&
+                agent.childThreadId === props.childThreadId &&
+                !subagentResumedSince(agent, props.createdAt),
+            ) ?? [],
+          ).get(props.childThreadId)
+        : undefined) ??
       thread?.projection.subagents.find((agent) =>
         props.taskIds === undefined
           ? agent.childThreadId === props.childThreadId
           : props.taskIds.includes(agent.id),
-      ) ?? null,
+      ) ??
+      null,
   );
   if (agent === null) return props.fallback;
   const resumed =
@@ -727,9 +739,6 @@ function SubagentTimelineLink(props: {
             )}
           </>
         )}
-        {threadId !== null && settled ? (
-          <DelegateCost environmentId={props.parentRef.environmentId} threadId={threadId} />
-        ) : null}
       </span>
     ),
   };

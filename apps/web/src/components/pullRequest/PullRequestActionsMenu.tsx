@@ -4,7 +4,10 @@ import {
   maintainerEditsChoiceInForce,
   type MaintainerEditsChoice,
 } from "@t3tools/client-runtime/pull-request-editing";
-import type { ChangeRequestTerminology } from "@t3tools/client-runtime/source-control-clients";
+import {
+  changeRequestSigil,
+  type ChangeRequestTerminology,
+} from "@t3tools/client-runtime/source-control-clients";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
@@ -59,7 +62,6 @@ import { PullRequestGlyph } from "./pullRequestIcons";
 import type { PickableEnvironment } from "./pullRequestProjectAssignment.logic";
 import { PullRequestThreadLinks } from "./PullRequestThreadLinks";
 import { useInlineActionConfirm } from "./useInlineActionConfirm";
-import { ShareGuideMenuItem } from "../../fork/snapshot/ShareGuideMenuItem";
 
 import { changeRequestTermKind } from "./changeRequestTerm";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -115,6 +117,7 @@ export function PullRequestActionsMenu({
   pullRequestKey: string;
   detail: Pick<
     PullRequestDetail,
+    | "provider"
     | "url"
     | "state"
     | "isDraft"
@@ -342,9 +345,6 @@ export function PullRequestActionsMenu({
                 : gt`Rewrite guide`}
           </MenuItem>
         ) : null}
-        {guideWritten ? (
-          <ShareGuideMenuItem environmentId={environmentId} reference={reference} />
-        ) : null}
         {pickableEnvironments.length > 0 ? (
           <ActOnEnvironmentPicker
             environments={pickableEnvironments}
@@ -498,7 +498,7 @@ export function PullRequestActionsMenu({
         <MenuItem
           onClick={() =>
             copyReference(
-              `#${reference.number}`,
+              `${changeRequestSigil(detail.provider)}${reference.number}`,
               resolve(
                 msg`Failed to copy ${select(
                   { term: changeRequestTermKind(terminology) },
