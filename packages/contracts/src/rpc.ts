@@ -1,7 +1,3 @@
-import { ForkWakeRpcGroup } from "./fork/wake.ts";
-export * from "./fork/wake.ts";
-import { ForkThreadCostRpcGroup } from "./fork/threadCost.ts";
-export * from "./fork/threadCost.ts";
 import {
   OrchestrationV2SearchThreadError,
   OrchestrationV2SearchThreadInput,
@@ -378,6 +374,7 @@ import {
   PreviewStopLocalServerError,
   PreviewStopLocalServerInput,
   PreviewOpenInput,
+  PreviewReportOffscreenInput,
   PreviewReportStatusInput,
   PreviewResizeInput,
   PreviewAdjustInput,
@@ -2292,7 +2289,7 @@ const WsPreviewReportProfilesRpc = Rpc.make(WS_METHODS.previewReportProfiles, {
 });
 
 const WsPreviewReportStatusRpc = Rpc.make(WS_METHODS.previewReportStatus, {
-  payload: PreviewReportStatusInput,
+  payload: Schema.Union([PreviewReportStatusInput, PreviewReportOffscreenInput]),
   error: Schema.Union([PreviewError, EnvironmentAuthorizationError]),
 });
 
@@ -3101,7 +3098,4 @@ export const WsRpcGroup = RpcGroup.make(
   WsOrchestrationV2SubscribeThreadRpc,
   WsOrchestrationV2SubscribeCommandOutputRpc,
   WsOrchestrationV2SubscribePromptSuggestionRpc,
-)
-  .merge(ForkThreadCostRpcGroup)
-  .merge(ForkWakeRpcGroup)
-  .middleware(RpcScopeAuthorization);
+).middleware(RpcScopeAuthorization);

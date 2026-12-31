@@ -23,10 +23,11 @@ import {
   TurnItemId,
 } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import type {
-  OrchestrationV2ProviderThread,
-  OrchestrationV2ProviderTurn,
-  OrchestrationV2RuntimeRequest,
+import {
+  TOOL_STOPPED_AWAITING_APPROVAL,
+  type OrchestrationV2ProviderThread,
+  type OrchestrationV2ProviderTurn,
+  type OrchestrationV2RuntimeRequest,
 } from "@t3tools/contracts/orchestrationV2";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ProviderApprovalDecision } from "@t3tools/contracts/providerPolicy";
@@ -716,7 +717,6 @@ const openCodexHarness = Effect.fn("CodexAdapter.test.openCodexHarness")(functio
     readonly attachmentsDir?: string;
     readonly runtimePolicy?: Partial<ProviderAdapter.ProviderAdapterRuntimePolicy>;
     readonly ensureThread?: boolean;
-    readonly settings?: CodexSettings;
   } = {},
 ) {
   const scenario = options.scenario ?? "codex-test";
@@ -733,7 +733,7 @@ const openCodexHarness = Effect.fn("CodexAdapter.test.openCodexHarness")(functio
     : baseServerConfig;
   const adapter = yield* CodexAdapter.makeCodexAdapter({
     instanceId: CODEX_DEFAULT_INSTANCE_ID,
-    settings: options.settings ?? DEFAULT_CODEX_SETTINGS,
+    settings: DEFAULT_CODEX_SETTINGS,
     environment: {},
     clientFactory: {
       open: () =>
@@ -2113,7 +2113,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
         url: "http://127.0.0.1:43123/mcp",
         tool_timeout_sec: 3_900,
         http_headers: { Authorization: "Bearer secret-codex-token" },
-        disabled_tools: ["t3_thread_wait", "delegate_task", "consult_advisor"],
+        disabled_tools: ["t3_thread_wait", "delegate_task"],
       });
       assert.deepEqual(config["mcp_servers.t3-code-direct"], {
         url: "http://127.0.0.1:43123/mcp",
@@ -2122,7 +2122,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
           Authorization: "Bearer secret-codex-token",
           "t3-direct-tools": "1",
         },
-        enabled_tools: ["t3_thread_wait", "delegate_task", "consult_advisor"],
+        enabled_tools: ["t3_thread_wait", "delegate_task"],
         omit_tools_from: ["code_mode", "deferred"],
       });
     }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
@@ -4485,80 +4485,6 @@ describe("CodexAdapter retries, failure classification, reasoning & media", () =
           assert.lengthOf(retryItems, maxRetries === 0 ? 0 : 1);
         }
       }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
-  );
-
-  it.effect.each([
-    { outcome: "retry", settings: DEFAULT_CODEX_SETTINGS },
-    {
-      outcome: "standard",
-      settings: { ...DEFAULT_CODEX_SETTINGS, flexRetryMinutes: "0", flexExhausted: "standard" },
-    },
-    { outcome: "fail", settings: { ...DEFAULT_CODEX_SETTINGS, flexRetryMinutes: "0" } },
-  ] as const)("retries a Flex turn Codex gave up on, then $outcome", ({ outcome, settings }) =>
-    Effect.gen(function* () {
-      const flexError = {
-        message: "Flex capacity unavailable.",
-        codexErrorInfo: "flexUnavailable",
-      };
-      let attempts = 0;
-      const { harness, thread, controller } = yield* openCodexHarness({
-        scenario: `flex-${outcome}`,
-        settings,
-        client: {
-          onTurnStart: ({ threadId, turnId, controller }) =>
-            Effect.gen(function* () {
-              if (attempts++ === 0) {
-                yield* controller.emitError({ threadId, turnId, willRetry: false, ...flexError });
-                yield* controller.completeTurn({
-                  threadId,
-                  turnId,
-                  status: "failed",
-                  error: flexError,
-                });
-                return;
-              }
-              // Ends past the shared 10-minute budget, inside the default 20-minute Flex window.
-              if (outcome === "retry") yield* Effect.sleep("11 minutes");
-              yield* controller.completeTurn({ threadId, turnId, status: "completed" });
-            }),
-        },
-      });
-      const turn = yield* thread.startTurn("Continue.");
-      if (outcome === "fail") {
-        assert.equal((yield* turn.awaitTerminal()).status, "failed");
-        assert.lengthOf(
-          controller.requests().filter((r) => r.method === "turn/start"),
-          1,
-        );
-        return;
-      }
-      const retrying = yield* harness.awaitEventOf(
-        "turn_item.updated",
-        (event) => event.turnItem.type === "error" && event.turnItem.status === "running",
-      );
-      if (retrying.turnItem.type !== "error") return;
-      assert.deepEqual(retrying.turnItem.retry, {
-        attempt: 1,
-        maxAttempts: null,
-        retryDelayMs: outcome === "standard" ? 0 : 2_000,
-      });
-      assert.equal(
-        retrying.turnItem.failure.message,
-        outcome === "standard"
-          ? "Flex capacity unavailable. Switched to the Standard tier."
-          : "Flex capacity unavailable.",
-      );
-      yield* TestClock.adjust("2 seconds");
-      yield* TestClock.adjust("11 minutes");
-      assert.equal((yield* turn.awaitTerminal()).status, "completed");
-      const retryStart = controller.requests().filter((r) => r.method === "turn/start")[1];
-      assert.equal(
-        Predicate.hasProperty(retryStart?.params, "serviceTier")
-          ? retryStart.params.serviceTier
-          : undefined,
-        outcome === "standard" ? "default" : undefined,
-      );
-    }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
 
   it.effect.each(["during-backoff", "during-retried-turn"] as const)(
@@ -8916,5 +8842,74 @@ describe("CodexAdapter file-change approval paths", () => {
         assert.equal(seen[0]?.kind, "file-change");
         assert.equal(seen[4]?.kind, "file-read");
       }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
+  );
+
+  it.effect("marks only tools that Stop caught before their approval as never run", () =>
+    Effect.gen(function* () {
+      const scope = yield* Effect.scope;
+      let turnIndex = 0;
+      const { harness, thread } = yield* openCodexHarness({
+        scenario: "stopped-before-approval",
+        client: {
+          onTurnStart: ({ threadId, turnId, controller }) =>
+            Effect.gen(function* () {
+              const itemId = `tool-${++turnIndex}`;
+              const kind = turnIndex === 2 ? "commandExecution" : "fileChange";
+              if (kind === "commandExecution") {
+                yield* controller.emitCommand({
+                  threadId,
+                  turnId,
+                  id: itemId,
+                  command: "pnpm install",
+                  status: "inProgress",
+                });
+              } else {
+                yield* emitFileChange(controller, "started", threadId, turnId, itemId, [updateB]);
+              }
+              yield* controller
+                .sendServerRequest(`item/${kind}/requestApproval`, {
+                  threadId,
+                  turnId,
+                  itemId,
+                  startedAtMs: 2,
+                  ...(kind === "commandExecution" ? { command: "pnpm install", cwd: "/w" } : {}),
+                })
+                .pipe(Effect.forkIn(scope));
+            }),
+          onTurnInterrupt: ({ threadId, turnId, controller }) =>
+            controller.completeTurn({ threadId, turnId, status: "interrupted" }),
+        },
+      });
+      for (const approve of [false, false, true]) {
+        const turn = yield* thread.startTurn("Change it", {
+          runtimePolicy: { runtimeMode: "approval-required" },
+        });
+        const request = yield* turn.awaitRequest();
+        if (approve) yield* turn.respond({ requestId: request.id, decision: "accept" });
+        yield* turn.interrupt();
+        assert.equal((yield* turn.awaitTerminal()).status, "interrupted");
+      }
+
+      const stopped = new Map(
+        harness
+          .events()
+          .flatMap((event) =>
+            event.type === "turn_item.updated" && event.turnItem.status === "interrupted"
+              ? [[event.turnItem.nativeItemRef?.nativeId, event.turnItem] as const]
+              : [],
+          ),
+      );
+      assert.deepEqual(
+        ["tool-1", "tool-2", "tool-3"].map((id) => [
+          stopped.get(id)?.type,
+          stopped.get(id)?.toolNonExecutionKind,
+        ]),
+        [
+          ["file_change", TOOL_STOPPED_AWAITING_APPROVAL],
+          ["command_execution", TOOL_STOPPED_AWAITING_APPROVAL],
+          ["file_change", undefined],
+        ],
+      );
+    }).pipe(Effect.scoped, Effect.provide(layerAdapterTest)),
   );
 });
