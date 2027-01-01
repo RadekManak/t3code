@@ -1,0 +1,5 @@
+rebasebot: Proposed b17c364e188a · fork: compact every provider at its threshold and before its cache expires
+session 0d5fee4f7e9e onto 890b3d083543
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d1)
+conflict: apps/server/src/provider/acp/AntigravityTurnOutcome.ts (CONFLICT (contents))
+decision d1: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
