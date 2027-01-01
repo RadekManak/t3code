@@ -1,0 +1,4 @@
+rebasebot: Pending 9a2715eec41a · fork: let agents consult another model as an advisor
+session 6c6ac0823cc8 onto afed833cbc84
+conflict: apps/server/src/mcp/McpToolAccess.ts (CONFLICT (contents))
+fail no-new-markers fbeca71df7f apps/server/src/mcp/McpToolAccess.ts
