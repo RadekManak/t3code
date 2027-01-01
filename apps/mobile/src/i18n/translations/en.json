@@ -8089,5 +8089,7 @@
   "090873a9148d7a14": "Use 48 characters or fewer.",
   "e16b34af251301d1": "Another theme has this name.",
   "b1735c6043d3add0": ["Enter a color such as ", ["example"], "."],
-  "3bc863e1b606f92e": "Paste JSON"
+  "3bc863e1b606f92e": "Paste JSON",
+  "73ba7f879c71f3f1": "Uses the cache lifetime the provider reports, or one T3 Code learns from your threads. Threads with neither are left alone.",
+  "3e44ce0eecbffab4": "Compact after 100,000 to 1,000,000 tokens. Leave empty to use the server environment override or Antigravity's default."
 }
