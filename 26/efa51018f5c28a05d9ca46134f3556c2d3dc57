@@ -1,0 +1,5 @@
+rebasebot: Proposed bc87da123e7d · fork: show model and API cost on turns, threads, and the sidebar
+session e31643bc4490 onto 7a93e6fa8d66
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d1)
+conflict: apps/web/src/components/chat/MessagesTimeline.tsx (CONFLICT (contents))
+decision d1: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
