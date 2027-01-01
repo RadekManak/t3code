@@ -1,0 +1,6 @@
+rebasebot: Pending 7444b019bc29 · fork: wake sleeping machines and deliver messages to them
+session 5e85c5a80068 onto fbe592ace0a7
+conflict: apps/server/src/peer/PeerMcpClient.ts (CONFLICT (contents))
+conflict: apps/server/src/peer/RemoteDelegation.ts (CONFLICT (contents))
+fail no-new-markers ff8c8ed0916 apps/server/src/peer/PeerMcpClient.ts
+fail no-new-markers f2537ee6f65 apps/server/src/peer/RemoteDelegation.ts

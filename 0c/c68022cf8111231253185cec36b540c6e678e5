@@ -1,0 +1,4 @@
+rebasebot: Pending 781d65bbad9f · fork: compact every provider at its threshold and before its cache expires
+session 5e85c5a80068 onto fbe592ace0a7
+conflict: packages/provider-opencode/src/server/v2/adapter.ts (CONFLICT (contents))
+fail no-new-markers faed6b45e85 packages/provider-opencode/src/server/v2/adapter.ts
