@@ -36,6 +36,7 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { NativeScrollView } from "../../native/NativeScrollViewMarker";
 import { ProblemRow } from "../settings/components/ProblemRow";
 import { accessLabel, LINK_SYMBOL } from "../threads/LinkRequestCard";
+import { useWakePresence, WakePresenceLine } from "../../fork/wake/WakeThread";
 
 type ListItem =
   | { readonly kind: "add" | "loading" }
@@ -202,12 +203,13 @@ export function LinkedEnvironmentsList(props: {
         const status = peerLinkStatusText(health, m);
         const healthy = health.kind === "reachable" && health.expiresInDays === null;
         return (
-          <ListRow
-            icon={LINK_SYMBOL}
+          <LinkedEnvironmentRow
+            target={link.environmentId}
             label={link.label}
-            oneLine
+            unreachable={health.kind === "unreachable"}
+            healthy={healthy}
+            status={status}
             disabled={forgetting.has(link.environmentId)}
-            {...(healthy ? { description: status } : { problem: status })}
             onPress={() => open(link, status)}
           />
         );
@@ -238,6 +240,34 @@ export function LinkedEnvironmentsList(props: {
           {gt`Agents on ${{ environment: props.environmentLabel }} can work with threads there.`}
         </Text>
       }
+    />
+  );
+}
+
+/** A sleeping machine that can be woken reads as asleep, never as an error. */
+function LinkedEnvironmentRow(props: {
+  readonly target: EnvironmentId;
+  readonly label: string;
+  readonly unreachable: boolean;
+  readonly healthy: boolean;
+  readonly status: string;
+  readonly disabled: boolean;
+  readonly onPress: () => void;
+}) {
+  const presence = useWakePresence(props.target);
+  const asleep = props.unreachable && presence !== null;
+  return (
+    <ListRow
+      icon={LINK_SYMBOL}
+      label={props.label}
+      oneLine
+      disabled={props.disabled}
+      {...(asleep
+        ? { meta: <WakePresenceLine presence={presence} /> }
+        : props.healthy
+          ? { description: props.status }
+          : { problem: props.status })}
+      onPress={props.onPress}
     />
   );
 }
