@@ -1,0 +1,54 @@
+rebasebot: Proposed 0746a7debe10 · fork: compact every provider at its threshold and before its cache expires
+session 6c6ac0823cc8 onto afed833cbc84
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d1)
+conflict: apps/mobile/src/i18n/translations/de.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/en.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/es.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/fr.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ja.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ko.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/pl.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/pt-BR.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/ru.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/sv.json (CONFLICT (contents))
+conflict: apps/mobile/src/i18n/translations/zh.json (CONFLICT (contents))
+conflict: apps/web/src/components/ChatView.tsx (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/de.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/en.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/es.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/fr.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/ja.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/ko.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/pl.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/pt-BR.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/ru.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/sv.json (CONFLICT (contents))
+conflict: apps/web/src/i18n/translations/zh.json (CONFLICT (contents))
+conflict: packages/provider-acp/src/server/adapter.ts (CONFLICT (contents))
+rule: driver on apps/mobile/src/i18n/translations/de.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/en.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/es.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/fr.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ja.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ko.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pl.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/ru.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/sv.json, applied true
+rule: driver on apps/mobile/src/i18n/translations/zh.json, applied true
+rule: driver on apps/web/src/i18n/translations/de.json, applied true
+rule: driver on apps/web/src/i18n/translations/en.json, applied true
+rule: driver on apps/web/src/i18n/translations/es.json, applied true
+rule: driver on apps/web/src/i18n/translations/fr.json, applied true
+rule: driver on apps/web/src/i18n/translations/ja.json, applied true
+rule: driver on apps/web/src/i18n/translations/ko.json, applied true
+rule: driver on apps/web/src/i18n/translations/pl.json, applied true
+rule: driver on apps/web/src/i18n/translations/pt-BR.json, applied true
+rule: driver on apps/web/src/i18n/translations/ru.json, applied true
+rule: driver on apps/web/src/i18n/translations/sv.json, applied true
+rule: driver on apps/web/src/i18n/translations/zh.json, applied true
+decision d1: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d2: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved fee07398bea: Not lost. The promptCacheDeadline prop is in the carry, re-indented one level (20 to 22 spaces) inside upstream's activeCaptain wrapper around ThreadDetailsPanelHost. Same prop, same value.
+decision d3: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved ffb1d78e303: Intended. Upstream renamed the same lookup. In the carry's parent, rememberedContextUsage was the contextUsageBySessionId lookup for this session; upstream declares initialContextUsage with that lookup and the same fallback. The carry's second declaration would redeclare the name and read a variable upstream removed, so it is dropped.
+accepted intent-preserved fee07398bea apps/web/src/components/ChatView.tsx by fork-sync repair (claude-haiku-5-5): Not lost. The promptCacheDeadline prop is in the carry, re-indented one level (20 to 22 spaces) inside upstream's activeCaptain wrapper around ThreadDetailsPanelHost. Same prop, same value.
+accepted intent-preserved ffb1d78e303 packages/provider-acp/src/server/adapter.ts by fork-sync repair (claude-haiku-5-5): Intended. Upstream renamed the same lookup. In the carry's parent, rememberedContextUsage was the contextUsageBySessionId lookup for this session; upstream declares initialContextUsage with that lookup and the same fallback. The carry's second declaration would redeclare the name and read a variable upstream removed, so it is dropped.
