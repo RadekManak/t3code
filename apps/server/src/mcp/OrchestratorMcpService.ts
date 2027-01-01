@@ -104,7 +104,7 @@ import {
 import { foldSearchText } from "@t3tools/shared/path";
 import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
-import { runRanAfter } from "@t3tools/shared/orchestrationV2ThreadError";
+import { latestRootProviderFailure, runRanAfter } from "@t3tools/shared/orchestrationV2ThreadError";
 import { replaceHiddenModel } from "@t3tools/shared/listedModels";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
 import { resolveModelFavoriteSlug } from "@t3tools/shared/serverSettings";
@@ -317,11 +317,6 @@ export interface OrchestratorMcpServiceShape {
     scope: McpInvocationScope,
     input: OrchestratorMcpThreadForceStopInput,
   ) => Effect.Effect<OrchestrationV2ForceStopThreadResult, OrchestratorMcpFailure>;
-  /** fork: `consult_advisor` waits on a task it started like a `mode=wait` delegation; see fork/advisor. */
-  readonly awaitTaskFor?: (
-    scope: McpInvocationScope,
-    taskId: NodeId,
-  ) => Effect.Effect<OrchestratorMcpDelegateTaskResult, OrchestratorMcpFailure>;
 }
 
 export class OrchestratorMcpService extends Context.Service<
@@ -3975,20 +3970,6 @@ const make = Effect.gen(function* () {
         }),
       );
     }),
-    // fork: the task delivers through this call until the wait ends, like a `mode=wait` delegation.
-    awaitTaskFor: Effect.fn("OrchestratorMcpService.awaitTaskFor")(function* (callerScope, taskId) {
-      const scope = yield* requireThreadScope(callerScope, "consult_advisor");
-      yield* threadManagement
-        .dispatch({
-          type: "delegated_task.wake-policy",
-          commandId: stableCommandId({ scope, requestKey: taskId, operation: "advisor-wake" }),
-          parentThreadId: scope.thread.threadId,
-          taskId,
-          completionWake: "settled_only",
-        })
-        .pipe(Effect.ignore);
-      return yield* awaitTask(scope, taskId, taskId, MAX_WAIT_TIMEOUT_MS);
-    }),
     taskStatus: Effect.fn("OrchestratorMcpService.taskStatus")(function* (callerScope, taskId) {
       const scope = yield* requireThreadScope(callerScope, "task_status");
       return yield* readTask(scope, taskId, "task_status");
@@ -4934,6 +4915,18 @@ const make = Effect.gen(function* () {
         })
         .pipe(Effect.mapError(threadManagementFailure));
       const status = result.run === null ? "idle" : runOutcome(result.run);
+      const failureCode =
+        scope.client?.linked === true && result.run?.status === "failed"
+          ? latestRootProviderFailure(
+              result.run,
+              (yield* threadManagement
+                .getThreadRecords(input.threadId, ["turnItems"], {
+                  turnItemTypes: ["error"],
+                  turnItemRunIds: [result.run.id],
+                })
+                .pipe(Effect.mapError(threadManagementFailure))).turnItems,
+            )?.code
+          : undefined;
       // A task's first run carries no task id; the child's untagged runs continue that task
       // until it has a result.
       const taskId =
@@ -5020,6 +5013,7 @@ const make = Effect.gen(function* () {
               resultRun: { runId: result.resultRun.id, status: runOutcome(result.resultRun) },
             }),
         ...(result.run?.output === undefined ? {} : { output: result.run.output.value }),
+        ...(failureCode == null ? {} : { failureCode }),
       } satisfies OrchestratorMcpThreadWaitResult;
     }),
     interruptThread: Effect.fn("OrchestratorMcpService.interruptThread")(function* (scope, input) {

@@ -40,7 +40,6 @@ Type `/` for commands or `$` for [skills](./tools.md). Use `:skill-name` to inse
 - `/compact` reduces context where supported. `/clear` starts a new session with earlier messages still visible.
 - `/fork` starts another thread through the last completed reply. Use [side chats](./thread-sidebar.md#side-chats) for a quick question.
 - If a tool change hasn't applied, run **Restart agent session** from the command palette.
-- **Settings → Chat → Show prompt cache status** shows when the prompt cache expires, in the context meter tooltip or in the composer during the last ten minutes. See [idle compaction](./providers-claude.md#compact-long-conversations).
 
 ## Goals
 

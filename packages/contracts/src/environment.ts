@@ -92,9 +92,6 @@ export const ServerSelfUpdateCapability = Schema.Literals([
 export type ServerSelfUpdateCapability = typeof ServerSelfUpdateCapability.Type;
 
 export const ExecutionEnvironmentCapabilities = Schema.Struct({
-  providerCompaction: Schema.optionalKey(Schema.Boolean),
-  forkThreadCost: Schema.optionalKey(Schema.Boolean),
-  advisor: Schema.optionalKey(Schema.Boolean),
   repositoryIdentity: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
   connectionProbe: Schema.optionalKey(Schema.Boolean),
   /** A DPoP session from a pairing link renews at /oauth/token; pair with a bearer where absent. */
@@ -149,10 +146,6 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   /** Hide the switch when absent; older servers silently drop per-project provider patches. */
   projectProviderInstanceOverrides: Schema.optionalKey(Schema.Boolean),
   threadSnooze: Schema.optionalKey(Schema.Boolean),
-  /** Serves the `threadSnapshots.*` RPCs and `GET /s/:code`; hide snapshot sharing where absent. */
-  threadSnapshots: Schema.optionalKey(Schema.Boolean),
-  /** Serves the `guideSnapshots.*` RPCs and their `/s/:code` pages; hide guide sharing where absent. */
-  guideSnapshots: Schema.optionalKey(Schema.Boolean),
   /** Serves `orchestration.forceStopThread`; hide Force stop where it is absent. */
   threadForceStop: Schema.optionalKey(Schema.Boolean),
   /** Sends `hostPressureUpdated` to config subscribers that ask for it. */
@@ -193,6 +186,8 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   serverUpdateThreadContinuation: Schema.optionalKey(Schema.Boolean),
   /** Only explicit false skips Live Activity seeding; older servers may still publish. */
   agentActivityPublishing: Schema.optionalKey(Schema.Boolean),
+  /** Honors `holdPhoneAlertsAtComputer`; older servers drop it, so hide its switch where absent. */
+  phoneAlertHold: Schema.optionalKey(Schema.Boolean),
   projectCloneTracking: Schema.optionalKey(Schema.Boolean),
   /** Server keeps `pinned` and `archived` from project.update. Older servers drop them. */
   projectOrganization: Schema.optionalKey(Schema.Boolean),
@@ -222,8 +217,6 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   /** Thread shells carry `handoffBlocked`. Older servers hide held runs from the shell and never
       send it, so its absence there does not mean a move would be accepted. */
   threadHandoffBlocked: Schema.optionalKey(Schema.Boolean),
-  forkWake: Schema.optionalKey(Schema.Boolean),
-  forkWakeLifecycle: Schema.optionalKey(Schema.Boolean),
   /** Server has the Thread groups beta and its `threadGroupsEnabled` setting. */
   threadGroups: Schema.optionalKey(Schema.Boolean),
   /** Server's `/mcp` narrows an OAuth client's modes from `T3-Mode-Limit`, so
@@ -245,6 +238,9 @@ export const ExecutionEnvironmentCapabilities = Schema.Struct({
   /** `t3_thread_wait` with `untilDelegatedWorkSettled` names the waited run's own answer as
       `resultRun`, never a run another send started or its restart. */
   runScopedThreadWait: Schema.optionalKey(Schema.Boolean),
+  /** Accepts `t3_thread_delegation_claims`, which releases threads a linked environment never
+      delegated, and `T3-Keep-Link-Expiry`, so that call does not renew the link. */
+  delegationClaims: Schema.optionalKey(Schema.Boolean),
   /** Accepts `t3_thread_import`, for threads handed off here from a linked environment. */
   threadImport: Schema.optionalKey(Schema.Boolean),
   /** Accepts a gzip-compressed tar for a No project thread move. */

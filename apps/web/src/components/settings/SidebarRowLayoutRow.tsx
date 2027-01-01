@@ -1,4 +1,3 @@
-import { COST_ITEM_ICONS, useCostFormLabel } from "../../fork/cost/sidebarCostForms";
 import {
   DndContext,
   type DragMoveEvent,
@@ -553,16 +552,14 @@ function DraggableChip(props: {
 /** What each form is called, for the chip and its menu. */
 function useFormLabel() {
   const gt = useGT();
-  const costFormLabel = useCostFormLabel();
-  return (form: SidebarRowItemForm, id?: SidebarRowItemId) =>
-    costFormLabel(form, id) ??
-    (form === "compact"
+  return (form: SidebarRowItemForm) =>
+    form === "compact"
       ? gt`Icon only`
       : form === "wide"
         ? gt`Icon and name`
         : form === "truncate"
           ? gt({ context: "thread title stays on one line" })`One line`
-          : gt({ context: "thread title may wrap" })`Wrap to two lines`);
+          : gt({ context: "thread title may wrap" })`Wrap to two lines`;
 }
 
 /** Icon only keeps a name, such as a computer's, off the sidebar; hover still shows it. */
@@ -595,7 +592,7 @@ function ItemFormMenu(props: { layout: SidebarRowLayout; token: SidebarRowToken;
             {sidebarRowItemForms(props.token.id).map((form) => (
               <MenuRadioItem key={form} value={form} closeOnClick>
                 <span className="flex items-center gap-3">
-                  <span className="flex-1">{formLabel(form, props.token.id)}</span>
+                  <span className="flex-1">{formLabel(form)}</span>
                   <span className="flex size-3.5 shrink-0">
                     <MenuRadioItemIndicator />
                   </span>
@@ -674,6 +671,7 @@ function PreviewWidthHandle(props: {
       tabIndex={0}
       className="absolute inset-y-0 -end-2 w-3 cursor-col-resize touch-none rounded-sm outline-none after:absolute after:inset-y-2 after:start-1/2 after:w-0.5 after:-translate-x-1/2 after:rounded-full after:bg-border hover:after:bg-primary/60 focus-visible:after:bg-primary"
       onPointerDown={(event) => {
+        if (event.button !== 0) return;
         event.currentTarget.setPointerCapture(event.pointerId);
         dragRef.current = { x: event.clientX, width: props.width };
       }}
@@ -863,7 +861,6 @@ const ITEM_ICONS: Record<Exclude<SidebarRowItemId, "spacer">, typeof TypeIcon> =
   issues: IssueGlyph.issue,
   agents: CpuIcon,
   time: ClockIcon,
-  ...COST_ITEM_ICONS,
 };
 
 function ItemFace(props: { token: SidebarRowToken }) {
@@ -876,9 +873,7 @@ function ItemFace(props: { token: SidebarRowToken }) {
       <Icon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       <span className="min-w-0 truncate">{label(props.token.id)}</span>
       {props.token.form ? (
-        <span className="shrink-0 text-muted-foreground/70">
-          {formLabel(props.token.form, props.token.id)}
-        </span>
+        <span className="shrink-0 text-muted-foreground/70">{formLabel(props.token.form)}</span>
       ) : null}
     </span>
   );

@@ -74,7 +74,7 @@ import {
   MAX_REPORTED_DEPTH,
   toolOutcome,
 } from "../telemetry/ProviderDimensions.ts";
-import { advertisedJsonSchema } from "./advertisedJsonSchema.ts";
+import { advertisedJsonSchema, linkOnlyParameters } from "./advertisedJsonSchema.ts";
 import * as McpClientInput from "./McpClientInput.ts";
 import * as McpInvocationContext from "./McpInvocationContext.ts";
 import * as McpToolAccess from "./McpToolAccess.ts";
@@ -148,11 +148,6 @@ import { HtmlPreviewTool, HtmlPreviewToolkit, HtmlRenderToolkit } from "./toolki
 import { MCP_HTTP_PATH } from "../httpCors.ts";
 import { requestUrl } from "../requestUrl.ts";
 import { routineSpan } from "@t3tools/shared/observability";
-import { advisorCallers } from "../fork/advisor/advisorAccess.ts";
-import * as EnvironmentWake from "../fork/wake/EnvironmentWake.ts";
-import { WakeHandlers, WakeToolkit } from "../fork/wake/WakeToolkit.ts";
-import * as AdvisorService from "../fork/advisor/AdvisorService.ts";
-import { AdvisorHandlers, AdvisorToolkit } from "../fork/advisor/AdvisorToolkit.ts";
 
 const mcpResourceMetadataUrl = (request: HttpServerRequest.HttpServerRequest) =>
   requestUrl(request).pipe(
@@ -399,13 +394,11 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
       agentFeedback: settings.agentFeedback.mode,
       workflows: settings.workflowsEnabled,
       threadGroups: settings.threadGroupsEnabled,
-      advisor: advisorCallers(settings),
     })),
     Effect.orElseSucceed(() => ({
       agentFeedback: "off" as const,
       workflows: false,
       threadGroups: false,
-      advisor: undefined,
     })),
   );
   const pullRequests = yield* Effect.serviceOption(PullRequestService.PullRequestService);
@@ -565,7 +558,7 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
     );
     if (asked === undefined) return invalidModeLimit;
     const limited = McpInvocationContext.withRuntimeModeCeiling(asked, runtimeModeCeiling);
-    const { agentFeedback, workflows, threadGroups, advisor } = yield* settingsFlags;
+    const { agentFeedback, workflows, threadGroups } = yield* settingsFlags;
     if (limited.client?.linked === true && linksDisabled !== undefined) {
       return linkedEnvironmentsOff;
     }
@@ -583,7 +576,6 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
       agentFeedback,
       workflows,
       threadGroups,
-      advisor,
       origin,
       ...(forge === undefined ? {} : { forge }),
       ...(toolExposure === undefined ? {} : { toolExposure }),
@@ -864,8 +856,9 @@ const decodeJsonText = Schema.decodeUnknownOption(Schema.fromJsonString(Schema.U
  */
 const advertisedArgumentsOnly = (tool: Tool.Any) => {
   const { properties } = advertisedJsonSchema(tool);
-  const accepted = new Set(Predicate.isObject(properties) ? Object.keys(properties) : []);
-  const acceptedText = [...accepted].join(", ") || "none";
+  const advertised = Predicate.isObject(properties) ? Object.keys(properties) : [];
+  const accepted = new Set([...advertised, ...linkOnlyParameters(tool)]);
+  const acceptedText = advertised.join(", ") || "none";
   const targetSchema =
     tool.name === "delegate_task" && Predicate.isObject(properties) ? properties.target : undefined;
   const acceptedTarget =
@@ -1434,7 +1427,7 @@ const withToolAnalytics =
             isInputTargetHandoff(tool, args) ||
             hasAction(RESULT_TARGET_ACTIONS, tool, args);
           const outcome = toolOutcome(result, failure.code);
-          // Client credentials (no calling thread) report an unknown caller.
+          // Client credentials (no calling thread) report an unknown provider and how they connected.
           const scope = Option.getOrUndefined(
             yield* Effect.serviceOption(McpInvocationContext.McpInvocationContext),
           );
@@ -1473,6 +1466,7 @@ const withToolAnalytics =
               )
             : [];
           const targets = yield* Effect.forEach(targetIds, shellOf);
+          const mcpClient = yield* Effect.serviceOption(McpSchema.McpServerClient);
           for (const properties of agentToolProperties({
             tool,
             providers,
@@ -1480,6 +1474,16 @@ const withToolAnalytics =
             ...(invocation === undefined
               ? {}
               : { callerProviderInstanceId: invocation.providerInstanceId }),
+            ...(scope?.client === undefined
+              ? {}
+              : {
+                  callerClient: inbound
+                    ? "linked"
+                    : Option.getOrUndefined(mcpClient)?.clientInfo.name ===
+                        McpInvocationContext.CLI_CLIENT_NAME
+                      ? "cli"
+                      : "mcp_client",
+                }),
             ...(caller === undefined || invocation === undefined
               ? {}
               : {
@@ -1945,24 +1949,6 @@ export const layerTools = Layer.mergeAll(
   layerDeviceToolkit,
   layerHtmlToolkit,
   layerMessageToolkit,
-  Layer.unwrap(
-    Effect.serviceOption(EnvironmentWake.EnvironmentWake).pipe(
-      Effect.map(
-        Option.match({
-          onNone: () => Layer.empty,
-          onSome: (wake) =>
-            toolkitRegistration(WakeToolkit, WakeHandlers).pipe(
-              Layer.provide(Layer.succeed(EnvironmentWake.EnvironmentWake, wake)),
-            ),
-        }),
-      ),
-    ),
-  ),
-  // fork: consult_advisor
-  toolkitRegistration(AdvisorToolkit, AdvisorHandlers).pipe(
-    Layer.provide(AdvisorService.layer),
-    Layer.provide(OrchestratorMcpService.layer),
-  ),
 );
 
 const enabledWhenFallbackClient = {

@@ -38,6 +38,9 @@ export interface McpThreadCaller {
   readonly subagent?: boolean;
 }
 
+/** The MCP client name the `t3` CLI connects with. */
+export const CLI_CLIENT_NAME = "t3-thread-cli";
+
 export interface McpClientCaller {
   readonly sessionId: string;
   readonly label: string;
@@ -73,6 +76,13 @@ export const MODE_LIMIT_HEADER = "t3-mode-limit";
  * session now ends. Using a link renews it, so the linking side keeps this.
  */
 export const LINK_EXPIRES_AT_HEADER = "t3-link-expires-at";
+
+/**
+ * `T3-Keep-Link-Expiry: 1` marks a peer link's request that its server makes on its own, with
+ * no user behind it. The session is verified as usual but keeps its expiry. Older peers ignore
+ * it; one with the `delegationClaims` capability reads it.
+ */
+export const KEEP_LINK_EXPIRY_HEADER = "t3-keep-link-expiry";
 
 /**
  * `T3-Sender-Thread: <environmentId>/<threadId>/<title>`, each URI-encoded: the
@@ -187,8 +197,6 @@ export interface McpInvocationScope {
   readonly forge?: boolean;
   /** Set from `t3-tool-exposure` when an ACP client defers optional T3 MCP tools. */
   readonly toolExposure?: McpToolExposureMode | undefined;
-  /** fork: who may call `consult_advisor`; unset while the advisor is off. */
-  readonly advisor?: "top-level" | "all" | undefined;
 }
 
 /** The thread whose agent is calling: one here, or a linked environment's calling through its link. */

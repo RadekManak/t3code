@@ -1,10 +1,10 @@
-import { ADVISOR_SETTINGS_SEARCH_ITEMS } from "../../fork/advisor/advisorSettingsSearch";
 import { HOSTED_APP_CHANNEL } from "~/branding";
 import { isElectron } from "~/env";
 import { isMacPlatform, isWindowsPlatform, normalizeSearchText } from "~/lib/utils";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { STATIC_KEYBINDING_COMMANDS, type KeybindingCommand } from "@t3tools/contracts/keybindings";
 import { hiddenSettingsTitle } from "@t3tools/client-runtime/hidden-settings";
+import { PHONE_ALERT_HOLD_TITLE } from "@t3tools/client-runtime/phone-alert-hold";
 import { languageSearchTerms } from "@t3tools/client-runtime/locales";
 import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
 import {
@@ -81,6 +81,7 @@ export interface SettingsSearchItem {
   readonly peerLinksOnly?: boolean;
   readonly fastWorktreeCheckoutOnly?: boolean;
   readonly deleteOldToolCallsOnly?: boolean;
+  readonly phoneAlertHoldOnly?: boolean;
   /** Listed only while the hidden Labs section shows. */
   readonly hiddenOnly?: boolean;
   readonly agentFeedbackOnly?: boolean;
@@ -101,6 +102,7 @@ export interface SettingsSearchAvailability {
   readonly hasPeerLinkHost?: boolean;
   readonly hasFastWorktreeCheckoutEnvironment?: boolean;
   readonly hasDeleteOldToolCallsEnvironment?: boolean;
+  readonly hasPhoneAlertHoldEnvironment?: boolean;
   readonly hiddenSettingsVisible?: boolean;
   readonly hasAgentFeedbackEnvironment?: boolean;
   /** An environment without a provider allow-list, which hides text generators. */
@@ -449,12 +451,6 @@ const SETTINGS_ROWS = [
     title: msg("Effort display"),
     to: "/settings/appearance",
     searchTerms: [msg("reasoning effort thinking bars graph word label level composer")],
-  },
-  {
-    id: "show-turn-cost",
-    title: msg("Show turn cost"),
-    to: "/settings/appearance",
-    searchTerms: [msg("price dollars usd api spend tokens turn chip model")],
   },
   {
     id: "math-rendering",
@@ -930,6 +926,13 @@ const SETTINGS_ROWS = [
     searchTerms: [msg("notification sound quiet completion finished approval input failure")],
   },
   {
+    id: "phone-alert-hold",
+    title: PHONE_ALERT_HOLD_TITLE,
+    to: "/settings/general",
+    phoneAlertHoldOnly: true,
+    searchTerms: [msg("mobile push notification delay quiet mute read active desk away")],
+  },
+  {
     id: "host-request-notifications",
     title: msg("T3 Connect join requests"),
     to: "/settings/general",
@@ -1029,11 +1032,6 @@ const SETTINGS_ROWS = [
     searchTerms: [msg("composer rich text tiptap bold italic markdown styled wysiwyg")],
   },
   {
-    id: "prompt-cache-status",
-    title: msg("Show prompt cache status"),
-    to: "/settings/chat",
-  },
-  {
     id: "send-shortcut",
     title: msg("Send shortcut"),
     to: "/settings/chat",
@@ -1067,7 +1065,6 @@ const SETTINGS_ROWS = [
       ),
     ],
   },
-  ...ADVISOR_SETTINGS_SEARCH_ITEMS, // fork: consult_advisor
   {
     id: "file-link-open-target",
     title: msg("Open file links in"),
@@ -1798,10 +1795,7 @@ const SETTINGS_ROWS = [
     title: msg("Linked environments"),
     to: "/settings/connections",
     targetId: "linked-environments",
-    searchTerms: [
-      msg("link peer another machine vps agents work there handoff pairing code"),
-      msg("wake sleeping machine wake-on-lan magic packet"),
-    ],
+    searchTerms: [msg("link peer another machine vps agents work there handoff pairing code")],
   },
   {
     id: "remote-environments",
@@ -1859,6 +1853,7 @@ const SETTINGS_SUBSECTIONS = {
     rows: [
       "thread-notifications",
       "notifications-only-when-needed",
+      "phone-alert-hold",
       "in-app-notifications",
       "host-request-notifications",
     ],
@@ -2248,6 +2243,7 @@ export function filterAvailableSettingsSearchItems(
       (!item.fastWorktreeCheckoutOnly ||
         availability.hasFastWorktreeCheckoutEnvironment === true) &&
       (!item.deleteOldToolCallsOnly || availability.hasDeleteOldToolCallsEnvironment === true) &&
+      (!item.phoneAlertHoldOnly || availability.hasPhoneAlertHoldEnvironment === true) &&
       (!item.hiddenOnly || availability.hiddenSettingsVisible === true) &&
       (!item.agentFeedbackOnly || availability.hasAgentFeedbackEnvironment === true) &&
       (!item.textGeneratorsOnly || availability.hasTextGeneratorsEnvironment === true) &&

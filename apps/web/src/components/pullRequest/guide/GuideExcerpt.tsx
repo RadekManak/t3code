@@ -35,7 +35,7 @@ import {
   toViewerSide,
 } from "../PullRequestReviewAnnotation";
 import type { PendingReviewComment } from "../pullRequestReviewStore";
-import { excerptRows, fileDiffRows, rowsToPatch } from "@t3tools/client-runtime/review-guide-tour";
+import { fileDiffExcerpt, rowsToPatch } from "@t3tools/client-runtime/review-guide-tour";
 import type { PullRequestCompletionScope } from "../PullRequestMarkdownTextarea";
 import { excerptLoader } from "./GuideExcerpt.logic";
 import { GuideNoteMarker } from "./GuideNotes";
@@ -82,8 +82,7 @@ type ExcerptSlice = NonNullable<ReturnType<typeof excerptSlice>>;
 
 function excerptSlice(file: FileDiffMetadata | null, excerpt: PullRequestReviewGuideExcerpt, m: M) {
   if (file === null) return null;
-  const rows = fileDiffRows(file);
-  const shown = excerptRows(rows, excerpt);
+  const { rows: shown, total } = fileDiffExcerpt(file, excerpt);
   if (shown.length === 0) return null;
   const parsed = getRenderablePatch(
     rowsToPatch(excerpt.path, resolveFileDiffPreviousPath(file), shown),
@@ -97,7 +96,7 @@ function excerptSlice(file: FileDiffMetadata | null, excerpt: PullRequestReviewG
     additions: new Set(shown.flatMap((row) => (row.newLine === null ? [] : [row.newLine]))),
     deletions: new Set(shown.flatMap((row) => (row.oldLine === null ? [] : [row.oldLine]))),
   };
-  return { fileDiff, rows: shown, shown: shown.length, total: rows.length, drawn };
+  return { fileDiff, rows: shown, shown: shown.length, total, drawn };
 }
 
 export function GuideExcerpt({
@@ -114,8 +113,8 @@ export function GuideExcerpt({
   loading: boolean;
   notes: ReadonlyArray<ExcerptNoteMarker>;
   commenting: ExcerptCommenting | null;
-  loadDiffFiles: FileDiffContentsLoader | null;
-  onOpenFile: ((path: string) => void) | null;
+  loadDiffFiles: FileDiffContentsLoader;
+  onOpenFile: (path: string) => void;
 }) {
   const m = useMessages();
   // Keep selections outside ExcerptDiff to survive head reloads.
@@ -157,11 +156,9 @@ export function GuideExcerpt({
               lines <Var>{excerpt.start}</Var>-<Var>{excerpt.end}</Var> are not in the loaded diff.
             </T>
           </span>
-          {onOpenFile !== null ? (
-            <Button size="xs" variant="outline" onClick={() => onOpenFile(excerpt.path)}>
-              <T>Open in Code</T>
-            </Button>
-          ) : null}
+          <Button size="xs" variant="outline" onClick={() => onOpenFile(excerpt.path)}>
+            <T>Open in Code</T>
+          </Button>
         </div>
       )}
     </figure>
@@ -184,16 +181,15 @@ function ExcerptDiff({
   slice: ExcerptSlice;
   draft: CommentDraft | null;
   setDraft: (draft: CommentDraft | null) => void;
-  loadDiffFiles: FileDiffContentsLoader | null;
+  loadDiffFiles: FileDiffContentsLoader;
   notes: ReadonlyArray<ExcerptNoteMarker>;
   commenting: ExcerptCommenting | null;
-  onOpenFile: ((path: string) => void) | null;
+  onOpenFile: (path: string) => void;
 }) {
   const m = useMessages();
   const resolvedTheme = useRenderedAppearance();
   const diffThemeName = useDiffThemeName(resolvedTheme);
-  const loadExcerptFiles =
-    loadDiffFiles === null ? null : excerptLoader(excerpt, file, slice.rows, loadDiffFiles);
+  const loadExcerptFiles = excerptLoader(excerpt, file, slice.rows, loadDiffFiles);
 
   const annotations = (() => {
     const groups = new Map<string, DiffLineAnnotation<ExcerptAnnotation>>();
@@ -322,16 +318,14 @@ function ExcerptDiff({
                     },
                   )}`}
             </span>
-            {onOpenFile !== null ? (
-              <Button
-                size="icon-xs"
-                variant="ghost-muted"
-                aria-label={gt`Open ${{ path: excerpt.path }} in Code`}
-                onClick={() => onOpenFile(excerpt.path)}
-              >
-                <ArrowUpRightIcon aria-hidden />
-              </Button>
-            ) : null}
+            <Button
+              size="icon-xs"
+              variant="ghost-muted"
+              aria-label={gt`Open ${{ path: excerpt.path }} in Code`}
+              onClick={() => onOpenFile(excerpt.path)}
+            >
+              <ArrowUpRightIcon aria-hidden />
+            </Button>
           </span>
         )}
       />
