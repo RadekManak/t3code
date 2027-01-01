@@ -13,12 +13,7 @@ import * as Effect from "effect/Effect";
 export const MCP_TOOL_EXPOSURE_HEADER = "t3-tool-exposure";
 /** Sent on Codex's direct-only MCP registration so `tools/list` returns only its direct pair. */
 export const MCP_DIRECT_TOOLS_HEADER = "t3-direct-tools";
-// fork: consult_advisor blocks like the others.
-export const CODEX_DIRECT_ONLY_T3_TOOLS = [
-  "t3_thread_wait",
-  "delegate_task",
-  "consult_advisor",
-] as const;
+export const CODEX_DIRECT_ONLY_T3_TOOLS = ["t3_thread_wait", "delegate_task"] as const;
 export const CODEX_DIRECT_ONLY_T3_TOOL_SET: ReadonlySet<string> = new Set(
   CODEX_DIRECT_ONLY_T3_TOOLS,
 );
@@ -102,6 +97,14 @@ export interface McpProviderSessionConfig {
    */
   readonly gatewaySignInRequired?: (server: string) => Effect.Effect<boolean>;
 }
+
+/**
+ * A captain only talks and coordinates. Its brief is all it hears from T3 Code, so adapters leave
+ * the general instructions out, and the agent's own tools too where the provider can.
+ */
+export const isCaptainSession = (
+  session: Pick<McpProviderSessionConfig, "capabilities"> | undefined,
+): boolean => session?.capabilities?.has("captain") === true;
 
 export function withAgentDeviceEnvironment(
   base: NodeJS.ProcessEnv,

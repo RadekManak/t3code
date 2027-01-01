@@ -706,13 +706,28 @@ export const layer: Layer.Layer<
               )
                 return [];
               const now = yield* DateTime.now;
+              // The adapter knows its thread as the turn started. A captain can have moved it since.
+              const parent =
+                existing === null &&
+                offered.lineage.relationshipToParent === "subagent" &&
+                offered.lineage.parentThreadId !== null
+                  ? yield* projections.findThread(offered.lineage.parentThreadId)
+                  : null;
               return [
                 yield* makeDomainEvent(input, {
                   type: existing === null ? "thread.created" : "thread.metadata-updated",
                   threadId: offered.id,
                   payload:
                     existing === null
-                      ? offered
+                      ? parent === null
+                        ? offered
+                        : {
+                            ...offered,
+                            lineage: {
+                              ...offered.lineage,
+                              rootThreadId: parent.lineage.rootThreadId,
+                            },
+                          }
                       : {
                           ...existing,
                           title: offered.title,
@@ -796,14 +811,7 @@ export const layer: Layer.Layer<
                 yield* makeDomainEvent(input, {
                   type: "provider-turn.updated",
                   ...(input.event.threadId === undefined ? {} : { threadId: input.event.threadId }),
-                  payload:
-                    input.event.providerTurn.status === "completed" &&
-                    input.event.providerTurn.tokenUsage !== undefined
-                      ? yield* projections.withCacheDeadline(
-                          input.providerInstanceId,
-                          input.event.providerTurn,
-                        )
-                      : input.event.providerTurn,
+                  payload: input.event.providerTurn,
                   nodeId: input.event.providerTurn.nodeId,
                 }),
               ];

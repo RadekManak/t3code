@@ -89,6 +89,7 @@ import {
   PinIcon,
   PinOffIcon,
   PlugIcon,
+  ShipWheelIcon,
   SquarePenIcon,
   TextSearchIcon,
   UserPlusIcon,
@@ -275,7 +276,6 @@ import {
   remoteProjectSourceIcon,
   sourceControlHostIcon,
 } from "./CommandPaletteAddProject";
-import { useWakePaletteItems } from "~/fork/wake/wakePalette";
 import { useCommandPaletteThreadActions } from "./CommandPaletteThreadActions";
 import { THREAD_ACTION_SHORTCUTS } from "./threadActionMenu.logic";
 import {
@@ -1575,6 +1575,31 @@ function OpenCommandPaletteDialog(props: {
       });
     }
 
+    if (
+      activeProjectTitle &&
+      contextualProjectRef !== null &&
+      serverConfigs.get(contextualProjectRef.environmentId)?.settings.captainsEnabled
+    ) {
+      actionItems.push({
+        kind: "action",
+        value: "action:new-captain",
+        searchTerms: ["new captain", "orchestrate", "delegate", "agents", "threads"],
+        title: (
+          <T>
+            New captain in{" "}
+            <bdi className="font-semibold">
+              <Var>{activeProjectTitle}</Var>
+            </bdi>
+          </T>
+        ),
+        searchTitle: gt`New captain in ${{ project: activeProjectTitle }}`,
+        icon: <ShipWheelIcon className={ITEM_ICON_CLASS} />,
+        run: async () => {
+          await handleNewThread(readNewThreadProjectRef(contextualProjectRef), { captain: true });
+        },
+      });
+    }
+
     actionItems.push({
       kind: "submenu",
       value: "action:new-thread-in",
@@ -1862,8 +1887,7 @@ function OpenCommandPaletteDialog(props: {
     });
   }
 
-  const wakePaletteItems = useWakePaletteItems();
-  actionItems.push(...currentThreadActionItems, ...wakePaletteItems);
+  actionItems.push(...currentThreadActionItems);
 
   actionItems.push({
     kind: "action",

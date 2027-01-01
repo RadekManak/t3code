@@ -36,7 +36,6 @@ On web or desktop finish work before **Switch to Codex CLI → Switch**. Switchi
 - For supported accounts enable image generation in new sessions with `-c features.image_generation=true` in **Launch arguments**. For audio install and enable Sound and type `$sound`.
 - For MCP OAuth select **Settings → Tools → Sign in**, approve in your browser and paste the redirect into **Finish sign-in**.
 - `/feedback <description>` uploads the conversation and Codex logs to OpenAI.
-- **Flex tier**: When OpenAI has no Flex capacity, T3 Code keeps retrying the turn for 20 minutes, then fails it. Change the wait with **Flex retry window** in the Codex instance's settings, or pick **Run on the Standard tier** under **When Flex stays unavailable** to finish at Standard pricing. Flex works with an API key; ChatGPT sign-ins may reject it.
 
 ## OpenAI Chrome extension
 
