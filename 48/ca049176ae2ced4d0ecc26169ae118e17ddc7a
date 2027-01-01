@@ -1,0 +1,4 @@
+rebasebot: Pending bc87da123e7d · fork: show model and API cost on turns, threads, and the sidebar
+session e31643bc4490 onto 7a93e6fa8d66
+conflict: apps/web/src/components/chat/MessagesTimeline.tsx (CONFLICT (contents))
+fail no-new-markers f734a007929 apps/web/src/components/chat/MessagesTimeline.tsx
