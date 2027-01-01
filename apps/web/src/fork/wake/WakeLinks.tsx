@@ -3,7 +3,7 @@ import type { WakePresence } from "@t3tools/client-runtime/fork/wake";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { T, useGT } from "gt-react";
 import { PowerIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 import { Button } from "~/components/ui/button";
 import { Spinner } from "~/components/ui/spinner";
@@ -67,7 +67,8 @@ export function WakeGroupedLinks<Link extends { readonly environmentId: Environm
       {links
         .filter((link) => !grouped.has(link.environmentId))
         .map((link) => (
-          <div key={link.environmentId}>{renderRow(link)}</div>
+          // No wrapper: "Show more" focuses the row after the last one it showed.
+          <Fragment key={link.environmentId}>{renderRow(link)}</Fragment>
         ))}
     </>
   );
