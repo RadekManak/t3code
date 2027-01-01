@@ -1,4 +1,3 @@
-import { thresholdCompactionLabels } from "../../fork/compaction/thresholdCompactionLabels";
 import type { WorkflowAgentCounts } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import * as DateTime from "effect/DateTime";
 import { type M, mSource, msg, plural, part } from "gt-react";
@@ -1373,10 +1372,15 @@ function groupTimelineEntriesByTurn(
     const runId = foldTargets?.get(resolvedRunId) ?? previousKey;
     let group = groupsByRunId.get(runId);
     if (!group) {
+      // After a history gap, the last loaded prompt can belong to an earlier run.
+      // A prompt without a run ID can't be told apart, so it still counts.
       group = {
         entries: [],
         runless: runId === runlessKey,
-        startBoundary: pendingBoundary?.createdAt ?? null,
+        startBoundary:
+          runlessKey !== null || responseKey === runId
+            ? (pendingBoundary?.createdAt ?? null)
+            : null,
         anchorEntryId: pendingBoundary?.anchorEntryId ?? entry.id,
         steerSegments: [],
         wakeSegments: [],
@@ -2062,6 +2066,8 @@ export function deriveMessagesTimelineRows(
     expandedAttemptIds?: ReadonlySet<RunAttemptId>;
     expandedWorkGroupIds?: ReadonlySet<string>;
     isWorking: boolean;
+    /** The last read failed: saved running work stays listed without counting as live. */
+    stale?: boolean;
     /** Native subagent work has no app run; runless entries form the live response. */
     runlessWorkActive?: boolean;
     activeTurnStartedAt?: string | null;
@@ -2222,10 +2228,11 @@ export function deriveMessagesTimelineRows(
   }
   const runIdIsActiveResponse = (runId: RunId | null | undefined) =>
     runId == null ? runlessWorkActive : activeVisualResponseRunIds.has(runId);
-  const workEntryIsInActiveRun = (entry: WorkLogEntry) =>
-    input.isWorking &&
+  const workEntryIsUnfinished = (entry: WorkLogEntry) =>
     entry.toolLifecycleStatus === "inProgress" &&
     (entry.runId == null ? runlessWorkActive : entry.runId === unsettledRunId);
+  const workEntryIsInActiveRun = (entry: WorkLogEntry) =>
+    input.isWorking && workEntryIsUnfinished(entry);
 
   const activeTurnHeaderIndex = input.isWorking
     ? lastResponseBoundaryIndex(timelineEntries) + 1
@@ -2396,10 +2403,6 @@ export function deriveMessagesTimelineRows(
   // continuing?" question folds into the compaction it asked for.
   const stoppedByRunId = new Map<RunId, OrchestrationV2ThreadReference>();
   const compactionRuns = new Map<RunId, OrchestrationV2IdleCompaction | undefined>();
-  const thresholdLabels = new Map<
-    RunId,
-    NonNullable<ReturnType<typeof thresholdCompactionLabels>>
-  >();
   const compactedRunIds = new Set<RunId>();
   const pendingResumeCompactionAgeByRunId = new Map<RunId, string>();
   const resumeCompactionAgeByEntryId = new Map<string, string>();
@@ -2409,13 +2412,7 @@ export function deriveMessagesTimelineRows(
       entry.message.runId !== null &&
       isCompactionCommandMessage(entry.message)
     ) {
-      const reason = idleCompactionOf(entry.message);
-      compactionRuns.set(entry.message.runId, reason);
-      const labels =
-        reason === "beforeCacheExpires"
-          ? thresholdCompactionLabels(entry.message.id, resolve)
-          : undefined;
-      if (labels !== undefined) thresholdLabels.set(entry.message.runId, labels);
+      compactionRuns.set(entry.message.runId, idleCompactionOf(entry.message));
     } else if (entry.kind === "event") {
       const { item } = entry.projectedItem;
       if (item.type === "run_interrupt_request" && item.runId !== null && item.stoppedBy) {
@@ -2439,8 +2436,7 @@ export function deriveMessagesTimelineRows(
   const compactionTitle = (runId: RunId | null | undefined, entryId: string) => {
     if (runId == null) return undefined;
     const reason = compactionRuns.get(runId);
-    if (reason !== undefined)
-      return thresholdLabels.get(runId)?.title ?? resolve(IDLE_COMPACTION_TITLES[reason]);
+    if (reason !== undefined) return resolve(IDLE_COMPACTION_TITLES[reason]);
     const age = resumeCompactionAgeByEntryId.get(entryId);
     return age ? resolve(msg`Context compacted after ${{ age }} idle`) : undefined;
   };
@@ -2634,8 +2630,6 @@ export function deriveMessagesTimelineRows(
       const compactionRunId = timelineEntry.entry.runId;
       const title = compactionTitle(compactionRunId, timelineEntry.id);
       const reason = compactionRunId == null ? undefined : compactionRuns.get(compactionRunId);
-      const compacting =
-        compactionRunId == null ? undefined : thresholdLabels.get(compactionRunId)?.compacting;
       const failed = compaction?.type === "compaction" && compaction.status === "failed";
       const failure = failed ? compaction.summary?.trim() || undefined : undefined;
       const compacted =
@@ -2655,9 +2649,7 @@ export function deriveMessagesTimelineRows(
         ...(failure ? { failure } : {}),
         createdAt: timelineEntry.createdAt,
         label:
-          active && reason
-            ? (compacting ?? resolve(IDLE_COMPACTING_LABELS[reason]))
-            : timelineEntry.entry.label,
+          active && reason ? resolve(IDLE_COMPACTING_LABELS[reason]) : timelineEntry.entry.label,
         tokenCounts:
           compaction?.type === "compaction"
             ? contextCompactionTokenCounts(compaction, input.locale)
@@ -2746,7 +2738,7 @@ export function deriveMessagesTimelineRows(
       const visibleGroupedEntries = groupedEntries.filter((entry) =>
         workEntryIsVisibleInGroup(
           entry,
-          workEntryIsInActiveRun(entry) ||
+          ((input.isWorking || input.stale === true) && workEntryIsUnfinished(entry)) ||
             (entry.toolLifecycleStatus === "inProgress" &&
               entry.runId != null &&
               entry.runId !== unsettledRunId &&
@@ -2966,8 +2958,7 @@ export function deriveMessagesTimelineRows(
           createdAt: timelineEntry.createdAt,
           label: pending
             ? reason
-              ? (thresholdLabels.get(compactionRunId)?.compacting ??
-                resolve(IDLE_COMPACTING_LABELS[reason]))
+              ? resolve(IDLE_COMPACTING_LABELS[reason])
               : resolve(msg("Compacting context"))
             : resolve(msg("Context compaction")),
           tokenCounts: null,

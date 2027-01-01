@@ -556,10 +556,6 @@ const promptBaselines = new WeakMap<object, PromptBaseline>();
 const lostStreams = new Map<string, number>();
 const MAX_LOST_STREAMS = 256;
 
-export function antigravityPromptBaseline(check: object) {
-  return promptBaselines.get(check);
-}
-
 /** The same file as before the prompt, or one this prompt created, still unlinked. */
 const sameSessionLog = Effect.fnUntraced(function* ({
   root,

@@ -1,5 +1,4 @@
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
-import { TurnModelChip } from "../../fork/cost/TurnModelChip";
 import { readAloudController } from "../../speech/readAloud";
 import { setReadAloudRevealer } from "../../speech/readAloudHighlight";
 import { readAloudSourceAt } from "../../speech/readAloudHighlight";
@@ -298,6 +297,8 @@ interface MessagesTimelineProps {
   isWorking: boolean;
   /** The thread is catching up from a cached copy, whose working state may be stale. */
   syncing?: boolean;
+  /** The last read failed, so activity the projection still shows may be over. */
+  stale?: boolean;
   runlessWorkActive?: boolean;
   activeTurnStartedAt?: string | null;
   /** Replaces "Thinking" while the active run's provider has not started a turn. */
@@ -480,6 +481,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
   onReplyToResponse,
   isWorking,
   syncing = false,
+  stale = false,
   catchingUp = false,
   runlessWorkActive = false,
   activeTurnStartedAt = null,
@@ -837,6 +839,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
     expandedAttemptIds: visibleExpandedAttemptIds,
     expandedWorkGroupIds: paintedExpandedWorkGroupIds,
     isWorking,
+    stale,
     runlessWorkActive,
     activeTurnStartedAt,
     turnDiffSummaries,
@@ -1597,7 +1600,7 @@ const ConversationTimeline = memo(function ConversationTimeline({
       .map((approval) => [approval.requestId, approval]),
   );
   const sharedState: TimelineRowSharedState = {
-    forkFoldedRunIds: new Set(rows.flatMap((row) => (row.kind === "turn-fold" ? [row.runId] : []))),
+    stale,
     pendingApprovals: pendingApprovalsByRequestId,
     respondingRequestIds,
     canOperateThread,
@@ -2510,10 +2513,9 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
           expanded={row.expanded}
           loading={loading}
           onToggle={toggle}
-          agents={row.agents}
+          agents={ctx.stale ? undefined : row.agents}
           label={error ? `${row.label} · ${error}` : row.label}
         />
-        <TurnModelChip runId={row.runId} />
         <TimelineRowTimestamp
           createdAt={row.createdAt}
           timestampFormat={ctx.timestampFormat}

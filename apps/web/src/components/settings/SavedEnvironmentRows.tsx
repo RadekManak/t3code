@@ -64,7 +64,7 @@ import { accessSettingTarget, tunnelOffQuestion } from "@t3tools/client-runtime/
 import { requestConfirmDialog } from "~/confirmDialog";
 import { useAccessSettingsEnvironment } from "./AccessSettingsSection";
 import { useCloudLinkController } from "~/cloud/useCloudLinkController";
-import { usePrimaryCloudLinkState } from "~/cloud/cloudLinkState";
+import { useCloudLinkStatePoll, usePrimaryCloudLinkState } from "~/cloud/cloudLinkState";
 import { t3ConnectMcpUrl } from "@t3tools/client-runtime/t3-connect-state";
 import { useManagedTunnelUsage } from "~/cloud/managedRelayState";
 import { useT3ConnectAccountPage } from "../clerk/T3ConnectAccountPages";
@@ -84,8 +84,6 @@ import {
   ServerUpdateProgress,
 } from "../ServerUpdateAction";
 import { CloudEnvironmentConnectRows } from "../cloud/CloudEnvironmentConnectList";
-import { useWakePresence, WakeSlots, WakeStatusText } from "~/fork/wake/WakePresence";
-import { useOpenWakeSettings } from "~/fork/wake/wakeState";
 import { useT3ConnectAuthPrompt } from "../clerk/useT3ConnectAuthPrompt";
 
 type SavedBackendListRowProps = {
@@ -240,9 +238,7 @@ export function SavedBackendListRow({
     state: connectionState,
     relayOnly,
   } = useConnectionDiagnosis(environment);
-  const wakePresence = useWakePresence(environmentId);
-  const setWakeSettingsOpen = useOpenWakeSettings();
-  const diagnosis = resumingServerUpdate || wakePresence !== null ? null : currentDiagnosis;
+  const diagnosis = resumingServerUpdate ? null : currentDiagnosis;
   const prepared = usePreparedConnection(environmentId);
   const connectedTarget = isConnected && prepared._tag === "Some" ? prepared.value.target : null;
   const mcpUrl = environmentMcpUrl({
@@ -260,7 +256,7 @@ export function SavedBackendListRow({
   const subtitleText = [
     environmentTransportLabel(environment, connectedTarget, messages),
     // The headline below names the failure in full.
-    diagnosis || wakePresence !== null ? null : resumingServerUpdate ? gt`Restarting` : status.text,
+    diagnosis ? null : resumingServerUpdate ? gt`Restarting` : status.text,
     enabled && versionMismatch ? (isConnected ? serverVersion : lastKnownVersion) : null,
   ]
     .filter((value): value is string => value !== null)
@@ -273,18 +269,12 @@ export function SavedBackendListRow({
     (serverUpdateState.status === "idle" || serverUpdateState.status === "failed");
 
   const statusTooltip = `${
-    wakePresence !== null
-      ? wakePresence.state === "asleep"
-        ? gt`Asleep`
-        : wakePresence.state === "waking"
-          ? gt`Waking up`
-          : gt`Didn't wake up`
-      : unsupported
-        ? (connectionErrorText(environment.connection, messages) ??
-          connectionStatusText(environment.connection, messages))
-        : enabled
-          ? connectionStatusText(environment.connection, messages)
-          : gt`Switched off`
+    unsupported
+      ? (connectionErrorText(environment.connection, messages) ??
+        connectionStatusText(environment.connection, messages))
+      : enabled
+        ? connectionStatusText(environment.connection, messages)
+        : gt`Switched off`
   }${
     versionMismatch
       ? `\n${isConnected ? gt`Update available: ${{ serverVersion: versionMismatch.serverVersion }} → ${{ clientVersion: versionMismatch.clientVersion }}` : lastKnownVersion}`
@@ -311,7 +301,6 @@ export function SavedBackendListRow({
                       status.tone === "error" &&
                       !resumingServerUpdate &&
                       !diagnosis &&
-                      wakePresence === null &&
                       "text-destructive",
                   )}
                 />
@@ -323,17 +312,6 @@ export function SavedBackendListRow({
               {statusTooltip}
             </TooltipPopup>
           </Tooltip>
-          {wakePresence === null ? null : (
-            <>
-              <span aria-hidden className="shrink-0">
-                ·
-              </span>
-              <WakeStatusText
-                presence={wakePresence}
-                onDetails={() => setWakeSettingsOpen(environmentId)}
-              />
-            </>
-          )}
           <span aria-hidden className="shrink-0">
             ·
           </span>
@@ -459,7 +437,6 @@ export function SavedBackendListRow({
           appearance="icon"
         />
       ) : null}
-      <WakeSlots target={environmentId} label={environment.label} />
       <span className="group/pin inline-flex">
         <SharedTooltipTrigger
           render={
@@ -772,20 +749,18 @@ function ConfiguredCloudLinkRow({
       <T>Sign in</T>
     </Button>
   );
-  const refreshLinkState = useEffectEvent(cloudLinkState.refresh);
   // The onboarding dialog keeps this atom mounted from app start, so its revalidate-on-mount never
   // fires for this row. Refresh on open, but leave a read that is still running to answer.
   const refreshOnOpen = useEffectEvent(() => {
     if (!cloudLinkState.isPending) cloudLinkState.refresh();
   });
-  // The server rechecks reachability when the tunnel's 30 s readiness poll changes.
-  // Poll while mounted, so a failed read does not stop later ones.
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- refreshes the cloud link state on open and every 30 s while mounted
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- refreshes the cloud link state once when this row opens
   useEffect(() => {
     refreshOnOpen();
-    const interval = window.setInterval(() => refreshLinkState(), 30_000);
-    return () => window.clearInterval(interval);
   }, []);
+  // The server rechecks reachability when the tunnel's 30 s readiness poll changes.
+  // Poll while mounted and visible, so a failed read does not stop later ones.
+  useCloudLinkStatePoll(cloudLinkState.refresh, 30_000);
   const reachability = managedTunnelActive ? cloudLinkState.data?.reachability : undefined;
   const reachabilityStatus =
     reachability?.status === "reachable" ? (
