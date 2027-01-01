@@ -40,14 +40,13 @@ Type `/` for commands or `$` for [skills](./tools.md). Use `:skill-name` to inse
 - `/compact` reduces context where supported. `/clear` starts a new session with earlier messages still visible.
 - `/fork` starts another thread through the last completed reply. Use [side chats](./thread-sidebar.md#side-chats) for a quick question.
 - If a tool change hasn't applied, run **Restart agent session** from the command palette.
-- **Settings → Chat → Show prompt cache status** shows when the prompt cache expires, in the context meter tooltip or in the composer during the last ten minutes. See [idle compaction](./providers-claude.md#compact-long-conversations).
 
 ## Goals
 
-With Codex, Claude, and OpenCode 2.2.5+, send `/goal <criteria>` (for example, `/goal all tests in packages/api pass`) so the agent keeps working across turns until the goal is met.
+With Codex, Claude, Grok Build, and OpenCode 2.2.5+, send `/goal <criteria>` (for example, `/goal all tests in packages/api pass`) so the agent keeps working across turns until the goal is met.
 
 - `/goal` shows the current goal; `/goal clear` removes it.
-- Codex and OpenCode support `/goal pause` and `/goal resume` (stopping pauses the goal).
+- Codex, Grok Build, and OpenCode support `/goal pause` and `/goal resume` (stopping pauses the goal).
 - On Claude, stopping ends the current turn but keeps the goal active for your next message.
 - Sending a new goal or `/goal resume` while working interrupts the current turn unless queued; `/goal clear` and `/goal pause` interrupt only when the agent is actively working on the goal.
 

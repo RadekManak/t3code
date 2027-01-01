@@ -56,10 +56,12 @@ import { mergeProviderInstanceEnvironment } from "@t3tools/provider-core/server/
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import type {
   ProviderUsageInstance,
+  ProviderUsageScan,
   TranscriptUsageFormat,
   UsageRecord,
 } from "@t3tools/provider-core/server/usage";
 import { grokUsageFormat } from "./grokTranscriptUsage.ts";
+import { fillAccountGaps } from "./recordedTurnUsage.ts";
 import {
   canonicalModelFilter,
   makeUsageDayFormatter,
@@ -77,7 +79,6 @@ import {
   sameRateTable,
 } from "./usagePricing.ts";
 import { piLaunchSessionDir } from "@t3tools/provider-pi/server/usage";
-import { observeUsageScan } from "../fork/cost/usageSessionIndex.ts";
 import {
   DESKTOP_HOST_SCOPE_ENV,
   hashCacheDiscriminator,
@@ -360,16 +361,6 @@ export class UsageService extends Context.Service<
     readonly readSummary: (input: UsageSummaryInput) => Effect.Effect<UsageSummary, UsageReadError>;
     readonly refreshRates: Effect.Effect<UsagePricing>;
     readonly readRates: Effect.Effect<RateTable | null>;
-    readonly readCostRates: Effect.Effect<
-      {
-        rates: RateTable;
-        overrides: RateTable;
-        rateModels: ReadonlyArray<(model: string) => string | undefined>;
-        modelAliases: ReadonlyMap<string, string>;
-        providerRateModel: (provider: UsageProviderKind, model: string) => string | undefined;
-      },
-      UsageReadError
-    >;
   }
 >()("t3/usage/UsageService") {}
 
@@ -1663,6 +1654,10 @@ export const make = Effect.gen(function* () {
     /** Every transcript path the walk listed, in walk order, whatever its mtime. */
     readonly walked?: readonly string[];
     readonly refreshing?: true;
+    readonly accountHistory?: ProviderUsageScan["accountHistory"];
+    readonly accountEvents?: UsageSource["accountEvents"];
+    readonly accountFill?: UsageSource["accountFill"];
+    readonly distinctSessions?: number;
   }
 
   const scanTranscriptDir = Effect.fn("UsageService.scanTranscriptDir")(function* (
@@ -2144,11 +2139,53 @@ export const make = Effect.gen(function* () {
         skipsPricing,
       };
     });
-    const [{ scannedDirs, effectiveScannedAtMs, fromMemory, skipsPricing }] = yield* Effect.all(
-      [collect, provisional ? Effect.void : ensureRates(false)],
-      { concurrency: 2 },
-    );
-    observeUsageScan(scannedDirs, correctedRecord);
+    const [{ scannedDirs: collectedDirs, effectiveScannedAtMs, fromMemory, skipsPricing }] =
+      yield* Effect.all([collect, provisional ? Effect.void : ensureRates(false)], {
+        concurrency: 2,
+      });
+
+    const scannedDirs: ScannedDir[] = [];
+    for (const collected of collectedDirs) {
+      const { accountHistory, provider, dir } = collected;
+      const owner = scanReaders.find(({ reader }) => reader.provider === provider);
+      if (accountHistory === undefined || owner === undefined) {
+        scannedDirs.push(collected);
+        continue;
+      }
+      const { accountEvents, accountFill, distinctSessions, records } = yield* fillAccountGaps({
+        driver: owner.driver.driverKind,
+        provider,
+        rateModel: owner.reader.rateModel,
+        account: dir,
+        history: accountHistory,
+        events: collected.files?.flatMap((file) => file.records) ?? [],
+        otherEvents: collectedDirs.flatMap((other) =>
+          other !== collected && other.provider === provider && other.accountHistory !== undefined
+            ? (other.files?.flatMap((file) => file.records) ?? [])
+            : [],
+        ),
+        sinceMs: Math.max(windowStartMs, retentionCutoffMs),
+        window: { ...input, ...hourlyWindow },
+        modelFilter: input.modelFilter,
+      }).pipe(Effect.provideService(SqlClient.SqlClient, sql));
+      scannedDirs.push({ ...collected, accountEvents });
+      if (records?.length === 0) continue;
+      const fillDir = path.join(config.stateDir, "recorded-turns", collected.volumeId || dir);
+      scannedDirs.push({
+        provider,
+        dir: fillDir,
+        volumeId: yield* Effect.promise(() => readDirectoryVolumeId(config.stateDir)),
+        accountFill,
+        distinctSessions,
+        ...(records === null
+          ? {
+              files: [],
+              status: "failed",
+              message: "Turns recorded on this machine could not be read.",
+            }
+          : { files: [{ path: fillDir, records, malformedRecords: [] }] }),
+      });
+    }
 
     const priceOverrides = createOverrideRateTable(settings.usagePriceOverrides);
     const modelAliases = resolveModelAliases(settings.usageModelAliases);
@@ -2487,6 +2524,9 @@ export const make = Effect.gen(function* () {
         message,
         refreshing,
         hostId: sourceHostId,
+        accountEvents,
+        accountFill,
+        distinctSessions,
       },
     ] of scannedDirs.entries()) {
       let scannedFiles = 0;
@@ -2613,7 +2653,7 @@ export const make = Effect.gen(function* () {
         scannedFiles,
         skippedFiles,
         malformedRecords,
-        distinctSessions: sessionIds.size,
+        distinctSessions: distinctSessions ?? sessionIds.size,
         message:
           malformedRecords > 0
             ? [sourceMessage, formatMalformedUsageWarning(malformedRecords)]
@@ -2625,6 +2665,8 @@ export const make = Effect.gen(function* () {
         ...(refreshing || (fromMemory && counted && transcriptFormats.has(provider))
           ? { refreshing: true }
           : {}),
+        ...(accountEvents === undefined ? {} : { accountEvents }),
+        ...(accountFill === undefined ? {} : { accountFill }),
       });
     }
 
@@ -2797,16 +2839,7 @@ export const make = Effect.gen(function* () {
     return summary;
   });
 
-  const readCostRates = Effect.zipWith(ensureRates(false), readSettings, (_, settings) => ({
-    rates,
-    overrides: createOverrideRateTable(settings.usagePriceOverrides),
-    rateModels: [...providerRateModels.values()],
-    modelAliases: resolveModelAliases(settings.usageModelAliases),
-    providerRateModel: (provider: UsageProviderKind, model: string) =>
-      providerRateModels.get(provider)?.(model),
-  }));
-
-  return { readSummary, refreshRates, readRates, awaitPersisted, readCostRates } as const;
+  return { readSummary, refreshRates, readRates, awaitPersisted } as const;
 });
 
 const encodeRevisionPayload = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));

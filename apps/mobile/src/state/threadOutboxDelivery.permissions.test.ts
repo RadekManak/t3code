@@ -16,13 +16,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { threadOutboxRetryDelayMs, type QueuedThreadMessage } from "./thread-outbox-model";
 
-vi.mock("../fork/wake/wakeState", async () => {
-  const { Atom } = await import("effect/reactivity");
-  const unavailable = Atom.make({ waker: null, relay: null, setup: null, pending: false });
-  const rows = Atom.make([]);
-  return { wakeEnvironment: { threadChoiceAtom: () => unavailable, messagesAtom: () => rows } };
-});
-
 const state = vi.hoisted(() => ({
   draftText: "Keep this draft separate",
   cleanups: [] as Array<() => void>,
@@ -55,6 +48,9 @@ const state = vi.hoisted(() => ({
   }),
   modelUnavailable: vi.fn(() => false),
   familyMount: vi.fn(() => () => {}),
+  launchFresh: Promise.withResolvers<void>(),
+  askedSessions: new Set<string>(),
+  primaryAsked: Promise.withResolvers<void>(),
   threadShells: null as unknown as Atom.Writable<ReadonlyArray<unknown>>,
   manager: null as unknown as ReturnType<
     typeof import("./thread-outbox-manager").createThreadOutboxManager
@@ -74,6 +70,8 @@ const state = vi.hoisted(() => ({
   },
 }));
 vi.mock("react-native", () => ({ Alert: { alert: vi.fn() } }));
+// Only the last test ends the launch: a queued message never waits for that.
+vi.mock("../lib/launchSettled", () => ({ whenLaunchFresh: () => state.launchFresh.promise }));
 vi.mock("../components/ui/Dialog", () => ({ alert: vi.fn(), confirm: state.pendingTaskConfirm }));
 vi.mock("../features/voice-input/VoiceInputProvider", () => ({ voiceInputAtom: {} }));
 vi.mock("./shell", () => ({ environmentShell: {} }));
@@ -82,10 +80,15 @@ vi.mock("./session", async () => {
   const { appAtomRegistry } = await import("./atom-registry");
   // A session's state is reduced to whether it grants the operate scope.
   const sessionStateAtom = Atom.family((_id: string) => Atom.make(false).pipe(Atom.keepAlive));
+  const askForSession = (id: string) => {
+    state.askedSessions.add(id);
+    if (id === "primary") state.primaryAsked.resolve();
+    return sessionStateAtom(id);
+  };
   const sessionHasScope = (granted: boolean, scope: string) =>
     granted && scope === AuthOrchestrationOperateScope;
   return {
-    environmentSession: { sessionStateAtom },
+    environmentSession: { sessionStateAtom: askForSession },
     sessionHasScope,
     readEnvironmentScope: (environmentId: string, scope: string) =>
       sessionHasScope(appAtomRegistry.get(sessionStateAtom(environmentId)), scope),
@@ -415,39 +418,6 @@ afterEach(() => {
 });
 
 describe("queued task operation access", () => {
-  it("uses the original message and command IDs when the target reconnects without its waker", async () => {
-    setOperateGrant("secondary", true);
-    const queued = message();
-    await state.manager.enqueue({
-      ...queued,
-      wakeRelay: {
-        environmentId: EnvironmentId.make("offline-waker"),
-        command: {
-          type: "message.dispatch",
-          commandId: queued.commandId,
-          threadId: queued.threadId,
-          messageId: queued.messageId,
-          text: queued.text,
-          attachments: [],
-          createdBy: "user",
-          creationSource: "mobile",
-          dispatchMode: { type: "start_immediately" },
-        },
-      },
-    });
-    await runDrain();
-    expect(state.start).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({
-        environmentId: queued.environmentId,
-        input: expect.objectContaining({
-          commandId: queued.commandId,
-          message: expect.objectContaining({ messageId: queued.messageId, text: queued.text }),
-        }),
-      }),
-    );
-    expect(remaining()).toEqual([]);
-  });
-
   it("parks a connected read-only target, then delivers its unchanged queue after a grant", async () => {
     const queued = message();
     await state.manager.enqueue(queued);
@@ -767,4 +737,27 @@ describe("queued delivery timing", () => {
     expect(state.start).toHaveBeenCalledTimes(2);
     expect(remaining()).toEqual([]);
   });
+});
+
+it("asks a machine without queued messages for its session only once the launch is over", async () => {
+  startDelivery();
+  appAtomRegistry.set(environments, [
+    { environmentId: "secondary", connectionState: "connected" },
+    { environmentId: "primary", connectionState: "connected" },
+  ]);
+  state.cleanups.push(() =>
+    appAtomRegistry.set(environments, [
+      { environmentId: "secondary", connectionState: "connected" },
+    ]),
+  );
+  setOperateGrant("secondary", true);
+  state.askedSessions.clear();
+  await state.manager.enqueue(message());
+  await runDrain();
+  expect(state.start).toHaveBeenCalledOnce();
+  expect([...state.askedSessions]).toEqual(["secondary"]);
+
+  state.launchFresh.resolve();
+  await state.primaryAsked.promise;
+  expect([...state.askedSessions]).toEqual(["secondary", "primary"]);
 });

@@ -1,4 +1,3 @@
-import { DelegateCost } from "../../fork/cost/DelegateCost";
 import { useAtomValue } from "@effect/atom-react";
 import { textDirection } from "~/textDirection";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
@@ -228,7 +227,7 @@ function SubagentRowTrailing(props: {
       ) : null}
       {hasElapsed ? (
         <>
-          {props.active || failed || props.attention ? <span aria-hidden>·</span> : null}
+          {showLabel ? <span aria-hidden>·</span> : null}
           <span className="text-muted-foreground">
             <AgentElapsed environmentId={props.environmentId} agent={props.timing} compact />
           </span>
@@ -678,9 +677,6 @@ function SubagentRowItem(props: {
                 <GitForkIcon aria-hidden className="size-3" />
                 <span className="tabular-nums">{row.childCount}</span>
               </span>
-            ) : null}
-            {childThreadId !== null && !active ? (
-              <DelegateCost environmentId={ctx.threadRef.environmentId} threadId={childThreadId} />
             ) : null}
           </>
         }
