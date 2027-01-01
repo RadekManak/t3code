@@ -1,0 +1,4 @@
+rebasebot: Pending 9d88aaebf079 · fork: show model and API cost on turns, threads, and the sidebar
+session 0d5fee4f7e9e onto 890b3d083543
+conflict: apps/server/src/usage/UsageService.ts (CONFLICT (contents))
+fail no-new-markers f0c89a7e146 apps/server/src/usage/UsageService.ts
