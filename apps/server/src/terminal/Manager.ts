@@ -92,7 +92,6 @@ import type { deriveProviderInstanceConfigMap } from "../provider/ProviderInstan
 import * as ServerSettings from "../serverSettings.ts";
 import { increment, terminalSessionsTotal } from "../observability/Metrics.ts";
 import { expandHomeVariable } from "@t3tools/provider-core/server/pathExpansion";
-import { renewWhile } from "../fork/keepAwake/KeepAwakeHolds.ts";
 import * as ProcessRunner from "../processRunner.ts";
 import * as WindowsProcessTable from "../process/windowsProcessTable.ts";
 import * as PortScanner from "../preview/PortScanner.ts";
@@ -1492,9 +1491,10 @@ export class BoundedTerminalHistory {
 }
 
 // Pop beyond Ghostty's eight-entry Kitty stacks on both screens before clearing
-// flags. A 1049 round trip preserves the main cursor, text, and scrollback.
+// flags. A 1047 round trip preserves the main cursor, text, and scrollback. 1049 would
+// also save the cursor, and Ghostty keeps every blank row above a saved cursor on shrink.
 const INHERITED_INPUT_RESET =
-  "\u001b[?1049h\u001b[<100u\u001b[=0;1u\u001b[?1049l" +
+  "\u001b[?1047h\u001b[<100u\u001b[=0;1u\u001b[?1047l" +
   "\u001b[?1;9;66;67;1000;1002;1003;1004;1005;1006;1015;2004l" +
   "\u001b[?25;1035;1036h\u001b[<100u\u001b[=0;1u\u001b[>4m";
 
@@ -4004,12 +4004,6 @@ export const makeWithOptions = Effect.fn("TerminalManager.makeWithOptions")(func
         mark: terminalActivityMark(session),
       }));
 
-    yield* renewWhile(
-      "terminal-program",
-      runningSessions.some(({ session }) => session.hasRunningSubprocess),
-      // Outlasts the slowest backed-off poll.
-      Duration.millis(MAX_SUBPROCESS_POLL_INTERVAL_MS + 30_000),
-    );
     if (runningSessions.length === 0) return undefined;
     const snapshotEveryTicks = Math.min(
       ...runningSessions.map(({ session }) => quietSnapshotEveryTicks(session)),

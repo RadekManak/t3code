@@ -1,5 +1,5 @@
+import { updateNewChat } from "../../state/newChat.ts";
 import { leadingBoundary } from "@t3tools/client-runtime/composer-editor/inline-context-references";
-import { noteWakeUse, wakeEnvironment, waitForWake } from "../../fork/wake/wakeState.ts";
 import { useAtomValue } from "@effect/atom-react";
 import {
   formatComposerModelMention,
@@ -75,6 +75,7 @@ import {
   isClearComposerCommand,
   isForkComposerCommand,
   isTriggerAtPromptStart,
+  parseCaptainCommand,
   parseSideChatCommand,
   replaceTextRange,
 } from "@t3tools/shared/composerTrigger";
@@ -1287,6 +1288,7 @@ export const Composer = memo(function Composer(props: {
     codexFeedback: local.codexFeedback && !redirectsApproval,
     fork: local.handlesFork,
     freshSession: local.offersFreshSession && !redirectsApproval,
+    captain: local.becomeCaptain !== undefined,
   });
   const presentation = resolveComposerSendPresentation(
     {
@@ -1414,22 +1416,6 @@ export const Composer = memo(function Composer(props: {
       });
       return;
     }
-    if (!connected && props.onSend === undefined) {
-      const wake = appAtomRegistry.get(wakeEnvironment.choiceAtom(environmentId));
-      const needsTarget =
-        sending.length > 0 || queuedEdit !== null || sideChat !== null || approvals.length > 0;
-      if (wake.waker !== null && (needsTarget || wake.relay === null)) {
-        const draftBeforeWake = readComposerDraft(composerKey);
-        setUploading(true);
-        const ready = await waitForWake(wake.waker.environmentId, environmentId);
-        setUploading(false);
-        if (!ready) {
-          setError(m(msg("The environment is still offline. Try waking it again.")));
-          return;
-        }
-        if (readComposerDraft(composerKey) !== draftBeforeWake) return;
-      }
-    }
     if (queuedEdit !== null) {
       if (!isCurrentQueuedRunEdit(props.threadRef, queuedEdit)) return;
       const failure = await saveQueuedRunEdit(props.threadRef, text, sending, records);
@@ -1455,11 +1441,7 @@ export const Composer = memo(function Composer(props: {
       messageSent();
       releaseAttachments();
     };
-    const settle = (
-      failure: string | null,
-      restoreReviewComments?: () => void,
-      restoreText = true,
-    ) => {
+    const settle = (failure: string | null, restoreReviewComments?: () => void) => {
       release();
       // A message can wait while its server is removed, which cleared the drafts of its threads.
       const serverRemoved =
@@ -1471,12 +1453,7 @@ export const Composer = memo(function Composer(props: {
         return;
       }
       setError(failure);
-      if (restoreText) {
-        restoreDraft(text, records, sending, restoreReviewComments);
-      } else {
-        restoreDraftAttachments(draftKey, environmentId, sending);
-        restoreReviewComments?.();
-      }
+      restoreDraft(text, records, sending, restoreReviewComments);
     };
     const refreshReloadedSkills = (sentText: string) => {
       const refresh = skillReloadRefresh({
@@ -1524,18 +1501,8 @@ export const Composer = memo(function Composer(props: {
       settle(failure);
       return;
     }
-    const relayRoute = appAtomRegistry.get(wakeEnvironment.threadChoiceAtom(props.threadRef));
-    const relayDraft =
-      (relayRoute.pending || relayRoute.relay !== null) &&
-      references.length === 0 &&
-      sideChat === null &&
-      approvals.length === 0
-        ? readComposerDraft(composerKey)
-        : null;
-    if (relayDraft === null) {
-      // A composer reopened during the upload, or text shared to this thread, may have saved a newer draft.
-      if (readComposerDraft(draftKey).text === typed) clearDraft();
-    } else setHandingOff(true);
+    // A composer reopened during the upload, or text shared to this thread, may have saved a newer draft.
+    if (readComposerDraft(draftKey).text === typed) clearDraft();
     editor.current?.blur();
     if (sideChat) {
       const reviewComments = takeReviewComments(
@@ -1630,10 +1597,6 @@ export const Composer = memo(function Composer(props: {
     if (result?._tag === "Failure" && isBackgroundWorkRefusal(Cause.squash(result.cause))) {
       props.run?.onBackgroundWorkRefusal();
     }
-    if (relayDraft !== null) {
-      setHandingOff(false);
-      if (failure === null && readComposerDraft(composerKey) === relayDraft) clearDraft();
-    }
     if (failure !== null) {
       setSentOverSuggestion(composerKey, null);
     } else {
@@ -1647,13 +1610,13 @@ export const Composer = memo(function Composer(props: {
         reviewComments.text.split("\n")[0]?.slice(0, 60) ?? "",
       );
     }
-    settle(failure, failure !== null ? reviewComments.restore : undefined, relayDraft === null);
+    settle(failure, failure !== null ? reviewComments.restore : undefined);
   };
   const send = async (followUp?: ActiveTurnComposerAction) => {
     if (!canSend || sendInFlightRef.current || !attachmentsCurrent()) return;
     const sending = attachments;
-    const typed = draftRef.current;
-    const text = trimMessageText(typed);
+    let typed = draftRef.current;
+    let text = trimMessageText(typed);
     const records = composerDraftContext(draftKey, text);
     const sendingReviewCommentIds = new Set(
       appAtomRegistry
@@ -1672,6 +1635,23 @@ export const Composer = memo(function Composer(props: {
     setSendInFlight(true);
     let handOffSucceeded = false;
     try {
+      const captainCommand = local.becomeCaptain ? parseCaptainCommand(text) : null;
+      if (captainCommand && local.becomeCaptain) {
+        const became = await local.becomeCaptain();
+        if (!became || draftRef.current !== typed || !attachmentsCurrent()) return;
+        // The role is set, so only the words after the command are left to send, now or on a retry.
+        typed = captainCommand.prompt;
+        text = captainCommand.prompt;
+        replaceDraft(text);
+        if (
+          text === "" &&
+          sending.length === 0 &&
+          records.length === 0 &&
+          sendingReviewCommentIds.size === 0
+        ) {
+          return;
+        }
+      }
       handOffSucceeded =
         (await performSend(followUp, sending, typed, text, records, sendingReviewCommentIds)) ===
         true;
@@ -2174,6 +2154,17 @@ export const Composer = memo(function Composer(props: {
           onDismiss={() => setFreshSessionPending(composerKey, false)}
         />
       ) : null}
+      {local.startsAsCaptain ? (
+        <ComposerNotice
+          icon="square.stack.3d.up"
+          text={m(
+            msg(
+              "This thread starts as a captain. It runs other threads for you and messages you when it matters.",
+            ),
+          )}
+          onDismiss={() => updateNewChat({ captain: false })}
+        />
+      ) : null}
       {usageOpenedAt === null ? null : (
         <ComposerUsageLimits
           threadRef={props.threadRef}
@@ -2273,7 +2264,6 @@ export const Composer = memo(function Composer(props: {
                   };
                 }}
                 onChange={(state) => {
-                  noteWakeUse();
                   // Mobile has no Tab key; a leading space has no other use in an empty draft.
                   if (
                     offeredPromptSuggestion !== null &&

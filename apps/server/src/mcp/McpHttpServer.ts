@@ -76,6 +76,7 @@ import {
 } from "../telemetry/ProviderDimensions.ts";
 import { advertisedJsonSchema, linkOnlyParameters } from "./advertisedJsonSchema.ts";
 import * as McpClientInput from "./McpClientInput.ts";
+import { CAPTAIN_TOOL_REFUSAL, CAPTAIN_TOOLS } from "./captainTools.ts";
 import * as McpInvocationContext from "./McpInvocationContext.ts";
 import * as McpToolAccess from "./McpToolAccess.ts";
 import * as McpToolExposure from "./McpToolExposure.ts";
@@ -148,11 +149,6 @@ import { HtmlPreviewTool, HtmlPreviewToolkit, HtmlRenderToolkit } from "./toolki
 import { MCP_HTTP_PATH } from "../httpCors.ts";
 import { requestUrl } from "../requestUrl.ts";
 import { routineSpan } from "@t3tools/shared/observability";
-import { advisorCallers } from "../fork/advisor/advisorAccess.ts";
-import * as EnvironmentWake from "../fork/wake/EnvironmentWake.ts";
-import { WakeHandlers, WakeToolkit } from "../fork/wake/WakeToolkit.ts";
-import * as AdvisorService from "../fork/advisor/AdvisorService.ts";
-import { AdvisorHandlers, AdvisorToolkit } from "../fork/advisor/AdvisorToolkit.ts";
 
 const mcpResourceMetadataUrl = (request: HttpServerRequest.HttpServerRequest) =>
   requestUrl(request).pipe(
@@ -403,13 +399,11 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
       agentFeedback: settings.agentFeedback.mode,
       workflows: settings.workflowsEnabled,
       threadGroups: settings.threadGroupsEnabled,
-      advisor: advisorCallers(settings),
     })),
     Effect.orElseSucceed(() => ({
       agentFeedback: "off" as const,
       workflows: false,
       threadGroups: false,
-      advisor: undefined,
     })),
   );
   const pullRequests = yield* Effect.serviceOption(PullRequestService.PullRequestService);
@@ -569,7 +563,7 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
     );
     if (asked === undefined) return invalidModeLimit;
     const limited = McpInvocationContext.withRuntimeModeCeiling(asked, runtimeModeCeiling);
-    const { agentFeedback, workflows, threadGroups, advisor } = yield* settingsFlags;
+    const { agentFeedback, workflows, threadGroups } = yield* settingsFlags;
     if (limited.client?.linked === true && linksDisabled !== undefined) {
       return linkedEnvironmentsOff;
     }
@@ -587,7 +581,6 @@ const makeMcpAuthMiddleware = Effect.gen(function* () {
       agentFeedback,
       workflows,
       threadGroups,
-      advisor,
       origin,
       ...(forge === undefined ? {} : { forge }),
       ...(toolExposure === undefined ? {} : { toolExposure }),
@@ -1986,24 +1979,6 @@ export const layerTools = Layer.mergeAll(
   layerDeviceToolkit,
   layerHtmlToolkit,
   layerMessageToolkit,
-  Layer.unwrap(
-    Effect.serviceOption(EnvironmentWake.EnvironmentWake).pipe(
-      Effect.map(
-        Option.match({
-          onNone: () => Layer.empty,
-          onSome: (wake) =>
-            toolkitRegistration(WakeToolkit, WakeHandlers).pipe(
-              Layer.provide(Layer.succeed(EnvironmentWake.EnvironmentWake, wake)),
-            ),
-        }),
-      ),
-    ),
-  ),
-  // fork: consult_advisor
-  toolkitRegistration(AdvisorToolkit, AdvisorHandlers).pipe(
-    Layer.provide(AdvisorService.layer),
-    Layer.provide(OrchestratorMcpService.layer),
-  ),
 );
 
 const enabledWhenFallbackClient = {
@@ -2208,9 +2183,28 @@ const registerToolCall = Effect.fn("McpHttpServer.registerToolCall")(function* (
   });
 });
 
+const isCaptain = Effect.map(
+  Effect.serviceOption(McpInvocationContext.McpInvocationContext),
+  Option.exists((scope) => scope.capabilities.has("captain")),
+);
+
+/** A thread that became a captain can still name a tool from its earlier turns. */
+const layerCaptainCalls = McpServer.middleware()(
+  (effect, { method, target }) =>
+    method !== "tools/call" || CAPTAIN_TOOLS.has(target)
+      ? effect
+      : Effect.flatMap(isCaptain, (captain) =>
+          captain
+            ? Effect.fail(new McpSchema.InvalidParams({ message: CAPTAIN_TOOL_REFUSAL }))
+            : effect,
+        ),
+  { global: true },
+);
+
 /**
  * A provider session sending `MCP_TOOL_EXPOSURE_HEADER` (`deferred` or `deferred-proxy`)
- * lists only its core set (plus any tools dynamically loaded in `deferred` mode).
+ * lists only its core set (plus any tools dynamically loaded in `deferred` mode). A captain lists
+ * its own short set, however its client loads tools.
  * Calls are never gated, and every other client lists everything except `tool_search`/`tool_call`.
  */
 const layerDeferredListing = McpServer.visibility(
@@ -2228,6 +2222,9 @@ const layerDeferredListing = McpServer.visibility(
       ) {
         return false;
       }
+      if (Option.exists(scope, ({ capabilities }) => capabilities.has("captain"))) {
+        return CAPTAIN_TOOLS.has(target);
+      }
       const mode = parseMcpToolExposureMode(headers[MCP_TOOL_EXPOSURE_HEADER]);
       if (mode === undefined || providerSessionId === undefined) {
         return target !== McpToolExposure.TOOL_SEARCH && target !== McpToolExposure.TOOL_CALL;
@@ -2243,6 +2240,7 @@ export const layerToolSearch = Layer.mergeAll(
   servedToolkitRegistration(ToolSearchToolkit, ToolSearchHandlers.layer),
   Layer.effectDiscard(registerToolCall()),
   layerDeferredListing,
+  layerCaptainCalls,
 ).pipe(Layer.provide(layerToolExposure));
 
 /**

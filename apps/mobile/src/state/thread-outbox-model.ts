@@ -25,7 +25,6 @@ import {
   type ProviderInteractionMode as ProviderInteractionModeType,
   type RuntimeMode as RuntimeModeType,
 } from "@t3tools/contracts/providerPolicy";
-import { WakeRelayDelivery, WakeStoredRelayCommand } from "@t3tools/contracts/rpc";
 import type { ServerProvider, ServerProviderModel } from "@t3tools/contracts/server";
 import {
   shouldRetryThreadOutboxDelivery,
@@ -61,6 +60,7 @@ const QueuedThreadCreationSchema = Schema.Struct({
   pullRequestReference: Schema.optional(Schema.String),
   repositories: Schema.optional(Schema.Array(Schema.String)),
   startsFromRepositoryDefaults: Schema.optional(Schema.Boolean),
+  captain: Schema.optional(Schema.Boolean),
   group: Schema.optional(ThreadGroup),
 });
 
@@ -71,13 +71,6 @@ export const QueuedThreadMessageSchema = Schema.Struct({
   messageId: MessageId,
   commandId: CommandId,
   text: Schema.String,
-  wakeRelay: Schema.optional(
-    Schema.Struct({
-      environmentId: EnvironmentId,
-      ...WakeRelayDelivery.fields,
-      command: WakeStoredRelayCommand,
-    }),
-  ),
   restoreToDraft: Schema.optional(Schema.Boolean),
   context: Schema.optional(OrchestrationMessageContext),
   attachments: Schema.Array(DraftComposerAttachmentSchema),
@@ -108,6 +101,8 @@ export interface QueuedThreadCreation {
   readonly repositories?: ReadonlyArray<string>;
   /** The project folder is no Git repository, so a new worktree needs no base branch. */
   readonly startsFromRepositoryDefaults?: boolean;
+  /** The thread starts as a captain. */
+  readonly captain?: boolean;
   /** The group the new thread joins, as the draft stored it. */
   readonly group?: ThreadGroup;
 }
@@ -118,9 +113,6 @@ export interface QueuedThreadMessage {
   readonly messageId: MessageId;
   readonly commandId: CommandId;
   readonly text: string;
-  readonly wakeRelay?: WakeRelayDelivery & {
-    readonly environmentId: EnvironmentId;
-  };
   readonly restoreToDraft?: boolean;
   readonly context?: OrchestrationMessageContext;
   readonly attachments: ReadonlyArray<DraftComposerAttachment>;

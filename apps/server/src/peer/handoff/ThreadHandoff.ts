@@ -42,10 +42,9 @@ import * as HttpBody from "effect/http/HttpBody";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import { projectsWithRepository } from "@t3tools/shared/repositoryProjects";
+import { sentMessageFromToolItem } from "@t3tools/shared/toolOutput";
 import { trimToCodeUnits } from "@t3tools/shared/String";
 
-import { captureHandoffWake } from "../../fork/wake/peerWake.ts";
-import { holdingAwake } from "../../fork/keepAwake/KeepAwakeHolds.ts";
 import { runtimeModeRank } from "../../mcp/delegatedTaskModes.ts";
 import type * as McpInvocationContext from "../../mcp/McpInvocationContext.ts";
 import { AttachmentToolkit } from "../../mcp/toolkits/attachment/tools.ts";
@@ -263,7 +262,6 @@ const make = Effect.gen(function* () {
   const crypto = yield* Digest.Digest;
   const forwarding = yield* PeerForwarding.PeerForwarding;
   const links = yield* PeerLinks.PeerLinks;
-  const wake = yield* captureHandoffWake(links);
   const git = yield* HandoffGit.HandoffGit;
   const taskFolders = yield* TaskFolders.TaskFolders;
   const httpClient = yield* HttpClient.HttpClient;
@@ -585,19 +583,38 @@ const make = Effect.gen(function* () {
 
   /** The conversation the thread shows: with what a fork inherits, without what was rewound. */
   const shownMessages = Effect.fn("ThreadHandoff.shownMessages")(function* (
-    threadId: ThreadId,
+    { id: threadId, captain, captainEndedAt }: OrchestrationV2AppThread,
     destination: MoveDestination,
   ) {
     const newestFirst: Array<OrchestratorMcpImportedMessage> = [];
     const titles = new Map<ThreadId, string>();
+    const promotedAtMs = captain == null ? Infinity : Date.parse(captain.promotedAt);
     let beforePosition = Number.POSITIVE_INFINITY;
     while (newestFirst.length < 2_000) {
       const page = yield* threads.getTimelinePage(threadId, {
-        view: "messages",
+        // What a captain told the user sits in its tool calls.
+        view: captain == null && captainEndedAt == null ? "messages" : "activity",
         beforePosition,
         limit: 2_000,
       });
       for (const { item } of page.items.toReversed()) {
+        const startedAt = item.startedAt ?? item.updatedAt;
+        if (item.type === "dynamic_tool" && item.status === "completed") {
+          const text = sentMessageFromToolItem(item);
+          if (text !== undefined)
+            newestFirst.push({
+              role: "assistant",
+              text,
+              createdAt: DateTime.formatIso(startedAt),
+            });
+          continue;
+        }
+        // The user never saw a captain's own text, nor what woke it.
+        if (
+          DateTime.toEpochMillis(startedAt) >= promotedAtMs &&
+          !(item.type === "user_message" && item.createdBy === "user")
+        )
+          continue;
         if (
           (item.type !== "user_message" && item.type !== "assistant_message") ||
           (item.type === "assistant_message" && item.streaming) ||
@@ -610,7 +627,7 @@ const make = Effect.gen(function* () {
         newestFirst.push({
           role: item.type === "user_message" ? ("user" as const) : ("assistant" as const),
           text: item.text.slice(0, 200_000),
-          createdAt: DateTime.formatIso(item.startedAt ?? item.updatedAt),
+          createdAt: DateTime.formatIso(startedAt),
           ...(context ? { context } : {}),
           ...(sender ? { sender } : {}),
         });
@@ -623,11 +640,11 @@ const make = Effect.gen(function* () {
 
   /** Picks the messages a move carries. Without context, its room goes to older messages. */
   const conversation = (
-    threadId: ThreadId,
+    thread: OrchestrationV2AppThread,
     destination: MoveDestination,
     reports: ReadonlyArray<string>,
   ) =>
-    shownMessages(threadId, destination).pipe(
+    shownMessages(thread, destination).pipe(
       Effect.zipWith(DateTime.now, (items, now) => (withContext: boolean) => {
         const chunks: Array<OrchestratorMcpImportedMessage> = reports.map((text) => ({
           role: "assistant",
@@ -794,7 +811,6 @@ const make = Effect.gen(function* () {
     const scope = scopeFor(thread);
     let replaceBundle = false;
     const attempt = Effect.gen(function* () {
-      yield* wake.beforeMove(thread, handoff.environmentId);
       const projectId =
         handoff.sentScratch !== undefined
           ? undefined
@@ -967,7 +983,7 @@ const make = Effect.gen(function* () {
       const promptWith = (notice: string) =>
         continuation.slice(0, 120_000 - notice.length) + notice;
       const messagesToMove = yield* conversation(
-        threadId,
+        thread,
         handoff,
         subagentReports(subagents, extras),
       );
@@ -1228,7 +1244,6 @@ const make = Effect.gen(function* () {
     departing.add(handoffId);
     return yield* departOnce(thread, handoff).pipe(
       Effect.ensuring(Effect.sync(() => departing.delete(handoffId))),
-      holdingAwake(`handoff:${handoffId}`),
     );
   });
 
@@ -1275,14 +1290,6 @@ const make = Effect.gen(function* () {
         (link) =>
           Effect.gen(function* () {
             const destination = { environmentId: link.environmentId, label: link.label };
-            if (
-              !notGit &&
-              link.status === "unreachable" &&
-              link.access !== "read-only" &&
-              (yield* wake.canWake(records.thread, link.environmentId))
-            ) {
-              return { ...destination, projectId: null, reason: null };
-            }
             if (link.status !== "reachable" || link.access === "read-only") {
               return {
                 ...destination,
@@ -1525,8 +1532,6 @@ const make = Effect.gen(function* () {
       const projectHint =
         input.projectId ??
         (request?.environmentId === input.environmentId ? request.projectId : undefined);
-      if (projectHint === undefined && link.status === "unreachable" && link.access !== "read-only")
-        yield* wake.beforeMove(thread, input.environmentId);
       // Resolved once and kept, so a restart mid-move lands in the same project.
       const projectId = yield* remoteProject(
         scopeFor(thread),
