@@ -423,7 +423,7 @@ export function LinkedThreadView(props: {
       }),
     [historyHasMore, historyLeadingItemId, historyLoading, linkedThreadKey, showHistoryError],
   );
-  const working = projection !== null && isLinkedThreadWorking(projection);
+  const working = isLinkedThreadWorking(projection, readFailure);
   const connection = useConnectLinkedEnvironment(target);
   const connectState = connection.state;
   // Only a machine saved here can show as awake again, so only it reads as asleep.

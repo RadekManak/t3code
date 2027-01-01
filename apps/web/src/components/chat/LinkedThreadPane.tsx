@@ -200,7 +200,7 @@ export function LinkedThread(props: {
       {gt`Open this thread on ${{ label }} to see this visual.`}
     </p>
   ));
-  const working = projection !== null && isLinkedThreadWorking(projection);
+  const working = isLinkedThreadWorking(projection, failure);
   const historyControls: MessagesTimelineHistoryControls | undefined =
     view === null || view.thread.historyCursor === null
       ? undefined
@@ -256,6 +256,7 @@ export function LinkedThread(props: {
           threadKey={`linked-${encodeURIComponent(surface.id)}`}
           projection={projection}
           syncing={syncing}
+          stale={failure !== null}
           historyControls={historyControls}
           turnItemSource={turnItemSource}
           attachmentUrls={noAttachmentUrls}
