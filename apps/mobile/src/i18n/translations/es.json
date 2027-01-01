@@ -8615,5 +8615,7 @@
   "57dc123a383c3d0f": [["count"], " en curso"],
   "2489aef3d8315cca": "Muestra su solicitud en el chat del capitán",
   "883a983b7d95bde8": "Dirige este hilo",
-  "62231e7cc643ba4d": "Iniciar un hilo normal"
+  "62231e7cc643ba4d": "Iniciar un hilo normal",
+  "73ba7f879c71f3f1": "Usa la duración de caché que informa el proveedor, o una que T3 Code aprende de tus hilos. Los hilos sin ninguna de las dos no se tocan.",
+  "3e44ce0eecbffab4": "Compacta al alcanzar entre 100.000 y 1.000.000 de tokens. Déjalo vacío para usar el valor del entorno del servidor o el predeterminado de Antigravity."
 }
