@@ -904,6 +904,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     canMoveEditingQueuedMessageToStash,
     onMoveEditingQueuedMessageToStash,
   } = props;
+  // canOperateThread stays true for a sleeping machine that wakes on send; these act on it live.
+  const canOperateLive =
+    useEnvironmentScope(environmentId, AuthOrchestrationOperateScope) && canOperateThread;
   const {
     activePendingProgress: incomingPendingProgress,
     activePendingResolvedAnswers,
@@ -1105,7 +1108,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       if (queuedFile && isQueuedFileAttachment(queuedFile)) onFileOpen(queuedFile);
     },
     // Without it a failed file's name keeps opening its preview, as it did before the retry.
-    ...(canOperateThread
+    ...(canOperateLive
       ? {
           retryFileUpload: (fileId: string) => {
             const file = composerFiles.find((candidate) => candidate.id === fileId);
@@ -2437,7 +2440,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const readComposerSnapshotStable = useStableCallback(readComposerSnapshot);
 
   const dictationDisabled =
-    !canOperateThread ||
+    !canOperateLive ||
     environmentUnavailable !== null ||
     projectSelectionRequired ||
     isComposerApprovalState ||
@@ -3185,7 +3188,8 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (
       (activePendingProgress?.isLastQuestion && otherQuestionVoiceActive) ||
       submissionBlocked ||
-      !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)
+      // canOperateThread also covers a sleeping machine that wakes when you send.
+      (!canOperateThread && !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope))
     ) {
       event?.preventDefault();
       return false;
@@ -4627,7 +4631,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (records.length === 0) return;
     if (questionAttachmentTarget !== null) {
       const canAnswer =
-        canOperateThread &&
+        canOperateLive &&
         !activePendingIsResponding &&
         activePendingProgress?.activeQuestion?.allowCustomAnswer !== false;
       const text = `${records
@@ -5276,7 +5280,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       pendingUserInputs={pendingUserInputs}
                       cwd={gitCwd ?? undefined}
                       threadRef={routeThreadRef}
-                      disabled={!canOperateThread}
+                      disabled={!canOperateLive}
                       respondingRequestIds={
                         activePendingIsResponding && activePendingUserInput
                           ? [...respondingRequestIds, activePendingUserInput.requestId]
