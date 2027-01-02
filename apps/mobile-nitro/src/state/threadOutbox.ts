@@ -1,4 +1,6 @@
 import { setBackgroundUse } from "@t3tools/client-runtime/connection";
+import { sendWake, wakeEnvironment } from "../fork/wake/wakeState.ts";
+import { relayableMessageDispatch } from "@t3tools/client-runtime/fork/wake";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { threadHasCaughtUpTo, visibleThreadRefs } from "@t3tools/client-runtime/state/threads";
@@ -971,6 +973,39 @@ async function deliverReply(reply: QueuedReply) {
     }
     await beginSend(messageId);
     if (signal.aborted) return;
+    const message = {
+      messageId,
+      role: "user" as const,
+      text: restoreAttachmentOnlyBootstrapPrompt(reply.text, uploaded.references.length > 0),
+      attachments: uploaded.references,
+      ...(reply.context ? { context: reply.context } : {}),
+    };
+    // While a relayed message is pending, only another relayable message may go out; anything
+    // else goes back to the draft rather than overtaking it.
+    const { relay, pending } = appAtomRegistry.get(
+      wakeEnvironment.threadChoiceAtom({ environmentId, threadId }),
+    );
+    const relayCommand =
+      relay === null || reply.compactFirst
+        ? null
+        : relayableMessageDispatch(
+            {
+              commandId,
+              creationSource: "mobile",
+              threadId,
+              message,
+              ...modelSelection,
+              runtimeMode,
+              interactionMode,
+              dispatchMode: reply.dispatchMode,
+              ...(reply.freshContext ? { freshContext: true } : {}),
+            },
+            commandId,
+          );
+    if (pending && relayCommand === null) {
+      await handBack(mNow(msg("Still sending your previous message.")));
+      return;
+    }
     const compaction = reply.compactFirst
       ? await startTurn({
           commandId: CommandId.make(`${commandId}:compact`),
@@ -985,24 +1020,28 @@ async function deliverReply(reply: QueuedReply) {
           dispatchMode: "queue",
         })
       : null;
+    // A relayed message has no sequence yet. The outbox retries it itself, so the relay does not resend.
     const result =
       compaction !== null && compaction._tag !== "Success"
         ? compaction
-        : await startTurn({
-            commandId,
-            message: {
-              messageId,
-              role: "user",
-              text: restoreAttachmentOnlyBootstrapPrompt(
-                reply.text,
-                uploaded.references.length > 0,
-              ),
-              attachments: uploaded.references,
-              ...(reply.context ? { context: reply.context } : {}),
-            },
-            dispatchMode: reply.dispatchMode,
-            ...(reply.freshContext ? { freshContext: true } : {}),
-          });
+        : relay !== null && relayCommand !== null
+          ? await runAtomCommand(
+              appAtomRegistry,
+              wakeEnvironment.enqueueOnce,
+              {
+                environmentId: relay.environmentId,
+                input: { targetEnvironmentId: environmentId, command: relayCommand },
+              },
+              { reportFailure: false, signal },
+            ).then((outcome) =>
+              outcome._tag === "Success" ? { ...outcome, value: { sequence: undefined } } : outcome,
+            )
+          : await startTurn({
+              commandId,
+              message,
+              dispatchMode: reply.dispatchMode,
+              ...(reply.freshContext ? { freshContext: true } : {}),
+            });
     if (signal.aborted) return;
     if (result._tag !== "Success") {
       const error = Cause.squash(result.cause);
@@ -1024,19 +1063,22 @@ async function deliverReply(reply: QueuedReply) {
     }
     if (reply.modelSelection) releaseSavedModelPick(reply, reply.modelSelection);
     armLiveActivityForThread(reply, reply.text.split("\n")[0]?.slice(0, 60));
-    appAtomRegistry.set(deliveredRepliesAtom, [
-      ...appAtomRegistry.get(deliveredRepliesAtom),
-      {
-        environmentId,
-        threadId,
-        messageId,
-        text: reply.text,
-        ...(reply.context ? { context: reply.context } : {}),
-        createdAt: reply.createdAt,
-        attachments: uploaded.references,
-        sequence: result.value.sequence,
-      },
-    ]);
+    // A relayed message has no sequence to catch up to, so its thread shows it from the relay.
+    if (relayCommand === null) {
+      appAtomRegistry.set(deliveredRepliesAtom, [
+        ...appAtomRegistry.get(deliveredRepliesAtom),
+        {
+          environmentId,
+          threadId,
+          messageId,
+          text: reply.text,
+          ...(reply.context ? { context: reply.context } : {}),
+          createdAt: reply.createdAt,
+          attachments: uploaded.references,
+          sequence: result.value.sequence,
+        },
+      ]);
+    }
     await settleReplies((current) => current.messageId === messageId);
   } catch (error) {
     if (!signal.aborted) throw error;
@@ -1079,6 +1121,24 @@ const unsentAtom = Atom.make((get): ReadonlyArray<QueuedNewChat | QueuedReply> =
   ...get(sendableChatsAtom),
   ...get(queuedRepliesAtom),
 ]);
+
+const newChatWakeRoutes = Atom.make((get) =>
+  get(threadOutboxAtom).flatMap((chat) => {
+    if (chat.failure !== undefined) return [];
+    const waker = get(wakeEnvironment.choiceAtom(chat.environmentId)).waker;
+    return waker === null ? [] : [{ waker: waker.environmentId, target: chat.environmentId }];
+  }),
+);
+
+let wakingNewChatHosts = new Map<EnvironmentId, EnvironmentId>();
+function wakeNewChatHosts(routes: Atom.Type<typeof newChatWakeRoutes>) {
+  const next = new Map<EnvironmentId, EnvironmentId>();
+  for (const { waker, target } of routes) {
+    if (!next.has(target) && wakingNewChatHosts.get(target) !== waker) void sendWake(waker, target);
+    next.set(target, waker);
+  }
+  wakingNewChatHosts = next;
+}
 
 let started: Promise<boolean> | undefined;
 
@@ -1159,6 +1219,7 @@ export function startThreadOutbox(): Promise<boolean> {
       appAtomRegistry.subscribe(operableUnsentAtom, endBackoffsOnReconnect, { immediate: true });
       appAtomRegistry.subscribe(dispatchableChatsAtom, drain, { immediate: true });
       appAtomRegistry.subscribe(dispatchableRepliesAtom, drainReplies, { immediate: true });
+      appAtomRegistry.subscribe(newChatWakeRoutes, wakeNewChatHosts, { immediate: true });
       return true;
     },
     () => {

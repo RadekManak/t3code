@@ -1,3 +1,5 @@
+import { relayableMessageDispatch } from "@t3tools/client-runtime/fork/wake";
+import { wakeEnvironment } from "../fork/wake/wakeState.ts";
 import {
   type ActiveTurnComposerAction,
   composerThreadRunning,
@@ -33,6 +35,7 @@ import {
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import {
+  CommandId,
   type EnvironmentId,
   type ProjectId,
   type ThreadId,
@@ -41,12 +44,15 @@ import {
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { draftModelPickMatchesThread, modelSelectionsEqual } from "@t3tools/shared/model";
+import * as Cause from "effect/Cause";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
+import { msg } from "gt-i18n";
 
 import { createForegroundReturnTracker } from "../connection/appStateWakeups.ts";
 import { connectionAtomRuntime } from "../connection/runtime.ts";
+import { m } from "../i18n/messages.ts";
 import { currentAppState, onAppStateChange } from "../platform/deviceSignals.ts";
 import { randomUUID } from "../platform/native.ts";
 import { environmentCatalog, environmentPresentations, environmentShell } from "./environments.ts";
@@ -453,34 +459,53 @@ export function resolveThreadSend(input: ThreadSend) {
  * Sends `text` into an existing thread now, for a caller that answers with the result. The
  * composer's messages go through the outbox instead.
  */
-export function sendMessage(input: ThreadSend & { readonly text: string }) {
+export async function sendMessage(input: ThreadSend & { readonly text: string }) {
   const send = resolveThreadSend(input);
-  if (send === null) return Promise.resolve(null);
+  if (send === null) return null;
   const { pick, ...settings } = send;
+  const messageId = MessageId.make(randomUUID());
+  const commandId = CommandId.make(`composer:${messageId}`);
+  const message = {
+    commandId,
+    creationSource: "mobile" as const,
+    threadId: input.threadId,
+    message: { messageId, role: "user" as const, text: input.text, attachments: [] },
+    ...settings,
+  };
+  const { relay, pending } = appAtomRegistry.get(wakeEnvironment.threadChoiceAtom(input));
+  const relayCommand = relay === null ? null : relayableMessageDispatch(message, commandId);
+  if (pending && relayCommand === null) {
+    return AsyncResult.failure(
+      Cause.fail(new Error(m(msg("Still sending your previous message.")))),
+    );
+  }
   const inFlight = threadSendsInFlightAtom(scopedThreadKey(input));
   appAtomRegistry.update(inFlight, (count) => count + 1);
-  return runAtomCommand(appAtomRegistry, threadEnvironment.startTurn, {
-    environmentId: input.environmentId,
-    input: {
-      threadId: input.threadId,
-      message: {
-        messageId: MessageId.make(randomUUID()),
-        role: "user",
-        text: input.text,
-        attachments: [],
-      },
-      ...settings,
-    },
-  })
-    .then((result) => {
-      if (result._tag === "Success" && pick !== undefined) {
-        updateComposerSettings(input, ({ modelSelection: current, ...rest }) =>
-          current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },
-        );
-      }
-      return result;
-    })
-    .finally(() => appAtomRegistry.update(inFlight, (count) => count - 1));
+  try {
+    const result =
+      relay !== null && relayCommand !== null
+        ? await runAtomCommand(
+            appAtomRegistry,
+            wakeEnvironment.enqueue,
+            {
+              environmentId: relay.environmentId,
+              input: { targetEnvironmentId: input.environmentId, command: relayCommand },
+            },
+            { reportFailure: false, reportDefect: false },
+          )
+        : await runAtomCommand(appAtomRegistry, threadEnvironment.startTurn, {
+            environmentId: input.environmentId,
+            input: message,
+          });
+    if (result._tag === "Success" && pick !== undefined) {
+      updateComposerSettings(input, ({ modelSelection: current, ...rest }) =>
+        current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },
+      );
+    }
+    return result;
+  } finally {
+    appAtomRegistry.update(inFlight, (count) => count - 1);
+  }
 }
 
 /**
