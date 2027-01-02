@@ -313,6 +313,8 @@ interface Wake {
   readonly shellDirectories: Map<string, string>;
   /** Held shell launches whose end report arrived first; the report already cleared their status. */
   readonly ended: Map<string, EndedShell>;
+  /** Scripts that ended while this wake was held, in case it holds their launch. */
+  readonly endedScripts: Set<string>;
 }
 
 interface OpenBlock {
@@ -385,6 +387,8 @@ interface ThreadState {
     | {
         call: SubagentCall;
         readonly appThread: OrchestrationV2AppThread;
+        /** The run that took this thread in. A later call to a subagent above it does not move it. */
+        readonly runId: RunId | null;
         turns: number;
         prompt: string | undefined;
         queued: string | undefined;
@@ -1485,6 +1489,13 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
     };
     let replaying: Wake | undefined;
 
+    const endScript = (state: ThreadState, id: string) => {
+      state.scriptJobs.delete(id);
+      state.pendingScriptDiscovery?.add(id);
+      // The root also holds its subagents' launches.
+      for (const wake of rootOf(state).wakes) wake.endedScripts.add(id);
+    };
+
     const owesReport = (state: ThreadState) =>
       state.wakes.length > 0 ||
       // OpenCode can park these reports on interrupt or start a wake to deliver them.
@@ -1910,6 +1921,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         const id = stringField(result?.metadata, "jobID");
         if (
           id !== undefined &&
+          replaying?.endedScripts.has(id) !== true &&
           ![...state.reports.values()].some((entry) => entry.childId === id)
         ) {
           state.scriptJobs.add(id);
@@ -1921,8 +1933,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         for (const line of result?.output?.split("\n") ?? []) {
           if (!line.startsWith("Cancelled ") || !line.endsWith(".")) continue;
           const id = line.slice("Cancelled ".length, -1);
-          state.scriptJobs.delete(id);
-          state.pendingScriptDiscovery?.add(id);
+          endScript(state, id);
         }
         yield* syncRosterAncestors(state);
       }
@@ -3080,9 +3091,12 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       };
       // A call to a running child steers that run; OpenCode reports it once for all its calls.
       if (previous?.active !== undefined) call.run = previous.subagent?.turns;
+      // A nested call's own turn has no run; the run that has the caller's thread takes this one in.
+      const runId = call.turn.input.runId ?? call.state.subagent?.runId ?? null;
       const subagent = {
         call,
         appThread,
+        runId,
         turns: previous?.subagent?.turns ?? 0,
         prompt: call.prompt,
         queued: undefined,
@@ -3099,8 +3113,6 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       threads.set(childId, child);
       childOwners.set(childId, rootOf(call.state));
       call.child = child;
-      // A nested call's own turn has no run; the outermost call's run is the one that shows it.
-      const runId = callsAbove(childId).at(-1)?.turn.input.runId ?? null;
       yield* emit({
         type: "app_thread.created",
         driver,
@@ -4401,6 +4413,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         needsUserAction: new Set(),
         shellDirectories: new Map(),
         ended: new Map(),
+        endedScripts: new Set(),
       };
       state.wakes.push(wake);
       yield* Effect.logInfo("OpenCode started a turn on its own; asking for a continuation.", {
@@ -4500,8 +4513,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       if (stringField(payload.metadata, "source") === "codemode") {
         const id = stringField(payload.metadata, "jobID");
         if (id === undefined) return;
-        state.scriptJobs.delete(id);
-        state.pendingScriptDiscovery?.add(id);
+        endScript(state, id);
         state.reports.set(inboxId, {
           inboxId,
           childId: id,
