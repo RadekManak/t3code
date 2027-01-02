@@ -8804,6 +8804,7 @@
   "57dc123a383c3d0f": [["count"], " in Arbeit"],
   "2489aef3d8315cca": "Zeigt die Anfrage im Chat des Captains",
   "883a983b7d95bde8": "Führt diesen Thread",
+<<<<<<< upstream v0.1.19-nightly.20270102.7185 (7a63e5940f72) with the carries before 2eff375298fb
   "62231e7cc643ba4d": "Normalen Thread starten",
   "78f1a93496fc08c7": "Diese Einstellung gilt umgebungsweit und kann nicht von einem Projekt überschrieben werden.",
   "2cd5344147152fed": "Verbinde die ausgewählten Checkouts oder aktualisiere ihre Umgebungen, um eine Projektüberschreibung zu speichern.",
@@ -8818,4 +8819,11 @@
   "80d6f348b2263cd0": "Einstellung in einigen Umgebungen gespeichert",
   "1c87438d92076772": ["Speichern auf ", ["label"], " fehlgeschlagen: ", ["message"]],
   "e75521c17d51ef09": ["Gespeichert auf ", ["environments"], "."]
+||||||| parent of 2eff375298fb
+  "62231e7cc643ba4d": "Normalen Thread starten"
+=======
+  "62231e7cc643ba4d": "Normalen Thread starten",
+  "73ba7f879c71f3f1": "Verwendet die Cache-Lebensdauer, die der Anbieter meldet, oder eine, die T3 Code aus deinen Threads lernt. Threads ohne beides bleiben unverändert.",
+  "3e44ce0eecbffab4": "Bei 100.000 bis 1.000.000 Tokens komprimieren. Leer lassen, um die Einstellung aus der Serverumgebung oder den Antigravity-Standard zu verwenden."
+>>>>>>> 2eff375298fb fork: compact every provider at its threshold and before its cache expires
 }

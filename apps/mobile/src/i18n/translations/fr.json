@@ -8664,6 +8664,7 @@
   "57dc123a383c3d0f": [["count"], " en cours"],
   "2489aef3d8315cca": "Affiche sa demande dans la discussion du capitaine",
   "883a983b7d95bde8": "Dirige ce fil",
+<<<<<<< upstream v0.1.19-nightly.20270102.7185 (7a63e5940f72) with the carries before 2eff375298fb
   "62231e7cc643ba4d": "Démarrer un fil ordinaire",
   "78f1a93496fc08c7": "Ce paramètre s’applique à tout l’environnement et ne peut pas être remplacé par un projet.",
   "2cd5344147152fed": "Connectez les checkouts sélectionnés, ou mettez à jour leurs environnements, pour enregistrer un remplacement pour le projet.",
@@ -8678,4 +8679,11 @@
   "80d6f348b2263cd0": "Paramètre enregistré sur certains environnements",
   "1c87438d92076772": ["Impossible d’enregistrer sur ", ["label"], " : ", ["message"]],
   "e75521c17d51ef09": ["Enregistré sur ", ["environments"], "."]
+||||||| parent of 2eff375298fb
+  "62231e7cc643ba4d": "Démarrer un fil ordinaire"
+=======
+  "62231e7cc643ba4d": "Démarrer un fil ordinaire",
+  "73ba7f879c71f3f1": "Utilise la durée de cache indiquée par le fournisseur, ou une durée que T3 Code apprend de vos fils. Les fils sans l'une ni l'autre restent inchangés.",
+  "3e44ce0eecbffab4": "Compacter entre 100 000 et 1 000 000 de jetons. Laissez vide pour utiliser le réglage de l’environnement du serveur ou la valeur par défaut d’Antigravity."
+>>>>>>> 2eff375298fb fork: compact every provider at its threshold and before its cache expires
 }
