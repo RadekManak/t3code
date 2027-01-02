@@ -40,6 +40,7 @@ import {
   runAtomCommand,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import { sessionDeniesScope } from "@t3tools/client-runtime/state/session";
 import {
   type EnvironmentProject,
   SYNCING_SHOW_DELAY_MS,
@@ -131,6 +132,7 @@ import { appAtomRegistry } from "../../state/registry.ts";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { preferencesAtom, readPreferences, savePreferences } from "../../state/preferences.ts";
 import {
+  environmentSession,
   readEnvironmentScope,
   serverEnvironment,
   useEnvironmentScope,
@@ -582,9 +584,19 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
       threadRef,
       appAtomRegistry.get(composerSettingsAtom(threadRef)).modelSelection ?? null,
     );
-    if (result?._tag === "Failure" && isBackgroundWorkRefusal(squashAtomCommandFailure(result))) {
+    if (result?._tag !== "Failure" || isAtomCommandInterrupted(result)) return;
+    const error = squashAtomCommandFailure(result);
+    if (isBackgroundWorkRefusal(error)) {
       showBackgroundWork();
+      return;
     }
+    // The composer already says that this connection cannot control the task.
+    const session = appAtomRegistry.get(environmentSession.sessionStateAtom(environmentId));
+    if (sessionDeniesScope(session, AuthOrchestrationOperateScope)) return;
+    void showAlert(
+      m(msg("Could not resume thread")),
+      errorDisplayMessage(error, m) ?? m(msg("Try again.")),
+    );
   };
 
   const projectId = shell?.projectId ?? thread?.projection.thread.projectId ?? null;
@@ -1419,7 +1431,13 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
             captainTitle={runningCaptain.title}
             onRemove={
               canOperate && canRemoveFromCaptain(shell.source, runningCaptain.id)
-                ? () => void moveThreadToCaptain(threadRef, { from: runningCaptain.id })
+                ? () =>
+                    void moveThreadToCaptain(threadRef, {
+                      from: {
+                        environmentId: runningCaptain.environmentId,
+                        threadId: runningCaptain.id,
+                      },
+                    })
                 : undefined
             }
             onOpenCaptain={() =>

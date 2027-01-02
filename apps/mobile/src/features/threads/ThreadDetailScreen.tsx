@@ -2481,7 +2481,12 @@ function ThreadDetailBody(
                                 ? () =>
                                     void moveThreadToCaptain(
                                       props.selectedThread,
-                                      { from: runningCaptain.id },
+                                      {
+                                        from: {
+                                          environmentId: runningCaptain.environmentId,
+                                          threadId: runningCaptain.id,
+                                        },
+                                      },
                                       messages,
                                     )
                                 : undefined
@@ -2543,9 +2548,10 @@ function ThreadDetailBody(
                         serverConfig={props.serverConfig}
                         queueCount={props.selectedThreadQueueCount}
                         activeThreadBusy={props.activeThreadBusy}
-                        redirectsApproval={
-                          props.activePendingApprovals.length > 0 &&
+                        approvalsToDecline={
                           props.activePendingUserInput === null
+                            ? props.activePendingApprovals
+                            : undefined
                         }
                         canStopThread={props.canStopThread}
                         environmentId={props.environmentId}
