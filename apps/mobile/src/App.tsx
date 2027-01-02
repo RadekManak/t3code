@@ -150,7 +150,6 @@ import { openLaunchPaintGate } from "./lib/launchPaintGate";
 import { knownLaunchURL } from "./lib/launchURL";
 import { markLaunchSettled, whenLaunchQuiet, whenLaunchSettled } from "./lib/launchSettled";
 import { perfProbe } from "./features/development/perf-probe-hooks";
-import { noteWakeTouch } from "./fork/wake/wakeState";
 
 // Bare, so that it loads now: it returns unsent answers to the draft when a request resolves, which
 // can happen before a thread opens.
@@ -500,10 +499,7 @@ function AppContent() {
             ? { flex: 1, backgroundColor: navigationTheme.colors.background }
             : undefined
         }
-        onTouchStartCapture={() => {
-          noteWakeTouch();
-          perfProbe?.touchStart();
-        }}
+        onTouchStartCapture={perfProbe?.touchStart}
         onTouchEndCapture={perfProbe?.touchEnd}
         onTouchCancelCapture={perfProbe?.touchEnd}
       >

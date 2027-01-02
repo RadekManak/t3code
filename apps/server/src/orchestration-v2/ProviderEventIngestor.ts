@@ -739,7 +739,7 @@ export const layer: Layer.Layer<
               ];
             }
             case "thread_model_selection.updated": {
-              const { instanceId, modelChange, changes } = input.event;
+              const { instanceId, modelChange, onlyForModel, changes } = input.event;
               const thread = yield* projections.getThread(input.event.threadId).pipe(
                 Effect.catchTags({
                   ProjectionStoreThreadNotFoundError: () => Effect.succeed(null),
@@ -747,6 +747,7 @@ export const layer: Layer.Layer<
               );
               const current = thread?.modelSelection;
               if (thread === null || current?.instanceId !== instanceId) return [];
+              if (onlyForModel !== undefined && onlyForModel !== current.model) return [];
               const model = modelChange?.from === current.model ? modelChange.to : current.model;
               let changed = model !== current.model;
               const options = current.options?.map((option) => {
@@ -811,14 +812,7 @@ export const layer: Layer.Layer<
                 yield* makeDomainEvent(input, {
                   type: "provider-turn.updated",
                   ...(input.event.threadId === undefined ? {} : { threadId: input.event.threadId }),
-                  payload:
-                    input.event.providerTurn.status === "completed" &&
-                    input.event.providerTurn.tokenUsage !== undefined
-                      ? yield* projections.withCacheDeadline(
-                          input.providerInstanceId,
-                          input.event.providerTurn,
-                        )
-                      : input.event.providerTurn,
+                  payload: input.event.providerTurn,
                   nodeId: input.event.providerTurn.nodeId,
                 }),
               ];

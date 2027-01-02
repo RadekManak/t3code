@@ -1,5 +1,4 @@
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
-import { TurnModelChip } from "../../fork/cost/TurnModelChip";
 import { readAloudController } from "../../speech/readAloud";
 import { setReadAloudRevealer } from "../../speech/readAloudHighlight";
 import { readAloudSourceAt } from "../../speech/readAloudHighlight";
@@ -334,6 +333,10 @@ interface MessagesTimelineProps {
   displayThreadKey?: string;
   /** Off where another region already speaks the thread's status, like a subagent's bar. */
   announceTurnStatus?: boolean;
+  /** Replaces `isWorking` for screen readers where the timeline hides the work, as a captain's does. */
+  announcedWorking?: boolean;
+  /** See ThreadActivityAnnouncer's `step`. */
+  announcedStep?: string | null;
   onOpenToolDiff?: (target: ToolCallDiffTarget) => void;
   subagentRequests?: TimelineRowSharedState["subagentRequests"];
   workflowAgents?: MessagesTimelineRowsInput["workflowAgents"];
@@ -517,6 +520,8 @@ const ConversationTimeline = memo(function ConversationTimeline({
   routeThreadKey,
   displayThreadKey,
   announceTurnStatus = true,
+  announcedWorking = isWorking,
+  announcedStep,
   onOpenToolDiff,
   onOpenThread,
   subagentRequests,
@@ -1603,7 +1608,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
   );
   const sharedState: TimelineRowSharedState = {
     stale,
-    forkFoldedRunIds: new Set(rows.flatMap((row) => (row.kind === "turn-fold" ? [row.runId] : []))),
     pendingApprovals: pendingApprovalsByRequestId,
     respondingRequestIds,
     canOperateThread,
@@ -1685,13 +1689,14 @@ const ConversationTimeline = memo(function ConversationTimeline({
   const activityAnnouncer = (
     <ThreadActivityAnnouncer
       threadKey={announceTurnStatus ? listIdentityKey : null}
-      status={awaitingUser ?? (isWorking ? "working" : "idle")}
+      status={awaitingUser ?? (announcedWorking ? "working" : "idle")}
       requestId={awaitingRequestId}
       runId={announcedRun?.runId ?? null}
       runStatus={announcedRun?.status ?? null}
       detailBehind={detailBehindShell}
       level={screenReaderAnnouncements}
       entries={screenReaderAnnouncements === "status" ? EMPTY_TIMELINE_ENTRIES : timelineEntries}
+      step={announcedStep}
       workspaceRoot={workspaceRoot}
       windowsHost={windowsHost}
     />
@@ -2520,7 +2525,6 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
           agents={ctx.stale ? undefined : row.agents}
           label={error ? `${row.label} · ${error}` : row.label}
         />
-        <TurnModelChip runId={row.runId} />
         <TimelineRowTimestamp
           createdAt={row.createdAt}
           timestampFormat={ctx.timestampFormat}

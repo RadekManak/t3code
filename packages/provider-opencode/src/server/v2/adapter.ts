@@ -212,12 +212,6 @@ interface ActiveTurn {
   readonly models: Set<string>;
   reportedModel: string | undefined;
   lastStep: Tokens | undefined;
-  firstCacheRequest?: NonNullable<
-    import("@t3tools/contracts/orchestrationV2").OrchestrationV2ProviderTurnTokenUsage["firstCacheRequest"]
-  >;
-  lastCacheStep?: Tokens;
-  firstCacheStep?: { startedAt: string; model: string; route: string };
-  lastCacheRequestEndedAt?: string;
   before: string | null | undefined;
   compaction: { readonly nativeId: string; readonly startedAt: DateTime.Utc } | undefined;
   compactions: number;
@@ -313,6 +307,8 @@ interface Wake {
   readonly shellDirectories: Map<string, string>;
   /** Held shell launches whose end report arrived first; the report already cleared their status. */
   readonly ended: Map<string, EndedShell>;
+  /** Scripts that ended while this wake was held, in case it holds their launch. */
+  readonly endedScripts: Set<string>;
 }
 
 interface OpenBlock {
@@ -385,6 +381,8 @@ interface ThreadState {
     | {
         call: SubagentCall;
         readonly appThread: OrchestrationV2AppThread;
+        /** The run that took this thread in. A later call to a subagent above it does not move it. */
+        readonly runId: RunId | null;
         turns: number;
         prompt: string | undefined;
         queued: string | undefined;
@@ -1485,6 +1483,13 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
     };
     let replaying: Wake | undefined;
 
+    const endScript = (state: ThreadState, id: string) => {
+      state.scriptJobs.delete(id);
+      state.pendingScriptDiscovery?.add(id);
+      // The root also holds its subagents' launches.
+      for (const wake of rootOf(state).wakes) wake.endedScripts.add(id);
+    };
+
     const owesReport = (state: ThreadState) =>
       state.wakes.length > 0 ||
       // OpenCode can park these reports on interrupt or start a wake to deliver them.
@@ -1910,6 +1915,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         const id = stringField(result?.metadata, "jobID");
         if (
           id !== undefined &&
+          replaying?.endedScripts.has(id) !== true &&
           ![...state.reports.values()].some((entry) => entry.childId === id)
         ) {
           state.scriptJobs.add(id);
@@ -1921,8 +1927,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         for (const line of result?.output?.split("\n") ?? []) {
           if (!line.startsWith("Cancelled ") || !line.endsWith(".")) continue;
           const id = line.slice("Cancelled ".length, -1);
-          state.scriptJobs.delete(id);
-          state.pendingScriptDiscovery?.add(id);
+          endScript(state, id);
         }
         yield* syncRosterAncestors(state);
       }
@@ -3080,9 +3085,12 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       };
       // A call to a running child steers that run; OpenCode reports it once for all its calls.
       if (previous?.active !== undefined) call.run = previous.subagent?.turns;
+      // A nested call's own turn has no run; the run that has the caller's thread takes this one in.
+      const runId = call.turn.input.runId ?? call.state.subagent?.runId ?? null;
       const subagent = {
         call,
         appThread,
+        runId,
         turns: previous?.subagent?.turns ?? 0,
         prompt: call.prompt,
         queued: undefined,
@@ -3099,8 +3107,6 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       threads.set(childId, child);
       childOwners.set(childId, rootOf(call.state));
       call.child = child;
-      // A nested call's own turn has no run; the outermost call's run is the one that shows it.
-      const runId = callsAbove(childId).at(-1)?.turn.input.runId ?? null;
       yield* emit({
         type: "app_thread.created",
         driver,
@@ -3403,7 +3409,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       const turn = state.active;
       if (turn === undefined) return;
       const directory = directoryOf(turn.input.runtimePolicy.cwd);
-      const lastStep = turn.lastStep ?? turn.lastCacheStep;
+      const lastStep = turn.lastStep;
       let window = windowOf(turn.input.runtimePolicy.cwd, turn.input.modelSelection.model);
       // Await any cold-start catalog refresh before clearing state.active so interruption keeps the turn recoverable.
       const waitedForModels =
@@ -3511,23 +3517,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         ...(turn.reportedModel === undefined ? {} : { model: turn.reportedModel }),
         ...(lastStep === undefined
           ? {}
-          : {
-              tokenUsage: {
-                ...stepTokenUsage(lastStep, window, completedAt),
-                updatedAt:
-                  turn.lastStep === undefined
-                    ? (turn.lastCacheRequestEndedAt ?? DateTime.formatIso(completedAt))
-                    : DateTime.formatIso(completedAt),
-                ...(!turn.missedEvents &&
-                turn.models.size === 1 &&
-                turn.firstCacheRequest !== undefined
-                  ? { firstCacheRequest: turn.firstCacheRequest }
-                  : {}),
-                ...(!turn.missedEvents && turn.lastCacheRequestEndedAt !== undefined
-                  ? { lastCacheRequestEndedAt: turn.lastCacheRequestEndedAt }
-                  : {}),
-              },
-            }),
+          : { tokenUsage: stepTokenUsage(lastStep, window, completedAt) }),
       });
       // Subagent turns are runless; their calls own settlement.
       if (state.subagent !== undefined) {
@@ -4279,14 +4269,6 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
           return yield* emitCompaction(state, turn, "failed");
         case "session.step.started":
           turn.startedSteps += 1;
-          delete turn.lastCacheRequestEndedAt;
-          if (turn.startedSteps === 1) {
-            turn.firstCacheStep = {
-              startedAt: DateTime.formatIso(DateTime.makeUnsafe(event.created)),
-              model: event.data.model.id,
-              route: event.data.model.providerID,
-            };
-          }
           turn.reportedModel = `${event.data.model.providerID}/${event.data.model.id}`;
           turn.models.add(turn.reportedModel);
           return;
@@ -4294,15 +4276,6 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         case "session.step.failed": {
           const tokens = event.data.tokens;
           if (tokens === undefined) return;
-          if (turn.startedSteps === 1 && turn.steps === 0 && turn.firstCacheStep !== undefined) {
-            turn.firstCacheRequest = {
-              ...turn.firstCacheStep,
-              inputTokens: tokens.input + tokens.cache.read + tokens.cache.write,
-              cacheReadTokens: tokens.cache.read,
-            };
-          }
-          turn.lastCacheRequestEndedAt = DateTime.formatIso(DateTime.makeUnsafe(event.created));
-          turn.lastCacheStep = tokens;
           turn.steps += 1;
           const { input, output, reasoning, cache } = tokens;
           // A step without a model request reports zeros, which are not the context's size.
@@ -4401,6 +4374,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
         needsUserAction: new Set(),
         shellDirectories: new Map(),
         ended: new Map(),
+        endedScripts: new Set(),
       };
       state.wakes.push(wake);
       yield* Effect.logInfo("OpenCode started a turn on its own; asking for a continuation.", {
@@ -4500,8 +4474,7 @@ export const make = Effect.fn("OpenCode2Adapter.make")(function* (instanceId: Pr
       if (stringField(payload.metadata, "source") === "codemode") {
         const id = stringField(payload.metadata, "jobID");
         if (id === undefined) return;
-        state.scriptJobs.delete(id);
-        state.pendingScriptDiscovery?.add(id);
+        endScript(state, id);
         state.reports.set(inboxId, {
           inboxId,
           childId: id,
