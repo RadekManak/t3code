@@ -1,4 +1,3 @@
-import { COST_ITEM_ICONS, useCostFormLabel } from "../../fork/cost/sidebarCostForms";
 import {
   DndContext,
   type DragMoveEvent,
@@ -80,6 +79,7 @@ import {
   resolveSidebarRowLayout,
   setSidebarRowLineKept,
   setSidebarRowTokenForm,
+  sidebarRowDropIndex,
   sidebarRowItemForms,
   storedSidebarRowLayout,
 } from "../sidebar/sidebarRowLayout";
@@ -554,16 +554,14 @@ function DraggableChip(props: {
 /** What each form is called, for the chip and its menu. */
 function useFormLabel() {
   const gt = useGT();
-  const costFormLabel = useCostFormLabel();
-  return (form: SidebarRowItemForm, id?: SidebarRowItemId) =>
-    costFormLabel(form, id) ??
-    (form === "compact"
+  return (form: SidebarRowItemForm) =>
+    form === "compact"
       ? gt`Icon only`
       : form === "wide"
         ? gt`Icon and name`
         : form === "truncate"
           ? gt({ context: "thread title stays on one line" })`One line`
-          : gt({ context: "thread title may wrap" })`Wrap to two lines`);
+          : gt({ context: "thread title may wrap" })`Wrap to two lines`;
 }
 
 /** Icon only keeps a name, such as a computer's, off the sidebar; hover still shows it. */
@@ -596,7 +594,7 @@ function ItemFormMenu(props: { layout: SidebarRowLayout; token: SidebarRowToken;
             {sidebarRowItemForms(props.token.id).map((form) => (
               <MenuRadioItem key={form} value={form} closeOnClick>
                 <span className="flex items-center gap-3">
-                  <span className="flex-1">{formLabel(form, props.token.id)}</span>
+                  <span className="flex-1">{formLabel(form)}</span>
                   <span className="flex size-3.5 shrink-0">
                     <MenuRadioItemIndicator />
                   </span>
@@ -873,7 +871,6 @@ const ITEM_ICONS: Record<Exclude<SidebarRowItemId, "spacer">, typeof TypeIcon> =
   issues: IssueGlyph.issue,
   agents: CpuIcon,
   time: ClockIcon,
-  ...COST_ITEM_ICONS,
 };
 
 function ItemFace(props: { token: SidebarRowToken }) {
@@ -886,9 +883,7 @@ function ItemFace(props: { token: SidebarRowToken }) {
       <Icon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
       <span className="min-w-0 truncate">{label(props.token.id)}</span>
       {props.token.form ? (
-        <span className="shrink-0 text-muted-foreground/70">
-          {formLabel(props.token.form, props.token.id)}
-        </span>
+        <span className="shrink-0 text-muted-foreground/70">{formLabel(props.token.form)}</span>
       ) : null}
     </span>
   );
@@ -1011,12 +1006,6 @@ function dropTargetAt(
   );
   if (!lane) return null;
   if (lane.line === "hidden" && tokenId === "title") return null;
-  const index = geometry.items.filter(
-    (item) =>
-      item.line === lane.line &&
-      item.key !== key &&
-      (item.rect.bottom < point.y ||
-        (item.rect.top <= point.y && item.rect.left + item.rect.width / 2 < point.x)),
-  ).length;
-  return { line: lane.line, index };
+  const chips = geometry.items.filter((item) => item.line === lane.line);
+  return { line: lane.line, index: sidebarRowDropIndex(chips, key, point) };
 }

@@ -1,3 +1,4 @@
+import * as ProgressBuffer from "../orchestration-v2/ProgressBuffer.ts";
 import { graphemePrefix } from "@t3tools/shared/graphemes";
 
 import {
@@ -322,11 +323,6 @@ export interface OrchestratorMcpServiceShape {
     scope: McpInvocationScope,
     input: OrchestratorMcpThreadForceStopInput,
   ) => Effect.Effect<OrchestrationV2ForceStopThreadResult, OrchestratorMcpFailure>;
-  /** fork: `consult_advisor` waits on a task it started like a `mode=wait` delegation; see fork/advisor. */
-  readonly awaitTaskFor?: (
-    scope: McpInvocationScope,
-    taskId: NodeId,
-  ) => Effect.Effect<OrchestratorMcpDelegateTaskResult, OrchestratorMcpFailure>;
 }
 
 export class OrchestratorMcpService extends Context.Service<
@@ -4069,20 +4065,6 @@ const make = Effect.gen(function* () {
         }),
       );
     }),
-    // fork: the task delivers through this call until the wait ends, like a `mode=wait` delegation.
-    awaitTaskFor: Effect.fn("OrchestratorMcpService.awaitTaskFor")(function* (callerScope, taskId) {
-      const scope = yield* requireThreadScope(callerScope, "consult_advisor");
-      yield* threadManagement
-        .dispatch({
-          type: "delegated_task.wake-policy",
-          commandId: stableCommandId({ scope, requestKey: taskId, operation: "advisor-wake" }),
-          parentThreadId: scope.thread.threadId,
-          taskId,
-          completionWake: "settled_only",
-        })
-        .pipe(Effect.ignore);
-      return yield* awaitTask(scope, taskId, taskId, MAX_WAIT_TIMEOUT_MS);
-    }),
     taskStatus: Effect.fn("OrchestratorMcpService.taskStatus")(function* (callerScope, taskId) {
       const scope = yield* requireThreadScope(callerScope, "task_status");
       return yield* readTask(scope, taskId, "task_status");
@@ -4716,9 +4698,11 @@ const make = Effect.gen(function* () {
       });
       // One snapshot for every read, so a run that starts meanwhile cannot make a row contradict
       // the filter or the total. `cursor` counts `counted`, which includes threads with no shell.
+      // The index applies the limit and offset by updated_at before shells are built.
+      yield* ProgressBuffer.flush(sql).pipe(Effect.mapError(listFailure));
       const { total, counted, decided, decodeShells } = yield* sql
         .withTransaction(readPage)
-        .pipe(NodeSqliteClient.readOnly, Effect.mapError(listFailure));
+        .pipe(NodeSqliteClient.readOnly, ProgressBuffer.capture(sql), Effect.mapError(listFailure));
       const shells = new Map(
         [...decided, ...(yield* decodeShells.pipe(Effect.mapError(listFailure)))].map((shell) => [
           shell.id,

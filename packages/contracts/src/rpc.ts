@@ -1,7 +1,3 @@
-import { ForkWakeRpcGroup } from "./fork/wake.ts";
-export * from "./fork/wake.ts";
-import { ForkThreadCostRpcGroup } from "./fork/threadCost.ts";
-export * from "./fork/threadCost.ts";
 import {
   OrchestrationV2SearchThreadError,
   OrchestrationV2SearchThreadInput,
@@ -1080,6 +1076,9 @@ const ThreadHandoffProjectChoice = Schema.Struct({
   workspaceRoot: Project.fields.workspaceRoot,
 });
 export type ThreadHandoffProjectChoice = typeof ThreadHandoffProjectChoice.Type;
+
+/** The `reason` of a machine whose probe got no answer; the move card lets the user ask again. */
+export const THREAD_HANDOFF_NOT_ANSWERING = "Not answering right now.";
 
 const ThreadHandoffOption = Schema.Struct({
   environmentId: EnvironmentId,
@@ -3114,7 +3113,4 @@ export const WsRpcGroup = RpcGroup.make(
   WsOrchestrationV2SubscribeThreadRpc,
   WsOrchestrationV2SubscribeCommandOutputRpc,
   WsOrchestrationV2SubscribePromptSuggestionRpc,
-)
-  .merge(ForkThreadCostRpcGroup)
-  .merge(ForkWakeRpcGroup)
-  .middleware(RpcScopeAuthorization);
+).middleware(RpcScopeAuthorization);

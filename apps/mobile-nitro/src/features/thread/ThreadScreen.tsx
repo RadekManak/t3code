@@ -11,8 +11,6 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell
 import { resolveThreadRequest } from "@t3tools/client-runtime/state/thread-status";
 import { cutOffRun } from "@t3tools/client-runtime/state/thread-history-merge";
 import { hasPendingMergeBack } from "@t3tools/client-runtime/state/thread-workflows";
-import { WakePendingRows, WakeThreadAction } from "../../fork/wake/WakeThread.tsx";
-import { readComposerDraft, restoreComposerDraft } from "../../state/composerDrafts.ts";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import {
   resolveThreadWorkingStartedAt,
@@ -89,6 +87,8 @@ import { videoMimeType } from "@t3tools/shared/video";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
+import { appThreadOpens } from "@t3tools/client-runtime/state/thread-search";
+import { createThreadVisitTracker } from "@t3tools/client-runtime/state/thread-visits";
 import * as Atom from "effect/reactivity/Atom";
 import { msg, part, plural } from "gt-i18n";
 import {
@@ -114,6 +114,8 @@ import {
 
 import { type MessageResolver, m as mNow, useLocale, useMessages } from "../../i18n/messages.ts";
 import { useIsFocused } from "../../lib/screenState.ts";
+import { currentAppState, onAppStateChange } from "../../platform/deviceSignals.ts";
+import { environmentCatalog } from "../../state/environmentCatalog.ts";
 import { reviewPrompt } from "../appStore/reviewPrompt.ts";
 import {
   SplitInspector,
@@ -153,7 +155,6 @@ import {
   threadSendsInFlightAtom,
   threadStateAtom,
   unconfirmedEnvironmentAtom,
-  visitThread,
 } from "../../state/threads.ts";
 import { environmentPresentations } from "../../state/environments.ts";
 import { vcsEnvironment } from "../../state/vcs.ts";
@@ -193,7 +194,6 @@ import {
   appendComposerTemplate,
   Composer,
   insertComposerCitation,
-  queueComposerDraft,
   useComposerQuoteLocked,
 } from "./Composer.tsx";
 import { useThreadContentInsets, useTimelineEmbedWidth } from "./embedWidth.ts";
@@ -520,6 +520,28 @@ function useSyncingMessages(threadRef: ScopedThreadRef, hasDetail: boolean) {
   return checkingIn && shown;
 }
 
+// apps/mobile's createScreenVisitTracker: a result that lands in the background or under another
+// screen is still unread, and its phone alert must go out.
+function createScreenVisitTracker(screen: {
+  readonly isFocused: () => boolean;
+  readonly addListener: (type: "focus" | "blur", listener: () => void) => () => void;
+}) {
+  return createThreadVisitTracker({
+    threadOpens: appThreadOpens,
+    threadShellAtom: environmentThreadShells.threadShellAtom,
+    sessionGenerationAtom: environmentCatalog.sessionGenerationAtom,
+    visit: threadEnvironment.visit,
+    viewingAtom: Atom.make((get) => {
+      const isViewed = () => screen.isFocused() && currentAppState() === "active";
+      const update = () => get.setSelf(isViewed());
+      get.addFinalizer(onAppStateChange(update));
+      get.addFinalizer(screen.addListener("focus", update));
+      get.addFinalizer(screen.addListener("blur", update));
+      return isViewed();
+    }).pipe(Atom.withLabel("nitro:thread-viewed")),
+  });
+}
+
 export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspectorPreviewProps }) {
   const theme = useTheme();
   const bottomInset = useBottomInset();
@@ -619,9 +641,10 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
   const projectTitle =
     useAtomValue(environmentProjects.projectsAtom, selectProjectTitle) ?? params.subtitle;
 
-  useEffect(() => {
-    void visitThread(threadRef);
-  }, [threadRef]);
+  // The tracker follows focus and the app state itself, so returning is not a new open, and a
+  // result that lands while the thread is on screen is read.
+  const [threadVisitTracker] = useState(() => createScreenVisitTracker(navigation));
+  useAtomMount(threadVisitTracker(inspectorPreview === undefined ? threadRef : null));
 
   const focused = useIsFocused();
   const shellRun = shell?.latestRun ?? null;
@@ -1387,18 +1410,6 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
             environmentId={environmentId}
           />
         ) : null}
-        <WakePendingRows
-          thread={threadRef}
-          restore={({ command, rawDraftText }) => {
-            const key = scopedThreadKey(threadRef);
-            const previous = readComposerDraft(key);
-            const restored = rawDraftText ?? command.text;
-            const text = previous.text.length === 0 ? restored : `${previous.text}\n\n${restored}`;
-            restoreComposerDraft(key, text, command.context?.records ?? []);
-            queueComposerDraft(threadRef, text);
-          }}
-        />
-        <WakeThreadAction key={environmentId} thread={threadRef} />
         {isCaptain ? (
           // The captain's own question takes the composer's place, so its threads' wait.
           userInput === null ? (

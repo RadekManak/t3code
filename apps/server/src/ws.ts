@@ -1,4 +1,6 @@
-import * as ForkThreadCost from "./fork/cost/ForkThreadCost.ts";
+import * as Deferred from "effect/Deferred";
+import { isReplayGap } from "./orchestration-v2/RecentEvents.ts";
+import { estimateSerializedBytes } from "./orchestration-v2/LiveStreamBudget.ts";
 import {
   AcpRegistryOperationError,
   type AcpRegistryDisableProviderInput,
@@ -101,12 +103,7 @@ import {
   RelayClientInstallFailedError,
   type RelayClientInstallProgressEvent,
 } from "@t3tools/contracts/relayClient";
-import {
-  FORK_THREAD_COST_METHODS,
-  type RpcScopeAuthorization,
-  WS_METHODS,
-  WsRpcGroup,
-} from "@t3tools/contracts/rpc";
+import { type RpcScopeAuthorization, WS_METHODS, WsRpcGroup } from "@t3tools/contracts/rpc";
 import type { ScheduledTaskListResult } from "@t3tools/contracts/scheduledTask";
 import {
   type CompactServerConfig,
@@ -152,7 +149,6 @@ import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import { CanRememberProjectApproval } from "./orchestration-v2/CommandPolicy.ts";
 import * as PeerClientPairing from "./peer/PeerClientPairing.ts";
 import * as PeerLinkRequests from "./peer/PeerLinkRequests.ts";
-import { captureWakeRpcHandlers, wakeRpcHandlers } from "./fork/wake/wakeRpc.ts";
 import * as PeerLinks from "./peer/PeerLinks.ts";
 import * as PeerThreadRelay from "./peer/PeerThreadRelay.ts";
 import * as CaptainClaims from "./peer/CaptainClaims.ts";
@@ -342,7 +338,6 @@ import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import { requiredScopeForDeviceList, rpcAuthorizationError } from "./auth/RpcAuthorization.ts";
 import * as RpcAuthorization from "./auth/RpcAuthorization.ts";
 import * as RpcInstrumentation from "./observability/RpcInstrumentation.ts";
-import * as ThreadSnapshotRpc from "./fork/snapshot/ThreadSnapshotRpc.ts";
 import * as ProcessDiagnostics from "./diagnostics/ProcessDiagnostics.ts";
 import * as ProcessResourceMonitor from "./diagnostics/ProcessResourceMonitor.ts";
 import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
@@ -1657,35 +1652,13 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
           ),
         );
 
-    const loadReplayThrough = (afterSequence: number, throughSequence: number) =>
-      applicationEvents
-        .readAgentEvents({
-          threadId: input.threadId,
-          afterSequence,
-          throughSequence,
-          limit: THREAD_RESUME_MAX_REPLAY_EVENTS + 1,
-          // Downgrades can leave unknown rows; skip them and resume live from highWater so later events survive.
-          skipUnknownEventTypes: true,
-        })
-        .pipe(
-          Stream.map((stored) => ({
-            kind: "event" as const,
-            sequence: stored.sequence,
-            event: projectDomainEventForWire(stored.event),
-          })),
-          Stream.runCollect,
-          Effect.map((items) => Array.from(items)),
-          Effect.mapError(
-            threadError(`Failed while replaying orchestration V2 thread ${input.threadId}`),
-          ),
-        );
-
     const { eventLogId } = applicationEvents;
     // The marker shares the initial chunk, so RPC sends it without waiting for an Ack.
     const initialThenLive = (
       items: ReadonlyArray<OrchestrationV2ThreadStreamItem>,
       liveAfterSequence: number,
-    ) =>
+      retry = true,
+    ): Stream.Stream<OrchestrationV2ThreadStreamItem, OrchestrationV2GetThreadProjectionError> =>
       rpcInitialItems(
         input.requestCompletionMarker === true
           ? [
@@ -1696,9 +1669,17 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
               },
             ]
           : items,
-      ).pipe(Stream.concat(eventStreamFrom(liveAfterSequence)), withLiveDedupe);
+      ).pipe(
+        Stream.concat(eventStreamFrom(liveAfterSequence)),
+        withLiveDedupe,
+        Stream.catchIf(isReplayGap, (cause) =>
+          retry ? Stream.unwrap(snapshotThenLive(false)) : Stream.fail(cause),
+        ),
+      );
 
-    const snapshotThenLive = Effect.fn("ws.orchestrationV2.threadSnapshotThenLive")(function* () {
+    const snapshotThenLive = Effect.fn("ws.orchestrationV2.threadSnapshotThenLive")(function* (
+      retry = true,
+    ) {
       const useBoundedSnapshot = shouldUseBoundedThreadSnapshot(input);
       const snapshot = yield* (
         useBoundedSnapshot
@@ -1740,7 +1721,7 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
               projection: dedupeBodies ? dedupeSnapshotBodies(projection) : projection,
             };
           })();
-      return initialThenLive([snapshotItem], snapshotSequence);
+      return initialThenLive([snapshotItem], snapshotSequence, retry);
     });
 
     // Subscribe before reading persisted events to retain concurrent publishes; clients dedupe overlap by sequence.
@@ -1760,38 +1741,18 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
             threadError(`Failed to prepare orchestration V2 thread ${input.threadId} replay`),
           ),
         );
-      const prunedThrough = yield* applicationEvents.prunedThroughSequence.pipe(
-        Effect.mapError(
-          threadError(`Failed to prepare orchestration V2 thread ${input.threadId} replay`),
-        ),
-      );
-      // An idle thread's cursor sits at its own high-water: nothing was missed, so replay nothing.
+      const { recent } = applicationEvents;
+      const events = recent.thread(input.threadId, input.afterSequence, highWater);
       if (
+        !events ||
         input.afterSequence > highWater ||
-        (input.afterSequence < highWater && input.afterSequence < prunedThrough)
-      ) {
+        input.afterSequence <= (recent.rejectedThrough.get(input.threadId) ?? -1) ||
+        (input.afterSequence < highWater && input.afterSequence < recent.startedAfter) ||
+        events.length > THREAD_RESUME_MAX_REPLAY_EVENTS ||
+        !isThreadReplayRawPayloadSafe(estimateSerializedBytes(events))
+      )
         return yield* snapshotThenLive();
-      }
-      const stats = yield* applicationEvents
-        .getAgentReplayStats({
-          threadId: input.threadId,
-          afterSequence: input.afterSequence,
-          throughSequence: highWater,
-          maxEvents: THREAD_RESUME_MAX_REPLAY_EVENTS,
-        })
-        .pipe(
-          Effect.mapError(
-            threadError(`Failed to measure orchestration V2 thread ${input.threadId} replay`),
-          ),
-        );
-      // Bound stored and projected payload bytes separately; neither bounds process memory.
-      if (
-        stats.eventCount > THREAD_RESUME_MAX_REPLAY_EVENTS ||
-        !isThreadReplayRawPayloadSafe(stats.rawPayloadBytes)
-      ) {
-        return yield* snapshotThenLive();
-      }
-      if (stats.hasCreateEvent) {
+      if (events.some(({ event }) => event.type === "thread.created")) {
         const shell = yield* threadManagement
           .getThreadShell(input.threadId)
           .pipe(
@@ -1802,19 +1763,11 @@ export const subscribeOrchestrationV2Thread = Effect.fn("ws.orchestrationV2.subs
         // Retained creation events may describe deleted threads; replace replay only if a snapshot exists.
         if (shell !== null) return yield* snapshotThenLive();
       }
-      const replayed = yield* loadReplayThrough(input.afterSequence, highWater);
-      // Pruning publishes its boundary before deleting, so a pass during the read shows up here.
-      if (
-        input.afterSequence < highWater &&
-        input.afterSequence <
-          (yield* applicationEvents.prunedThroughSequence.pipe(
-            Effect.mapError(
-              threadError(`Failed to prepare orchestration V2 thread ${input.threadId} replay`),
-            ),
-          ))
-      ) {
-        return yield* snapshotThenLive();
-      }
+      const replayed = events.map((stored) => ({
+        kind: "event" as const,
+        sequence: stored.sequence,
+        event: projectDomainEventForWire(stored.event),
+      }));
       // A deleted thread reads as gone: its replay starts at the deletion.
       const deletion = replayed.findLastIndex((item) => item.event.type === "thread.deleted");
       const replay = coalesceLiveUpdatedEvents(
@@ -2008,16 +1961,22 @@ export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subsc
         Stream.flatMap(Stream.fromIterable),
       );
 
-    const liveFrom = (afterSequence: number) =>
+    const snapshotRequired: Stream.Stream<OrchestrationV2ShellStreamItem> = Stream.make({
+      kind: "snapshot-required",
+    });
+    // Capture before reading the initial state so rejection during handoff also reloads.
+    const initialReload = applicationEvents.recent.shellReload;
+    const liveFrom = (afterSequence: number, reload = initialReload) =>
       bufferShellLiveStream(
         toShellStream(
           applicationEvents.streamProjectedApplicationEvents({
             afterSequence,
+            requireCoverage: true,
             project: projectLiveShellEvent,
             filter: filterSubagentTranscript,
           }),
         ),
-      );
+      ).pipe(Stream.interruptWhen(Deferred.await(reload)));
 
     const enrichmentRefreshes = Stream.fromSubscription(enrichmentChanges).pipe(
       Stream.filter((change) => change.repositoryIdentityResolved),
@@ -2089,7 +2048,30 @@ export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subsc
     ) => {
       // A verified replay advances the cursor even when every event was filtered out.
       const marker = completionMarker(replayed === undefined ? undefined : afterSequence);
-      const live = liveFrom(afterSequence);
+      const live = liveFrom(afterSequence).pipe(
+        Stream.catchIf(isReplayGap, () =>
+          input.httpSnapshotFallback === true
+            ? snapshotRequired
+            : Stream.unwrap(
+                Effect.gen(function* () {
+                  const reload = applicationEvents.recent.shellReload;
+                  const loaded = yield* loadSnapshot();
+                  return Stream.concat(
+                    initialSnapshotItems(loaded),
+                    Stream.concat(
+                      completionMarker(),
+                      liveFrom(loaded.snapshot.snapshotSequence, reload),
+                    ),
+                  );
+                }).pipe(
+                  Effect.provideService(
+                    ProjectEnrichmentService.ProjectEnrichmentService,
+                    projectEnrichment,
+                  ),
+                ),
+              ),
+        ),
+      );
       if (!replayed?.length) return Stream.concat(marker, live);
 
       // Batch only the finite replay and its marker. Waiting for a live event would stall sync.
@@ -2112,9 +2094,6 @@ export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subsc
         });
       }
 
-      const snapshotRequired: Stream.Stream<OrchestrationV2ShellStreamItem> = Stream.make({
-        kind: "snapshot-required",
-      });
       const fromSnapshot =
         input.httpSnapshotFallback === true
           ? Effect.succeed(snapshotRequired)
@@ -2153,22 +2132,12 @@ export const subscribeOrchestrationV2Shell = Effect.fn("ws.orchestrationV2.subsc
         if (resume.kind === "changes") {
           replayed = shellReplayFromChanges(resume.changes, input.afterSequence, subagentThreadIds);
         } else {
-          // Read before replying: the range is budgeted above, and a prune pass during the read
-          // publishes its boundary first, so the recheck below catches deleted rows.
-          const events = yield* applicationEvents
-            .readApplicationEvents({
-              afterSequence: input.afterSequence,
-              throughSequence: highWater,
-              // A row a newer build wrote (e.g. after a downgrade) must not fail every
-              // resubscribe. The live tail resumes from highWater regardless.
-              skipUnknownEventTypes: true,
-            })
-            .pipe(Stream.filter(filterSubagentTranscript), Stream.runCollect);
-          if (input.afterSequence < (yield* applicationEvents.prunedThroughSequence)) {
+          const events = applicationEvents.recent.all(input.afterSequence, highWater);
+          if (!events) {
             yield* Fiber.interrupt(projectMetadata);
             return yield* fromSnapshot;
           }
-          replayed = events.map(toShellApplicationEvent);
+          replayed = events.filter(filterSubagentTranscript).map(toShellApplicationEvent);
         }
       }
       const loaded = yield* Fiber.join(projectMetadata);
@@ -3449,6 +3418,7 @@ export const layerTerminalWsRpc = TerminalWsRpcGroup.toLayer(
             terminalManager.observeStream(input, listener, registerCleanup),
           (listener, registerCleanup) =>
             terminalManager.resyncStream(input, listener, registerCleanup),
+          { snapshotParts: input.supportsSnapshotParts },
         ),
       [WS_METHODS.subscribeTerminalMetadata]: (_input) =>
         Stream.callback<TerminalMetadataStreamEvent>((queue) =>
@@ -3469,7 +3439,6 @@ const layerWsRpc = (
   settingsClient: ServerSettings.SettingsClient,
   /** A direct connection can upload files above the usual limit. */
   directFileAttachments?: ExecutionEnvironmentCapabilities["fileAttachments"],
-  forkWake = wakeRpcHandlers(),
 ) =>
   Layer.mergeAll(
     layerServerConfigWsRpc({
@@ -3551,7 +3520,6 @@ const layerWsRpc = (
               );
         const usage = yield* UsageService.UsageService;
         const wrapped = yield* WrappedService.WrappedService;
-        const forkThreadCost = yield* ForkThreadCost.make;
         const worktreeSetupTracker = yield* WorktreeSetupTracker.WorktreeSetupTracker;
         const projectCloneTracker = yield* ProjectCloneTracker.ProjectCloneTracker;
         const repositoryIdentityResolver =
@@ -3763,7 +3731,6 @@ const layerWsRpc = (
         });
 
         const handlers = RemainingWsRpcGroup.of({
-          ...forkWake,
           [WS_METHODS.issuesList]: (input) => issues.list(input),
           [WS_METHODS.issuesSummaries]: (input) => issues.summaries(input),
           [WS_METHODS.issuesDetail]: (input) => issues.detail(input),
@@ -4545,9 +4512,6 @@ const layerWsRpc = (
           [WS_METHODS.serverGetUsageSummary]: (input) => usage.readSummary(input),
           [WS_METHODS.serverRefreshUsageRates]: (_input) => usage.refreshRates,
           [WS_METHODS.serverGetWrappedHistory]: () => wrapped.read(),
-          [FORK_THREAD_COST_METHODS.summaries]: (input) =>
-            forkThreadCost.summaries(input.threadIds),
-          [FORK_THREAD_COST_METHODS.detail]: (input) => forkThreadCost.detail(input.threadId),
           [WS_METHODS.serverCheckOtlpEndpoint]: (input) => otlpEndpointCheck.check(input),
           [WS_METHODS.serverListTextGeneratorModels]: (input) => textGenerators.listModels(input),
           [WS_METHODS.serverPrepareTriage]: (input) => triage.prepare(input),
@@ -5367,7 +5331,6 @@ export const makeWsRoute = <E, R>(
 
 export const layer = Layer.unwrap(
   Effect.gen(function* () {
-    const forkWake = yield* captureWakeRpcHandlers;
     const serverBrowser = yield* ServerBrowser.ServerBrowser;
     const serverSelfUpdate = yield* ServerSelfUpdate.ServerSelfUpdate;
     const refusedUpdates = yield* ServerSelfUpdate.RefusedUpdates;
@@ -5386,10 +5349,7 @@ export const layer = Layer.unwrap(
     const captainClaims = yield* CaptainClaims.CaptainClaims;
     const sql = yield* SqlClient.SqlClient;
     return makeWsRoute((connection) =>
-      RpcServer.make(
-        ServerWsRpcGroup.merge(ThreadSnapshotRpc.ForkWsRpcGroup),
-        WS_RPC_SERVER_OPTIONS,
-      ).pipe(
+      RpcServer.make(ServerWsRpcGroup, WS_RPC_SERVER_OPTIONS).pipe(
         Effect.provide(
           Layer.merge(
             connection.middleware,
@@ -5402,65 +5362,57 @@ export const layer = Layer.unwrap(
                   reportProfiles,
                   connection.settingsClient,
                   connection.directFileAttachments,
-                  forkWake,
                 ),
               ),
-            )
-              .pipe(
-                Layer.provideMerge(ThreadSnapshotRpc.layerHandlers),
-                // Handler-context reporters see only request defects, not server-wide defects.
-                Layer.provide(DefectReporter.layer),
-                Layer.provide(AcpRegistrySessions.layer),
-                Layer.provide(Layer.succeed(SqlClient.SqlClient, sql)),
-                // Installs outlive the connection that started them and lock across clients.
-                Layer.provide(
-                  Layer.succeed(
-                    ProviderMaintenanceRunner.ProviderMaintenanceRunner,
-                    providerMaintenanceRunner,
-                  ),
+            ).pipe(
+              // Handler-context reporters see only request defects, not server-wide defects.
+              Layer.provide(DefectReporter.layer),
+              Layer.provide(AcpRegistrySessions.layer),
+              Layer.provide(Layer.succeed(SqlClient.SqlClient, sql)),
+              // Installs outlive the connection that started them and lock across clients.
+              Layer.provide(
+                Layer.succeed(
+                  ProviderMaintenanceRunner.ProviderMaintenanceRunner,
+                  providerMaintenanceRunner,
                 ),
-                Layer.provide(Layer.succeed(NpmRelease.NpmRelease, npmRelease)),
-                Layer.provide(Layer.succeed(ServerSelfUpdate.ServerSelfUpdate, serverSelfUpdate)),
-                Layer.provide(Layer.succeed(ServerSelfUpdate.RefusedUpdates, refusedUpdates)),
-                // Share server-lifetime PR caches so WS mutations invalidate every client's HTTP diffs.
-                Layer.provide(Layer.succeed(PullRequestService.PullRequestService, pullRequests)),
-                Layer.provide(Layer.succeed(IssueService.IssueService, issues)),
-                Layer.provide(Layer.succeed(ThreadIssueService.ThreadIssueService, threadIssues)),
-                Layer.provide(
-                  Layer.succeed(IssueTrackerConnections.IssueTrackerConnections, issueTrackers),
+              ),
+              Layer.provide(Layer.succeed(NpmRelease.NpmRelease, npmRelease)),
+              Layer.provide(Layer.succeed(ServerSelfUpdate.ServerSelfUpdate, serverSelfUpdate)),
+              Layer.provide(Layer.succeed(ServerSelfUpdate.RefusedUpdates, refusedUpdates)),
+              // Share server-lifetime PR caches so WS mutations invalidate every client's HTTP diffs.
+              Layer.provide(Layer.succeed(PullRequestService.PullRequestService, pullRequests)),
+              Layer.provide(Layer.succeed(IssueService.IssueService, issues)),
+              Layer.provide(Layer.succeed(ThreadIssueService.ThreadIssueService, threadIssues)),
+              Layer.provide(
+                Layer.succeed(IssueTrackerConnections.IssueTrackerConnections, issueTrackers),
+              ),
+              Layer.provide(OtlpEndpointCheck.layer),
+              Layer.provide(
+                Layer.succeed(
+                  PullRequestReviewGuideService.PullRequestReviewGuideService,
+                  reviewGuides,
                 ),
-                Layer.provide(OtlpEndpointCheck.layer),
-                Layer.provide(
-                  Layer.succeed(
-                    PullRequestReviewGuideService.PullRequestReviewGuideService,
-                    reviewGuides,
-                  ),
-                ),
-                Layer.provide(Layer.succeed(PeerLinks.PeerLinks, peerLinks)),
-                Layer.provide(Layer.succeed(PeerLinkRequests.PeerLinkRequests, peerLinkRequests)),
-                Layer.provide(Layer.succeed(PeerThreadRelay.PeerThreadRelay, peerThreadRelay)),
-                Layer.provide(
-                  Layer.succeed(PeerClientPairing.PeerClientPairing, peerClientPairing),
-                ),
-                Layer.provide(Layer.succeed(ThreadHandoff.ThreadHandoff, threadHandoff)),
-                Layer.provide(Layer.succeed(CaptainClaims.CaptainClaims, captainClaims)),
-              )
-              .pipe(
-                // Effect's pipe takes at most 20 steps, so the source control layer starts a new one.
-                Layer.provide(
-                  SourceControlDiscovery.layer.pipe(
-                    Layer.provide(
-                      SourceControlProviderRegistry.layer.pipe(
-                        Layer.provide(SourceControlBuiltInDrivers.layer),
-                        Layer.provideMerge(GitVcsDriver.layer),
-                        Layer.provide(
-                          VcsDriverRegistry.layer.pipe(Layer.provide(VcsProjectConfig.layer)),
-                        ),
+              ),
+              Layer.provide(Layer.succeed(PeerLinks.PeerLinks, peerLinks)),
+              Layer.provide(Layer.succeed(PeerLinkRequests.PeerLinkRequests, peerLinkRequests)),
+              Layer.provide(Layer.succeed(PeerThreadRelay.PeerThreadRelay, peerThreadRelay)),
+              Layer.provide(Layer.succeed(PeerClientPairing.PeerClientPairing, peerClientPairing)),
+              Layer.provide(Layer.succeed(ThreadHandoff.ThreadHandoff, threadHandoff)),
+              Layer.provide(Layer.succeed(CaptainClaims.CaptainClaims, captainClaims)),
+              Layer.provide(
+                SourceControlDiscovery.layer.pipe(
+                  Layer.provide(
+                    SourceControlProviderRegistry.layer.pipe(
+                      Layer.provide(SourceControlBuiltInDrivers.layer),
+                      Layer.provideMerge(GitVcsDriver.layer),
+                      Layer.provide(
+                        VcsDriverRegistry.layer.pipe(Layer.provide(VcsProjectConfig.layer)),
                       ),
                     ),
                   ),
                 ),
               ),
+            ),
           ),
         ),
       ),

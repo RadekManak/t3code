@@ -28,7 +28,11 @@ import {
 } from "@t3tools/contracts/orchestratorMcp";
 import { ThreadHandoffError } from "@t3tools/contracts/peerLink";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
-import type { ThreadHandoffOption, ThreadHandoffProjectChoice } from "@t3tools/contracts/rpc";
+import {
+  THREAD_HANDOFF_NOT_ANSWERING,
+  type ThreadHandoffOption,
+  type ThreadHandoffProjectChoice,
+} from "@t3tools/contracts/rpc";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
@@ -58,8 +62,6 @@ import {
   splitsSurrogatePair,
 } from "@t3tools/shared/assistantCitations";
 
-import { captureHandoffWake } from "../../fork/wake/peerWake.ts";
-import { holdingAwake } from "../../fork/keepAwake/KeepAwakeHolds.ts";
 import { runtimeModeRank } from "../../mcp/delegatedTaskModes.ts";
 import type * as McpInvocationContext from "../../mcp/McpInvocationContext.ts";
 import { AttachmentToolkit } from "../../mcp/toolkits/attachment/tools.ts";
@@ -306,7 +308,6 @@ const make = Effect.gen(function* () {
   const crypto = yield* Digest.Digest;
   const forwarding = yield* PeerForwarding.PeerForwarding;
   const links = yield* PeerLinks.PeerLinks;
-  const wake = yield* captureHandoffWake(links);
   const git = yield* HandoffGit.HandoffGit;
   const taskFolders = yield* TaskFolders.TaskFolders;
   const httpClient = yield* HttpClient.HttpClient;
@@ -867,7 +868,6 @@ const make = Effect.gen(function* () {
     const scope = scopeFor(thread);
     let replaceBundle = false;
     const attempt = Effect.gen(function* () {
-      yield* wake.beforeMove(thread, handoff.environmentId);
       const projectId =
         handoff.sentScratch !== undefined
           ? undefined
@@ -1383,7 +1383,6 @@ const make = Effect.gen(function* () {
     departing.add(handoffId);
     return yield* departOnce(thread, handoff).pipe(
       Effect.ensuring(Effect.sync(() => departing.delete(handoffId))),
-      holdingAwake(`handoff:${handoffId}`),
     );
   });
 
@@ -1430,14 +1429,6 @@ const make = Effect.gen(function* () {
         (link) =>
           Effect.gen(function* () {
             const destination = { environmentId: link.environmentId, label: link.label };
-            if (
-              !notGit &&
-              link.status === "unreachable" &&
-              link.access !== "read-only" &&
-              (yield* wake.canWake(records.thread, link.environmentId))
-            ) {
-              return { ...destination, projectId: null, reason: null };
-            }
             if (link.status !== "reachable" || link.access === "read-only") {
               return {
                 ...destination,
@@ -1446,7 +1437,7 @@ const make = Effect.gen(function* () {
                   link.status === "expired"
                     ? "The link expired."
                     : link.status !== "reachable"
-                      ? "Not answering right now."
+                      ? THREAD_HANDOFF_NOT_ANSWERING
                       : "This link is read-only, so nothing can be moved over it.",
               };
             }
@@ -1680,8 +1671,6 @@ const make = Effect.gen(function* () {
       const projectHint =
         input.projectId ??
         (request?.environmentId === input.environmentId ? request.projectId : undefined);
-      if (projectHint === undefined && link.status === "unreachable" && link.access !== "read-only")
-        yield* wake.beforeMove(thread, input.environmentId);
       // Resolved once and kept, so a restart mid-move lands in the same project.
       const projectId = yield* remoteProject(
         scopeFor(thread),

@@ -1,4 +1,7 @@
-import { availableCloudEnvironmentPresentation } from "@t3tools/client-runtime/cloud-environment-presentation";
+import {
+  availableCloudEnvironmentPresentation,
+  cloudEnvironmentDiscoveryState,
+} from "@t3tools/client-runtime/cloud-environment-presentation";
 import { MACHINE_SYMBOLS } from "@t3tools/client-runtime/machine-symbols";
 import { useAtomValue } from "@effect/atom-react";
 import {
@@ -25,7 +28,6 @@ import {
   relayEnvironmentDiscovery,
 } from "../../state/cloud.ts";
 import { environmentCatalog } from "../../state/environments.ts";
-import { useWakePresence } from "../../fork/wake/WakeThread.tsx";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
@@ -89,15 +91,12 @@ function useConnectionStatus(presentation: EnvironmentPresentation) {
   const phase = presentation.connection.phase;
   const unsupported = phase === "unsupported";
   const enabled = presentation.entry.enabled && !unsupported;
-  // A machine that can be woken is asleep, not failing.
-  const wake = useWakePresence(environmentId);
   return {
     unsupported,
     enabled,
-    wake,
-    diagnosis: wake === null ? connectionDiagnosis(presentation, state, m) : null,
+    diagnosis: connectionDiagnosis(presentation, state, m),
     canRetry: hasSavedBearerRoute(presentation.entry),
-    dotPhase: (enabled || unsupported) && wake === null ? phase : ("available" as const),
+    dotPhase: enabled || unsupported ? phase : ("available" as const),
   };
 }
 
@@ -295,9 +294,15 @@ export function CloudEnvironmentRows(props: {
   const shown = signedIn ? available : [];
   const discoveryError = signedIn ? Option.getOrNull(discovery.error) : null;
   const hasRows = props.connected.length > 0 || shown.length > 0;
+  const discoveryState = cloudEnvironmentDiscoveryState({
+    hasRows,
+    refreshing: discovery.refreshing,
+    offline: signedIn && discovery.offline,
+    hasError: discoveryError !== null,
+  });
   return (
     <View layout={{ gap: 12 }}>
-      {hasRows ? (
+      {discoveryState === "rows" ? (
         <Card>
           {props.connected.map((presentation) => (
             <ConnectedCloudRow
@@ -309,13 +314,29 @@ export function CloudEnvironmentRows(props: {
             <AvailableCloudRow key={entry.environment.environmentId} entry={entry} />
           ))}
         </Card>
-      ) : discovery.refreshing ? (
+      ) : discoveryState === "loading" ? (
         <Card padding={24}>
           <Text fontSize={14} color={theme.secondary} layout={{ alignSelf: "center" }}>
             {m(msg("Loading linked cloud environments."))}
           </Text>
         </Card>
-      ) : discoveryError !== null ? null : (
+      ) : discoveryState === "error" ? null : discoveryState === "offline" ? (
+        <Card padding={20}>
+          <Text fontSize={16} fontWeight="bold" color={theme.foreground}>
+            {m(msg`Could not load ${{ product: "T3 Connect" }} environments`)}
+          </Text>
+          <Text fontSize={14} color={theme.secondary}>
+            {m(msg("You appear to be offline."))}
+          </Text>
+          <PillButton
+            title={m(msg("Try again"))}
+            tone="secondary"
+            onPress={() =>
+              void runAtomCommand(appAtomRegistry, relayEnvironmentDiscovery.refresh, undefined)
+            }
+          />
+        </Card>
+      ) : (
         <Card padding={20}>
           <Text fontSize={14} color={theme.secondary}>
             {m(msg("No additional linked cloud environments."))}
