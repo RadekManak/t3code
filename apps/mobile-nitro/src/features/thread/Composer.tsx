@@ -1,5 +1,6 @@
 import { updateNewChat } from "../../state/newChat.ts";
 import { leadingBoundary } from "@t3tools/client-runtime/composer-editor/inline-context-references";
+import { noteWakeUse, wakeEnvironment, waitForWake } from "../../fork/wake/wakeState.ts";
 import { useAtomValue } from "@effect/atom-react";
 import {
   formatComposerModelMention,
@@ -1446,6 +1447,22 @@ export const Composer = memo(function Composer(props: {
       });
       return;
     }
+    if (!connected && props.onSend === undefined) {
+      const wake = appAtomRegistry.get(wakeEnvironment.choiceAtom(environmentId));
+      const needsTarget =
+        sending.length > 0 || queuedEdit !== null || sideChat !== null || approvals.length > 0;
+      if (wake.waker !== null && (needsTarget || wake.relay === null)) {
+        const draftBeforeWake = readComposerDraft(composerKey);
+        setUploading(true);
+        const ready = await waitForWake(wake.waker.environmentId, environmentId);
+        setUploading(false);
+        if (!ready) {
+          setError(m(msg("The environment is still offline. Try waking it again.")));
+          return;
+        }
+        if (readComposerDraft(composerKey) !== draftBeforeWake) return;
+      }
+    }
     if (queuedEdit !== null) {
       if (!isCurrentQueuedRunEdit(props.threadRef, queuedEdit)) return;
       const failure = await saveQueuedRunEdit(props.threadRef, text, sending, records);
@@ -1476,7 +1493,11 @@ export const Composer = memo(function Composer(props: {
       messageSent();
       releaseAttachments();
     };
-    const settle = (failure: string | null, restoreReviewComments?: () => void) => {
+    const settle = (
+      failure: string | null,
+      restoreReviewComments?: () => void,
+      restoreText = true,
+    ) => {
       release();
       // A message can wait while its server is removed, which cleared the drafts of its threads.
       const serverRemoved =
@@ -1488,7 +1509,12 @@ export const Composer = memo(function Composer(props: {
         return;
       }
       setError(failure);
-      restoreDraft(text, records, sending, restoreReviewComments);
+      if (restoreText) {
+        restoreDraft(text, records, sending, restoreReviewComments);
+      } else {
+        restoreDraftAttachments(draftKey, environmentId, sending);
+        restoreReviewComments?.();
+      }
     };
     const refreshReloadedSkills = (sentText: string) => {
       const refresh = skillReloadRefresh({
@@ -1536,8 +1562,18 @@ export const Composer = memo(function Composer(props: {
       settle(failure);
       return;
     }
-    // A composer reopened during the upload, or text shared to this thread, may have saved a newer draft.
-    if (readComposerDraft(draftKey).text === typed) clearDraft();
+    const relayRoute = appAtomRegistry.get(wakeEnvironment.threadChoiceAtom(props.threadRef));
+    const relayDraft =
+      (relayRoute.pending || relayRoute.relay !== null) &&
+      references.length === 0 &&
+      sideChat === null &&
+      approvals.length === 0
+        ? readComposerDraft(composerKey)
+        : null;
+    if (relayDraft === null) {
+      // A composer reopened during the upload, or text shared to this thread, may have saved a newer draft.
+      if (readComposerDraft(draftKey).text === typed) clearDraft();
+    } else setHandingOff(true);
     editor.current?.blur();
     if (sideChat) {
       const reviewComments = takeReviewComments(
@@ -1637,7 +1673,39 @@ export const Composer = memo(function Composer(props: {
       ...(compactFirst ? { compactFirst: true } : {}),
       createdAt: new Date().toISOString(),
     });
+<<<<<<< upstream v0.1.19-nightly.20270102.7185 (7a63e5940f72) with the carries before 606336b816ab
     if (saved !== true) {
+||||||| parent of 606336b816ab
+    const failure =
+      result === null
+        ? appAtomRegistry.get(environmentThreadDetails.errorAtom(props.threadRef)) === null
+          ? "This thread is still loading."
+          : m(msg("Could not load conversation"))
+        : result._tag === "Failure"
+          ? atomCommandFailureMessage(result, m)
+          : null;
+    if (result?._tag === "Failure" && isBackgroundWorkRefusal(Cause.squash(result.cause))) {
+      props.run?.onBackgroundWorkRefusal();
+    }
+    if (failure !== null) {
+=======
+    const failure =
+      result === null
+        ? appAtomRegistry.get(environmentThreadDetails.errorAtom(props.threadRef)) === null
+          ? "This thread is still loading."
+          : m(msg("Could not load conversation"))
+        : result._tag === "Failure"
+          ? atomCommandFailureMessage(result, m)
+          : null;
+    if (result?._tag === "Failure" && isBackgroundWorkRefusal(Cause.squash(result.cause))) {
+      props.run?.onBackgroundWorkRefusal();
+    }
+    if (relayDraft !== null) {
+      setHandingOff(false);
+      if (failure === null && readComposerDraft(composerKey) === relayDraft) clearDraft();
+    }
+    if (failure !== null) {
+>>>>>>> 606336b816ab fork: wake sleeping machines and deliver messages to them
       setSentOverSuggestion(composerKey, null);
       settle(
         saved === null ? m(msg("Failed to save the queued message.")) : null,
@@ -1645,6 +1713,7 @@ export const Composer = memo(function Composer(props: {
       );
       return;
     }
+<<<<<<< upstream v0.1.19-nightly.20270102.7185 (7a63e5940f72) with the carries before 606336b816ab
     // The outbox has the message and its files. A kill before this save would bring it back twice.
     release();
     void flushComposerDrafts();
@@ -1653,6 +1722,11 @@ export const Composer = memo(function Composer(props: {
     // A toggle made while this send was in flight belongs to the next message.
     if (keptFullHistory) setKeepFullHistory(composerKey, false);
     if (connected) refreshReloadedSkills(reviewComments.text);
+||||||| parent of 606336b816ab
+    settle(failure, failure !== null ? reviewComments.restore : undefined);
+=======
+    settle(failure, failure !== null ? reviewComments.restore : undefined, relayDraft === null);
+>>>>>>> 606336b816ab fork: wake sleeping machines and deliver messages to them
   };
   const send = async (followUp?: ActiveTurnComposerAction) => {
     if (!canSend || sendInFlightRef.current || !attachmentsCurrent()) return;
@@ -2311,6 +2385,7 @@ export const Composer = memo(function Composer(props: {
                   };
                 }}
                 onChange={(state) => {
+                  noteWakeUse();
                   // Mobile has no Tab key; a leading space has no other use in an empty draft.
                   if (
                     offeredPromptSuggestion !== null &&
