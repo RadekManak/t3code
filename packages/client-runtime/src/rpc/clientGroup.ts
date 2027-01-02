@@ -12,8 +12,6 @@ import {
   WsSubscribeServerConfigRpc,
 } from "@t3tools/contracts/rpc";
 import { ServerConfigStreamEvent } from "@t3tools/contracts/server";
-import { ThreadSnapshotRpcGroup } from "@t3tools/contracts/threadSnapshotRpc";
-import { GuideSnapshotRpcGroup } from "@t3tools/contracts/guideSnapshotRpc";
 import * as Effect from "effect/Effect";
 import * as Predicate from "effect/Predicate";
 import * as RpcSchema from "effect/rpc/RpcSchema";
@@ -124,5 +122,4 @@ export const WsRpcClientGroup = WsRpcGroup.omit(
       ),
     ),
   )
-  .middleware(RpcScopeAuthorization)
-  .merge(ThreadSnapshotRpcGroup, GuideSnapshotRpcGroup);
+  .middleware(RpcScopeAuthorization);

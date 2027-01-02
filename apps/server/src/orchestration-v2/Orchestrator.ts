@@ -1,9 +1,4 @@
 import { graphemeSegmenter } from "@t3tools/shared/graphemes";
-import {
-  isForkCompactionDispatch,
-  isCompactionSource,
-} from "../fork/compaction/compactionDecision.ts";
-import { compactionCandidate } from "./IdleCompaction.ts";
 
 import {
   type GuestShareId,
@@ -347,6 +342,7 @@ import {
   isCaptainHere,
   isRunBy,
   originalTaskId,
+  readLastRunEnd,
   readRunsForCaptain,
   readUntoldMoves,
 } from "./captain.ts";
@@ -818,9 +814,6 @@ export interface OrchestratorV2Shape {
   readonly hasUnreadSteer: (
     threadId: ThreadId,
     messageId: MessageId,
-  ) => Effect.Effect<boolean, OrchestratorProjectionError>;
-  readonly awaitRunCheckpointCapture: (
-    run: OrchestrationV2Run,
   ) => Effect.Effect<boolean, OrchestratorProjectionError>;
   /** Wait for all in-flight steers, or one message and the checkpoint blocking its requeue. */
   readonly awaitActiveSteerDelivery: (
@@ -3362,14 +3355,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
   const withdrawnNoticeEnd = Effect.fn("Orchestrator.withdrawnNoticeEnd")(function* (
     threadId: ThreadId,
   ) {
-    const { runs } = yield* projectionStore
-      .getThreadRecords(threadId, ["runs"], {
-        runStatuses: [],
-        includeLatestExecutedRun: true,
-        latestExecutedRunSkipsIdleCompactions: true,
-      })
-      .pipe(Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })));
-    return latestExecutedRun(runs)?.completedAt;
+    return yield* readLastRunEnd(projectionStore, threadId).pipe(
+      Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })),
+    );
   });
 
   const cancelStaleQuestionWakes = Effect.fn("Orchestrator.cancelStaleQuestionWakes")(function* (
@@ -4786,27 +4774,14 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       : null;
   });
 
-  const awaitRunCheckpointCapture = Effect.fn("Orchestrator.awaitRunCheckpointCapture")(function* (
-    run: OrchestrationV2Run,
-  ) {
-    if (!(yield* awaitsCheckpointCapture(run))) return false;
-    yield* effectOutbox
-      .awaitSettled(`effect:checkpoint.capture:${run.id}`)
-      .pipe(
-        Effect.mapError(
-          (cause) => new OrchestratorProjectionError({ threadId: run.threadId, cause }),
-        ),
-      );
-    return true;
-  });
-
   const awaitLatestRunCapture = Effect.fn("Orchestrator.awaitLatestRunCapture")(
     function* (threadId: ThreadId) {
       const { runs } = yield* projectionStore.getThreadRecords(threadId, ["runs"], {
         latestStartedRunOnly: true,
       });
       const latest = latestStartedRun(runs);
-      if (latest !== undefined) yield* awaitRunCheckpointCapture(latest);
+      if (latest === undefined || !(yield* awaitsCheckpointCapture(latest))) return;
+      yield* effectOutbox.awaitSettled(`effect:checkpoint.capture:${latest.id}`);
     },
     (effect) => Effect.ignore(effect),
   );
@@ -7724,8 +7699,12 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                         ? command.checksPending
                         : existing.snapshot?.checksState === "pending" ||
                           existing.endedWatch?.checksPending === true) && { checksPending: true }),
+                      // A caller that read the host says what it found; the clients' watch buttons
+                      // only know the link's last sync.
                       ...(command.type === "thread.pull-request.watch" &&
-                        command.checksUnknown && { checksUnknown: true }),
+                        (command.checksUnknown ??
+                          (command.checksPending === undefined &&
+                            existing.snapshot?.checksState == null)) && { checksUnknown: true }),
                       ...(existing.endedWatch?.checksAwaitedSince !== undefined && {
                         checksAwaitedSince: existing.endedWatch.checksAwaitedSince,
                       }),
@@ -10175,11 +10154,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     // A restarted /compact has its own check in continueRestartedRun.
     if (
       command.restartContinuationOfRunId === undefined &&
-      command.idleCompaction === "beforeCacheExpires"
-    ) {
-      const busy =
-        projection.thread.archivedAt !== null ||
-        projection.thread.deletedAt !== null ||
+      command.idleCompaction === "beforeCacheExpires" &&
+      (idleCompactionWindow(projection, DateTime.toEpochMillis(yield* DateTime.now)) === null ||
         conversationProviderThread(projection)?.id !== projection.thread.activeProviderThreadId ||
         projection.runs.some(
           (run) =>
@@ -10190,35 +10166,18 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               !projection.messages.some(
                 (message) => message.id === run.delegatedCompletion?.delivery?.messageId,
               )),
-        );
-      if (isForkCompactionDispatch(command)) {
-        if (busy) return;
-        const { turnItems } = yield* projectionStore
-          .getThreadRecords(command.threadId, ["turnItems"], {
-            turnItemTypes: ["command_execution", "dynamic_tool", "subagent"],
-            turnItemStatuses: ["pending", "running", "waiting"],
-          })
-          .pipe(mapDispatchError(command));
-        const now = DateTime.toEpochMillis(yield* DateTime.now);
-        if (
-          !isCompactionSource(command, compactionCandidate({ ...projection, turnItems }, now), now)
-        )
-          return;
-      } else if (
-        busy ||
-        idleCompactionWindow(projection, DateTime.toEpochMillis(yield* DateTime.now)) === null
-      ) {
-        yield* emit(
-          events,
-          command,
-        )({
-          type: "thread.metadata-updated",
-          threadId: command.threadId,
-          occurredAt: yield* DateTime.now,
-          payload: projection.thread,
-        });
-        return;
-      }
+        ))
+    ) {
+      yield* emit(
+        events,
+        command,
+      )({
+        type: "thread.metadata-updated",
+        threadId: command.threadId,
+        occurredAt: yield* DateTime.now,
+        payload: projection.thread,
+      });
+      return;
     }
 
     if (projection.thread.deletedAt !== null || projection.thread.archivedAt !== null) {
@@ -13932,7 +13891,10 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     now: DateTime.Utc,
   ): OrchestrationV2AppThread => {
     const { delegatedFrom, ...unclaimed } = rest;
-    const thread = delegatedFrom?.claimId === undefined ? rest : unclaimed;
+    const thread =
+      delegatedFrom?.claimId === undefined
+        ? rest
+        : { ...unclaimed, captainReleasedAt: DateTime.formatIso(now) };
     // What settled while the captain had it would come back out of the user's sight.
     const settledSince =
       thread.settledOverride === "settled" &&
@@ -14108,7 +14070,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
 
   /**
    * Marks a thread's move in the captain's chat. Undoing a move its agent has not heard of takes
-   * the marker of that move away instead, so nobody hears of either.
+   * the marker of that move away instead, so nobody hears of either. A thread that did more work
+   * before it came back is news all the same.
    */
   const emitCaptainThreadNotice = Effect.fnUntraced(function* (
     command: Extract<
@@ -14116,7 +14079,9 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       { readonly type: "thread.captain.assign" | "thread.linked-thread.set" }
     >,
     captainThreadId: ThreadId,
-    thread: Parameters<typeof captainThreadNotice>[2],
+    thread: Parameters<typeof captainThreadNotice>[2] & {
+      readonly releasedAt?: string | undefined;
+    },
     taken: boolean,
     now: DateTime.Utc,
     events: Ref.Ref<Array<OrchestrationV2DomainEvent>>,
@@ -14132,6 +14097,29 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         item.captainThread.said === undefined &&
         item.status !== "cancelled",
     );
+    const untold =
+      last?.type === "system_notice" &&
+      last.captainThread?.told === false &&
+      last.captainThread.taken !== taken
+        ? last
+        : undefined;
+    // A captain that takes the thread itself counts as told, and "Gave back" must not outlast that.
+    const worked = Effect.fnUntraced(function* (givenBack: NonNullable<typeof untold>) {
+      if (!taken || command.byCaptain) return false;
+      // Only times by the clock of the thread's machine compare.
+      if (thread.environmentId !== undefined) {
+        if (thread.workedUntil == null) return false;
+        // Without a link the user freed the thread on its own machine, which noted when.
+        const before = givenBack.captainThread?.workedUntil;
+        const since = before === undefined ? thread.releasedAt : before;
+        return (
+          since !== undefined &&
+          (since === null || Date.parse(thread.workedUntil) > Date.parse(since))
+        );
+      }
+      const workedUntil = yield* withdrawnNoticeEnd(thread.id);
+      return workedUntil != null && DateTime.isGreaterThan(workedUntil, givenBack.updatedAt);
+    });
     yield* emit(
       events,
       command,
@@ -14140,10 +14128,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       threadId: captainThreadId,
       occurredAt: now,
       payload:
-        last?.type === "system_notice" &&
-        last.captainThread?.told === false &&
-        last.captainThread.taken !== taken
-          ? { ...last, status: "cancelled", updatedAt: now }
+        untold && !(yield* worked(untold))
+          ? { ...untold, status: "cancelled", updatedAt: now }
           : captainThreadNotice(command, captainThreadId, thread, taken, now),
     });
   });
@@ -14279,7 +14265,13 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       emitCaptainThreadNotice(
         command,
         captain.id,
-        { id: threadId, environmentId, title },
+        {
+          id: threadId,
+          environmentId,
+          title,
+          workedUntil: command.workedUntil,
+          releasedAt: command.releasedAt,
+        },
         added !== undefined,
         now,
         events,
@@ -22975,13 +22967,11 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       );
     }
 
-    const forkCompaction = isForkCompactionDispatch(command);
     const plan = yield* dispatchOnce(command, cascadeIds, pendingRestartStop, launcher).pipe(
       Effect.tap((planned) => refuseAboveRuntimeModeCeiling(command, planned.events)),
       Effect.filterOrFail(
         (planned) =>
           planned.events.length > 0 ||
-          forkCompaction ||
           // A pending restart may already have a stop marker from another command.
           pendingRestartStop !== undefined ||
           isUnobservedAcknowledgement(command) ||
@@ -23049,7 +23039,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           ) {
             return yield* cause;
           }
-          if (forkCompaction) return yield* cause;
           const rejectedAt = yield* DateTime.now;
           const receipt = yield* eventSink
             .commitRejectedCommand({
@@ -23097,13 +23086,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     );
 
     if (plan.events.length === 0 && plan.effects.length === 0 && cancelledTask === undefined) {
-      if (forkCompaction) {
-        // A checkpoint or other transient blocker can clear while this is still the latest run.
-        const sequence = yield* mapDispatchError(command)(
-          eventSink.latestSequence({ threadId: commandThreadId(command) }),
-        );
-        return { sequence, storedEvents: [] };
-      }
       // A settle that ended nothing still records its receipt: a replayed Stop
       // effect then finds it instead of settling work that appeared since.
       const { resultSequence, inserted } = yield* Effect.gen(function* () {
@@ -24921,7 +24903,6 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           Effect.mapError((cause) => new OrchestratorProjectionError({ threadId, cause })),
         ),
     ),
-    awaitRunCheckpointCapture,
     awaitActiveSteerDelivery,
     listAppOwnedChildThreadIds: Effect.fn("OrchestratorV2.listAppOwnedChildThreadIds")(
       function (threadId) {

@@ -1,7 +1,6 @@
 import * as Deferred from "effect/Deferred";
 import { isReplayGap } from "./orchestration-v2/RecentEvents.ts";
 import { estimateSerializedBytes } from "./orchestration-v2/LiveStreamBudget.ts";
-import * as ForkThreadCost from "./fork/cost/ForkThreadCost.ts";
 import {
   AcpRegistryOperationError,
   type AcpRegistryDisableProviderInput,
@@ -104,12 +103,7 @@ import {
   RelayClientInstallFailedError,
   type RelayClientInstallProgressEvent,
 } from "@t3tools/contracts/relayClient";
-import {
-  FORK_THREAD_COST_METHODS,
-  type RpcScopeAuthorization,
-  WS_METHODS,
-  WsRpcGroup,
-} from "@t3tools/contracts/rpc";
+import { type RpcScopeAuthorization, WS_METHODS, WsRpcGroup } from "@t3tools/contracts/rpc";
 import type { ScheduledTaskListResult } from "@t3tools/contracts/scheduledTask";
 import {
   type CompactServerConfig,
@@ -155,7 +149,6 @@ import * as Orchestrator from "./orchestration-v2/Orchestrator.ts";
 import { CanRememberProjectApproval } from "./orchestration-v2/CommandPolicy.ts";
 import * as PeerClientPairing from "./peer/PeerClientPairing.ts";
 import * as PeerLinkRequests from "./peer/PeerLinkRequests.ts";
-import { captureWakeRpcHandlers, wakeRpcHandlers } from "./fork/wake/wakeRpc.ts";
 import * as PeerLinks from "./peer/PeerLinks.ts";
 import * as PeerThreadRelay from "./peer/PeerThreadRelay.ts";
 import * as CaptainClaims from "./peer/CaptainClaims.ts";
@@ -297,6 +290,7 @@ import * as TerminalManager from "./terminal/Manager.ts";
 import { makePrepareTerminalLaunch } from "./workspace/restoreMissingWorktree.ts";
 import { terminalOutputStream, withOutputWindow } from "./terminal/OutputProtocol.ts";
 import { batchRpcFrames } from "./rpcFrameSocket.ts";
+import { encodeSocketFrames } from "./socketFrameCodec.ts";
 import { withSocketHeartbeat } from "./socketHeartbeat.ts";
 import * as ServerBrowser from "./preview/ServerBrowser.ts";
 import * as DeviceService from "./device/DeviceService.ts";
@@ -345,7 +339,6 @@ import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import { requiredScopeForDeviceList, rpcAuthorizationError } from "./auth/RpcAuthorization.ts";
 import * as RpcAuthorization from "./auth/RpcAuthorization.ts";
 import * as RpcInstrumentation from "./observability/RpcInstrumentation.ts";
-import * as ThreadSnapshotRpc from "./fork/snapshot/ThreadSnapshotRpc.ts";
 import * as ProcessDiagnostics from "./diagnostics/ProcessDiagnostics.ts";
 import * as ProcessResourceMonitor from "./diagnostics/ProcessResourceMonitor.ts";
 import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
@@ -383,6 +376,10 @@ import { isDirectRouteRequest, isTailscalePeerRequest } from "./auth/utils.ts";
 import * as SourceControlRateLimit from "@t3tools/source-control-core/server/SourceControlRateLimit";
 import { isNetworkPath } from "@t3tools/shared/path";
 import * as RelayClient from "@t3tools/shared/relayClient";
+import {
+  offersSocketZstd,
+  SOCKET_FRAME_CODECS_QUERY_PARAM,
+} from "@t3tools/shared/socketFrameCodec";
 import {
   parseSocketAckWindow,
   SOCKET_ACK_WINDOW_QUERY_PARAM,
@@ -3447,7 +3444,6 @@ const layerWsRpc = (
   settingsClient: ServerSettings.SettingsClient,
   /** A direct connection can upload files above the usual limit. */
   directFileAttachments?: ExecutionEnvironmentCapabilities["fileAttachments"],
-  forkWake = wakeRpcHandlers(),
 ) =>
   Layer.mergeAll(
     layerServerConfigWsRpc({
@@ -3529,7 +3525,6 @@ const layerWsRpc = (
               );
         const usage = yield* UsageService.UsageService;
         const wrapped = yield* WrappedService.WrappedService;
-        const forkThreadCost = yield* ForkThreadCost.make;
         const worktreeSetupTracker = yield* WorktreeSetupTracker.WorktreeSetupTracker;
         const projectCloneTracker = yield* ProjectCloneTracker.ProjectCloneTracker;
         const repositoryIdentityResolver =
@@ -3741,7 +3736,6 @@ const layerWsRpc = (
         });
 
         const handlers = RemainingWsRpcGroup.of({
-          ...forkWake,
           [WS_METHODS.issuesList]: (input) => issues.list(input),
           [WS_METHODS.issuesSummaries]: (input) => issues.summaries(input),
           [WS_METHODS.issuesDetail]: (input) => issues.detail(input),
@@ -4523,9 +4517,6 @@ const layerWsRpc = (
           [WS_METHODS.serverGetUsageSummary]: (input) => usage.readSummary(input),
           [WS_METHODS.serverRefreshUsageRates]: (_input) => usage.refreshRates,
           [WS_METHODS.serverGetWrappedHistory]: () => wrapped.read(),
-          [FORK_THREAD_COST_METHODS.summaries]: (input) =>
-            forkThreadCost.summaries(input.threadIds),
-          [FORK_THREAD_COST_METHODS.detail]: (input) => forkThreadCost.detail(input.threadId),
           [WS_METHODS.serverCheckOtlpEndpoint]: (input) => otlpEndpointCheck.check(input),
           [WS_METHODS.serverListTextGeneratorModels]: (input) => textGenerators.listModels(input),
           [WS_METHODS.serverPrepareTriage]: (input) => triage.prepare(input),
@@ -5253,10 +5244,15 @@ export const makeWsRoute = <E, R>(
           failEnvironmentInternal("internal_error", error),
         ),
       );
-      // Desktop bootstrap sessions connect to their own backend, including same-machine WSL.
-      if (session.subject === "desktop-bootstrap") {
+      // Desktop bootstrap sessions connect to their own backend, including same-machine WSL,
+      // and stay uncompressed.
+      const uncompressed = session.subject === "desktop-bootstrap";
+      if (uncompressed) {
         delete NodeHttpServerRequest.toIncomingMessage(request).headers["sec-websocket-extensions"];
       }
+      const zstdFrames =
+        !uncompressed &&
+        offersSocketZstd(url.value.searchParams.get(SOCKET_FRAME_CODECS_QUERY_PARAM));
       const clientAnalyticsProps = readClientAnalyticsProps(request);
       yield* analytics.watchOwners(readClientOwners(request), "client");
       const ackWindow = parseSocketAckWindow(
@@ -5311,9 +5307,12 @@ export const makeWsRoute = <E, R>(
           // wrapped through the request it reads.
           Object.create(request, {
             upgrade: {
-              value: Effect.map(request.upgrade, (socket) => {
+              // Parts are split from the text and then compressed one by one, so a part still
+              // bounds what one frame costs a slow link and what one compression call costs.
+              value: Effect.map(request.upgrade, (upgraded) => {
                 // Not before: a refused upgrade leaves the connection to requests for other routes.
                 batchRpcFrames(NodeHttpServerRequest.toIncomingMessage(request).socket);
+                const socket = zstdFrames ? encodeSocketFrames(upgraded) : upgraded;
                 return withSocketHeartbeat(splitFrames ? splitLargeSocketFrames(socket) : socket);
               }),
             },
@@ -5345,7 +5344,6 @@ export const makeWsRoute = <E, R>(
 
 export const layer = Layer.unwrap(
   Effect.gen(function* () {
-    const forkWake = yield* captureWakeRpcHandlers;
     const serverBrowser = yield* ServerBrowser.ServerBrowser;
     const serverSelfUpdate = yield* ServerSelfUpdate.ServerSelfUpdate;
     const refusedUpdates = yield* ServerSelfUpdate.RefusedUpdates;
@@ -5364,10 +5362,7 @@ export const layer = Layer.unwrap(
     const captainClaims = yield* CaptainClaims.CaptainClaims;
     const sql = yield* SqlClient.SqlClient;
     return makeWsRoute((connection) =>
-      RpcServer.make(
-        ServerWsRpcGroup.merge(ThreadSnapshotRpc.ForkWsRpcGroup),
-        WS_RPC_SERVER_OPTIONS,
-      ).pipe(
+      RpcServer.make(ServerWsRpcGroup, WS_RPC_SERVER_OPTIONS).pipe(
         Effect.provide(
           Layer.merge(
             connection.middleware,
@@ -5380,65 +5375,57 @@ export const layer = Layer.unwrap(
                   reportProfiles,
                   connection.settingsClient,
                   connection.directFileAttachments,
-                  forkWake,
                 ),
               ),
-            )
-              .pipe(
-                Layer.provideMerge(ThreadSnapshotRpc.layerHandlers),
-                // Handler-context reporters see only request defects, not server-wide defects.
-                Layer.provide(DefectReporter.layer),
-                Layer.provide(AcpRegistrySessions.layer),
-                Layer.provide(Layer.succeed(SqlClient.SqlClient, sql)),
-                // Installs outlive the connection that started them and lock across clients.
-                Layer.provide(
-                  Layer.succeed(
-                    ProviderMaintenanceRunner.ProviderMaintenanceRunner,
-                    providerMaintenanceRunner,
-                  ),
+            ).pipe(
+              // Handler-context reporters see only request defects, not server-wide defects.
+              Layer.provide(DefectReporter.layer),
+              Layer.provide(AcpRegistrySessions.layer),
+              Layer.provide(Layer.succeed(SqlClient.SqlClient, sql)),
+              // Installs outlive the connection that started them and lock across clients.
+              Layer.provide(
+                Layer.succeed(
+                  ProviderMaintenanceRunner.ProviderMaintenanceRunner,
+                  providerMaintenanceRunner,
                 ),
-                Layer.provide(Layer.succeed(NpmRelease.NpmRelease, npmRelease)),
-                Layer.provide(Layer.succeed(ServerSelfUpdate.ServerSelfUpdate, serverSelfUpdate)),
-                Layer.provide(Layer.succeed(ServerSelfUpdate.RefusedUpdates, refusedUpdates)),
-                // Share server-lifetime PR caches so WS mutations invalidate every client's HTTP diffs.
-                Layer.provide(Layer.succeed(PullRequestService.PullRequestService, pullRequests)),
-                Layer.provide(Layer.succeed(IssueService.IssueService, issues)),
-                Layer.provide(Layer.succeed(ThreadIssueService.ThreadIssueService, threadIssues)),
-                Layer.provide(
-                  Layer.succeed(IssueTrackerConnections.IssueTrackerConnections, issueTrackers),
+              ),
+              Layer.provide(Layer.succeed(NpmRelease.NpmRelease, npmRelease)),
+              Layer.provide(Layer.succeed(ServerSelfUpdate.ServerSelfUpdate, serverSelfUpdate)),
+              Layer.provide(Layer.succeed(ServerSelfUpdate.RefusedUpdates, refusedUpdates)),
+              // Share server-lifetime PR caches so WS mutations invalidate every client's HTTP diffs.
+              Layer.provide(Layer.succeed(PullRequestService.PullRequestService, pullRequests)),
+              Layer.provide(Layer.succeed(IssueService.IssueService, issues)),
+              Layer.provide(Layer.succeed(ThreadIssueService.ThreadIssueService, threadIssues)),
+              Layer.provide(
+                Layer.succeed(IssueTrackerConnections.IssueTrackerConnections, issueTrackers),
+              ),
+              Layer.provide(OtlpEndpointCheck.layer),
+              Layer.provide(
+                Layer.succeed(
+                  PullRequestReviewGuideService.PullRequestReviewGuideService,
+                  reviewGuides,
                 ),
-                Layer.provide(OtlpEndpointCheck.layer),
-                Layer.provide(
-                  Layer.succeed(
-                    PullRequestReviewGuideService.PullRequestReviewGuideService,
-                    reviewGuides,
-                  ),
-                ),
-                Layer.provide(Layer.succeed(PeerLinks.PeerLinks, peerLinks)),
-                Layer.provide(Layer.succeed(PeerLinkRequests.PeerLinkRequests, peerLinkRequests)),
-                Layer.provide(Layer.succeed(PeerThreadRelay.PeerThreadRelay, peerThreadRelay)),
-                Layer.provide(
-                  Layer.succeed(PeerClientPairing.PeerClientPairing, peerClientPairing),
-                ),
-                Layer.provide(Layer.succeed(ThreadHandoff.ThreadHandoff, threadHandoff)),
-                Layer.provide(Layer.succeed(CaptainClaims.CaptainClaims, captainClaims)),
-              )
-              .pipe(
-                // Effect's pipe takes at most 20 steps, so the source control layer starts a new one.
-                Layer.provide(
-                  SourceControlDiscovery.layer.pipe(
-                    Layer.provide(
-                      SourceControlProviderRegistry.layer.pipe(
-                        Layer.provide(SourceControlBuiltInDrivers.layer),
-                        Layer.provideMerge(GitVcsDriver.layer),
-                        Layer.provide(
-                          VcsDriverRegistry.layer.pipe(Layer.provide(VcsProjectConfig.layer)),
-                        ),
+              ),
+              Layer.provide(Layer.succeed(PeerLinks.PeerLinks, peerLinks)),
+              Layer.provide(Layer.succeed(PeerLinkRequests.PeerLinkRequests, peerLinkRequests)),
+              Layer.provide(Layer.succeed(PeerThreadRelay.PeerThreadRelay, peerThreadRelay)),
+              Layer.provide(Layer.succeed(PeerClientPairing.PeerClientPairing, peerClientPairing)),
+              Layer.provide(Layer.succeed(ThreadHandoff.ThreadHandoff, threadHandoff)),
+              Layer.provide(Layer.succeed(CaptainClaims.CaptainClaims, captainClaims)),
+              Layer.provide(
+                SourceControlDiscovery.layer.pipe(
+                  Layer.provide(
+                    SourceControlProviderRegistry.layer.pipe(
+                      Layer.provide(SourceControlBuiltInDrivers.layer),
+                      Layer.provideMerge(GitVcsDriver.layer),
+                      Layer.provide(
+                        VcsDriverRegistry.layer.pipe(Layer.provide(VcsProjectConfig.layer)),
                       ),
                     ),
                   ),
                 ),
               ),
+            ),
           ),
         ),
       ),

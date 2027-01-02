@@ -22,7 +22,7 @@ import * as DesktopState from "./DesktopState.ts";
 import { escapeHtml, renderHtml } from "../DesktopHtml.ts";
 import recoveryTemplate from "./startupRecovery.html?raw";
 
-const RELEASES_URL = "https://github.com/RadekManak/t3code/releases";
+const RELEASES_URL = "https://github.com/pingdotgg/t3code/releases";
 // Buttons are plain links to this host; will-navigate cancels them and runs the action.
 const ACTION_ORIGIN = "https://startup-recovery.invalid";
 
@@ -236,10 +236,7 @@ export const listen: Effect.Effect<
       const main = yield* electronWindow.main;
       if (
         backendHasStarted &&
-        !Option.exists(
-          yield* Ref.get(failureRef),
-          (failure) => failure.kind === "incompatible-database",
-        ) &&
+        !Option.exists(yield* Ref.get(failureRef), (failure) => failure.kind !== "generic") &&
         Option.isSome(main) &&
         !main.value.isDestroyed() &&
         main.value.isVisible()
