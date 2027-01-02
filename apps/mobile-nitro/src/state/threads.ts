@@ -430,62 +430,13 @@ interface ThreadSend extends ThreadRef {
  * What a message sent now runs with: the composer's picks, else the thread's own; a busy thread
  * gets the follow-up setting (queue or steer). Null for a thread this device knows nothing about.
  */
-<<<<<<< upstream v0.1.19-nightly.20270102.7185 (7a63e5940f72) with the carries before 606336b816ab
 export function resolveThreadSend(input: ThreadSend) {
   const projection = appAtomRegistry.get(environmentThreadDetails.threadAtom(input))?.projection;
   const shell = appAtomRegistry.get(environmentThreadShells.threadShellAtom(input));
   const thread = projection?.thread ?? shell;
   if (!thread) return null;
-||||||| parent of 606336b816ab
-export function sendMessage(
-  input: ThreadRef & {
-    readonly text: string;
-    /** Uploaded attachment references, in composer order. */
-    readonly attachments?: ReadonlyArray<ChatAttachment>;
-    /** Records the text's context chips name, such as review comments. */
-    readonly context?: OrchestrationMessageContext;
-    /** The send-mode menu's pick while a turn runs; else the follow-up setting. */
-    readonly followUp?: ActiveTurnComposerAction;
-    readonly canSteer?: boolean;
-    /** `/clear`: starts a new provider session without the thread's earlier context. */
-    readonly freshContext?: boolean;
-    /** apps/mobile's compact-before-send: `/compact` the idle thread's history, then send. */
-    readonly compactFirst?: boolean;
-    /** The model the composer shows; without it, the composer's pick. */
-    readonly modelSelection?: ModelSelection | null;
-    /** For a sender that keeps the text until then: the message may wait for a reconnect. */
-    readonly onSent?: () => void;
-  },
-) {
-  const thread = appAtomRegistry.get(environmentThreadDetails.threadAtom(input));
-  if (thread === null) return Promise.resolve(null);
-=======
-export async function sendMessage(
-  input: ThreadRef & {
-    readonly text: string;
-    /** Uploaded attachment references, in composer order. */
-    readonly attachments?: ReadonlyArray<ChatAttachment>;
-    /** Records the text's context chips name, such as review comments. */
-    readonly context?: OrchestrationMessageContext;
-    /** The send-mode menu's pick while a turn runs; else the follow-up setting. */
-    readonly followUp?: ActiveTurnComposerAction;
-    readonly canSteer?: boolean;
-    /** `/clear`: starts a new provider session without the thread's earlier context. */
-    readonly freshContext?: boolean;
-    /** apps/mobile's compact-before-send: `/compact` the idle thread's history, then send. */
-    readonly compactFirst?: boolean;
-    /** The model the composer shows; without it, the composer's pick. */
-    readonly modelSelection?: ModelSelection | null;
-    /** For a sender that keeps the text until then: the message may wait for a reconnect. */
-    readonly onSent?: () => void;
-  },
-) {
-  const thread = appAtomRegistry.get(environmentThreadDetails.threadAtom(input));
-  if (thread === null) return null;
->>>>>>> 606336b816ab fork: wake sleeping machines and deliver messages to them
   const settings = appAtomRegistry.get(composerSettingsAtom(input));
   const pick = input.modelSelection ?? settings.modelSelection;
-<<<<<<< upstream v0.1.19-nightly.20270102.7185 (7a63e5940f72) with the carries before 606336b816ab
   const running = composerThreadRunning(projection?.runs, shell);
   return {
     pick,
@@ -508,198 +459,44 @@ export async function sendMessage(
  * Sends `text` into an existing thread now, for a caller that answers with the result. The
  * composer's messages go through the outbox instead.
  */
-export function sendMessage(input: ThreadSend & { readonly text: string }) {
+export async function sendMessage(input: ThreadSend & { readonly text: string }) {
   const send = resolveThreadSend(input);
-  if (send === null) return Promise.resolve(null);
+  if (send === null) return null;
   const { pick, ...settings } = send;
-||||||| parent of 606336b816ab
-  const modelSelection =
-    pick && !modelSelectionsEqual(pick, thread.projection.thread.modelSelection) ? pick : undefined;
-  const running = thread.projection.runs.some((run) => BUSY_THREAD_STATUSES.has(run.status));
-  // Queued, since steering a running turn with a compaction is rejected.
-  const dispatchMode = input.compactFirst
-    ? ("queue" as const)
-    : running && input.followUp !== undefined
-      ? input.followUp
-      : resolveComposerDispatchMode({
-          running,
-          alternateModifier: false,
-          activeTurnDefault: readPreferences().followUpBehavior,
-          ...(input.canSteer === undefined ? {} : { canSteer: input.canSteer }),
-        });
-  const runtimeMode = settings.runtimeMode ?? thread.projection.thread.runtimeMode;
-  const interactionMode = thread.projection.thread.interactionMode;
-  const compaction = input.compactFirst
-    ? runAtomCommand(appAtomRegistry, threadEnvironment.startTurn, {
-        environmentId: input.environmentId,
-        input: {
-          threadId: input.threadId,
-          message: {
-            messageId: MessageId.make(randomUUID()),
-            role: "user",
-            text: "/compact",
-            attachments: [],
-            idleCompaction: "onReturn",
-          },
-          ...(modelSelection ? { modelSelection } : {}),
-          runtimeMode,
-          interactionMode,
-          dispatchMode: "queue",
-          waitForSession: input.onSent !== undefined,
-        },
-      })
-    : null;
-  const send = () =>
-    runAtomCommand(appAtomRegistry, threadEnvironment.startTurn, {
-      environmentId: input.environmentId,
-      input: {
-        threadId: input.threadId,
-        message: {
-          messageId: MessageId.make(randomUUID()),
-          role: "user",
-          text: restoreAttachmentOnlyBootstrapPrompt(
-            input.text,
-            (input.attachments ?? []).length > 0,
-          ),
-          attachments: input.attachments ?? [],
-          ...(input.context === undefined ? {} : { context: input.context }),
-        },
-        ...(modelSelection ? { modelSelection } : {}),
-        runtimeMode,
-        interactionMode,
-        dispatchMode,
-        ...(input.freshContext ? { freshContext: true } : {}),
-        ...(input.onSent ? { waitForSession: true, onSent: input.onSent } : {}),
-      },
-    });
-=======
-  const modelSelection =
-    pick && !modelSelectionsEqual(pick, thread.projection.thread.modelSelection) ? pick : undefined;
-  const running = thread.projection.runs.some((run) => BUSY_THREAD_STATUSES.has(run.status));
-  // Queued, since steering a running turn with a compaction is rejected.
-  const dispatchMode = input.compactFirst
-    ? ("queue" as const)
-    : running && input.followUp !== undefined
-      ? input.followUp
-      : resolveComposerDispatchMode({
-          running,
-          alternateModifier: false,
-          activeTurnDefault: readPreferences().followUpBehavior,
-          ...(input.canSteer === undefined ? {} : { canSteer: input.canSteer }),
-        });
-  const runtimeMode = settings.runtimeMode ?? thread.projection.thread.runtimeMode;
-  const interactionMode = thread.projection.thread.interactionMode;
-  const compact = () =>
-    input.compactFirst
-      ? runAtomCommand(appAtomRegistry, threadEnvironment.startTurn, {
-          environmentId: input.environmentId,
-          input: {
-            threadId: input.threadId,
-            message: {
-              messageId: MessageId.make(randomUUID()),
-              role: "user",
-              text: "/compact",
-              attachments: [],
-              idleCompaction: "onReturn",
-            },
-            ...(modelSelection ? { modelSelection } : {}),
-            runtimeMode,
-            interactionMode,
-            dispatchMode: "queue",
-            waitForSession: input.onSent !== undefined,
-          },
-        })
-      : null;
   const messageId = MessageId.make(randomUUID());
   const commandId = CommandId.make(`composer:${messageId}`);
   const message = {
     commandId,
     creationSource: "mobile" as const,
     threadId: input.threadId,
-    message: {
-      messageId,
-      role: "user" as const,
-      text: restoreAttachmentOnlyBootstrapPrompt(input.text, (input.attachments ?? []).length > 0),
-      attachments: input.attachments ?? [],
-      ...(input.context === undefined ? {} : { context: input.context }),
-    },
-    ...(modelSelection ? { modelSelection } : {}),
-    runtimeMode,
-    interactionMode,
-    dispatchMode,
-    ...(input.freshContext ? { freshContext: true } : {}),
+    message: { messageId, role: "user" as const, text: input.text, attachments: [] },
+    ...settings,
   };
   const { relay, pending } = appAtomRegistry.get(wakeEnvironment.threadChoiceAtom(input));
-  const relayCommand =
-    relay === null || input.compactFirst ? null : relayableMessageDispatch(message, commandId);
+  const relayCommand = relay === null ? null : relayableMessageDispatch(message, commandId);
   if (pending && relayCommand === null) {
     return AsyncResult.failure(
       Cause.fail(new Error(m(msg("Still sending your previous message.")))),
     );
   }
-  const send = () =>
-    relay !== null && relayCommand !== null
-      ? runAtomCommand(
-          appAtomRegistry,
-          wakeEnvironment.enqueue,
-          {
-            environmentId: relay.environmentId,
-            input: { targetEnvironmentId: input.environmentId, command: relayCommand },
-          },
-          { reportFailure: false, reportDefect: false },
-        )
-      : runAtomCommand(appAtomRegistry, threadEnvironment.startTurn, {
-          environmentId: input.environmentId,
-          input: {
-            ...message,
-            ...(input.onSent ? { waitForSession: true, onSent: input.onSent } : {}),
-          },
-        });
->>>>>>> 606336b816ab fork: wake sleeping machines and deliver messages to them
   const inFlight = threadSendsInFlightAtom(scopedThreadKey(input));
   appAtomRegistry.update(inFlight, (count) => count + 1);
-<<<<<<< upstream v0.1.19-nightly.20270102.7185 (7a63e5940f72) with the carries before 606336b816ab
-  return runAtomCommand(appAtomRegistry, threadEnvironment.startTurn, {
-    environmentId: input.environmentId,
-    input: {
-      threadId: input.threadId,
-      message: {
-        messageId: MessageId.make(randomUUID()),
-        role: "user",
-        text: input.text,
-        attachments: [],
-      },
-      ...settings,
-    },
-  })
-    .then((result) => {
-      if (result._tag === "Success" && pick !== undefined) {
-        updateComposerSettings(input, ({ modelSelection: current, ...rest }) =>
-          current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },
-        );
-      }
-      return result;
-    })
-    .finally(() => appAtomRegistry.update(inFlight, (count) => count - 1));
-||||||| parent of 606336b816ab
-  return (
-    compaction === null
-      ? send()
-      : compaction.then((result) => (result._tag === "Success" ? send() : result))
-  )
-    .then((result) => {
-      if (result._tag === "Success" && pick !== undefined) {
-        updateComposerSettings(input, ({ modelSelection: current, ...rest }) =>
-          current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },
-        );
-      }
-      return result;
-    })
-    .finally(() => appAtomRegistry.update(inFlight, (count) => count - 1));
-=======
   try {
-    const prepared = await compact();
-    const result = prepared?._tag === "Failure" ? prepared : await send();
+    const result =
+      relay !== null && relayCommand !== null
+        ? await runAtomCommand(
+            appAtomRegistry,
+            wakeEnvironment.enqueue,
+            {
+              environmentId: relay.environmentId,
+              input: { targetEnvironmentId: input.environmentId, command: relayCommand },
+            },
+            { reportFailure: false, reportDefect: false },
+          )
+        : await runAtomCommand(appAtomRegistry, threadEnvironment.startTurn, {
+            environmentId: input.environmentId,
+            input: message,
+          });
     if (result._tag === "Success" && pick !== undefined) {
       updateComposerSettings(input, ({ modelSelection: current, ...rest }) =>
         current === pick ? rest : { ...rest, ...(current ? { modelSelection: current } : {}) },
@@ -709,7 +506,6 @@ export function sendMessage(input: ThreadSend & { readonly text: string }) {
   } finally {
     appAtomRegistry.update(inFlight, (count) => count - 1);
   }
->>>>>>> 606336b816ab fork: wake sleeping machines and deliver messages to them
 }
 
 /**

@@ -1,5 +1,6 @@
 import { setBackgroundUse } from "@t3tools/client-runtime/connection";
 import { sendWake, wakeEnvironment } from "../fork/wake/wakeState.ts";
+import { relayableMessageDispatch } from "@t3tools/client-runtime/fork/wake";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { threadHasCaughtUpTo, visibleThreadRefs } from "@t3tools/client-runtime/state/threads";
@@ -735,7 +736,6 @@ function drain(sending: ReadonlyArray<QueuedNewChat>) {
   }
 }
 
-<<<<<<< upstream v0.1.19-nightly.20270102.7185 (7a63e5940f72) with the carries before 606336b816ab
 /** Messages the server took but whose thread, as this device knows it, does not show them yet. */
 type DeliveredReply = DeliveredChat & { readonly sequence: number | undefined };
 const deliveredRepliesAtom = Atom.make<ReadonlyArray<DeliveredReply>>([]).pipe(
@@ -973,6 +973,39 @@ async function deliverReply(reply: QueuedReply) {
     }
     await beginSend(messageId);
     if (signal.aborted) return;
+    const message = {
+      messageId,
+      role: "user" as const,
+      text: restoreAttachmentOnlyBootstrapPrompt(reply.text, uploaded.references.length > 0),
+      attachments: uploaded.references,
+      ...(reply.context ? { context: reply.context } : {}),
+    };
+    // While a relayed message is pending, only another relayable message may go out; anything
+    // else goes back to the draft rather than overtaking it.
+    const { relay, pending } = appAtomRegistry.get(
+      wakeEnvironment.threadChoiceAtom({ environmentId, threadId }),
+    );
+    const relayCommand =
+      relay === null || reply.compactFirst
+        ? null
+        : relayableMessageDispatch(
+            {
+              commandId,
+              creationSource: "mobile",
+              threadId,
+              message,
+              ...modelSelection,
+              runtimeMode,
+              interactionMode,
+              dispatchMode: reply.dispatchMode,
+              ...(reply.freshContext ? { freshContext: true } : {}),
+            },
+            commandId,
+          );
+    if (pending && relayCommand === null) {
+      await handBack(mNow(msg("Still sending your previous message.")));
+      return;
+    }
     const compaction = reply.compactFirst
       ? await startTurn({
           commandId: CommandId.make(`${commandId}:compact`),
@@ -987,30 +1020,36 @@ async function deliverReply(reply: QueuedReply) {
           dispatchMode: "queue",
         })
       : null;
+    // A relayed message has no sequence yet. The outbox retries it itself, so the relay does not resend.
     const result =
       compaction !== null && compaction._tag !== "Success"
         ? compaction
-        : await startTurn({
-            commandId,
-            message: {
-              messageId,
-              role: "user",
-              text: restoreAttachmentOnlyBootstrapPrompt(
-                reply.text,
-                uploaded.references.length > 0,
-              ),
-              attachments: uploaded.references,
-              ...(reply.context ? { context: reply.context } : {}),
-            },
-            dispatchMode: reply.dispatchMode,
-            ...(reply.freshContext ? { freshContext: true } : {}),
-          });
+        : relay !== null && relayCommand !== null
+          ? await runAtomCommand(
+              appAtomRegistry,
+              wakeEnvironment.enqueueOnce,
+              {
+                environmentId: relay.environmentId,
+                input: { targetEnvironmentId: environmentId, command: relayCommand },
+              },
+              { reportFailure: false, signal },
+            ).then((outcome) =>
+              outcome._tag === "Success" ? { ...outcome, value: { sequence: undefined } } : outcome,
+            )
+          : await startTurn({
+              commandId,
+              message,
+              dispatchMode: reply.dispatchMode,
+              ...(reply.freshContext ? { freshContext: true } : {}),
+            });
     if (signal.aborted) return;
     if (result._tag !== "Success") {
-      const error = Cause.squash(result.cause);
+      // The relay and the direct send fail with different errors, so one cause type covers both.
+      const cause: Cause.Cause<unknown> = result.cause;
+      const error = Cause.squash(cause);
       // A revoked scope also waits: the message goes out once this device may operate again.
       if (
-        Cause.hasInterrupts(result.cause) ||
+        Cause.hasInterrupts(cause) ||
         shouldRetryThreadOutboxDelivery(error) ||
         !readOperable(environmentId)
       ) {
@@ -1026,19 +1065,22 @@ async function deliverReply(reply: QueuedReply) {
     }
     if (reply.modelSelection) releaseSavedModelPick(reply, reply.modelSelection);
     armLiveActivityForThread(reply, reply.text.split("\n")[0]?.slice(0, 60));
-    appAtomRegistry.set(deliveredRepliesAtom, [
-      ...appAtomRegistry.get(deliveredRepliesAtom),
-      {
-        environmentId,
-        threadId,
-        messageId,
-        text: reply.text,
-        ...(reply.context ? { context: reply.context } : {}),
-        createdAt: reply.createdAt,
-        attachments: uploaded.references,
-        sequence: result.value.sequence,
-      },
-    ]);
+    // A relayed message has no sequence to catch up to, so its thread shows it from the relay.
+    if (relayCommand === null) {
+      appAtomRegistry.set(deliveredRepliesAtom, [
+        ...appAtomRegistry.get(deliveredRepliesAtom),
+        {
+          environmentId,
+          threadId,
+          messageId,
+          text: reply.text,
+          ...(reply.context ? { context: reply.context } : {}),
+          createdAt: reply.createdAt,
+          attachments: uploaded.references,
+          sequence: result.value.sequence,
+        },
+      ]);
+    }
     await settleReplies((current) => current.messageId === messageId);
   } catch (error) {
     if (!signal.aborted) throw error;
@@ -1082,8 +1124,6 @@ const unsentAtom = Atom.make((get): ReadonlyArray<QueuedNewChat | QueuedReply> =
   ...get(queuedRepliesAtom),
 ]);
 
-||||||| parent of 606336b816ab
-=======
 const newChatWakeRoutes = Atom.make((get) =>
   get(threadOutboxAtom).flatMap((chat) => {
     if (chat.failure !== undefined) return [];
@@ -1102,7 +1142,6 @@ function wakeNewChatHosts(routes: Atom.Type<typeof newChatWakeRoutes>) {
   wakingNewChatHosts = next;
 }
 
->>>>>>> 606336b816ab fork: wake sleeping machines and deliver messages to them
 let started: Promise<boolean> | undefined;
 
 function readPairings() {
@@ -1181,12 +1220,8 @@ export function startThreadOutbox(): Promise<boolean> {
       );
       appAtomRegistry.subscribe(operableUnsentAtom, endBackoffsOnReconnect, { immediate: true });
       appAtomRegistry.subscribe(dispatchableChatsAtom, drain, { immediate: true });
-<<<<<<< upstream v0.1.19-nightly.20270102.7185 (7a63e5940f72) with the carries before 606336b816ab
       appAtomRegistry.subscribe(dispatchableRepliesAtom, drainReplies, { immediate: true });
-||||||| parent of 606336b816ab
-=======
       appAtomRegistry.subscribe(newChatWakeRoutes, wakeNewChatHosts, { immediate: true });
->>>>>>> 606336b816ab fork: wake sleeping machines and deliver messages to them
       return true;
     },
     () => {

@@ -1673,47 +1673,19 @@ export const Composer = memo(function Composer(props: {
       ...(compactFirst ? { compactFirst: true } : {}),
       createdAt: new Date().toISOString(),
     });
-<<<<<<< upstream v0.1.19-nightly.20270102.7185 (7a63e5940f72) with the carries before 606336b816ab
-    if (saved !== true) {
-||||||| parent of 606336b816ab
-    const failure =
-      result === null
-        ? appAtomRegistry.get(environmentThreadDetails.errorAtom(props.threadRef)) === null
-          ? "This thread is still loading."
-          : m(msg("Could not load conversation"))
-        : result._tag === "Failure"
-          ? atomCommandFailureMessage(result, m)
-          : null;
-    if (result?._tag === "Failure" && isBackgroundWorkRefusal(Cause.squash(result.cause))) {
-      props.run?.onBackgroundWorkRefusal();
-    }
-    if (failure !== null) {
-=======
-    const failure =
-      result === null
-        ? appAtomRegistry.get(environmentThreadDetails.errorAtom(props.threadRef)) === null
-          ? "This thread is still loading."
-          : m(msg("Could not load conversation"))
-        : result._tag === "Failure"
-          ? atomCommandFailureMessage(result, m)
-          : null;
-    if (result?._tag === "Failure" && isBackgroundWorkRefusal(Cause.squash(result.cause))) {
-      props.run?.onBackgroundWorkRefusal();
-    }
     if (relayDraft !== null) {
       setHandingOff(false);
-      if (failure === null && readComposerDraft(composerKey) === relayDraft) clearDraft();
+      if (saved === true && readComposerDraft(composerKey) === relayDraft) clearDraft();
     }
-    if (failure !== null) {
->>>>>>> 606336b816ab fork: wake sleeping machines and deliver messages to them
+    if (saved !== true) {
       setSentOverSuggestion(composerKey, null);
       settle(
         saved === null ? m(msg("Failed to save the queued message.")) : null,
         reviewComments.restore,
+        relayDraft === null,
       );
       return;
     }
-<<<<<<< upstream v0.1.19-nightly.20270102.7185 (7a63e5940f72) with the carries before 606336b816ab
     // The outbox has the message and its files. A kill before this save would bring it back twice.
     release();
     void flushComposerDrafts();
@@ -1722,11 +1694,6 @@ export const Composer = memo(function Composer(props: {
     // A toggle made while this send was in flight belongs to the next message.
     if (keptFullHistory) setKeepFullHistory(composerKey, false);
     if (connected) refreshReloadedSkills(reviewComments.text);
-||||||| parent of 606336b816ab
-    settle(failure, failure !== null ? reviewComments.restore : undefined);
-=======
-    settle(failure, failure !== null ? reviewComments.restore : undefined, relayDraft === null);
->>>>>>> 606336b816ab fork: wake sleeping machines and deliver messages to them
   };
   const send = async (followUp?: ActiveTurnComposerAction) => {
     if (!canSend || sendInFlightRef.current || !attachmentsCurrent()) return;

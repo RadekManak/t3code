@@ -1,11 +1,5 @@
-<<<<<<< upstream v0.1.19-nightly.20270102.7185 (7a63e5940f72) with the carries before 606336b816ab
-import { useAtomValue } from "@effect/atom-react";
-import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-||||||| parent of 606336b816ab
-import { useAtomValue } from "@effect/atom-react";
-=======
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
->>>>>>> 606336b816ab fork: wake sleeping machines and deliver messages to them
+import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import {
   isAtomCommandInterrupted,
