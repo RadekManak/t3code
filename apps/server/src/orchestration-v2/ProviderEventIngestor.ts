@@ -811,14 +811,7 @@ export const layer: Layer.Layer<
                 yield* makeDomainEvent(input, {
                   type: "provider-turn.updated",
                   ...(input.event.threadId === undefined ? {} : { threadId: input.event.threadId }),
-                  payload:
-                    input.event.providerTurn.status === "completed" &&
-                    input.event.providerTurn.tokenUsage !== undefined
-                      ? yield* projections.withCacheDeadline(
-                          input.providerInstanceId,
-                          input.event.providerTurn,
-                        )
-                      : input.event.providerTurn,
+                  payload: input.event.providerTurn,
                   nodeId: input.event.providerTurn.nodeId,
                 }),
               ];
@@ -1080,7 +1073,9 @@ export const layer: Layer.Layer<
           function* (input) {
             const compareAtCommit =
               input.event.type === "node.updated" &&
-              input.event.node.kind === "tool_call" &&
+              (input.event.node.kind === "tool_call" ||
+                input.event.node.kind === "reasoning" ||
+                input.event.node.kind === "assistant_message") &&
               input.commandId === undefined &&
               input.writeIfRunCurrent === undefined &&
               input.writeIfProviderThreadOwner === undefined;

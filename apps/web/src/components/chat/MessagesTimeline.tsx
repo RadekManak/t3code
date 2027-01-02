@@ -1,5 +1,4 @@
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
-import { TurnModelChip } from "../../fork/cost/TurnModelChip";
 import { readAloudController } from "../../speech/readAloud";
 import { setReadAloudRevealer } from "../../speech/readAloudHighlight";
 import { readAloudSourceAt } from "../../speech/readAloudHighlight";
@@ -1603,7 +1602,6 @@ const ConversationTimeline = memo(function ConversationTimeline({
   );
   const sharedState: TimelineRowSharedState = {
     stale,
-    forkFoldedRunIds: new Set(rows.flatMap((row) => (row.kind === "turn-fold" ? [row.runId] : []))),
     pendingApprovals: pendingApprovalsByRequestId,
     respondingRequestIds,
     canOperateThread,
@@ -2520,7 +2518,6 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
           agents={ctx.stale ? undefined : row.agents}
           label={error ? `${row.label} · ${error}` : row.label}
         />
-        <TurnModelChip runId={row.runId} />
         <TimelineRowTimestamp
           createdAt={row.createdAt}
           timestampFormat={ctx.timestampFormat}

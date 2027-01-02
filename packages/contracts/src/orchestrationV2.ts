@@ -1,5 +1,3 @@
-import { PromptCacheDeadline, PromptCacheRequest } from "./fork/promptCache.ts";
-import { AntigravityCompactionState } from "./fork/antigravityCompactionState.ts";
 import { OrchestrationMessageContext } from "./composerContext.ts";
 import { withRecordIdTable } from "./orchestrationV2IdTable.ts";
 import { withCompactShellWire } from "./orchestrationV2ShellWire.ts";
@@ -351,9 +349,6 @@ export const OrchestrationV2ProviderTurnTokenUsage = Schema.Struct({
   cachedInputTokens: Schema.optional(NonNegativeInt),
   outputTokens: Schema.optional(NonNegativeInt),
   reasoningOutputTokens: Schema.optional(NonNegativeInt),
-  firstCacheRequest: Schema.optionalKey(PromptCacheRequest),
-  lastCacheRequestEndedAt: Schema.optionalKey(Schema.String),
-  promptCacheDeadline: Schema.optionalKey(PromptCacheDeadline),
   promptCacheTtlMs: Schema.optional(PositiveInt),
   autoCompactThreshold: Schema.optional(PositiveInt),
   promptCacheExpiresAt: Schema.optional(Schema.String),
@@ -1524,7 +1519,6 @@ export const OrchestrationV2PendingBackgroundTask = kindUnionWithFallback(
 export type OrchestrationV2PendingBackgroundTask = typeof OrchestrationV2PendingBackgroundTask.Type;
 
 export const OrchestrationV2ProviderThreadNativeMetadata = Schema.Struct({
-  antigravityCompaction: Schema.optionalKey(AntigravityCompactionState),
   cursorStoreCwd: Schema.optional(TrimmedNonEmptyString),
   modelSelection: Schema.optional(ModelSelection),
   title: Schema.optional(Schema.NullOr(TrimmedNonEmptyString)),
@@ -4137,6 +4131,8 @@ export const OrchestrationV2Command = Schema.Union([
     until: Schema.optional(PullRequestWatchUntil),
     /** Whether CI was pending with no failure yet when the watch started, so any failure is news. */
     checksPending: Schema.optional(Schema.Boolean),
+    /** The caller could not tell the agent the checks status at the start, so a pass is news. */
+    checksUnknown: Schema.optional(Schema.Boolean),
     /**
      * With `watching`, the start time of the link's last ended watch (null: none) when the caller
      * looked. A stopped link whose last ended watch differs was stopped since, and stays stopped.

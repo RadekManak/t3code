@@ -41,8 +41,6 @@ export const SIDEBAR_ROW_ITEMS = [
       context: "how long ago a thread was active, or its status such as Working",
     })`Time and status`,
   },
-  { id: "cost", label: msg({ context: "a thread's estimated API cost in dollars" })`Cost` },
-  { id: "models", label: msg({ context: "the AI models a thread used" })`Models` },
   { id: "spacer", label: msg({ context: "flexible empty space in a layout" })`Spacer` },
 ] as const satisfies ReadonlyArray<{ readonly id: SidebarRowItemId; readonly label: unknown }>;
 
@@ -84,7 +82,7 @@ export const MOBILE_DEFAULT_STORED_LAYOUT: DefaultStoredSidebarRowLayout = {
   top: ["projectIcon", "title:wrap", "time"],
   middle: [],
   bottom: ["environment:wide", "spacer", "pullRequest", "agents"],
-  hidden: ["projectName", "branch:wide", "terminals", "subagents", "issues", "cost", "models"],
+  hidden: ["projectName", "branch:wide", "terminals", "subagents", "issues"],
   keep: ["middle", "bottom"],
 };
 
@@ -196,6 +194,34 @@ function mapLines(
 
 function withoutToken(layout: SidebarRowLayout, key: string) {
   return mapLines(layout, (tokens) => tokens.filter((token) => token.key !== key));
+}
+
+/** Chips stay in place during a drag, including when the dragged chip is alone on a line. */
+export function sidebarRowDropIndex(
+  chips: ReadonlyArray<{
+    key: string;
+    rect: { x: number; y: number; width: number; height: number } | undefined;
+  }>,
+  draggedKey: string,
+  point: { x: number; y: number },
+) {
+  // Aim through the nearest visual line, even in the lane padding or a gap between lines.
+  let rowY = point.y;
+  let nearest = Infinity;
+  for (const { rect } of chips) {
+    if (!rect) continue;
+    const distance = Math.max(0, rect.y - point.y, point.y - (rect.y + rect.height));
+    if (distance < nearest) {
+      nearest = distance;
+      rowY = rect.y + rect.height / 2;
+    }
+  }
+  return chips.filter(
+    ({ key, rect }) =>
+      key !== draggedKey &&
+      rect &&
+      (rect.y + rect.height < rowY || (rect.y <= rowY && rect.x + rect.width / 2 < point.x)),
+  ).length;
 }
 
 /**
