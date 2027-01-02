@@ -1,0 +1,5 @@
+rebasebot: Proposed d7c21abc22a6 · fork: show model and API cost on turns, threads, and the sidebar
+session 6453cbbd1712 onto 4b9174cb5add
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d4)
+conflict: apps/server/src/ws.ts (CONFLICT (contents))
+decision d4: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)

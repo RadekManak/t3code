@@ -1,0 +1,7 @@
+rebasebot: Proposed aaeae78f901f · fork: compact every provider at its threshold and before its cache expires
+session 6453cbbd1712 onto 4b9174cb5add
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d1)
+conflict: apps/server/src/orchestration-v2/ProjectionStore.ts (CONFLICT (contents))
+decision d1: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
+decision d3: accept, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent) for intent-preserved f2ef4922b24: withCacheDeadline now reads through readOnReader, which flushes the progress buffer and can fail with ProjectionStoreReadError, as upstream's other readers declare. Its declared type gains ProjectionStoreV2Error on purpose; the line is intended, not lost.
+accepted intent-preserved f2ef4922b24 apps/server/src/orchestration-v2/ProjectionStore.ts by fork-sync repair (claude-haiku-5-5): withCacheDeadline now reads through readOnReader, which flushes the progress buffer and can fail with ProjectionStoreReadError, as upstream's other readers declare. Its declared type gains ProjectionStoreV2Error on purpose; the line is intended, not lost.
