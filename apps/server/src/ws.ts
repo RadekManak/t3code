@@ -342,6 +342,7 @@ import * as EnvironmentAuth from "./auth/EnvironmentAuth.ts";
 import { requiredScopeForDeviceList, rpcAuthorizationError } from "./auth/RpcAuthorization.ts";
 import * as RpcAuthorization from "./auth/RpcAuthorization.ts";
 import * as RpcInstrumentation from "./observability/RpcInstrumentation.ts";
+import * as ThreadSnapshotRpc from "./fork/snapshot/ThreadSnapshotRpc.ts";
 import * as ProcessDiagnostics from "./diagnostics/ProcessDiagnostics.ts";
 import * as ProcessResourceMonitor from "./diagnostics/ProcessResourceMonitor.ts";
 import * as ResourceTelemetry from "./resourceTelemetry/ResourceTelemetry.ts";
@@ -5385,7 +5386,10 @@ export const layer = Layer.unwrap(
     const captainClaims = yield* CaptainClaims.CaptainClaims;
     const sql = yield* SqlClient.SqlClient;
     return makeWsRoute((connection) =>
-      RpcServer.make(ServerWsRpcGroup, WS_RPC_SERVER_OPTIONS).pipe(
+      RpcServer.make(
+        ServerWsRpcGroup.merge(ThreadSnapshotRpc.ForkWsRpcGroup),
+        WS_RPC_SERVER_OPTIONS,
+      ).pipe(
         Effect.provide(
           Layer.merge(
             connection.middleware,
@@ -5402,6 +5406,7 @@ export const layer = Layer.unwrap(
                 ),
               ),
             ).pipe(
+              Layer.provideMerge(ThreadSnapshotRpc.layerHandlers),
               // Handler-context reporters see only request defects, not server-wide defects.
               Layer.provide(DefectReporter.layer),
               Layer.provide(AcpRegistrySessions.layer),
@@ -5436,6 +5441,8 @@ export const layer = Layer.unwrap(
               Layer.provide(Layer.succeed(PeerClientPairing.PeerClientPairing, peerClientPairing)),
               Layer.provide(Layer.succeed(ThreadHandoff.ThreadHandoff, threadHandoff)),
               Layer.provide(Layer.succeed(CaptainClaims.CaptainClaims, captainClaims)),
+            ).pipe(
+              // Effect's pipe takes at most 20 steps, so the source control layer starts a new one.
               Layer.provide(
                 SourceControlDiscovery.layer.pipe(
                   Layer.provide(
