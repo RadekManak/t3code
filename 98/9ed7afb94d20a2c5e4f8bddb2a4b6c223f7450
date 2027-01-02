@@ -1,0 +1,6 @@
+rebasebot: Pending c0f148559e91 · fork: share threads as read-only snapshots
+session b13c80dbd7fc onto 03895970524b
+conflict: apps/web/src/routes/__root.tsx (CONFLICT (contents))
+conflict: packages/client-runtime/src/rpc/clientGroup.ts (CONFLICT (contents))
+fail no-new-markers f67a214cbbe apps/web/src/routes/__root.tsx
+fail no-new-markers fad61b89409 packages/client-runtime/src/rpc/clientGroup.ts

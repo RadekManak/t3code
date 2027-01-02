@@ -1,0 +1,6 @@
+rebasebot: Pending 78df0e0a30a0 · fork: wake sleeping machines and deliver messages to them
+session b13c80dbd7fc onto 03895970524b
+conflict: apps/server/src/peer/handoff/ThreadHandoff.ts (CONFLICT (contents))
+conflict: apps/web/src/components/settings/EnvironmentsMapDetails.tsx (CONFLICT (contents))
+fail no-new-markers fd14becd072 apps/server/src/peer/handoff/ThreadHandoff.ts
+fail no-new-markers f0f4d881bc9 apps/web/src/components/settings/EnvironmentsMapDetails.tsx
