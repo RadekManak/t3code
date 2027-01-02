@@ -1,8 +1,4 @@
 import { createStore } from "zustand";
-import {
-  PromptCacheStatus,
-  type PromptCacheDeadline,
-} from "../../fork/compaction/PromptCacheStatus";
 import { copySnapshot } from "./copySnapshot";
 import { composerRequiresModifier } from "@t3tools/client-runtime/composer-shortcut-context";
 import { voiceMessageDuration } from "@t3tools/shared/speech";
@@ -102,7 +98,7 @@ import {
   secretRequestFailureMessage,
   type PastedSecretSource,
 } from "@t3tools/client-runtime/secret-request";
-import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { isTriggerAtPromptStart, serializeComposerFileLink } from "@t3tools/shared/composerTrigger";
 import {
   canFallbackLocalFileToPath,
@@ -344,7 +340,7 @@ import { toastManager } from "../ui/toast";
 import { ArrowRightIcon, BuildingIcon, PlayIcon, ReplyIcon } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { assistantCitationLabel } from "@t3tools/shared/assistantCitations";
-import { openAssistantCitation, sideChatParentId } from "../../lib/assistantCitationNavigation";
+import { openAssistantCitation } from "../../lib/assistantCitationNavigation";
 import { Button } from "../ui/button";
 import { closeOpenPopups } from "../ui/open-popups";
 import { Spinner } from "../ui/spinner";
@@ -366,6 +362,7 @@ import {
   type ForkLatest,
 } from "@t3tools/client-runtime/state/composer-dispatch";
 import type { AttachmentAddition } from "@t3tools/client-runtime/state/attachments";
+import { hasNewApproval } from "@t3tools/client-runtime/state/thread-requests";
 import { parseCodexFeedbackCommand } from "@t3tools/client-runtime/state/threads";
 import {
   providerSkillHasFile,
@@ -395,9 +392,11 @@ import {
 import { useStableCallback } from "../../hooks/useStableCallback";
 import type { TimelineScrollKey } from "./pageScrollController";
 import { usePanelAnimationSettings } from "../../panelAnimations";
+import { earlyStart } from "../../environments/primary/auth";
 import { readHostEnvironmentId } from "../../state/primaryEnvironment";
 import {
   readEnvironmentScope,
+  readEnvironmentScopeDenied,
   readPreparedConnection,
   useEnvironmentScope,
   usePreparedConnection,
@@ -579,7 +578,6 @@ export interface ChatComposerProps {
   /** The Scroll to end button is showing just above the composer, where the level pill floats. */
   scrollToEndShown?: boolean;
   resumeCompactionTokens: number | null;
-  promptCacheDeadline?: PromptCacheDeadline;
   keepFullHistory: boolean;
   onToggleKeepFullHistory: () => void;
   onUsageLimitsCommand?: (() => void) | undefined;
@@ -904,9 +902,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     canMoveEditingQueuedMessageToStash,
     onMoveEditingQueuedMessageToStash,
   } = props;
-  // canOperateThread stays true for a sleeping machine that wakes on send; these act on it live.
-  const canOperateLive =
-    useEnvironmentScope(environmentId, AuthOrchestrationOperateScope) && canOperateThread;
   const {
     activePendingProgress: incomingPendingProgress,
     activePendingResolvedAnswers,
@@ -1095,6 +1090,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   };
   const composerContextActionsBase = {
     environmentId,
+    threadRef: routeThreadRef,
     cwd: gitCwd ?? undefined,
     projectId: activeProjectId ?? undefined,
     openFile: (fileId: string) => {
@@ -1108,7 +1104,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       if (queuedFile && isQueuedFileAttachment(queuedFile)) onFileOpen(queuedFile);
     },
     // Without it a failed file's name keeps opening its preview, as it did before the retry.
-    ...(canOperateLive
+    ...(canOperateThread
       ? {
           retryFileUpload: (fileId: string) => {
             const file = composerFiles.find((candidate) => candidate.id === fileId);
@@ -2440,10 +2436,9 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
   const readComposerSnapshotStable = useStableCallback(readComposerSnapshot);
 
   const dictationDisabled =
-    !canOperateLive ||
+    !canOperateThread ||
     environmentUnavailable !== null ||
     projectSelectionRequired ||
-    isComposerApprovalState ||
     activePendingIsResponding ||
     activePendingProgress?.activeQuestion?.allowCustomAnswer === false;
   const openDraftRoute = () =>
@@ -2497,6 +2492,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     projectName,
     ownerKey: questionAttachmentTarget ?? composerDraftTargetKey,
     disabled: dictationDisabled,
+    disconnected: environmentUnavailable !== null || !canOperateThread,
     label: activeThread?.title ?? null,
     presented: !hiddenThread,
     allowDraftEdits: true,
@@ -3069,7 +3065,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     (
       dispatchMode?: ComposerDispatchMode,
       submissionIntent?: ComposerSubmissionIntent,
-      options?: { readonly afterDictation?: boolean },
+      options?: {
+        readonly afterDictation?: boolean;
+        readonly approvalsAtSend?: ReadonlyArray<PendingApproval>;
+      },
     ) => void
   >(() => {});
   const turnActive = phase === "running" || phase === "connecting";
@@ -3102,6 +3101,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     submissionIntent?: ComposerSubmissionIntent,
     options?: {
       readonly afterDictation?: boolean;
+      readonly approvalsAtSend?: ReadonlyArray<PendingApproval>;
       readonly fromShortcut?: boolean;
       readonly ctrlEnter?: boolean;
       readonly sendsQueuedMessage?: boolean;
@@ -3128,12 +3128,19 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       const capturedSendContext =
         capturedDetachedSend !== null ? (composerRef.current?.getSendContext() ?? null) : null;
       const capturedSubmissionTarget = submissionTarget;
+      // The typing guard may still hide an approval, which the user has not seen.
+      const approvalsAtSend = pendingApprovals.filter(
+        (approval) => !heldRequestIds.has(approval.requestId),
+      );
       submitAfterDictation((transcribedText) => {
         if (composerAttachmentCancelGeneration(queuedOwnerKey) !== cancelGeneration) return;
         const stillLive =
           composerMountedRef.current && attachmentTargetKeyRef.current === queuedOwnerKey;
         if (stillLive) {
-          submitComposerRef.current(dispatchMode, sendIntent, { afterDictation: true });
+          submitComposerRef.current(dispatchMode, sendIntent, {
+            afterDictation: true,
+            approvalsAtSend,
+          });
           return;
         }
         if (!capturedDetachedSend || !capturedSendContext) return;
@@ -3188,14 +3195,23 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (
       (activePendingProgress?.isLastQuestion && otherQuestionVoiceActive) ||
       submissionBlocked ||
-      // canOperateThread also covers a sleeping machine that wakes when you send.
-      (!canOperateThread && !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope))
+      !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)
     ) {
       event?.preventDefault();
       return false;
     }
     if (composerSendHeld) {
       event?.preventDefault();
+      return false;
+    }
+    if (
+      options?.approvalsAtSend &&
+      !activePendingProgress &&
+      !isEditingQueuedMessage &&
+      hasNewApproval(options.approvalsAtSend, pendingApprovals)
+    ) {
+      // Show the approval that held the draft, even if the typing guard still hides it.
+      onTypingGuardSend();
       return false;
     }
     // Sending now would leave a still-compressing image out of the answer, so wait for it.
@@ -3676,13 +3692,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
             <button
               type="button"
               className="cursor-pointer hover:text-foreground"
-              onClick={() => {
-                const { citation } = replyTo;
-                const source = readThreadShell(
-                  scopeThreadRef(citation.environmentId, citation.threadId),
-                );
-                openAssistantCitation(navigate, citation, sideChatParentId(source));
-              }}
+              onClick={() => openAssistantCitation(navigate, replyTo.citation, routeThreadRef)}
             >
               {assistantCitationLabel(replyTo.citation)}
             </button>
@@ -4223,7 +4233,15 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     ) {
       return true;
     }
-    if (!canStorePastedSecrets) return false;
+    // While the desktop's own server starts, the key waits to be secured.
+    if (
+      !canStorePastedSecrets &&
+      (earlyStart.environmentId !== environmentId ||
+        !supportsPastedSecretFiles ||
+        readEnvironmentScopeDenied(environmentId, AuthOrchestrationOperateScope))
+    ) {
+      return false;
+    }
     setPendingKeys(
       (current) => appendPendingKeys(current, paste.secrets),
       requiresSelections ? composerDraftTargetKey : attachmentTargetKey,
@@ -4631,7 +4649,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     if (records.length === 0) return;
     if (questionAttachmentTarget !== null) {
       const canAnswer =
-        canOperateLive &&
+        canOperateThread &&
         !activePendingIsResponding &&
         activePendingProgress?.activeQuestion?.allowCustomAnswer !== false;
       const text = `${records
@@ -5280,7 +5298,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       pendingUserInputs={pendingUserInputs}
                       cwd={gitCwd ?? undefined}
                       threadRef={routeThreadRef}
-                      disabled={!canOperateLive}
+                      disabled={!canOperateThread}
                       respondingRequestIds={
                         activePendingIsResponding && activePendingUserInput
                           ? [...respondingRequestIds, activePendingUserInput.requestId]
@@ -5686,7 +5704,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       : gt`Secure all (${{ count: keys.length }})`}
                   </Button>
                 ) : null}
-                <PromptCacheStatus deadline={props.promptCacheDeadline} mode="beforeExpiry" />
                 <div
                   data-chat-composer-actions="right"
                   data-chat-composer-transition-actions="true"
@@ -5724,7 +5741,10 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     isPreparingWorktree={isPreparingWorktree}
                     hasSendableContent={hasMessageToSend || voiceInputActive}
                     canResume={showResumeAction}
-                    preserveComposerFocusOnPointerDown={isMobileViewport}
+                    // Blurring on press would release held approvals before the click reads them.
+                    preserveComposerFocusOnPointerDown={
+                      isMobileViewport || (voiceInputActive && heldRequestIds.size > 0)
+                    }
                     isEditingQueuedMessage={isEditingQueuedMessage}
                     onSubmitMessage={handleSubmitMessageStable}
                     onResume={onResume}

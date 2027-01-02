@@ -1,4 +1,3 @@
-import { thresholdCompactionLabels } from "../../fork/compaction/thresholdCompactionLabels";
 import type { WorkflowAgentCounts } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
 import * as DateTime from "effect/DateTime";
 import { type M, mSource, msg, plural, part } from "gt-react";
@@ -1607,9 +1606,10 @@ function deriveTurnFolds(input: {
           !completedWakeIds.has(entry.id) &&
           !timelineEntryIsCompaction(entry),
       );
-    if (!hidesNonCompactionWork(group.entries)) {
-      continue;
-    }
+    const firstSteer = group.steerSegments[0];
+    const firstSegment = firstSteer ? group.entries.slice(0, firstSteer.startIndex) : group.entries;
+    const foldFirstSegment = hidesNonCompactionWork(firstSegment);
+    if (!foldFirstSegment && !firstSteer) continue;
 
     const firstEntry = group.entries[0];
     const lastEntry = group.entries.at(-1);
@@ -1682,15 +1682,16 @@ function deriveTurnFolds(input: {
     // so each segment opens on its own.
     const segmentHiddenIds = (entries: ReadonlyArray<TimelineEntry>) =>
       new Set(entries.flatMap((entry) => (hiddenEntryIds.has(entry.id) ? [entry.id] : [])));
-    const firstSegment = group.entries.slice(0, group.steerSegments[0]?.startIndex);
-    foldsByAnchorEntryId.set(group.anchorEntryId, {
-      runId,
-      anchorEntryId: group.anchorEntryId,
-      createdAt: group.startBoundary ?? firstEntry.createdAt,
-      hiddenEntryIds: segmentHiddenIds(firstSegment),
-      entryIds: new Set(firstSegment.map((entry) => entry.id)),
-      label,
-    });
+    if (foldFirstSegment) {
+      foldsByAnchorEntryId.set(group.anchorEntryId, {
+        runId,
+        anchorEntryId: group.anchorEntryId,
+        createdAt: group.startBoundary ?? firstEntry.createdAt,
+        hiddenEntryIds: firstSteer ? segmentHiddenIds(firstSegment) : hiddenEntryIds,
+        entryIds: new Set(firstSegment.map((entry) => entry.id)),
+        label,
+      });
+    }
     for (const [index, { startIndex, steer }] of group.steerSegments.entries()) {
       const entries = group.entries.slice(startIndex, group.steerSegments[index + 1]?.startIndex);
       const anchorEntry = entries[0];
@@ -2240,7 +2241,6 @@ export function deriveMessagesTimelineRows(
     : timelineEntries.length;
 
   const agentDisclosures = new Map<string, AgentDisclosure>();
-  const agentsByRun = new Map<RunId, TurnAgents>();
   let workingAgents: Extract<MessagesTimelineRow, { kind: "working" }>["agents"];
   for (const [runId, group] of turnGroups?.groupsByRunId ?? []) {
     const active =
@@ -2254,7 +2254,7 @@ export function deriveMessagesTimelineRows(
       if (entry.kind !== "event" || entry.projectedItem.item.type !== "subagent") continue;
       const item = entry.projectedItem.item;
       agentIds.push(entry.id);
-      items.push(item);
+      if (active) items.push(item);
       const isLive = isLiveSubagentTurnItem(item);
       if (
         item.status === "failed" ||
@@ -2272,9 +2272,13 @@ export function deriveMessagesTimelineRows(
     if (agentIds.length === 0) continue;
     const groupId = `collapsed-work:${runId}`;
     const collapsed = active && input.expandedWorkGroupIds?.has(groupId);
-    const agents = { running: countLiveSubagentTurnItems(items, input.workflowAgents) };
-    if (active) workingAgents = { ...agents, groupId, expanded: !collapsed };
-    else agentsByRun.set(runId, agents);
+    if (active) {
+      workingAgents = {
+        running: countLiveSubagentTurnItems(items, input.workflowAgents),
+        groupId,
+        expanded: !collapsed,
+      };
+    }
     const count = running.length + settled.length - INLINE_AGENT_LIMIT;
     const listId = `agents:${runId}`;
     const expanded = input.expandedWorkGroupIds?.has(listId) ?? false;
@@ -2404,10 +2408,6 @@ export function deriveMessagesTimelineRows(
   // continuing?" question folds into the compaction it asked for.
   const stoppedByRunId = new Map<RunId, OrchestrationV2ThreadReference>();
   const compactionRuns = new Map<RunId, OrchestrationV2IdleCompaction | undefined>();
-  const thresholdLabels = new Map<
-    RunId,
-    NonNullable<ReturnType<typeof thresholdCompactionLabels>>
-  >();
   const compactedRunIds = new Set<RunId>();
   const pendingResumeCompactionAgeByRunId = new Map<RunId, string>();
   const resumeCompactionAgeByEntryId = new Map<string, string>();
@@ -2417,13 +2417,7 @@ export function deriveMessagesTimelineRows(
       entry.message.runId !== null &&
       isCompactionCommandMessage(entry.message)
     ) {
-      const reason = idleCompactionOf(entry.message);
-      compactionRuns.set(entry.message.runId, reason);
-      const labels =
-        reason === "beforeCacheExpires"
-          ? thresholdCompactionLabels(entry.message.id, resolve)
-          : undefined;
-      if (labels !== undefined) thresholdLabels.set(entry.message.runId, labels);
+      compactionRuns.set(entry.message.runId, idleCompactionOf(entry.message));
     } else if (entry.kind === "event") {
       const { item } = entry.projectedItem;
       if (item.type === "run_interrupt_request" && item.runId !== null && item.stoppedBy) {
@@ -2447,8 +2441,7 @@ export function deriveMessagesTimelineRows(
   const compactionTitle = (runId: RunId | null | undefined, entryId: string) => {
     if (runId == null) return undefined;
     const reason = compactionRuns.get(runId);
-    if (reason !== undefined)
-      return thresholdLabels.get(runId)?.title ?? resolve(IDLE_COMPACTION_TITLES[reason]);
+    if (reason !== undefined) return resolve(IDLE_COMPACTION_TITLES[reason]);
     const age = resumeCompactionAgeByEntryId.get(entryId);
     return age ? resolve(msg`Context compacted after ${{ age }} idle`) : undefined;
   };
@@ -2554,14 +2547,21 @@ export function deriveMessagesTimelineRows(
     const turnFold = foldsByAnchorEntryId.get(timelineEntry.id);
     if (turnFold) {
       const expanded = input.expandedRunIds?.has(turnFold.runId) ?? false;
-      const deferredWorkItemIds = [...turnFold.entryIds].flatMap((entryId) => {
+      const agentItems: Array<OrchestrationV2ProjectedTurnItem["item"]> = [];
+      const deferredWorkItemIds: string[] = [];
+      for (const entryId of turnFold.entryIds) {
         const entry = timelineEntryById.get(entryId);
-        return entry?.kind === "work" &&
+        if (entry?.kind === "event" && entry.projectedItem.item.type === "subagent") {
+          agentItems.push(entry.projectedItem.item);
+        }
+        if (
+          entry?.kind === "work" &&
           entry.entry.projectedItem?.item.deferredWork &&
           !supersededWorkItemIds.has(String(entry.entry.projectedItem.sourceItemId))
-          ? [String(entry.entry.projectedItem.sourceItemId)]
-          : [];
-      });
+        ) {
+          deferredWorkItemIds.push(String(entry.entry.projectedItem.sourceItemId));
+        }
+      }
       nextRows.push({
         kind: "turn-fold",
         id: `turn-fold:${turnFold.runId}`,
@@ -2574,7 +2574,9 @@ export function deriveMessagesTimelineRows(
             ),
         runId: turnFold.runId,
         label: turnFold.label,
-        agents: agentsByRun.get(turnFold.runId),
+        agents: agentItems.length
+          ? { running: countLiveSubagentTurnItems(agentItems, input.workflowAgents) }
+          : undefined,
         expanded,
       });
     }
@@ -2642,8 +2644,6 @@ export function deriveMessagesTimelineRows(
       const compactionRunId = timelineEntry.entry.runId;
       const title = compactionTitle(compactionRunId, timelineEntry.id);
       const reason = compactionRunId == null ? undefined : compactionRuns.get(compactionRunId);
-      const compacting =
-        compactionRunId == null ? undefined : thresholdLabels.get(compactionRunId)?.compacting;
       const failed = compaction?.type === "compaction" && compaction.status === "failed";
       const failure = failed ? compaction.summary?.trim() || undefined : undefined;
       const compacted =
@@ -2663,9 +2663,7 @@ export function deriveMessagesTimelineRows(
         ...(failure ? { failure } : {}),
         createdAt: timelineEntry.createdAt,
         label:
-          active && reason
-            ? (compacting ?? resolve(IDLE_COMPACTING_LABELS[reason]))
-            : timelineEntry.entry.label,
+          active && reason ? resolve(IDLE_COMPACTING_LABELS[reason]) : timelineEntry.entry.label,
         tokenCounts:
           compaction?.type === "compaction"
             ? contextCompactionTokenCounts(compaction, input.locale)
@@ -2974,8 +2972,7 @@ export function deriveMessagesTimelineRows(
           createdAt: timelineEntry.createdAt,
           label: pending
             ? reason
-              ? (thresholdLabels.get(compactionRunId)?.compacting ??
-                resolve(IDLE_COMPACTING_LABELS[reason]))
+              ? resolve(IDLE_COMPACTING_LABELS[reason])
               : resolve(msg("Compacting context"))
             : resolve(msg("Context compaction")),
           tokenCounts: null,

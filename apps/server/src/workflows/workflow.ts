@@ -45,7 +45,6 @@ import {
 import { subjectSet } from "./runReferences.ts";
 import * as WorkflowStore from "./WorkflowStore.ts";
 import { withoutRoutineSpans } from "@t3tools/shared/observability";
-import { holdingAwake } from "../fork/keepAwake/KeepAwakeHolds.ts";
 
 /** A step that could not be completed. Its run is paused until someone resumes it. */
 export class StepFailed extends Schema.TaggedError<StepFailed>()("StepFailed", {
@@ -345,7 +344,6 @@ const stepAs = <A, I, X, E>(
           ? Effect.fail(Cause.squash(cause) as E)
           : Effect.failCause(cause as Cause.Cause<E>),
       ),
-      holdingAwake(`workflow-step:${run.runId}:${name}`),
     );
     return journaled(
       run,
@@ -1136,6 +1134,10 @@ export const layerDefinition = (definition: WorkflowDefinition, engine: EngineWo
       const currentRun = yield* store.run(runId);
       if (currentRun === undefined || currentRun.status === "cancelled") {
         return { outcome: "stopped" as const, value: null };
+      }
+      // Its code outside a step would run too, and may be what ended the server.
+      if (currentRun.status === "paused") {
+        return yield* new StepFailed({ step: "run", reason: "The run is paused." });
       }
       const input = (yield* Effect.orDie(decodePayload(payload.input))) as never;
       const body = definition.body(input, { id: runId });

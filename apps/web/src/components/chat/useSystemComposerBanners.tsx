@@ -4,7 +4,6 @@ import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { useStableCallback } from "../../hooks/useStableCallback";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { WakeBannerAction } from "~/fork/wake/WakeChat";
 import { type EnvironmentConnectionPresentation } from "@t3tools/client-runtime/connection";
 import { useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
@@ -29,6 +28,8 @@ import type { ComposerBannerStackItem } from "./ComposerBannerStack";
 import { ENVIRONMENT_RECONNECT_WARNING_GRACE_MS } from "../ChatView.logic";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
+import { Spinner } from "../ui/spinner";
+import { isElectron } from "../../env";
 import { refusedUpdateReason, serverUpdateFailureText } from "@t3tools/client-runtime/state/server";
 import {
   ServerUpdateAction,
@@ -211,7 +212,21 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
       activeEnvironmentUnavailableState !== null &&
       unavailableConnection !== null &&
       !suppressUnavailableBanner;
-    if (showUnavailableBanner) {
+    if (
+      showUnavailableBanner &&
+      isElectron &&
+      unavailableConnection.phase === "connecting" &&
+      activeEnvironment?.entry.target._tag === "PrimaryConnectionTarget"
+    ) {
+      // The desktop's own server on its first connect is still starting.
+      items.push({
+        id: `environment-unavailable:${activeEnvironmentUnavailableState.environmentId}`,
+        variant: "info",
+        group: "environment",
+        icon: <Spinner size="sm" />,
+        title: gt`Connecting to ${{ label: activeEnvironmentUnavailableState.label }}…`,
+      });
+    } else if (showUnavailableBanner) {
       items.push({
         id: `environment-unavailable:${activeEnvironmentUnavailableState.environmentId}`,
         variant: unavailableConnection.phase === "error" ? "error" : "warning",
@@ -235,10 +250,6 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
         // appearing later or an attempt starting must never slide Disconnect under the cursor.
         actions: (
           <>
-            <WakeBannerAction
-              key={activeEnvironmentUnavailableState.environmentId}
-              target={activeEnvironmentUnavailableState.environmentId}
-            />
             {disconnectAction}
             <Button
               size="xs"

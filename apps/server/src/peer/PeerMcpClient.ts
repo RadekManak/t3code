@@ -15,8 +15,6 @@ import * as HttpBody from "effect/http/HttpBody";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 
-import * as EnvironmentWake from "../fork/wake/EnvironmentWake.ts";
-import { resolvePeerCall } from "../fork/wake/peerWake.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
 import * as ToolFailures from "../mcp/ToolFailures.ts";
 import * as McpInvocationContext from "../mcp/McpInvocationContext.ts";
@@ -49,6 +47,7 @@ export class PeerMcpClient extends Context.Service<
       readonly arguments: Record<string, unknown>;
       readonly limits: PeerCallLimits;
       readonly questionCursor?: string | undefined;
+      readonly captainClaimId?: string | undefined;
       /** The thread here the call is made for, sent as `T3-Sender-Thread`. */
       readonly sender?: OrchestrationV2LinkedSender;
       readonly success: S;
@@ -213,7 +212,6 @@ const responseJson = (contentType: string | undefined, text: string) =>
 
 const make = Effect.gen(function* () {
   const links = yield* PeerLinks.PeerLinks;
-  const wake = yield* Effect.serviceOption(EnvironmentWake.EnvironmentWake);
   const httpClient = yield* HttpClient.HttpClient;
   const environment = yield* ServerEnvironment.ServerEnvironment;
   // One MCP session per peer and address, reused across calls. The peer keeps
@@ -313,7 +311,7 @@ const make = Effect.gen(function* () {
 
   const call: PeerMcpClient["Service"]["call"] = Effect.fn("PeerMcpClient.call")(
     function* (input) {
-      const resolved = yield* resolvePeerCall(links, wake, input);
+      const resolved = yield* links.resolve(input.environmentId);
       const callHeaders = {
         [McpInvocationContext.MODE_LIMIT_HEADER]: `${input.limits.runtimeMode}/${input.limits.interactionMode}`,
         ...((yield* KeepLinkExpiry) ? { [McpInvocationContext.KEEP_LINK_EXPIRY_HEADER]: "1" } : {}),
@@ -355,6 +353,9 @@ const make = Effect.gen(function* () {
             ...(input.questionCursor === undefined
               ? {}
               : { [McpInvocationContext.QUESTION_CURSOR_HEADER]: input.questionCursor }),
+            ...(input.captainClaimId === undefined
+              ? {}
+              : { [McpInvocationContext.CAPTAIN_CLAIM_HEADER]: input.captainClaimId }),
             ...labelHeader,
             "mcp-session-id": sessionId,
             "mcp-protocol-version": PROTOCOL_VERSION,

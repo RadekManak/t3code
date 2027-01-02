@@ -2,11 +2,7 @@ import { ANTIGRAVITY_DEFAULT_MODEL } from "@t3tools/contracts/model";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ProviderSetupError } from "@t3tools/contracts/providerSetup";
-import type { AntigravitySettings } from "@t3tools/contracts/settings";
 import type { ServerProviderModel } from "@t3tools/contracts/server";
-import { readAntigravityTurnCacheUsage } from "../../fork/compaction/antigravityCacheUsage.ts";
-import { antigravityCompactionMetadata } from "../../fork/compaction/antigravityCompactionState.ts";
-import { antigravityCompactThreshold } from "../../fork/compaction/providerCompactionPolicy.ts";
 import type { SelfInvocation } from "@t3tools/shared/nodeRuntime";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Deferred from "effect/Deferred";
@@ -122,6 +118,7 @@ export type AntigravityAdapterRuntimeInput = Omit<
 > & {
   readonly processEnvironment?: NodeJS.ProcessEnv;
   readonly profileMcpLogFile?: string;
+  readonly profileMcpCsrfToken?: string;
 };
 
 // A child transcript can still encode the thinking level in the model ID.
@@ -151,11 +148,12 @@ export interface AntigravityAdapterOptions {
   readonly instanceId: ProviderInstanceId;
   readonly selfInvocation: SelfInvocation;
   readonly environment?: NodeJS.ProcessEnv;
-  readonly autoCompactWindow?: AntigravitySettings["autoCompactWindow"];
   readonly makeRuntime: (input: AntigravityAdapterRuntimeInput) => Effect.Effect<
     AcpSessionRuntime.AcpSessionRuntime["Service"] & {
       /** The log agy writes, when it joined a process that was started with another one. */
       readonly profileMcpLogFile?: string | undefined;
+      /** The token that process checks, for the same case. */
+      readonly profileMcpCsrfToken?: string | undefined;
     },
     EffectAcpErrors.AcpError | ProviderSetupError,
     Scope.Scope
@@ -234,6 +232,8 @@ export function makeAntigravityAcpAdapterFlavor(
               "log",
               `acp-server-t3-${yield* options.random.uuidV4()}.log`,
             );
+      const newCsrfToken =
+        profileDirectory === undefined ? undefined : yield* options.random.uuidV4();
       let profileMcpChecked = false;
       let stopProfileMcpWait: Deferred.Deferred<void> | undefined;
       const runtime = yield* options
@@ -242,6 +242,7 @@ export function makeAntigravityAcpAdapterFlavor(
           options.makeRuntime({
             ...input,
             ...(newLogFile === undefined ? {} : { profileMcpLogFile: newLogFile }),
+            ...(newCsrfToken === undefined ? {} : { profileMcpCsrfToken: newCsrfToken }),
             clientFileReads: true,
             sessionSystemPromptAppend: PULL_REQUEST_LINKING_INSTRUCTIONS,
             eagerMcpServers: ["t3-code"],
@@ -249,6 +250,7 @@ export function makeAntigravityAcpAdapterFlavor(
         )
         .pipe(Effect.provideService(Scope.Scope, scope));
       const profileMcpLogFile = runtime.profileMcpLogFile ?? newLogFile;
+      const profileMcpCsrfToken = runtime.profileMcpCsrfToken ?? newCsrfToken;
       const prompt: typeof runtime.prompt = (...args) =>
         runtime.prompt(...args).pipe(
           Effect.catchTags({
@@ -321,6 +323,7 @@ export function makeAntigravityAcpAdapterFlavor(
                 const ready = yield* waitForAntigravityProfileMcpServers(
                   profileDirectory,
                   profileMcpLogFile,
+                  profileMcpCsrfToken,
                 ).pipe(
                   Effect.provideService(FileSystem.FileSystem, options.fileSystem),
                   Effect.provideService(Path.Path, options.path),
@@ -546,18 +549,6 @@ export function makeAntigravityAcpAdapterFlavor(
     extractSubagentUpdate: extractAntigravitySubagentUpdate,
     supportsImagePrompts: true,
     compactViaAdvertisedCommand: true,
-    updateNativeMetadata: antigravityCompactionMetadata,
-    readTurnCacheUsage: (input) => readAntigravityTurnCacheUsage(options.instanceId, input),
-    decorateContextUsage: (usage) => {
-      const autoCompactThreshold = antigravityCompactThreshold(
-        options.autoCompactWindow,
-        usage.maxTokens,
-      );
-      return autoCompactThreshold !== undefined &&
-        (usage.maxTokens == null || autoCompactThreshold < usage.maxTokens)
-        ? { ...usage, autoCompactThreshold }
-        : usage;
-    },
     requiresSignIn: isAntigravitySignInRequiredError,
     promptFailure: antigravityPromptFailure,
     checksVersionAtHandshake: true,

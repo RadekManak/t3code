@@ -11,8 +11,6 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell
 import { resolveThreadRequest } from "@t3tools/client-runtime/state/thread-status";
 import { cutOffRun } from "@t3tools/client-runtime/state/thread-history-merge";
 import { hasPendingMergeBack } from "@t3tools/client-runtime/state/thread-workflows";
-import { WakePendingRows, WakeThreadAction } from "../../fork/wake/WakeThread.tsx";
-import { readComposerDraft, restoreComposerDraft } from "../../state/composerDrafts.ts";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
 import {
   resolveThreadWorkingStartedAt,
@@ -40,6 +38,7 @@ import {
   runAtomCommand,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
+import { sessionDeniesScope } from "@t3tools/client-runtime/state/session";
 import {
   type EnvironmentProject,
   SYNCING_SHOW_DELAY_MS,
@@ -131,6 +130,7 @@ import { appAtomRegistry } from "../../state/registry.ts";
 import { isScratchProject } from "@t3tools/client-runtime/state/projects";
 import { preferencesAtom, readPreferences, savePreferences } from "../../state/preferences.ts";
 import {
+  environmentSession,
   readEnvironmentScope,
   serverEnvironment,
   useEnvironmentScope,
@@ -191,7 +191,6 @@ import {
   appendComposerTemplate,
   Composer,
   insertComposerCitation,
-  queueComposerDraft,
   useComposerQuoteLocked,
 } from "./Composer.tsx";
 import { useThreadContentInsets, useTimelineEmbedWidth } from "./embedWidth.ts";
@@ -582,9 +581,19 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
       threadRef,
       appAtomRegistry.get(composerSettingsAtom(threadRef)).modelSelection ?? null,
     );
-    if (result?._tag === "Failure" && isBackgroundWorkRefusal(squashAtomCommandFailure(result))) {
+    if (result?._tag !== "Failure" || isAtomCommandInterrupted(result)) return;
+    const error = squashAtomCommandFailure(result);
+    if (isBackgroundWorkRefusal(error)) {
       showBackgroundWork();
+      return;
     }
+    // The composer already says that this connection cannot control the task.
+    const session = appAtomRegistry.get(environmentSession.sessionStateAtom(environmentId));
+    if (sessionDeniesScope(session, AuthOrchestrationOperateScope)) return;
+    void showAlert(
+      m(msg("Could not resume thread")),
+      errorDisplayMessage(error, m) ?? m(msg("Try again.")),
+    );
   };
 
   const projectId = shell?.projectId ?? thread?.projection.thread.projectId ?? null;
@@ -1375,18 +1384,6 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
             environmentId={environmentId}
           />
         ) : null}
-        <WakePendingRows
-          thread={threadRef}
-          restore={({ command, rawDraftText }) => {
-            const key = scopedThreadKey(threadRef);
-            const previous = readComposerDraft(key);
-            const restored = rawDraftText ?? command.text;
-            const text = previous.text.length === 0 ? restored : `${previous.text}\n\n${restored}`;
-            restoreComposerDraft(key, text, command.context?.records ?? []);
-            queueComposerDraft(threadRef, text);
-          }}
-        />
-        <WakeThreadAction key={environmentId} thread={threadRef} />
         {isCaptain ? (
           // The captain's own question takes the composer's place, so its threads' wait.
           userInput === null ? (
@@ -1419,7 +1416,13 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
             captainTitle={runningCaptain.title}
             onRemove={
               canOperate && canRemoveFromCaptain(shell.source, runningCaptain.id)
-                ? () => void moveThreadToCaptain(threadRef, { from: runningCaptain.id })
+                ? () =>
+                    void moveThreadToCaptain(threadRef, {
+                      from: {
+                        environmentId: runningCaptain.environmentId,
+                        threadId: runningCaptain.id,
+                      },
+                    })
                 : undefined
             }
             onOpenCaptain={() =>

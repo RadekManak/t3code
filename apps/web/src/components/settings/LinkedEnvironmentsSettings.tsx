@@ -1,6 +1,3 @@
-import { useLinkWakePresence, WakeGroupedLinks, WakeLinkAction } from "~/fork/wake/WakeLinks";
-import { wakeDotClassName, WakeStatusText } from "~/fork/wake/WakePresence";
-import { RemovedWakeLinks, WakeSettingsAction } from "~/fork/wake/WakeSettings";
 import { useAtomValue } from "@effect/atom-react";
 import {
   linkBackBlockLabel,
@@ -176,11 +173,13 @@ export function LinkedEnvironmentsSettings({
         />
       ) : (
         <>
-          <WakeGroupedLinks
-            waker={environmentId}
-            links={links.data.links.slice(0, shown)}
-            renderRow={(link) => <LinkedEnvironmentRow environmentId={environmentId} link={link} />}
-          />
+          {links.data.links.slice(0, shown).map((link) => (
+            <LinkedEnvironmentRow
+              key={link.environmentId}
+              environmentId={environmentId}
+              link={link}
+            />
+          ))}
           {links.data.links.length > shown ? (
             <div className={cn(ITEM_ROW_CLASSNAME, "grid")}>
               <Button
@@ -206,7 +205,6 @@ export function LinkedEnvironmentsSettings({
           ) : null}
         </>
       )}
-      {links.data ? <RemovedWakeLinks waker={environmentId} linked={links.data.links} /> : null}
     </SettingsSection>
   );
 }
@@ -224,7 +222,6 @@ function LinkedEnvironmentRow({
   const health = peerLinkHealth(link, DateTime.makeUnsafe(nowMinute));
   const canUnlink = useAtomValue(peerLinkEnvironment.unlink.permissionAtom(environmentId));
   const { busy, forget } = useForgetPeerLink(environmentId, link);
-  const wake = useLinkWakePresence(link.environmentId, health.kind === "reachable");
   const status = peerLinkStatusText(health, m);
   return (
     <div className={ITEM_ROW_CLASSNAME} tabIndex={-1}>
@@ -234,15 +231,13 @@ function LinkedEnvironmentRow({
             <ConnectionStatusDot
               tooltipText={status}
               dotClassName={
-                wake
-                  ? wakeDotClassName(wake.state)
-                  : health.kind === "reachable"
-                    ? health.expiresInDays === null
-                      ? "bg-success"
-                      : "bg-warning"
-                    : health.kind === "expired" || health.kind === "failing"
-                      ? "bg-destructive"
-                      : "bg-muted-foreground/30"
+                health.kind === "reachable"
+                  ? health.expiresInDays === null
+                    ? "bg-success"
+                    : "bg-warning"
+                  : health.kind === "expired" || health.kind === "failing"
+                    ? "bg-destructive"
+                    : "bg-muted-foreground/30"
               }
               pingClassName={null}
             />
@@ -251,20 +246,12 @@ function LinkedEnvironmentRow({
             </h3>
           </div>
           <p className="text-xs text-muted-foreground">
-            {m(accessConfig[link.access].label)} ·{" "}
-            {wake ? <WakeStatusText presence={wake} dot={false} /> : status}
+            {m(accessConfig[link.access].label)} · {status}
           </p>
           <p className="truncate text-xs text-muted-foreground/80">{link.urls.join(", ")}</p>
         </div>
-        <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
-          <WakeLinkAction waker={environmentId} target={link.environmentId} presence={wake} />
-          <WakeSettingsAction
-            waker={environmentId}
-            target={link.environmentId}
-            label={link.label}
-            linked={link.status !== "expired"}
-          />
-          {canUnlink ? (
+        {canUnlink ? (
+          <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:justify-end">
             <Button
               size="xs"
               variant="destructive-outline"
@@ -273,8 +260,8 @@ function LinkedEnvironmentRow({
             >
               {busy ? gt`Forgetting…` : gt`Forget`}
             </Button>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );
@@ -306,6 +293,8 @@ function LinkEnvironmentAction({ environmentId }: { readonly environmentId: Envi
 export interface LinkEnvironmentPrefill {
   /** The machine to link to, by environment id, or `ANOTHER_ADDRESS` with `address`. */
   readonly choice: string | null;
+  /** The access picked at first, for a flow that needs more than the default. */
+  readonly access?: AuthMcpClientAccess;
   readonly address?: string;
   /** With `address`: more addresses for the same machine, used while `address` is left as is. */
   readonly alternateAddresses?: ReadonlyArray<string>;
@@ -332,12 +321,15 @@ export function LinkEnvironmentDialog({
   environmentId,
   open,
   onOpenChange,
+  onLinked,
   trigger = null,
   prefill,
 }: {
   readonly environmentId: EnvironmentId;
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
+  /** Runs once a link is made, before the dialog closes. */
+  readonly onLinked?: () => void;
   readonly trigger?: ReactNode;
   readonly prefill?: LinkEnvironmentPrefill;
 }) {
@@ -372,7 +364,7 @@ export function LinkEnvironmentDialog({
   const [pasted, setPasted] = useState({ key: "", code: "" });
   // The target the user chose to paste a code for while this app could not create one.
   const [manualFor, setManualFor] = useState<string | null>(null);
-  const [access, setAccess] = useState<AuthMcpClientAccess>("approval-required");
+  const [access, setAccess] = useState<AuthMcpClientAccess>(prefill?.access ?? "approval-required");
   const [busy, setBusy] = useState(false);
   // Machines whose minting already failed, so the dialog asks for a code instead.
   const [mintFailed, setMintFailed] = useState<ReadonlySet<EnvironmentId>>(new Set());
@@ -469,7 +461,7 @@ export function LinkEnvironmentDialog({
       setAddress(prefill?.address ?? "");
       setPasted({ key: "", code: "" });
       setManualFor(null);
-      setAccess("approval-required");
+      setAccess(prefill?.access ?? "approval-required");
       setMintFailed(new Set());
       setThroughFailed(new Set());
       setAlsoLinkBack(false);
@@ -597,6 +589,7 @@ export function LinkEnvironmentDialog({
           back.detail ?? linkBatchFailureLabel(back.failure, await getMessages()),
         );
       }
+      onLinked?.();
       handleOpenChange(false);
     } else if (!isAtomCommandInterrupted(result)) {
       linkFailureToast(

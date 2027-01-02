@@ -70,6 +70,7 @@ const decodeVerificationErrorInfo = Schema.decodeUnknownOption(
 );
 // Details arrive as a Go map (`reason:QUOTA_EXHAUSTED`) or as the HTTP JSON body (`"reason": "QUOTA_EXHAUSTED"`).
 const QUOTA_EXHAUSTED = /\breason"?\s*:\s*"?QUOTA_EXHAUSTED\b/;
+const UNAUTHENTICATED_ERROR = /(?:\bHTTP\s+401\b|"code"\s*:\s*401\b|\bUNAUTHENTICATED\b)/;
 // Claude rejects a saved thinking block without a valid signature. It sits in the native
 // history, so every later prompt to that session fails the same way.
 const INVALID_THINKING_SIGNATURE =
@@ -451,6 +452,21 @@ function turnFailure(
       }),
     );
   }
+  if (
+    apiError === null
+      ? UNAUTHENTICATED_ERROR.test(text)
+      : apiError[1] === "401" || apiError[3] === "UNAUTHENTICATED"
+  ) {
+    return reusable(
+      makeProviderFailure({
+        class: "permission_error",
+        message:
+          "Antigravity rejected your credentials. Sign in again or check your credentials in Settings, then retry this turn.",
+        code: "UNAUTHENTICATED",
+        retryable: false,
+      }),
+    );
+  }
   if (apiError === null) {
     if (sessionStuck) {
       return {
@@ -555,10 +571,6 @@ const promptBaselines = new WeakMap<object, PromptBaseline>();
 // the next prompt knows without reading the log. Losing an entry costs one more failed prompt.
 const lostStreams = new Map<string, number>();
 const MAX_LOST_STREAMS = 256;
-
-export function antigravityPromptBaseline(check: object) {
-  return promptBaselines.get(check);
-}
 
 /** The same file as before the prompt, or one this prompt created, still unlinked. */
 const sameSessionLog = Effect.fnUntraced(function* ({

@@ -18,15 +18,6 @@ t3 usage cost --since 2026-09-01 --until 2026-09-26
 
 Dates are inclusive UTC. Check `unpricedRecords` for missing prices and `accessRequests` for providers awaiting permission.
 
-## Cost in threads (web/desktop)
-
-Each turn shows the model that ran it and its reasoning effort. A ⚠ means the provider ran a different model than the one you selected.
-
-- **Thread details → Cost** shows the thread's estimated API-equivalent total, broken down by model and by delegated threads. Costs are priced request by request from the same records as the Usage page, so they match it. When the Usage page cannot read a provider, for example because the provider is disabled, the cost comes from the token counts the turn reported.
-- **Settings → Appearance → Show turn cost** adds each finished turn's cost next to its model.
-- **Settings → Appearance → Sidebar thread rows** can add **Cost** and **Models** to sidebar rows.
-- `≥` means the amount is a lower bound: part of the usage has no price, or a turn reported its usage without its subagents. `—` means the model has no price. Add one in **Usage → Model prices**. Turns with no token usage from either source show no cost.
-
 ## Custom model prices and filtering
 
 - **Custom prices & model mapping**: Open the environment dropdown on **Usage → Model prices** (or click **Set price** on an unpriced model) to set USD per million input/output/cache tokens, or set **Map to** to merge a preview/alias model ID into a target model's totals.
@@ -45,7 +36,7 @@ Each turn shows the model that ran it and its reasoning effort. A ⚠ means the 
 
 **Usage → Limits** pools subscription quotas per provider across connected environments and hubs (deduplicating the same account signed in on multiple machines).
 
-Use `/usage-limits` for the current model. Pure API keys rarely report quotas. Antigravity can count the same Google account once per environment. **Use reset** spends banked Codex or Claude reset credits where supported.
+Use `/usage-limits` for the current model. Pure API keys rarely report quotas. Antigravity can count the same Google account once per environment. It hides Claude and GPT limits until you use some of them. To always see them, turn on **Other models** in the **…** menu next to Antigravity. **Use reset** spends banked Codex or Claude reset credits where supported.
 
 ## Connect a CLIProxyAPI hub
 
