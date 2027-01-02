@@ -10,9 +10,9 @@ import type {
 import { snapshotMark, type SnapshotJson } from "@t3tools/shared/fork/threadSnapshot";
 
 /**
- * What a snapshot must not say about the machine it came from. `scanStrings` finds every string
- * in the document, keys included, that holds one; `markDocument` marks exactly those, so no field
- * is missed because a rule did not know its name.
+ * What a snapshot must not say about the machine it came from. Every string in the document is
+ * read, keys included, so no field is missed because a rule did not know its name. A long thread
+ * repeats most of its strings, so each distinct one is read once and marked wherever it appears.
  */
 
 export interface RedactionContext {
@@ -22,8 +22,12 @@ export interface RedactionContext {
   readonly username?: string;
   /** Checkouts the thread worked in, rewritten to paths relative to them. */
   readonly workspaceRoots: ReadonlyArray<string>;
-  /** Secrets a scanner found in the document's text, with the rule that named each. */
-  readonly secrets: ReadonlyArray<{ readonly rule: string; readonly value: string }>;
+}
+
+/** A secret a scanner found in the document's text, with the rule that named it. */
+interface FoundSecret {
+  readonly rule: string;
+  readonly value: string;
 }
 
 /** What a hidden value reads as in the file. The viewer draws `‹…›` as a pill. */
@@ -35,8 +39,8 @@ const placeholder = (kind: ThreadSnapshotFindingKind, rule: string) =>
 /** A finding with the occurrences it stands for. Showing its id restores all of them. */
 export interface RedactionPlan {
   readonly findings: ReadonlyArray<ThreadSnapshotFinding>;
-  /** Occurrences by the string they sit in; see `locationKey`. */
-  readonly byLocation: ReadonlyMap<string, ReadonlyArray<Occurrence>>;
+  /** Occurrences by the string they sit in, for strings that hold any. */
+  readonly byText: ReadonlyMap<string, ReadonlyArray<Occurrence>>;
 }
 
 interface Occurrence {
@@ -48,7 +52,7 @@ interface Occurrence {
 
 type Json = SnapshotJson;
 
-interface Candidate {
+export interface Candidate {
   readonly kind: ThreadSnapshotFindingKind;
   readonly rule: string;
   readonly priority: number;
@@ -57,13 +61,22 @@ interface Candidate {
   readonly replacement: string;
 }
 
-/** Binary payloads inline in the document, which no text rule can read. */
-const isBinaryLeaf = (path: ReadonlyArray<string>) =>
-  path.length === 3 && (path[0] === "attachments" || path[0] === "media") && path[2] === "dataUri";
+/** How near a node is to an asset's `dataUri`, a binary payload no text rule can read. */
+type Place = "document" | "assets" | "asset" | "binary" | "other";
+
+const placeOf = (parent: Place, name: string): Place => {
+  if (parent === "document") return name === "attachments" || name === "media" ? "assets" : "other";
+  if (parent === "assets") return "asset";
+  return parent === "asset" && name === "dataUri" ? "binary" : "other";
+};
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 const matches = (pattern: RegExp, text: string) => text.matchAll(pattern);
+
+/** `matches`, skipping the slow patterns for text without a part every match must hold. */
+const matchesWith = (part: string, pattern: RegExp, text: string) =>
+  text.includes(part) ? matches(pattern, text) : [];
 
 const ipv4Bytes = (match: RegExpMatchArray) => match.slice(1, 5).map(Number);
 
@@ -99,42 +112,48 @@ interface LocalPathMatch {
   readonly end: number;
 }
 
+interface LocalPathPattern {
+  readonly rule: LocalPathMatch["rule"];
+  readonly pattern: RegExp;
+}
+
+function localPathPatterns(
+  context: Pick<RedactionContext, "homeDirectory" | "workspaceRoots">,
+): ReadonlyArray<LocalPathPattern> {
+  const home = context.homeDirectory.replace(/[/\\]+$/, "");
+  return [
+    ...context.workspaceRoots.map((root) => ({
+      rule: "workspace-root" as const,
+      pattern: new RegExp(`${escapeRegExp(root)}(?:[/\\\\]|(?![\\w.-]))`, "g"),
+    })),
+    { rule: "home-directory", pattern: HOME_UNIX },
+    { rule: "home-directory", pattern: HOME_WINDOWS },
+    ...(home.length > 1
+      ? [
+          {
+            rule: "home-directory" as const,
+            pattern: new RegExp(`${escapeRegExp(home)}(?![\\w.-])`, "g"),
+          },
+        ]
+      : []),
+  ];
+}
+
 /**
  * Where `text` names this machine's checkouts or home directories. A checkout match takes the
  * separator after the root with it; a home match is the home directory alone.
  */
-function localPathMatches(
+const localPathMatches = (
   text: string,
-  context: Pick<RedactionContext, "homeDirectory" | "workspaceRoots">,
-): ReadonlyArray<LocalPathMatch> {
-  const found: Array<LocalPathMatch> = [];
-  for (const root of context.workspaceRoots) {
-    const pattern = new RegExp(`${escapeRegExp(root)}(?:[/\\\\]|(?![\\w.-]))`, "g");
-    for (const match of matches(pattern, text)) {
-      found.push({
-        rule: "workspace-root",
-        start: match.index,
-        end: match.index + match[0].length,
-      });
-    }
-  }
-  const homes = [HOME_UNIX, HOME_WINDOWS].flatMap((pattern) => [...matches(pattern, text)]);
-  for (const match of homes) {
-    found.push({ rule: "home-directory", start: match.index, end: match.index + match[0].length });
-  }
-  const home = context.homeDirectory.replace(/[/\\]+$/, "");
-  if (home.length > 1) {
-    const pattern = new RegExp(`${escapeRegExp(home)}(?![\\w.-])`, "g");
-    for (const match of matches(pattern, text)) {
-      found.push({
-        rule: "home-directory",
-        start: match.index,
-        end: match.index + match[0].length,
-      });
-    }
-  }
-  return found;
-}
+  patterns: ReadonlyArray<LocalPathPattern>,
+): ReadonlyArray<LocalPathMatch> =>
+  patterns.flatMap(({ rule, pattern }) =>
+    Array.from(matches(pattern, text), (match) => ({
+      rule,
+      start: match.index,
+      end: match.index + match[0].length,
+    })),
+  );
 
 /**
  * What a checkout root match becomes. The root and its separator go, leaving a path relative to
@@ -154,7 +173,7 @@ export function scrubLocalPaths(
   context: Pick<RedactionContext, "homeDirectory" | "workspaceRoots">,
 ): string {
   const kept = nonOverlapping(
-    localPathMatches(text, context).map(({ rule, start, end }) => ({
+    localPathMatches(text, localPathPatterns(context)).map(({ rule, start, end }) => ({
       kind: "path" as const,
       rule,
       priority: rule === "workspace-root" ? PRIORITY.root : PRIORITY.home,
@@ -172,25 +191,57 @@ export function scrubLocalPaths(
   return result + text.slice(at);
 }
 
-function candidatesIn(text: string, context: RedactionContext): ReadonlyArray<Candidate> {
-  const found: Array<Candidate> = [];
-  const add = (
-    kind: ThreadSnapshotFindingKind,
-    rule: string,
-    priority: number,
-    start: number,
-    end: number,
-    replacement = placeholder(kind, rule),
-  ) => found.push({ kind, rule, priority, start, end, replacement });
+export interface RedactionPatterns {
+  readonly localPaths: ReadonlyArray<LocalPathPattern>;
+  readonly names: ReadonlyArray<{ readonly rule: string; readonly pattern: RegExp }>;
+}
 
-  for (const secret of context.secrets) {
-    if (secret.value.length < 4) continue;
-    for (let at = text.indexOf(secret.value); at !== -1; at = text.indexOf(secret.value, at + 1)) {
-      add("credential", secret.rule, PRIORITY.credential, at, at + secret.value.length);
+/** The context's own patterns, compiled once for a whole document. */
+export function redactionPatterns(context: RedactionContext): RedactionPatterns {
+  const wholeName = (name: string) =>
+    new RegExp(`(?<![\\w-])${escapeRegExp(name)}(?![\\w-])`, "gi");
+  const hostnames = new Set(
+    [context.hostname, context.hostname.split(".")[0] ?? ""]
+      .map((name) => name.trim())
+      .filter((name) => name.length >= 3 && name.toLowerCase() !== "localhost"),
+  );
+  const username = context.username?.trim() ?? "";
+  return {
+    localPaths: localPathPatterns(context),
+    names: [
+      ...Array.from(hostnames, (name) => ({ rule: "machine-hostname", pattern: wholeName(name) })),
+      // An account name is not a hostname, but it names the machine's owner and no other kind
+      // fits; a new kind would be a new member of a wire union.
+      ...(username.length >= 3 ? [{ rule: "os-username", pattern: wholeName(username) }] : []),
+    ],
+  };
+}
+
+const makeCandidate = (
+  kind: ThreadSnapshotFindingKind,
+  rule: string,
+  priority: number,
+  start: number,
+  end: number,
+  replacement = placeholder(kind, rule),
+): Candidate => ({ kind, rule, priority, start, end, replacement });
+
+function secretsIn(text: string, secrets: ReadonlyArray<FoundSecret>): ReadonlyArray<Candidate> {
+  const found: Array<Candidate> = [];
+  for (const { rule, value } of secrets) {
+    for (let at = text.indexOf(value); at !== -1; at = text.indexOf(value, at + 1)) {
+      found.push(makeCandidate("credential", rule, PRIORITY.credential, at, at + value.length));
     }
   }
+  return found;
+}
 
-  for (const { rule, start, end } of localPathMatches(text, context)) {
+/** Everything in `text` that names this machine, its owner or its network. */
+export function identifiersIn(text: string, patterns: RedactionPatterns): ReadonlyArray<Candidate> {
+  const found: Array<Candidate> = [];
+  const add = (...parts: Parameters<typeof makeCandidate>) => found.push(makeCandidate(...parts));
+
+  for (const { rule, start, end } of localPathMatches(text, patterns.localPaths)) {
     if (rule === "home-directory") {
       add("path", rule, PRIORITY.home, start, end, "~");
       continue;
@@ -198,7 +249,7 @@ function candidatesIn(text: string, context: RedactionContext): ReadonlyArray<Ca
     add("path", rule, PRIORITY.root, start, end, checkoutRelative(text, start, end));
   }
 
-  for (const match of matches(EMAIL, text)) {
+  for (const match of matchesWith("@", EMAIL, text)) {
     const end = match.index + match[0].length;
     const local = match[0].slice(0, match[0].indexOf("@"));
     // `git@host:org/repo` is a remote, not a person; `host:22` would be a port.
@@ -212,39 +263,18 @@ function candidatesIn(text: string, context: RedactionContext): ReadonlyArray<Ca
       add("ip", "private-ipv4", PRIORITY.ip, match.index, match.index + match[0].length);
     }
   }
-  for (const match of matches(IPV6, text)) {
+  for (const match of matchesWith(":", IPV6, text)) {
     if (NodeNet.isIPv6(match[0]) && isPrivateIpv6(match[0])) {
       add("ip", "private-ipv6", PRIORITY.ip, match.index, match.index + match[0].length);
     }
   }
 
-  const names = new Set(
-    [context.hostname, context.hostname.split(".")[0] ?? ""]
-      .map((name) => name.trim())
-      .filter((name) => name.length >= 3 && name.toLowerCase() !== "localhost"),
-  );
-  for (const name of names) {
-    const pattern = new RegExp(`(?<![\\w-])${escapeRegExp(name)}(?![\\w-])`, "gi");
+  for (const { rule, pattern } of patterns.names) {
     for (const match of matches(pattern, text)) {
-      add(
-        "hostname",
-        "machine-hostname",
-        PRIORITY.hostname,
-        match.index,
-        match.index + match[0].length,
-      );
+      add("hostname", rule, PRIORITY.hostname, match.index, match.index + match[0].length);
     }
   }
-  // An account name is not a hostname, but it names the machine's owner and no other kind fits;
-  // a new kind would be a new member of a wire union.
-  const username = context.username?.trim() ?? "";
-  if (username.length >= 3) {
-    const pattern = new RegExp(`(?<![\\w-])${escapeRegExp(username)}(?![\\w-])`, "gi");
-    for (const match of matches(pattern, text)) {
-      add("hostname", "os-username", PRIORITY.hostname, match.index, match.index + match[0].length);
-    }
-  }
-  for (const match of matches(TAILNET_HOST, text)) {
+  for (const match of matchesWith(".ts.net", TAILNET_HOST, text)) {
     add(
       "hostname",
       "tailnet-hostname",
@@ -278,27 +308,23 @@ const label = (kind: ThreadSnapshotFindingKind, value: string) =>
 const findingId = (rule: string, value: string) =>
   `f${NodeCrypto.createHash("sha256").update(`${rule}\u0000${value}`).digest("base64url").slice(0, 12)}`;
 
-const locationKey = (path: ReadonlyArray<string>, isKey: boolean) =>
-  `${isKey ? "k" : "v"}${JSON.stringify(path)}`;
-
-/** Every string in the document, keys included, except binary payloads. */
-function eachString(
-  document: Json,
-  visit: (text: string, path: ReadonlyArray<string>, isKey: boolean) => void,
-) {
-  const walk = (node: Json, path: ReadonlyArray<string>) => {
+/** Every distinct string in the document, keys included, except binary payloads. */
+export function documentStrings(document: Json): ReadonlySet<string> {
+  const strings = new Set<string>();
+  const walk = (node: Json, place: Place) => {
     if (typeof node === "string") {
-      if (!isBinaryLeaf(path)) visit(node, path, false);
+      if (place !== "binary") strings.add(node);
     } else if (Array.isArray(node)) {
-      node.forEach((child, index) => walk(child, [...path, String(index)]));
+      node.forEach((child, index) => walk(child, placeOf(place, String(index))));
     } else if (node !== null && typeof node === "object") {
       for (const [name, child] of Object.entries(node)) {
-        visit(name, [...path, name], true);
-        walk(child, [...path, name]);
+        strings.add(name);
+        walk(child, placeOf(place, name));
       }
     }
   };
-  walk(document, []);
+  walk(document, "document");
+  return strings;
 }
 
 interface KnownValue {
@@ -309,6 +335,8 @@ interface KnownValue {
 
 const TRUNCATION = /…|\.\.\./g;
 const MIN_TRUNCATED_PREFIX = 4;
+/** A shorter value would mask ordinary words. */
+const MIN_SECRET_LENGTH = 4;
 
 /**
  * Where text was cut short ("someone@…", as a title is made from a first message), the start of
@@ -333,17 +361,24 @@ function truncatedIn(text: string, values: ReadonlyArray<KnownValue>): ReadonlyA
   return found;
 }
 
-/** Finds everything in `document` that identifies the machine or holds a secret. */
-export function scanStrings(document: Json, context: RedactionContext): RedactionPlan {
+/** What to hide in a document's `strings`: the `identifiers` found in each, and every secret. */
+export function planRedactions(
+  strings: ReadonlySet<string>,
+  identifiers: ReadonlyMap<string, ReadonlyArray<Candidate>>,
+  secrets: ReadonlyArray<FoundSecret>,
+): RedactionPlan {
+  const maskable = secrets.filter(({ value }) => value.length >= MIN_SECRET_LENGTH);
   const findings = new Map<string, ThreadSnapshotFinding>();
-  const byLocation = new Map<string, Array<Occurrence>>();
+  const byText = new Map<string, ReadonlyArray<Occurrence>>();
   const values: Array<KnownValue> = [];
 
-  const scan = (text: string, path: ReadonlyArray<string>, isKey: boolean) => {
-    const occurrences = nonOverlapping(candidatesIn(text, context));
-    if (occurrences.length === 0) return;
-    const key = locationKey(path, isKey);
-    for (const candidate of occurrences) {
+  for (const text of strings) {
+    const candidates = nonOverlapping([
+      ...secretsIn(text, maskable),
+      ...(identifiers.get(text) ?? []),
+    ]);
+    if (candidates.length === 0) continue;
+    const occurrences = candidates.map((candidate) => {
       const value = text.slice(candidate.start, candidate.end);
       const identity = `${candidate.rule}\u0000${value}`;
       let finding = findings.get(identity);
@@ -361,36 +396,31 @@ export function scanStrings(document: Json, context: RedactionContext): Redactio
           replacement: placeholder(candidate.kind, candidate.rule),
         });
       }
-      const list = byLocation.get(key) ?? [];
-      list.push({
+      return {
         findingId: finding.id,
         start: candidate.start,
         end: candidate.end,
         replacement: candidate.replacement,
-      });
-      byLocation.set(key, list);
-    }
-  };
+      };
+    });
+    byText.set(text, occurrences);
+  }
 
-  eachString(document, scan);
-
-  eachString(document, (text, path, isKey) => {
+  for (const text of strings) {
     const cut = truncatedIn(text, values);
-    if (cut.length === 0) return;
-    const key = locationKey(path, isKey);
-    const list = byLocation.get(key) ?? [];
+    if (cut.length === 0) continue;
+    const kept = [...(byText.get(text) ?? [])];
     for (const occurrence of cut) {
-      if (list.some((other) => occurrence.start < other.end && other.start < occurrence.end)) {
-        continue;
+      if (!kept.some((other) => occurrence.start < other.end && other.start < occurrence.end)) {
+        kept.push(occurrence);
       }
-      list.push(occurrence);
     }
-    byLocation.set(
-      key,
-      list.toSorted((a, b) => a.start - b.start),
+    byText.set(
+      text,
+      kept.toSorted((a, b) => a.start - b.start),
     );
-  });
-  return { findings: [...findings.values()], byLocation };
+  }
+  return { findings: [...findings.values()], byText };
 }
 
 /**
@@ -415,8 +445,8 @@ export function markDocument(
     return index;
   };
   const clean = (text: string) => text.replace(/[\uE000\uE001]/g, "\uFFFD");
-  const mark = (text: string, path: ReadonlyArray<string>, isKey: boolean) => {
-    const occurrences = plan.byLocation.get(locationKey(path, isKey));
+  const mark = (text: string) => {
+    const occurrences = plan.byText.get(text);
     if (occurrences === undefined) return clean(text);
     let out = "";
     let at = 0;
@@ -429,26 +459,19 @@ export function markDocument(
     }
     return out + clean(text.slice(at));
   };
-  const walk = (node: Json, path: ReadonlyArray<string>): Json => {
-    if (typeof node === "string") return isBinaryLeaf(path) ? node : mark(node, path, false);
+  const walk = (node: Json, place: Place): Json => {
+    if (typeof node === "string") return place === "binary" ? node : mark(node);
     if (Array.isArray(node))
-      return node.map((child, index) => walk(child, [...path, String(index)]));
+      return node.map((child, index) => walk(child, placeOf(place, String(index))));
     if (node !== null && typeof node === "object") {
       return Object.fromEntries(
         Object.entries(node).map(([name, child]) => [
-          mark(name, [...path, name], true),
-          walk(child, [...path, name]),
+          mark(name),
+          walk(child, placeOf(place, name)),
         ]),
       );
     }
     return node;
   };
-  return { document: walk(document, []), variants };
-}
-
-/** Every string in the document that a scanner should read, in one pass. */
-export function documentStrings(document: Json): ReadonlyArray<string> {
-  const strings: Array<string> = [];
-  eachString(document, (text) => strings.push(text));
-  return strings;
+  return { document: walk(document, "document"), variants };
 }

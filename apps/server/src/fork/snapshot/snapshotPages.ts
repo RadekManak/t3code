@@ -59,13 +59,17 @@ export const makePageReader = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
   return (files: { readonly document: string; readonly viewer: string }) =>
     Effect.gen(function* () {
-      const viewer = yield* fs.readFileString(files.viewer);
-      const document = yield* fs.readFileString(files.document);
+      const viewer = Buffer.from(yield* fs.readFile(files.viewer));
+      const document = yield* fs.readFile(files.document);
       const at = viewer.indexOf(SLOT);
       if (at < 0) return null;
-      return Buffer.from(
-        `${viewer.slice(0, at)}<script type="application/json" id="${THREAD_SNAPSHOT_SCRIPT_ID}">${document}</script>${viewer.slice(at + SLOT.length)}`,
-      );
+      return Buffer.concat([
+        viewer.subarray(0, at),
+        Buffer.from(`<script type="application/json" id="${THREAD_SNAPSHOT_SCRIPT_ID}">`),
+        document,
+        Buffer.from("</script>"),
+        viewer.subarray(at + SLOT.length),
+      ]);
     }).pipe(
       Effect.tapError((cause) =>
         Effect.logWarning("Snapshot could not be read.", pathlessCause(cause)),

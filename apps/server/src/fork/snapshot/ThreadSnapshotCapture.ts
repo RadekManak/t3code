@@ -7,7 +7,11 @@ import {
   type ThreadSnapshotFile,
 } from "@t3tools/contracts/threadSnapshot";
 import { type ChatAttachment } from "@t3tools/contracts/chatAttachment";
-import { type OrchestrationV2ThreadHistoryPage } from "@t3tools/contracts/orchestrationV2";
+import {
+  type OrchestrationV2AppThread,
+  type OrchestrationV2ThreadHistoryPage,
+  type OrchestrationV2TurnItem,
+} from "@t3tools/contracts/orchestrationV2";
 import { markdownDestinationHostPath } from "@t3tools/shared/markdownLinks";
 import { chatMarkdownImageSources } from "@t3tools/shared/markdownPipeline";
 import { htmlRenderFromToolItem } from "@t3tools/shared/toolOutput";
@@ -25,10 +29,9 @@ import {
   resolveAttachmentPathById,
   threadHtmlRenderAttachmentIds,
 } from "../../attachmentStore.ts";
-import * as ServerConfig from "../../config.ts";
 import { guestHostImageType, matchesImageSignature } from "../../guest/guestAttachments.ts";
 import { guestThreadModel } from "../../guest/guestView.ts";
-import * as Orchestrator from "../../orchestration-v2/Orchestrator.ts";
+import * as ProjectionStore from "../../orchestration-v2/ProjectionStore.ts";
 import * as ProjectStore from "../../orchestration-v2/ProjectStore.ts";
 import { buildBoundedThreadProjection } from "../../orchestration-v2/threadHistoryPaging.ts";
 import { boundedSnapshotResponseFields } from "../../orchestration-v2/ThreadStream.ts";
@@ -36,7 +39,6 @@ import {
   projectThreadProjectionForWire,
   projectTurnItemForDetail,
 } from "../../orchestration-v2/WireProjection.ts";
-import * as ProviderRegistry from "../../provider/ProviderRegistry.ts";
 import type { SnapshotJson } from "@t3tools/shared/fork/threadSnapshot";
 
 const SNAPSHOT_ROW_LIMIT = 600;
@@ -46,6 +48,8 @@ const MAX_TOTAL_ASSET_BYTES = 40 * 1024 * 1024;
 const MAX_RENDER_BYTES = 5 * 1024 * 1024;
 const MAX_FILE_BYTES = 256 * 1024;
 const MAX_TOTAL_FILE_BYTES = 2 * 1024 * 1024;
+/** Text without either form shows no image, so its Markdown need not be parsed. */
+const MAY_SHOW_IMAGE = /!\[|<img/i;
 
 const encodeDocument = Schema.encodeSync(Schema.toCodecJson(ThreadSnapshotDocument));
 
@@ -79,12 +83,28 @@ function referencedFilePaths(
   return [...found];
 }
 
+export type OpenedThread = {
+  readonly thread: OrchestrationV2AppThread;
+  /** Directories the thread worked in, longest first. */
+  readonly workspaceRoots: ReadonlyArray<string>;
+  /**
+   * The thread's own stored items, which hold nearly all the text a capture will. Empty when
+   * they could not be read together; `capture` then reads each row's own.
+   */
+  readonly items: ReadonlyArray<OrchestrationV2TurnItem>;
+};
+
+export type CaptureOptions = {
+  readonly includeToolOutput: boolean;
+  readonly includeFiles: ReadonlyArray<string>;
+  readonly attachmentsDir: string;
+  /** Names the thread's model as the server's providers list it. */
+  readonly providers: Parameters<typeof guestThreadModel>[1];
+};
+
 export type CapturedThread = {
   /** The whole thread as the guest protocol records it, before shaping and redaction. */
   readonly document: SnapshotJson;
-  readonly title: string;
-  /** Directories the thread worked in, longest first. */
-  readonly workspaceRoots: ReadonlyArray<string>;
   /** Files the thread's changes name that exist as regular files, with their size on disk. */
   readonly candidateFiles: ReadonlyArray<{ readonly path: string; readonly sizeBytes: number }>;
 };
@@ -92,16 +112,17 @@ export type CapturedThread = {
 export class ThreadSnapshotCapture extends Context.Service<
   ThreadSnapshotCapture,
   {
+    /** The quick first read, so its text can be scanned while `capture` reads the rest. */
+    readonly open: (threadId: ThreadId) => Effect.Effect<OpenedThread, ThreadSnapshotError>;
     /**
      * Reads the whole thread: the opening window, then every history page behind it, with the
      * detail, output, attachments and images its rows can show. `includeFiles` are read from
      * disk, but only paths the thread's changes name.
      */
-    readonly capture: (input: {
-      readonly threadId: ThreadId;
-      readonly includeToolOutput: boolean;
-      readonly includeFiles: ReadonlyArray<string>;
-    }) => Effect.Effect<CapturedThread, ThreadSnapshotError>;
+    readonly capture: (
+      opened: OpenedThread,
+      options: CaptureOptions,
+    ) => Effect.Effect<CapturedThread, ThreadSnapshotError>;
   }
 >()("t3/fork/snapshot/ThreadSnapshotCapture") {}
 
@@ -109,10 +130,8 @@ const dataUri = (mimeType: string, bytes: Uint8Array) =>
   `data:${mimeType};base64,${Buffer.from(bytes).toString("base64")}`;
 
 const make = Effect.gen(function* () {
-  const orchestrator = yield* Orchestrator.OrchestratorV2;
+  const threads = yield* ProjectionStore.ProjectionStoreV2;
   const projects = yield* ProjectStore.ProjectStoreV2;
-  const providerRegistry = yield* ProviderRegistry.ProviderRegistry;
-  const { attachmentsDir } = yield* ServerConfig.ServerConfig;
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
 
@@ -129,26 +148,39 @@ const make = Effect.gen(function* () {
     Effect.orElseSucceed(() => null),
   );
 
-  const capture = Effect.fn("ThreadSnapshotCapture.capture")(function* (input: {
-    readonly threadId: ThreadId;
-    readonly includeToolOutput: boolean;
-    readonly includeFiles: ReadonlyArray<string>;
-  }) {
-    const { thread } = yield* orchestrator
-      .getThreadRecords(input.threadId, [])
+  const readItems = Effect.fn("ThreadSnapshotCapture.readItems")(
+    function* (threadId: ThreadId) {
+      return (yield* threads.getThreadRecords(threadId, ["turnItems"])).turnItems;
+    },
+    Effect.orElseSucceed((): ReadonlyArray<OrchestrationV2TurnItem> => []),
+  );
+
+  const open = Effect.fn("ThreadSnapshotCapture.open")(function* (threadId: ThreadId) {
+    const { thread } = yield* threads
+      .getThreadRecords(threadId, [])
       .pipe(Effect.mapError(() => unavailable));
     if (thread.deletedAt !== null) return yield* unavailable;
-    const window = yield* orchestrator
+    const project = yield* projects.get(thread.projectId).pipe(
+      Effect.map(Option.getOrUndefined),
+      Effect.orElseSucceed(() => undefined),
+    );
+    const workspaceRoots = [thread.worktreePath, project?.workspaceRoot]
+      .filter((root): root is string => typeof root === "string" && root.length > 1)
+      .toSorted((a, b) => b.length - a.length);
+    return { thread, workspaceRoots, items: yield* readItems(thread.id) } satisfies OpenedThread;
+  });
+
+  const capture = Effect.fn("ThreadSnapshotCapture.capture")(function* (
+    { thread, workspaceRoots, items: ownItems }: OpenedThread,
+    options: CaptureOptions,
+  ) {
+    const { attachmentsDir } = options;
+    const window = yield* threads
       .getThreadSnapshotWindow(thread.id, {
         rowLimit: SNAPSHOT_ROW_LIMIT,
         userTurnLimit: SNAPSHOT_USER_TURN_LIMIT,
       })
       .pipe(Effect.mapError(() => failed));
-    const project = yield* projects.get(thread.projectId).pipe(
-      Effect.map(Option.getOrUndefined),
-      Effect.orElseSucceed(() => undefined),
-    );
-    const providers = yield* providerRegistry.getProviders;
     // The guest's opening, with no guest: the view names a snapshot, not a share.
     const view = {
       shareId: GuestShareId.make("snapshot"),
@@ -156,7 +188,7 @@ const make = Effect.gen(function* () {
       guestName: "Reader",
       expiresAt: "2099-01-01T00:00:00.000Z",
       messages: [],
-      model: guestThreadModel(thread.modelSelection, providers),
+      model: guestThreadModel(thread.modelSelection, options.providers),
     };
     const bounded = buildBoundedThreadProjection({
       snapshotSequence: window.snapshotSequence,
@@ -179,7 +211,7 @@ const make = Effect.gen(function* () {
     let cursor = opening.hasMoreHistory ? opening.historyCursor : null;
     while (cursor !== null && !seen.has(cursor)) {
       seen.add(cursor);
-      const page = yield* orchestrator
+      const page = yield* threads
         .getThreadHistoryPage(thread.id, cursor)
         .pipe(Effect.mapError(() => failed));
       history.push({ cursor, page });
@@ -205,14 +237,27 @@ const make = Effect.gen(function* () {
       return true;
     };
 
+    // A fork also shows its source's items, so its rows can come from more than one thread.
+    const sources = new Set(rows.map(({ item }) => item.threadId));
+    sources.delete(thread.id);
+    const sourceItems = yield* Effect.forEach(sources, readItems);
+    const storedItems = new Map([ownItems, ...sourceItems].flat().map((item) => [item.id, item]));
+    const storedItem = (row: OrchestrationV2TurnItem) => {
+      const stored = storedItems.get(row.id);
+      // Only the single read fills in the command an older notification left out.
+      return stored === undefined || stored.type === "notification"
+        ? threads
+            .getTurnItem({ threadId: row.threadId, itemId: row.id })
+            .pipe(Effect.orElseSucceed(() => null))
+        : Effect.succeed(stored);
+    };
+
     for (const { item: wireItem } of rows) {
       if (wireItem.type !== "user_message" && wireItem.type !== "assistant_message") {
         // Rows load their own detail when expanded; the stored item is what the detail route sends.
-        const stored = yield* orchestrator
-          .getTurnItem({ threadId: wireItem.threadId, itemId: wireItem.id })
-          .pipe(Effect.orElseSucceed(() => null));
+        const stored = yield* storedItem(wireItem);
         if (stored !== null) items[wireItem.id] = { item: projectTurnItemForDetail(stored) };
-        if (input.includeToolOutput) {
+        if (options.includeToolOutput) {
           if (stored?.type === "command_execution") {
             commandOutputs[wireItem.id] = [
               { kind: "replace", text: stored.output ?? "", truncated: false, running: false },
@@ -252,7 +297,7 @@ const make = Effect.gen(function* () {
           }
         }
       }
-      if (wireItem.type === "assistant_message") {
+      if (wireItem.type === "assistant_message" && MAY_SHOW_IMAGE.test(wireItem.text)) {
         // The guest's rule for host images: only those the reply itself shows, and only when the
         // bytes are the image the name says.
         for (const src of chatMarkdownImageSources(wireItem.text)) {
@@ -275,9 +320,6 @@ const make = Effect.gen(function* () {
       }
     }
 
-    const workspaceRoots = [thread.worktreePath, project?.workspaceRoot]
-      .filter((root): root is string => typeof root === "string" && root.length > 1)
-      .toSorted((a, b) => b.length - a.length);
     const base = workspaceRoots[0];
     const resolvePath = (name: string) =>
       path.isAbsolute(name) || base === undefined ? name : path.join(base, name);
@@ -310,7 +352,7 @@ const make = Effect.gen(function* () {
 
     const files: Record<string, ThreadSnapshotFile> = {};
     let fileBytes = 0;
-    for (const requested of input.includeFiles) {
+    for (const requested of options.includeFiles) {
       const candidate = candidateFiles.find((entry) => entry.path === requested);
       if (candidate === undefined) {
         return yield* new ThreadSnapshotError({ reason: "invalid_selection" });
@@ -334,13 +376,11 @@ const make = Effect.gen(function* () {
 
     return {
       document: { ...encoded, files },
-      title: thread.title,
-      workspaceRoots,
       candidateFiles,
     } satisfies CapturedThread;
   });
 
-  return ThreadSnapshotCapture.of({ capture });
+  return ThreadSnapshotCapture.of({ open, capture });
 });
 
 export const layer = Layer.effect(ThreadSnapshotCapture, make);
