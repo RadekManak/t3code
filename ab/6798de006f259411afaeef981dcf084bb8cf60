@@ -1,0 +1,4 @@
+rebasebot: Pending d7c21abc22a6 · fork: show model and API cost on turns, threads, and the sidebar
+session 6453cbbd1712 onto 4b9174cb5add
+conflict: apps/server/src/ws.ts (CONFLICT (contents))
+fail no-new-markers f77b9802eb5 apps/server/src/ws.ts
