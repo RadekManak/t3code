@@ -1,0 +1,6 @@
+rebasebot: Proposed 78df0e0a30a0 · fork: wake sleeping machines and deliver messages to them
+session b13c80dbd7fc onto 03895970524b
+evidence: resolved by fork-sync repair (claude-haiku-5-5) in a repair worktree (decision d1)
+conflict: apps/server/src/peer/handoff/ThreadHandoff.ts (CONFLICT (contents))
+conflict: apps/web/src/components/settings/EnvironmentsMapDetails.tsx (CONFLICT (contents))
+decision d1: resolve, active by fork-sync repair (claude-haiku-5-5) <365940976+rebasebot-personal[bot]@users.noreply.github.com> (agent)
